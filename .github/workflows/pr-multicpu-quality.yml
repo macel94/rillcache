@@ -336,14 +336,43 @@ jobs:
           python3 base/scripts/merge-multicpu-gates.py \
             --harness base/scripts/pr-multicpu-performance.py "${args[@]}" \
             --check evidence/valkey
+      # Only the broken base from #735 needs the repair before it can test
+      # itself. Valkey, both row producers, and the merger remain base-owned.
+      - name: Fetch the diagnostic repair for the exact broken base
+        if: needs.context.outputs.base == 'be55a09aa39cc36064758c63b42ee392d52d3193'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: diagnostic-repair
+          sparse-checkout: scripts/pr-dragonfly-performance.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Select the diagnostic Dragonfly merge harness
+        id: diagnostic-harness
+        env:
+          BASE_SOURCE: ${{ needs.context.outputs.base }}
+        run: |
+          harness=base/scripts/pr-dragonfly-performance.py
+          if [[ "$BASE_SOURCE" == be55a09aa39cc36064758c63b42ee392d52d3193 ]]; then
+            repair=diagnostic-repair/scripts/pr-dragonfly-performance.py
+            printf '%s  %s\n' c32e101a0c7feeda5193b80b4d9e7e8274ca542d14de6795b11f946ea67dd1a8 "$harness" | sha256sum --check
+            printf '%s  %s\n' 246fb57b1ebc9a7d0169280fdeed296cecc46448008a8682e4d1f5131aab2776 "$repair" | sha256sum --check
+            # Keep the selected harness beside the protected-base imports and pins.
+            harness=base/scripts/pr-dragonfly-recovery.py
+            install -m 0644 "$repair" "$harness"
+          fi
+          test -f "$harness"
+          printf 'path=%s\n' "$harness" >> "$GITHUB_OUTPUT"
       - name: Merge the diagnostic Dragonfly cohort
+        env:
+          DIAGNOSTIC_HARNESS: ${{ steps.diagnostic-harness.outputs.path }}
         run: |
           mapfile -t dirs < <(find partials -maxdepth 1 -mindepth 1 -type d -name 'multicpu-partial-dragonfly-*' | sort)
           [[ "${#dirs[@]}" -eq 5 ]] || { echo "expected 5 Dragonfly partials, found ${#dirs[@]}"; exit 1; }
           args=(); for dir in "${dirs[@]}"; do args+=(--partial "$dir"); done
           set +e
           python3 base/scripts/merge-multicpu-gates.py \
-            --harness base/scripts/pr-dragonfly-performance.py "${args[@]}" \
+            --harness "$DIAGNOSTIC_HARNESS" "${args[@]}" \
             --out evidence/dragonfly
           status=$?
           set -e
