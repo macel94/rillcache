@@ -34,6 +34,24 @@ misses its deadline, or a recovery restart that fails. Throughput, latency and
 memory growth are **recorded, not asserted**, because the accepted budgets are the
 owner decision this harness is meant to inform.
 
+## Supported soak configuration and known limitation
+
+The declared supported run uses:
+
+```sh
+python3 scripts/soak.py --binary target/release/rillcache --duration 3600   --clients 8 --interval 10 --rewrite-every 6 --collection-every 16   --sleep-ms 2 --json target/soak/report.json | tee target/soak/summary.md
+```
+
+`--collection-every 16` keeps list/hash churn to one operation in sixteen per
+worker. That throttle exists for a measured reason: **journal amplification for
+small collections** (issue #740). A 30-minute diagnostic run at one collection
+operation in sixteen and rewrites every 60 s finished with **zero errors**, a
+journal that peaked at 741 MB and stayed there, RSS 7.1–7.4 MB and 64/64
+acknowledged keys recovered (run 46183078513). The same harness with unthrottled
+collections grew the journal to 92 GB in 15 minutes and exhausted the disk (run
+46178527628). Long-duration collection-heavy soaks are therefore blocked on #740
+rather than on the soak.
+
 ## Acceptance for the declared duration
 
 1. A **60-minute** run must finish with zero harness errors and every acknowledged
