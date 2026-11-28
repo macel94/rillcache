@@ -1309,7 +1309,14 @@ by a reviewed decision recorded here, no production or drop-in claim is valid.
   full key recovery for a 15-minute run, RSS growth within the declared headroom
   guidance, and a retained 24-hour scheduled run) and `scripts/test_soak.py` pins
   the dry-run plan, missing-binary failure, summary content and operation matrix.
-  The supported duration and budgets remain an owner decision.
+  The supported duration is declared as 60 minutes with the documented
+  configuration (`--rewrite-every 6 --collection-every 16 --sleep-ms 2`). A
+  30-minute diagnostic run with that configuration finished with zero errors, a
+  bounded 741 MB journal, stable RSS and full key recovery (run 46183078513),
+  while the same harness without the collection throttle grew the journal to
+  92 GB in 15 minutes and exhausted the runner disk (run 46178527628) — the
+  journal-amplification defect is tracked separately as #740, and a
+  collection-heavy long soak is blocked on it rather than on the soak harness.
   **Closes when:** a repeatable soak/fault suite runs for the supported duration
   and retains throughput, latency, memory, CPU, queue and recovery evidence.
 
