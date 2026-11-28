@@ -42,6 +42,7 @@ class SoakTests(unittest.TestCase):
                  "journal_files": ["appendonly.aof", "appendonly.aof.1"]},
             ],
             "rewrites": 3,
+            "operations": 100,
             "recovered_keys": 12,
             "graceful_stop": True,
             "errors": ["worker 1: boom"],
@@ -52,6 +53,8 @@ class SoakTests(unittest.TestCase):
         self.assertIn("| Journal first/peak/last (bytes) | 100 / 900 / 400 |", table)
         self.assertIn("| Free disk first/last (bytes) | 5000 / 1000 |", table)
         self.assertIn("appendonly.aof.1", table)
+        self.assertIn("| Operations | 100 |", table)
+        self.assertIn("9.0", table)
         self.assertIn("| error | worker 1: boom |", table)
 
     def test_operation_matrix_is_covered(self):

@@ -38,6 +38,18 @@ from pathlib import Path
 OPERATIONS = ("set", "get", "incr", "expire", "lpush", "lrange", "hset", "hget")
 
 
+class OpCounter:
+    """Thread-safe count of issued operations for journal-amplification accounting."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self.value = 0
+
+    def add(self, count: int = 1) -> None:
+        with self._lock:
+            self.value += count
+
+
 class Client:
     def __init__(self, addr: str) -> None:
         host, port = addr.rsplit(":", 1)
@@ -142,6 +154,7 @@ def worker(
     counter: int,
     pause: float,
     collection_every: int,
+    ops: OpCounter,
 ) -> None:
     try:
         client = Client(addr)
@@ -170,6 +183,7 @@ def worker(
                 client.call(b"HSET", b"soak:hash", key, b"v")
             else:
                 client.call(b"HGET", b"soak:hash", key)
+            ops.add()
             if pause:
                 time.sleep(pause)
         client.close()
@@ -206,6 +220,7 @@ def measure(binary: Path, options: argparse.Namespace) -> dict:
         freed = []
         deadline = time.monotonic() + options.duration
         stop = threading.Event()
+        ops = OpCounter()
         threads = [
             threading.Thread(
                 target=worker,
@@ -216,6 +231,7 @@ def measure(binary: Path, options: argparse.Namespace) -> dict:
                     index,
                     options.sleep_ms / 1000.0,
                     max(1, options.collection_every),
+                    ops,
                 ),
                 daemon=True,
             )
@@ -249,6 +265,7 @@ def measure(binary: Path, options: argparse.Namespace) -> dict:
                 "journal_bytes": journal_bytes,
                 "journal_files": sorted(path.name for path in journal_files),
                 "free_disk_bytes": free_disk,
+                "operations": ops.value,
             })
             if options.rewrite_every and len(samples) % options.rewrite_every == 0:
                 client = Client(addr)
@@ -293,6 +310,7 @@ def measure(binary: Path, options: argparse.Namespace) -> dict:
             "rewrites": rewrites,
             "errors": errors,
             "recovered_keys": recovered,
+            "operations": ops.value,
             "graceful_stop": stop_signal,
         }
 
@@ -308,6 +326,13 @@ def summarize(report: dict) -> str:
     free_first = samples[0].get("free_disk_bytes", 0) if samples else 0
     free_last = samples[-1].get("free_disk_bytes", 0) if samples else 0
     last_files = samples[-1].get("journal_files", []) if samples else []
+    operations = report.get("operations", 0)
+    per_op = journal_peak / operations if operations else 0.0
+    amplification = (
+        "yes (journal bytes per operation exceed 4096; see #740)"
+        if per_op > 4096
+        else "no"
+    )
     lines = [
         "| Metric | Value |",
         "| --- | ---: |",
@@ -318,6 +343,9 @@ def summarize(report: dict) -> str:
         f"| Journal first/peak/last (bytes) | {journal_first} / {journal_peak} / {journal_last} |",
         f"| Free disk first/last (bytes) | {free_first} / {free_last} |",
         f"| Journal files at end | {', '.join(last_files) if last_files else '-'} |",
+        f"| Operations | {operations} |",
+        f"| Journal bytes per operation (peak) | {per_op:.1f} |",
+        f"| Journal amplification suspected | {amplification} |",
         f"| Rewrites triggered | {report['rewrites']} |",
         f"| Recovered keys | {report['recovered_keys']} |",
         f"| Graceful stop | {report['graceful_stop']} |",
