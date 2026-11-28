@@ -219,7 +219,14 @@ Dragonfly comparison still runs when the separate Valkey comparison loses.
 Nothing is masked: every completed loss is published, every Valkey loss fails the
 required job, and any incomplete Valkey or Dragonfly cohort fails closed. The installing PR's bootstrap remains restricted to exact
 pre-installation protected main `acc875c57a5c09f82c28ef086a87c3ac9223faad`;
-a later missing base harness or pin fails closed.
+a later missing base harness or pin fails closed. One additional recovery is
+restricted to exact protected base `be55a09aa39cc36064758c63b42ee392d52d3193`
+([#738](https://github.com/macel94/rillcache/issues/738)): that base's merger
+expects `gate_passed`, which its Dragonfly harness lacks. The aggregation job
+verifies both Dragonfly source hashes and uses the repaired file only to merge
+the diagnostic cohort. Row producers, the merger itself, Valkey verification,
+all evidence completeness requirements, and published losses are unchanged.
+Every other base uses its own Dragonfly harness.
 
 Dragonfly is an optional external benchmark target under BSL 1.1, not a Cargo
 dependency, vendored source, release-archive file or container component. CI
