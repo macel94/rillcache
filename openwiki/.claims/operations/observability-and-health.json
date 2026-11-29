@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b6d851d7d8c693f22eabd7fa897e8d616b35865054092c6e907db5498dcd0398",
+  "pageVersion": "sha256:9337bdae196898565ffc1d46e37812bb44d9ac2f5bf36d636168cf1684079c66",
   "claims": [
     {
       "id": "claim_e37653390082477fbdc6febd834939d7",
@@ -317,10 +317,56 @@
           "version": "repo-lines-v1:sha256:eab12ceb2b6354e3f4f3fc022bb931ff635ac1c574ba2c2bac9bc95483fff935:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3ODYwMmU1YWE3Yzk2YTdlZTkzOWJlN2JmZWVlNTBlYTU3MWE3N2I2NDk4N2I5NjI2YmJhNDFiMjkwYzNjMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_84f0252581224beead32b27eabe48dfe",
+      "statement": "INFO section selection and field rendering are owned by the engine discovery boundary, while network-session dispatch applies command accounting and observer timing around client execution.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/discovery/mod.rs#L1119-L1328",
+          "version": "repo-lines-v1:sha256:1897c209224a231d8a5e7fce96a5cdea98e38f13476ff4bf214058c5c4d551bd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1NmVjOTMyMzc0YWE3NjAzODg1MjJjYTMyMmQ3ZDkyNGQxNjU3NDhjNjM1ZDkxYWJiNjdkMGQzMzkzOWJiODNkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyOTZmMTc1YjRhNzI2ZGFhN2RkYzI1NTEzZDkwYTNlNTU0NTIwY2RiNmJlMThlOGVlOTgzNjU4ZmYzZGM4NTlkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0ZmFmMDE3NWJiNzE5N2RiMzJlOThiM2ZjNmE1NzY0Y2RkMjkxNjZjNDk0YjZmYzNjZWM4MWI4NjQzMDFkMzNhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiMzM5ZTMzODA4NTc1OGFkY2U5N2VlYjIxMjA5NDIxYjFmOTE4ZjUxMjA0MTc2NGFmMDg0ODAzYjhlZWQ2M2RlIn0"
+        },
+        {
+          "resource": "repo://src/session/mod.rs#L181-L308",
+          "version": "repo-lines-v1:sha256:0f7922ad83e842e08febfb751f53666e55ede6cb5dc819b00ce7d224b2cd50da:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwOWNjNjJkZGJlNmFlNWEzMDZhMWIyZDEwNjg1ZTY4YThiMjIzZThjY2QxNzRlZjM4MmEwYjgxYWZlZmI5ZGM2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2Zjk4MWU2NjIyODY2OWQ5YTZiNWFiMjE2ODM1Nzc1MjllN2RkNThmNDg5NmVhMzYxY2JhMjM1ZWIxOGYxN2YyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyMDdkYWFjNTBiYWQ1NDEzZDcyY2RjMGQ0MjU5NWE5MjA5YTVhOWM0ZjIzYTdiMzhjM2JhYjQ5MWMwYTYyMTAyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1YjdiNTI3ZDBjZWQ5MzU1ZmNkODMyNmVkOTM3MDZlNmY4YTVjMDRhOTU5YmVhMTIzZDAxZGU0ZGU5ZGU4ZGY4In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_4c21ab15afcf4a978ead908af4cbd3bb",
+      "statement": "The healthcheck uses one shared one-second deadline across connection, TLS, authentication, PING and optional status checks, applying the remaining budget to underlying socket I/O and rejecting non-exact PONG or invalid bounded INFO replies.",
+      "evidence": [
+        {
+          "resource": "repo://src/healthcheck.rs#L181-L249",
+          "version": "repo-lines-v1:sha256:9de2836824091ad7982e6bbb7390185b520682c68320ee680b6d35624b2d3d79:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4YTc3ZGJhZTY5MmQwNmYwNzQwNTE2OTZhMjEwZTA3ZmVmOTJmYTNmZWE3YzczOTRhNjYwNDkwYmE3ZjgzMzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhZTRjNGI0MmE4NDMxNjI2MGQ3ZDI0ZDgzZTYzYWUwYjRkODI0NjM5Zjc5YTM2MDRmZmY1ZWM3ZGU0MTM3YTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2OGU2ZTVjYmI5MGE3M2QzMGIyNmJkMWVjMjM3Yzc1MWFlZGNkOGZlNmFmNGZmZmZmZmU4NTg5MzdjNTQ5YjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxNjNkNGNmNmIyZDNhOGY0NDc0NmJjZjZhMmIyMmFiYWMyYWM2YzFkMDQzODQwNjk5NjJlZjQwNTEyYjc3ZGMifQ"
+        },
+        {
+          "resource": "repo://src/healthcheck.rs#L321-L424",
+          "version": "repo-lines-v1:sha256:4783800562a6325fdb777705f7ef0a6178a042f5e45a7dbb1fe2797a60730cbf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiZDg5ZGJhZWMyNDUxZDVhNzk2YmQzZTYzMTMwZjhiM2RiNWI0MWI1YzUwMzI5OTQyMzliYjJhMmEyMDBjMzZkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0ZDk4NWEyZjQyN2RkYTgzMjIyYzM0YmIzZGY4OWQ4OTFkNTFlOWRhYjg0MTU4ZjdiNjkyYjM1YTliNTA3OGM1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzNWY2ZjQ2NmU1OWNmYzMwNzAzYzQ1ZjcyYWY2NWRlNTRhYzM2M2QzNTRjYzFhMzMzMDM1MGFjZDQ1MjQzNGM0In0"
+        },
+        {
+          "resource": "repo://src/healthcheck.rs#L75-L119",
+          "version": "repo-lines-v1:sha256:911c580a29c133074f1869b05d1cbe92421c3f74723a618ef4792f270ca6ab93:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjZjkwYzVmOTYzODYzOTc2YjZkYjhlMDkxZDVhN2U3OWY2OTlhYWMxNDc3MGYwZDZjNzgwNWUzM2E2NGY0Y2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjN2U2NzRiNzNjODc5NTZlM2VhMmE5YzhmZmFlNTYwZWNmMzIxM2JlMTI3Mzk3YWNkN2I3N2JhZGI1NjM5NjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllOGFlYTlmZWZmODU5MmY3ZDBiYmY5MmUzYjMzNjFkMGMyODVkMjY3YjdmNmI1MmE0MzcwM2UxZTAyNTJjYjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxMmFjYWE1YTAxZGI1YTQ1MzQwMWE5MTM2MDkzZjMxMGVlMWYxMzFkN2E3Mzk2N2JmNDBjMTkxOTIwZjliNDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a084e56b551e4ac284980b9a123e04aa",
+      "statement": "Process RSS and cgroup memory readings are observational only; payload admission remains based on logical key/value accounting, and any derived memory bound is explicitly not a hard RSS cap.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/discovery/mod.rs#L1145-L1180",
+          "version": "repo-lines-v1:sha256:ec319704e52ec8d1b50e27f32c00783fe943fa7eca192e4f1021ecd34d2327c5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmNjkwYTVkYjBiMzBiNmJjNWY2MDA3ZjBjNjM2YThmNWVkY2NiZDExNThkOThiYmJjZGRhZjlmYWEyZGRkNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyZmU2OGFmYzViMDAyYThlYmMzNWFlYzIyNDZkY2NmNjY2M2NmMDM2MGM3ODcxMzIzYmRhYzc0YTViNDFhM2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIwNWRkNGFjNTU1ZjY1NDMzY2E4NDNhODYxYjhhMGNkYjE0ZTE2YWJjYzAxNzk1YjgxNGQxNzBkNWNjYjJjYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0Y2E1N2I5Y2ZkMzZjMzZlY2Q4ODMwNzdkMDY3ZDA5MTEzYmRhNDQwZWEzM2U0YWEzN2NkM2I4OWE3NjUxNmYifQ"
+        },
+        {
+          "resource": "repo://src/engine/process_memory.rs#L1-L58",
+          "version": "repo-lines-v1:sha256:75a89234e66e172b89c4c56e4fc1bb1cdf55b57335b8d6e318df848f2a5aaa64:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiZDVmMjBjMDg3NGQxMGJjN2VmZmQ4ZTg0ZTFhZGI2NTdkYzI1NWE2Yjc1YjQzZTFjODI3MDkyZDA5NDIxZTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3NTNmZjI0ZTgyZWExMGE3MTAwNmU4MGU3N2U2ZjAzZDRlMDYzM2UyMTg2NWMzOTU0MzJlODQ5ZjU1MmFiOTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0MzVhZTVjZTllNmY3NWEzOGI2MzlmNmQ2YzJjNjJjMWU5NGFlNThkNzRkZDYwMmU5YjUzMDMxZGRiMTkzZmYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T16:32:45.362Z"
+    "at": "2026-11-29T20:24:47.149Z"
   }
 }

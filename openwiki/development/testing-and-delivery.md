@@ -5,7 +5,7 @@ description: Current local, CI and release workflow for Rillcache, including ben
 tags: [testing, continuous-integration, benchmarks, release, pull-requests, SLO]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T19:36:40.256Z
+    at: 2026-11-29T20:24:47.149Z
 sources:
   - id: openwiki-source-d9332865c23c8b4a4c8af05d
     resource: repo://.github/pr-workflow-gates.json
@@ -85,7 +85,7 @@ sources:
     resource: repo://tests/security_gate.rs
   - id: openwiki-source-b6ada455759c2274aaf2834c
     resource: repo://tests/slo_contract.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:36:40.256Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T20:24:47.149Z" }
 ---
 
 # Testing and delivery
@@ -241,6 +241,36 @@ the excluded-feature boundary; it is not a penetration test and does not replace
 independent review. Treat readiness and compatibility boundaries as scoped
 limitations rather than production claims; see
 [compatibility and production gaps](../boundaries/compatibility-and-production-gaps.md).
+
+## Compatibility and failure probes
+
+Compatibility is tested against declared references and clients, not inferred from
+passing the Rust suite. The upstream workflow first runs its lightweight harness
+unit tests, then builds the pinned candidate and native reference tools from
+validated source archives. Its profile matrix checks every declared command row,
+exclusion and client row on the candidate and both pinned references; its language
+client matrix runs the pinned redis-py, node-redis and go-redis cases. Separate
+jobs check that pinned Redis/Valkey replicas do not link to the standalone binary,
+exercise the ACL allow/deny matrix, and run the selected Tcl string, increment and
+keyspace suites with native controls before the identical candidate suite. Each
+matrix preserves per-row results, logs and failures as run artefacts. The optional
+redis-py TLS job is a diagnostic workflow-dispatch path, not a pull-request gate.
+
+Use the offline matrix validators before spending time on native builds, then treat
+an upstream pass as evidence for its pinned profile and client versions only:
+
+```sh
+python3 scripts/upstream/profile_matrix.py --check
+python3 scripts/upstream/client_matrix.py --check
+python3 -m unittest discover -s scripts/upstream -p 'test_*.py' -v
+```
+
+Storage and lifecycle probes have similarly explicit failure boundaries. The
+required CI graph runs a real tmpfs ENOSPC/short-write/rewrite-fault test, an
+isolated backup/restore drill, and an exact old/new upgrade, failed-upgrade and
+rollback drill before `make ci`; their outputs are retained even when a job fails.
+These drills are stronger than an offline unit run but still do not establish
+power-loss, device-level, cross-platform or production-environment behaviour.
 
 ## CI evidence and protected checks
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:912b24a5b7f06844b5e98126e9893c0b89bba39f47ffd8dd02a66888e305c505",
+  "pageVersion": "sha256:90139c0e4f82bb4ebd1701491c8ee7a4d945b7d112e2829b62d82af125c00637",
   "claims": [
     {
       "id": "claim_c4f4b2bdaf5e4265b73469851519a393",
@@ -181,10 +181,52 @@
           "version": "repo-file-v1:sha256:49a59d164bf278d1ae2512e1b8c4089aaa814bcd192530987688f7474a730533"
         }
       ]
+    },
+    {
+      "id": "claim_79de43940052411da6a0f3ad12b6991f",
+      "statement": "The repository's security-review probe is project evidence rather than an independent review: the charter says it exercises eleven cases, documents two skips, and leaves the independent reviewer appointment and signature outstanding.",
+      "evidence": [
+        {
+          "resource": "repo://docs/security/independent-review.md#L1-L38",
+          "version": "repo-lines-v1:sha256:2dea078cd54655b627e02171b26695ecbe9a31bd125911b463954109f6e823bf:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyNjVjYmZkZjRjZjRhN2RmOTViMmZjNTUzNmQ2MDU3OWU3ZTA0ZjQ5Y2Y1MmRkYmFhYzVhOGE2MTU4MDAwYTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwMTU5YWZlODliOTljOWQ3ZTJiYzY4NDg1NjNlMzU1YmFlYzE3NWMzMjA2N2I0Yjc0NGRlOTM0NzM4NGE5ODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlYWM3N2EyMzBkZjJkOTQ0NGI5YjJmZTM5ZjQzODY1YWE0NDMxM2Q5NGZlODBiNzI4ZjY2ZGVkOWRlZGVjZWMifQ"
+        },
+        {
+          "resource": "repo://scripts/security_review_probe.py#L1-L45",
+          "version": "repo-lines-v1:sha256:514b36a3dd03825d7242cbd53c79a8a32962a6173d1665b73034fbcc32dd4bfc:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ODJjYmRiNGM4YjA3NTE4YmY0ODZjNTg5OTBmYzM5MTc4M2FhMjBhOTE2YmZiMjdhZDIxMWViMWQ1YzM2NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxOGYzZDZiZmY1N2JiNGI2MWIyOWNhZWY3ZDMwZDc2YzNhZTE5NzI3YjZiY2Q1ZmNjNzE1MzJmZmRhMjA4MGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyNTEwMzIyNzE5MGZhMjI1ZmQwMWViZGQ3MGViOWI4OTQ2Y2Q1OWY5ZWJjYTdjZGJlNTIwZjAzNTA4MzlhMmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fc004c7523134fb2a13d9d729cd69a46",
+      "statement": "The native OCSP validator enforces successful basic-response structure, good status and freshness, but deliberately does not verify OCSP signature or certID binding; those checks remain on the client-verifier side.",
+      "evidence": [
+        {
+          "resource": "repo://src/server/ocsp.rs#L1-L20",
+          "version": "repo-lines-v1:sha256:b92c4c705cf7e70fe845305253bc0495c4a3af8e87f222dd0379ca1a1890eecb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmYjA4ZWZkZTViZDNlMGRiNTI3M2E4ZjhkY2MwZTdjZTYxNzRlZGFkZDUyN2UzMjAzOTVmZjZjZWUwMWMyNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmOTdjZTc5OTEyNzk3MzcxMDdhYTAzNmVhNzJkZjgyNzI2YmIyY2UxYTRiZTNkZjEyYmM4M2Y0ZDMzNDkwNmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1ZmY1MjIxNTdjMTM0M2U5NWUwNmQzNWJkNjQ4NTlhMTBiZGI5ODA3NDFmNThhNDczMjY2ZTY5MDg0YmMwNmYifQ"
+        },
+        {
+          "resource": "repo://src/server/ocsp.rs#L57-L104",
+          "version": "repo-lines-v1:sha256:30376d7ffb781ca60a62646174e1171697f37ec250074d5e79e58e6271b91250:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkNWI0ZDFjYzU0YWU1YWFkZDFlODRkYjllODMyNzIxNzU5YmE5YTgyNDQzZWNkZjk4YzgyZTY5MTVjNmU2NTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxODQwYjhmZTQyOWUwNjEyYjg4M2QxMjAwMGEwZTJmODY1ZmQ1ZDY2NzU3NWI3N2RjZWI2MjQwYzFiZGJmODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzMTI5OTAxM2NmMTlmYzlkODU4YTY0YjA0ODUyM2JjYWM5N2Q5YWVmNTRkNzc4MzhiZGJlMTk5ZGMzNDEyNmEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_06707924c6294faab2b33a70fc4eb5b1",
+      "statement": "TLS certificate-user mappings are validated against enabled ACL users before publication, and a TLS generation reload publishes atomically or retains the active generation when validation fails.",
+      "evidence": [
+        {
+          "resource": "repo://src/server/tls.rs#L261-L318",
+          "version": "repo-lines-v1:sha256:3f6006b2fe996a880c5016c53c42dc0359044d80d46212a9e49aac0ad074e85d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5YjE5ODJlOGRkNzQ4MTE4MTQ2YjM5YTJkMDA2MmY0MDgxZTM0Nzc5Yjg2NzVjMjM0YzRmYjEyNGRjMzkzOTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjliYzk2ZmEzNjdiOGZiNTRhODQyMzBiMGMzN2IzODk1NzJmNjRkOTliMGZkZDYwMDkwNmVmNGMyYjY4YmM5ZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgifQ"
+        },
+        {
+          "resource": "repo://src/server/tls.rs#L347-L407",
+          "version": "repo-lines-v1:sha256:f80854cb177dc3c5f0b1fff8b477f1197a3d3836cfaa8a3f36563fea341226bf:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmZDY1ZGIyODg2OTFhN2Q2NGNjN2IzYTMzYTU5ZjBjZmVhZGFhODBiZDg5ODhkOTE5OTllM2U5MjgyYTJhMmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkNWYxMjI0YzZkNDJlNjVhZWMzNmY2ZGNiMGIxNzZjYWQwYmNiNTQzZTVmMzcwMzM4ZDhmNjNmOTRkYTBlYzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwNThlMWU0NTE2NzM2YTFlZjU4YTA0YmUyZWIyZmNmNDFhNmIzZDhmZjhmMDQwYzQ5YWRmNWI1N2VjMDc3ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2MDliMDRlOTkwNDM4Nzk0YjllMTFjYWIzMDhiZTVmNmU5NWZmZmJkMWZiZmZjODA3NzZlYzlmYzU3MmI1NDQifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T16:32:45.362Z"
+    "at": "2026-11-29T20:24:47.149Z"
   }
 }
