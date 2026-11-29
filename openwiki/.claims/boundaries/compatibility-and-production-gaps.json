@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:73b785facfac8e5d1a044804791ac11648895a78a8375ffec4fbfdf3b68d4b2f",
+  "pageVersion": "sha256:ba848642cb96102b97e0b7eff148ee029406b3e95fabd4086337614d045d01f9",
   "claims": [
     {
       "id": "claim_b5cd236f2d98497a8b975d385e0dfae8",
@@ -117,15 +117,15 @@
           "version": "repo-lines-v1:sha256:472894725fa3960b79fdcaef1565ec4509e8217c1e645307d630cc60f0d75e71:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyNjNkYjU5MmNkMWVhMzJhZWY0NWUxMmViYWEwZTRiODc3MWY1YTZiMTE1ZDA4MWE0ZmRjNzA4Yjk4MzdjNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxY2I3MDdkZWRiNGFmZmY3NzY0NmU3MGY5MGMxZGQ2ZDJjYzQ5NTU4ZDAyZTk1MDJhMzYzMTNjN2NlYzE2Y2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExM2JlODk3YzA1ODQ4MDEwYTQ1NzNlNTFiZTAwNjVmMmIxODVkODc2MjExNDM0ZjNlMTgzMzhkMjIyMzQxYmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwMWMxNjYzMjliYWNiY2NkMTMwNDc3NjA0NTVjZGY5YzYxYTE0MjJmOTYxNWYxMzZiOTlhYzVlNmE1YTQ4ZjQifQ"
         },
         {
-          "resource": "repo://docs/production-readiness-gaps.md#L470-L540",
+          "resource": "repo://docs/production-readiness-gaps.md#L485-L555",
           "version": "repo-lines-v1:sha256:73754d0671e6e283a04ac872669104519b3c50e991b58cf56caa728c378e7a51:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjYmMwY2ZmZDU5NTQ1MGU4YzIzYmI3NTY3MDk0NzlhZDQwNGVjZTllNjEyM2U1N2E2NjRlZDM3YTI5NDEzMjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzZjg1ZTNlYmU3MDY3OWM4YWM5MGMyZGNkZjQzMDY2YzIyOWUyZWM0M2JkYTY2M2I5NjEyNzU0MWY3ZDkwZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhYzU3NTAwNDU2NzYyZWUyMjQzMzlkMTU1ZTgyMTU4YTdlZjc1OTJiNzMzMjNkMTAzODRlM2VhZWMwOWQwYzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiYzIwYzQwZTRmNjA3ODgxZmI4MGRjYzQ5ODBhYjY5OWQ2NmU2ZjE1OThlZGFhODBjNGUwMzU3ZmVhMTNjZDYifQ"
         },
         {
-          "resource": "repo://docs/production-readiness-gaps.md#L541-L621",
+          "resource": "repo://docs/production-readiness-gaps.md#L556-L636",
           "version": "repo-lines-v1:sha256:5d5964b7344081de008f0fd90ac11e8728d40406f062d6d060f55371d987e678:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlNDQxZTEyZWM4Yjg3M2U0NzBmZmZhOWIxMGZlNjkxMzY0YzZkNjFhOTg5OWU1YzIxZGY2NTc0ZDc1MWJiZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0MGM0NzdhOGI5ZTJjMDAwNzVjMzVmZDA1ZDhjZDQwODJhZTY2MjI4MTI3ZmJlNDQ4YTE1MjY0NTE0YmFmZDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1ZDMzNTE2Y2Y2ODgzMjA4MzkxYWYxMjdhY2M1NzllM2ZmZjVjOGM1NTkwY2NmMDk2ZjE3YzRiOTY0MzY1YTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjZmQ0Njk0ZTJjMmQ5Y2JmYWEzMzY2ZDM1NzU0MTZkYmE4YTJkZmM0OWY0MTMxMzBiOWM0YTMwZTJjN2ExYTYifQ"
         },
         {
-          "resource": "repo://docs/production-readiness-gaps.md#L622-L648",
+          "resource": "repo://docs/production-readiness-gaps.md#L637-L663",
           "version": "repo-lines-v1:sha256:adfb43d5f3fd0c4b3a025dbb2904a401e3e69ddce067f69780bbc240a271e792:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4YTIzMzI4NGU4YTk5NzAzYzA3ZWUwYzZlOGM3MGZkY2I5ZTM2OTcwZDJmMzJkNmZiNThiYTQ0ZjY2MTJlMzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyOWUxZjY2ZDI2YmMxODUyM2I1MTk0NzI4ZjY2NzYyNGQ1ZDZhMjA3ZTk5NDNmMjhmYTEwNTBhZWE0YjE0NTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjZWM0NGFlYjc2ZmNkZTBkNjBhZjdiZmUxZTNhY2FhMGY5MjUxMGRkNGU2ODljNDhmMTcyZGQ1NGY3NzQ5ZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhM2VlYzBhYWFkNWNjNzAyODlmM2M2OGUzZDQxMTM3YTBlYmU2MTE5ZTVjYTA4M2E3MzRmMDIyODFlZGY0NzEifQ"
         }
       ]
@@ -181,7 +181,7 @@
       "statement": "The command-by-command profile matrix records 247 advertised names from the pinned Redis 8.10.2 and Valkey 9.1.2 inventories and explicitly records absent commands and subcommands rather than treating discovery as feature equivalence.",
       "evidence": [
         {
-          "resource": "repo://docs/production-readiness-gaps.md#L128-L159",
+          "resource": "repo://docs/production-readiness-gaps.md#L143-L174",
           "version": "repo-lines-v1:sha256:2cc10f0b86dc8c3bedb1ff87221295882b7ce6fcdf5bd2a9ef67c000adcd9070:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MmY2YzQ0NjQ1YjRjODhmMjhjNzYyNGVkZmNjNWUxMjllZmU0MjkwNWY1MTYxOGU2NmMxMWI5ZTFjNGFjMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkMDJmZDBjNDI4MzY0NWZhNjJmODQ0YTAyZTFhYjljMWM2MzZmODMyYjAyOTdhNGJjYjdmMDE1MjY2MGRmYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmOGNjOTAzYzk0MGVjMTYzNjg1ZGQ4NWI2ZTEzOTllMDBhYWMzZTc1NWM2ZmNhN2U3MGNkZWEwOTMyNzk2YjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljNGIwNmEzZTIyNmQ1ZTEwMjQ4OTk5ZTA5OWM2YjY1MzFmZmFiMDRhODlhODFlMzllZTJhNDM4YWVhZGNjMTcifQ"
         },
         {
@@ -199,7 +199,7 @@
           "version": "repo-lines-v1:sha256:a0e0b8d91e5b7a29fed27712849aee2847ae1c49c3cfd45d927f973b0dbe198e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0NTgyNmE1YjM3ZjRkOGIzZmM4MWFjYjM0ZjBiZGFhYjBlNjk5NzlkMWY2MDcyZTg2YmI1ZTBjNGIwYTRmYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjYjc5ZDc0M2U4ZDYwYTJjNTRiODQ4ODFmZjE4YjdmMzhlZDA2N2M2YzA1MDE4NzAyMjMwNjc5Mzk3ZmNkZjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2NzZhNjY5ODY4OWYwODYzYTUyYzk4YzllNDRhN2I3YmE1Mzk5MzUxODFmNGUzNDcwM2YwYzhkY2I3MjQzODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiODIwMDQ3YTQ1YTJiNDMyNjY0M2FhNzQ3ZDk5ODc5YjRmMzI5OGNhMTI0ZWYxOGE2NzBiYjgzMzE5NjgyMDEifQ"
         },
         {
-          "resource": "repo://docs/production-readiness-gaps.md#L82-L116",
+          "resource": "repo://docs/production-readiness-gaps.md#L97-L131",
           "version": "repo-lines-v1:sha256:a23f7ed73ad47b8caa3f23948c5885ac6dc850a000e86bf887841b4f0bb3de9b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExMjYzOGEwNjIwYmMwYTRmODdjYWQ0ODJjNmMyY2U4ZDJhMjBkN2IyNjM5YmYxY2RhZmQ2MWM5OGFlMDJlZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwNjIxMmM0ZjNkODY4ZmEyMzYzYzUzODk0OGMyOTdmMWQ0NjE0MzZkYjI3YjNiY2I5Zjc3MzEzMGYwMTFmNzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjczOGM1OTkzMjFlMzZlODEwMGMwYjY5NTY1NTRhZTMxYmFmZDYzYjQwNDdjMzkxNmE3OGMzZDU1NDJkOGJmMjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhYjE1OTEwMTcyYTZjZjZlMGI3N2JjMGE0YTgwZjBlM2UwZjIxNDdkNWQzYTRhMzYyMzRjYjNmOTJjZDc1OGMifQ"
         },
         {
@@ -405,10 +405,156 @@
           "version": "repo-lines-v1:sha256:5b2d3f8495aaf2bcf195c5f8427b3318b3b755283c4b426714e8abfe8d929b2b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmNDBhYmFjYzZmZjM1MDRkODkwOWE0Yjk2YTg0ODNlMDYyM2EzNjRmZmQ3NWI0MDA0MzJkYjkwOWVlYWU4OTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmOWFkNDYzYmU3MWM1ZjQyMDk0NmFmYmYwN2QwZmU5ZjVmMTFkYTgyZjFlOTQ5MDNjYzMzOTVkOGMxYTBiMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_51d9781cf2b440e7a85b4a711ec3ac52",
+      "statement": "The versioned compatibility profile is draft-only: it defines rillcache-standalone-0.1 version 1 against Redis 8.10.2 and Valkey 9.1.2, with one standalone process, one owner-local data path, database 0 only, private append-only persistence and plain TCP or native TLS 1.3; it explicitly limits evidence to the exact tested head rather than making a production, drop-in or support claim.",
+      "evidence": [
+        {
+          "resource": "repo://ci/upstream/profile-v1.json#L3-L31",
+          "version": "repo-lines-v1:sha256:b5131d7f85137cbf466b6f48a0ec367713e2b47c7b5bc635d86b5b9a31129b3a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1MThhOWUzM2I5Mjc2NWNkMDIwMGY5OTY4MTZlYTUwY2Y3NTMwMDg2NWI5MzViM2FjYThkZmNhM2YzMGY4ZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1YmFjYzNjMzBlOGNlMTg1MTJkNDllNDFiMzAzYWI4N2M3NmMyMTM0ZGU3MTRhZGQwMTM1NjE4ZDNhYmVlMWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFlMzU3OGExOWIzODlmODAwNGFkM2YxNzUwNWI4Nzc1Y2QzYzI4YzgyZDk1NTEwMjA4YmMyYzczZWEzYTFhN2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1ZWE2N2YzNGVkOWJhNjM5M2E4NjI4M2U0MDk0MGZiMWYyNGE5NjU3NGY3OGQxZWEwYmQ4ODVjNzFmMGU1YjEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a5fb78cef4e54cad8b4fa8baad55c405",
+      "statement": "The command-surface contract is machine-checked in default, one-worker and four-worker modes: the committed matrix compares advertised presence and arity with pinned upstream names and fails when absent-command replies or documented exclusions drift.",
+      "evidence": [
+        {
+          "resource": "repo://ci/upstream/profile-v1.json#L36-L55",
+          "version": "repo-lines-v1:sha256:28c7e61ef762b4aaab6599c8833483bc4048f2f3502eba396e4e90f2cb52d6f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjZTg1NGZiNGY1ZGYxZTg1MzYwOWUxODNlMDAxMjY4ZmY1YjhlMWFlNzYzMzNiZDg1MDQxMTczMzI3YjNlMjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1MjdlYzg1NTc5N2NhN2EyYmFhZTQ1OTIyMjEwYmYwNDkxYzZlZjdlMGMxNGQ1ZmE0MWM3NmM3ZjY4ZDVjNDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwOWRhMDhkYmFkMTdlNDhlMWQ1YzdmMDcxNjQyY2MwMTkyMDg3ZjcwODQwOTgyOTBmNmU2NmFhMTA1NjczNGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0YTA0YjdlOGE5NmI1Y2UyYjg3NDdkOGY1NTU3ZGU2ODdjZGY2NzQ0YTI4MDgyMDg1OWE1OTQ4YzljN2NmNTEifQ"
+        },
+        {
+          "resource": "repo://tests/command_matrix.rs#L8-L59",
+          "version": "repo-lines-v1:sha256:e26b8264b1a2ca679dad1434294357787e86f480f2b677a6aebf9e2d2a3129fc:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzNDI5MzczYjVmYzA0NTg5M2EyM2ZiZTZjYjg2Mjc0ZTM5Yzg4NmM1YThmNDNmNWFhYzEwZDM5ODgxYWRkODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYmU4NjFjMGJmYjI3ODBiMGNiNjFiNGMxNzNiMDBhMzI1MGEzYjJhYzYyZmM2YzlkNWU0NWM2YWIyOTUzMTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiNTQwYjYzOGQzZDBjYzZlOTA0M2ZhMzk4ZmZkOTEyNzRkZjkzZmRlM2NjZWJlOTVmNTBkNDBjZTZkN2IwZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4MWUzMmFjMzliMjFiOWRhYmUxNjA2ZWFjYzE0NWI5MjNjZWVkN2FjYjEyZGMzYzgzNjc5ODNlM2FiMzI1MDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7ab347a001274ed7895299d7ae59a43e",
+      "statement": "The tested compatibility envelope is limited to pinned Redis and Valkey references, three pinned language clients and a documented RESP2 loopback load shape; daily Dragonfly, Garnet and dotnet comparisons are not compatibility gates, and the load shape excludes TLS, persistence, mixed workloads, client saturation, corrected tails and other hardware generations.",
+      "evidence": [
+        {
+          "resource": "repo://docs/compatibility-matrix.md#L14-L63",
+          "version": "repo-lines-v1:sha256:ac1eaf2b1d65b80d6db1446fea97403b674dcb49d2c273400dfed5b2c5a6b002:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhNThmZTRhZGVhZjhjNjM2YzY4ZjZmMThjMWIxZWYwOWZhOWNmZmFmYTg1ZTQwODFmNTMxZjg2MjI2NmFjODciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzMjUzM2YxOWZkZGUyNWViYWJjMmFmZjMyNTFiZTFhZmY1OGM5ZDgwOGUwZjE0MTljY2ExZDNmZDNjYjNiZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1OGQ1NmI0MGFjNjlkMjQ2NzdjNDNhYmI3NjQxOWZhNTFhMGI3NzEyOTJkNjI5YmRjMTljMjFhM2Y3MjVlMTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_51c2396583cd4f969dc42a177efb2550",
+      "statement": "Cluster routing, replication, promotion, failover and module loading are explicit fail-closed exclusions, while WAIT returns zero without replicas; these boundaries do not fabricate topology, module execution or distributed state.",
+      "evidence": [
+        {
+          "resource": "repo://docs/unsupported.md#L1-L49",
+          "version": "repo-lines-v1:sha256:55966071ba5ddc0b6e82e5e92469ceab96998054f83b07f21d730cbc9394e2c2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlNmE2NTNlYzJmNzhkZGU0ODRmMDQyNzhkODk2YjVkMjJiODkxMDExOWFmZTU3YTkxMTNmMTIxZDI5Y2JkZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiMWYyZWMyZjFiYWE0OTUzZmRlNzBlZGM0NmQ4ZjU0MDY3ODg2ZGVjNGI0MTY5N2YyZDdiZDc3NmRiZDc0MzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3ZTIyMDQ5ODc0NTgxOWJkZTI0NDYyNWE1OTQ2MjliZWQ1OTM1ZWI0YzMyM2I4NzhkNWQ3ZDRmMzRhZDA2YzUifQ"
+        },
+        {
+          "resource": "repo://tests/unsupported_surface.rs#L180-L260",
+          "version": "repo-lines-v1:sha256:887db98fd02869331ae2892b598632d2390f5ffd37bd13cba2b15e8552b7219f:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwZjZlMWE1Y2ZmMjRjNDVjNTQ1MjFlOGQxZTMxZTYyN2UzYzI0NGY4NzRjNzlhYjhkMTU4NDdkNzE3ODdlYWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyM2UyNmNjYzVmMmI2ZjJjZmFjYWQ5ZDIwN2YxZjI4YTAwOThhZGI0ZjZhNjc4N2I1NDEyOWY3NjQ2MDk5NWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_70e45c45fa6f462da558d856512e0a9b",
+      "statement": "Only database 0 is supported, and nonzero database selection, MOVE, SWAPDB and nonzero COPY targets are rejected without changing the shared keyspace; this is a compatibility exclusion rather than database isolation support.",
+      "evidence": [
+        {
+          "resource": "repo://docs/compatibility.md#L60-L75",
+          "version": "repo-lines-v1:sha256:e44a8630b2f960889b41b605184f6fb75c0d2cf4aa4b6ba9d2076d9debcb8dc5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiNTMxMTFhZDI4ODE4ZmExM2M5YjQ5MzA1YTI3ZjBkYzg4MDI1NTMxMzRiZTVkMDVmMjljM2UwOGVkMGIxOGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwZjVkMmExNjA1MzE3ZGQ3MmZjYjNhZTNjZmY1YWRlN2NlNGM3MmE2M2Y3ZTk1NjM0Njc2ODlkZDdlYTNiODgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlN2M5MGFmOTA0N2IwMjRjODhiYThkODNjYjA2NDZkM2Q1ZWNkYzIzMDc0ZTkyY2RiMTAwOGY1ZWQ0YzA4YjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmYzcxYTcxZTZmNWNhZTUwYmY0MWVhOGI0NDU4YzQzMjM1MWRiYjhmNDRhYmZhOWIxNzVjZWI3ZmNmYTBjZDEifQ"
+        },
+        {
+          "resource": "repo://docs/production-profile.md#L17-L30",
+          "version": "repo-lines-v1:sha256:8741d595b28f7569b834be0c9d2ec1d0eec8f0b19d2661d60cb14b97e13d4469:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1NzQ1MjE3OTBlNzZiY2YwZGM0ZDcwNGQ2YWQxYjFmYzAwYzgyOTFiNzUzYTBlYzQzMDMzNDFmZWU5NGRlMTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiZTYwZjkwZDI5YjYwNGZlM2Y0NzNkZTRlMTcwZjU3ZGUwYTY5YjMzZDIzMmE1ODE3OTczZjY5YjdhZjYzNmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2ZjUxODNjN2MyZDMxNmQ5OTY5ZmQxZmQ1ODI1YmY2NzgxM2ZkMDFjN2Y0ZTM0YjEzMTRiY2Q1OGYyNjBlMTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU2NDRkZDNiYWQwMGUzY2JiYTlkMjAwYzI0NDUyY2M0OWMyZmQwZTlmYmQzMGFkOTI2ZmFkZTE2NmM3NzljMWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b0e450f06e2c47f29dee57e428ca77d8",
+      "statement": "RDB and Redis serialization interchange are excluded: SAVE/BGSAVE report unsupported RDB persistence, DUMP/RESTORE/MIGRATE return a named capability error, and the documented migration alternative is an offline DB 0 string import followed by verified backup and controlled startup.",
+      "evidence": [
+        {
+          "resource": "repo://docs/production-readiness-gaps.md#L442-L469",
+          "version": "repo-lines-v1:sha256:c5ab4aa2116ef6666369d84cac69feaf337709dc599352c51925c65ac6d11d44:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzM2JjN2ZjYzM3MmYwNzMxYzQzMzBlNTkyNWRmNWQ0NDBlODJhOGIxZTJmYjc5ZjRmY2E0MzQyZGJhODhiYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkMThkOWYyNTI4ZjJmZDEwOGRlNDUyZmI3MzhlMmIyNTg1NWIyOTJjM2FlYjRjNzg0MGViZmFlNDBjZTNhNzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjMjliNGEyMDNlMzYwNTk1MzcyMzkzZmMxYzQ1Y2ZmNjRiY2MzMzNlMWY4M2NkNDVlODY2M2ZmZTM5MGYzNWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4Mjc2MWFiZGMxMGE3ZjhjM2ZkNTliMjFhMDZmNjM5MzYyMmIxZTdjOWJlZWQ3NDU3YjRjZTM3NDliMzU1YmYifQ"
+        },
+        {
+          "resource": "repo://tests/unsupported_surface.rs#L91-L124",
+          "version": "repo-lines-v1:sha256:bf2f11de722a1cc10a93bad1210f380005f4f5750c8e982437225fe692dd8cc3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiYWYwOTcwNDIwYTgwMTA3Y2U1MjM3YWY5Y2Y2NmFhMjM3NDAyOWZmN2QxY2I1Y2U3MDI3YjE1MzU0ZmJiY2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4M2QxYjFmMzgzMjYzY2E4NzdkNTRlYmI0MDdkMDgwY2YxNTI1ZTRjNTVhMGM0ZDcyNzQxMjI2NTJjZTBmZmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY2NmM1OTRjN2ViZjI2NmMxMDliMjEzODY0ZTcwNjNkYzJmMmViZDZkYTc0YjhjNzI3OGZjOGVjNzJiYmViMzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiZGE1NjI2ODczM2ZkMmNmNzNmYTI2NjdiN2QxMTU5MzVhYzQxYTBhZDU3ZThhNzI2MGZiOTNiNDc2MGQxZjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_10cdc3ab22304a9cbe831e2607467ebc",
+      "statement": "The private journal has tested replay, integrity framing, rollback anchors, cooperative rewrite and quiescent verified backup/restore, but the profile does not claim online or incremental backup, point-in-time recovery, device-level EIO, power-loss or filesystem-corruption recovery.",
+      "evidence": [
+        {
+          "resource": "repo://ci/upstream/profile-v1.json#L19-L31",
+          "version": "repo-lines-v1:sha256:a8b970471ed343407d8ca2ae8a12acdae40eed0fab110355e029c25f10560f4e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MjgwMmYzYmRmNzI1OWI2ZjJkZDYxZTI0ZTE5NDE4NmQxZDFjZDczNWJlODRkYmE2ZDBhMDA3ZTU2YmQyZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1YmFjYzNjMzBlOGNlMTg1MTJkNDllNDFiMzAzYWI4N2M3NmMyMTM0ZGU3MTRhZGQwMTM1NjE4ZDNhYmVlMWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0NTc0NzdjYmIxNmE5N2FkMTZhN2JjNWExOTlmNzJhNmJlMzMxOGRiOWE2YWExMzY4NDdlOWZlMTJkNjk2Y2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1ZWE2N2YzNGVkOWJhNjM5M2E4NjI4M2U0MDk0MGZiMWYyNGE5NjU3NGY3OGQxZWEwYmQ4ODVjNzFmMGU1YjEifQ"
+        },
+        {
+          "resource": "repo://docs/production-readiness-gaps.md#L470-L648",
+          "version": "repo-lines-v1:sha256:7b5e040220ee13b70bdf69d6ec4682c77ba6f24d096e1f19e2c4624dac7a88ca:eyJzZWxlY3RlZExpbmVDb3VudCI6MTc5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjN2M1MTc0YTc5ZWQ2NGE2ZDVjNmMzMGRhNzBiNzI3NDMzNDgzZWY3NzAwYWJlNmNiMmU4MWY0NjRhMjRkNTA3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1ZWMzMzE1ZDAyYzgwZjQ0NjQ2MDBkMjA2NjZlNDJiNzgzYzUyODE0YThkM2ZiZTFkMTg5NDI0ZjllNzAzMTMxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiNmFiMmIyMTM1NDg4ZDVkOTdkMDUzNjM0OWU0ZTEwY2ZjMGEyMmFmYTQ0Mzk2NWQzODBmODAwMGI3ODgyNDU5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlZGU1NjU5NDAxYmNkMzcwZDg0NzdiNTczNGNlZDA2YjdhMTBmZTc2MTg2Mjg5ZDZiY2I3ZmUxMDQ5YzQwNjczIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_4535bcbb1de340e5bf3d01bf85d8dd63",
+      "statement": "Release acceptance requires profile, security, performance, recovery and release rows; security requires an independent reviewer, and unassigned or withheld rows do not count under exact-candidate or --require-all validation.",
+      "evidence": [
+        {
+          "resource": "repo://docs/release-acceptance.md#L8-L25",
+          "version": "repo-lines-v1:sha256:89e4cfdb9a2f1e94fe8ceaa73574519066794bdae629b4e671c14370a5fd677c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1ZGI0MGY3MGJkMDkzY2YxYzY5Zjg2OWM2N2ZjYmQzYzRmNWZkZWVlMzZhMTkwOGMyYjdkOWJmMjIwOTRkYzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxNzJhODEyMWE4NjI1YmQ0MzUzMjYzZTQzMmQ3N2JiMmM5MjQwYTJhMWY1MWFiZTg0NjkzMTE3NWZlOGQ0NGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5NzA3NTAzOTViMGIwNmNjZDE2MjgzY2MxMDk5MTE2OWQzMGVkMDk1MWMzODUzMGM4MWU1YzViMzhmM2I1YjIifQ"
+        },
+        {
+          "resource": "repo://scripts/check_acceptance.py#L132-L184",
+          "version": "repo-lines-v1:sha256:5d61b5044ea55db43d7f373f8b616eab0121adb39b37d36462ddbf66af231e21:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4NWM4YTMzZjVhMzQxNWQ1MGNiNDJiNDU0NzRiMjNlMDMzYmQ0ZTE2MGQ1MzU4YjhjN2QwYTYwOWFjMWYzNDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5ZWM5OWI2YjVlNTBkZDEwODU4YTFiOTRhMDExZjViODA3Y2UxYjc4NGI5M2ZiMjVlNGYzMjc4YTFlMjQ5YWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyNjNiZDM1MjdkYjE4YzcxNzJmODgwMThhMzk4ZjNkMGYwOGZhNDcyZGUxNDEwZDMzYjk3NGNlNGQ0NGJiZmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_01354a7f778f41e4a10317e13a52c712",
+      "statement": "For candidate b27da3441219514a2e9badb777be3dfbcd0904dd, profile and release are signed while security, performance and recovery remain unassigned, and findings F-001, F-002 and F-003 remain open.",
+      "evidence": [
+        {
+          "resource": "repo://docs/acceptance/findings.tsv#L1-L4",
+          "version": "repo-lines-v1:sha256:109a7f96c2a4764d2ea7777f9b149b8e73e1523c655c1dda4989803046801ccd:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2VkN2RhMmU5YzcyZDM2NmM3NWE2NTliMGJjYTQ3MDQ4NzIzNTc4ODBlOGIwZmM2MTU1MGIzZDEyNDM4M2JlNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTAyMTE3Zjg0ODFjMTVhODIwZjNhN2QwYjg5Mzc4ZWZhZWJiYmM2NTVlZjk3ODgyZDc2MmZhZjIyOWM4MWFlZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://docs/acceptance/signoffs.tsv#L1-L6",
+          "version": "repo-lines-v1:sha256:d67c8c3092749ad48d2d6f9dd704ad3f00bcb9c816a85ae3e39971468ccd4ad4:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmNlNWYwYTYzMDc3MzU4NjM4NzU2MjcxZjIwNzhjMmY1NDUwOWM2OWI1YmE2Y2RlMTJiZDFmZmI5MDkxYzc1OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGFhMzY4NmMwYWI4Mzg2ZjQ2NWQ2ZTBjZTRhMWRjZDNiNWIxNzU0ZDIzYjJkNjQ2NzQ2MjFiYThmNDBlNmJiOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c014da565f0943a880df65fd3da4a1a1",
+      "statement": "The canonical readiness status remains NOT PRODUCTION READY: the gate summary keeps compatibility, security and verification partial with C11, S1/S5 and V3 open, while other declared gates have no open work only because their exclusions and limits are recorded.",
+      "evidence": [
+        {
+          "resource": "repo://docs/production-readiness-gaps.md#L1-L16",
+          "version": "repo-lines-v1:sha256:0f3d83044d30c5b3614013af1be95e1127b0caaa5d7a38ba479d070e6f94e201:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjZmYyNzZmMTE2Yjg5YmQ2YTU0MjJkMmQ5YzY0MzY5MmJhMGNjODBmOGQ2OWVjNTI4MzRiMzM5MDA2NzA2NWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxYmY2MjE2MzZkZDU3MTJhZTVjMmFjYjIzNmNkMzYyYTgzMmI3ZjE1NjRiMmRkZWUzZmViYjFkNjNmMWY3ZjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxNWFjZjM1YWEyOWY3NDliNDY1MzFhNGFhNDM3OWZlMzA1NGUxZTE0N2YyMzUyMDY3ZjYxMTIzMDFiOGQ0NjYifQ"
+        },
+        {
+          "resource": "repo://docs/production-readiness-gaps.md#L35-L80",
+          "version": "repo-lines-v1:sha256:916c6780d89c04c692e354771c86feaf544633f51da8b66f2f9237036b1088d2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkMDVhNDUyYTdlY2Y4NjI0NTU3MGNhYzQ1ODQ4YmE0ZjNlYjczNDM2NTEzMmFkMTg3YjA1Yzg5NWNiZmIzOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiMzdhMTc2MjNkMDAxZGQ2ZDE3NzhkM2EzNzZhNzFmZDJmNTFkZTJiYzk4MDY1NTM2NGY1ODhlMDRlY2M1YjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhMmYxYWFlMmZkMmJjMzZmN2U0YzEwY2NlYzcyNzA2Y2RkYmE4M2I2NWJlNGVkMzU0N2RlYjYzMTIxMzc4ZDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5OTE4ZTIzYmQ3YWRjZTM1YjkxYTgzZTZmMzNjM2M0YzAyN2I0MmQwODU1MzgzOGFhNzU5YzhiNDY4OGQ4N2IifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_483687c324cf4f238984fcc0b07237d8",
+      "statement": "The independent security review is a published charter with a defined threat scope and penetration cases, but no reviewer is appointed and SO-2 remains outstanding; project-authored tests and probes are evidence for the reviewer, not an independent verdict.",
+      "evidence": [
+        {
+          "resource": "repo://docs/security/independent-review.md#L1-L31",
+          "version": "repo-lines-v1:sha256:1386656a6698864aeeadf702fe90135c64cece885b24bb0d20bc33f7156dab2f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyNjVjYmZkZjRjZjRhN2RmOTViMmZjNTUzNmQ2MDU3OWU3ZTA0ZjQ5Y2Y1MmRkYmFhYzVhOGE2MTU4MDAwYTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2MDljMzAxOTExMDM0N2VmYmRlMGE1MWYwMmY2NmYzODcwYzNhNWU5OTVmNDk4MjJjZmJlYzdmZDkxNTZlZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY3ZjM4NDZkYjg0ZTkxNDI2NzdlNjhmNjc0NjlkYTliNzg0MWU2YmI2Y2I0Zjg3ZjE0YWEyNDU5YWZhYzg4MDEifQ"
+        },
+        {
+          "resource": "repo://docs/security/independent-review.md#L102-L153",
+          "version": "repo-lines-v1:sha256:b024c89a67eba318f810e223beb346dd8210050ea0ad2cc7bb25116d8111d522:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0MjQyNWVhZWYzMDU0MDQ1NDQ2ZmJkMjMyNGEwYzNhYmU4ZDJiYzEzZjFjN2VmMmEzZGM0NDAwMDA2NWZlNjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2N2RkMTlhOGZmZGJjMGIyOGZhODkyNThmZjFlODEzODQ3ZjE1YTk2YzBkZGZmZGE4OTJmMmM0ODNkYzYwM2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwM2VlZDJmYWIxN2Q0NTM1YzNlOGM1MTVhYTVhNGE2MzhkNmFjYjk0MjI0YzliNGM5MDMzYTMzZTM3ZmM1ODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T19:36:40.256Z"
+    "at": "2026-11-29T20:24:47.149Z"
   }
 }

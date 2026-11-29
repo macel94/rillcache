@@ -1,11 +1,11 @@
 ---
 type: feature
 title: Data types and commands
-description: How Rillcache stores strings, collections, streams, geospatial values and HyperLogLogs, routes commands, and bounds mutation, unsupported and compatibility behaviour.
+description: How Rillcache models strings, collections, streams, geospatial values and HyperLogLogs; maps commands to family dispatch; and defines mutation, accounting and deliberate unsupported boundaries.
 tags: [data-types, collections, streams, geo, hyperloglog, commands]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T16:32:45.362Z
+    at: 2026-11-29T20:24:47.149Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -21,8 +21,12 @@ sources:
     resource: repo://src/engine.rs
   - id: openwiki-source-30674e3164247caba35d0590
     resource: repo://src/engine/collections.rs
+  - id: openwiki-source-f324750a2c32a18d17cf0054
+    resource: repo://src/engine/commands.rs
   - id: openwiki-source-b156f0c5004fc1ca4c6d7464
     resource: repo://src/engine/data.rs
+  - id: openwiki-source-48c84a451bc541a1bb256a33
+    resource: repo://src/engine/discovery/mod.rs
   - id: openwiki-source-3b74da112edce9834b3fe219
     resource: repo://src/engine/dispatch/collections.rs
   - id: openwiki-source-ad8899f1c7d3f26ff3767f9f
@@ -41,6 +45,8 @@ sources:
     resource: repo://src/engine/string_algorithms.rs
   - id: openwiki-source-f9ac37fcb58515328264e06d
     resource: repo://src/engine/unsupported.rs
+  - id: openwiki-source-bf6cda76234f60dd7eecaa7f
+    resource: repo://src/session/mod.rs
   - id: openwiki-source-f85dfcfc55fcd0e8d664a633
     resource: repo://tests/collections.rs
   - id: openwiki-source-e7728f321a4d96d57770bdef
@@ -55,7 +61,7 @@ sources:
     resource: repo://tests/streams.rs
   - id: openwiki-source-752ca826b2e5c2d392344065
     resource: repo://tests/unsupported_surface.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T16:32:45.362Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T20:24:47.149Z" }
 ---
 
 # Data types and commands
@@ -173,6 +179,28 @@ Searches scan the source sorted set linearly, with O(N) complexity in set size;
 there is no native neighbour index. `GEOSEARCHSTORE` replaces its destination
 atomically and clears its TTL; an empty result deletes the destination.
 
+## Command registry, discovery and accounting
+
+The published command registry is assembled from feature-owned groups for
+bitmaps, connections, geo, hashes, HyperLogLogs, keyspace, lists, pubsub, server,
+sets, streams, strings, transactions and sorted sets. It is flattened once,
+sorted strictly by command name and used for `COMMAND` enumeration, case-insensitive
+lookup, arity, write classification, key-spec extraction and command-statistics
+indices ([`src/engine/commands.rs`](../../src/engine/commands.rs#L21-L112)). The
+registry is therefore an executable contract: an advertised command is not
+proof that an arbitrary option or subcommand is supported.
+
+Command-level accounting has two distinct layers. Every accepted network
+command increments the sharded processed-command counter; when commandstats is
+enabled, the session records calls, elapsed microseconds, latency buckets and
+failed replies against the registry entry, and separately counts `NOAUTH` and
+`NOPERM` as rejected calls. Queued commands are not counted when they return
+`+QUEUED`; the eventual `EXEC` dispatch is accounted in the session layer
+([`src/session/mod.rs`](../../src/session/mod.rs#L191-L320),
+[`src/engine.rs`](../../src/engine.rs#L841-L879)). Overload-budget rejections
+are recorded as budget rejections before execution and are not store-command
+statistics ([`src/session/mod.rs`](../../src/session/mod.rs#L231-L270)).
+
 ## Routing and command surface
 
 `ShardExecutor::execute_command` handles `PING` directly. `GET`, `SET` and `ECHO`
@@ -181,7 +209,7 @@ handlers in this order: strings, keyspace, collections, streams, pubsub, then
 admin. The collections handler deliberately puts the extended collection
 handler before the compact handler for shared `ZADD`/`ZRANGE` arms. Each family
 owns its command-name matching, so adding a command normally changes one family
-rather than a central match.
+rather than a central match ([`src/engine/dispatch/mod.rs`](../../src/engine/dispatch/mod.rs#L1-L67), [`src/engine/dispatch/collections.rs`](../../src/engine/dispatch/collections.rs#L1-L24)).
 
 ```mermaid
 flowchart TD

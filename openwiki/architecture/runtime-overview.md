@@ -1,18 +1,24 @@
 ---
 type: architecture
 title: Runtime overview
-description: Explains how Rillcache validates configuration, constructs listeners and owner-confined storage, selects transport and worker modes, supervises requests, and shuts down with persistence and drain guarantees.
+description: Explains how Rillcache materialises configuration, binds listeners, selects transport and ownership modes, supervises the process, and performs bounded shutdown.
 tags: [architecture, runtime, threading, startup, shutdown, transport]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T16:32:45.362Z
+    at: 2026-11-29T20:24:47.149Z
 sources:
   - id: openwiki-source-651d1fb6c9e49916a916ab51
     resource: repo://Cargo.toml
+  - id: openwiki-source-c23acd0ff2503357d054416d
+    resource: repo://docs/production-readiness-gaps.md
+  - id: openwiki-source-ae8a355d88f50b3f18239449
+    resource: repo://src/config_file.rs
   - id: openwiki-source-39b0609b5d3153459fb6d632
     resource: repo://src/engine/bridge.rs
   - id: openwiki-source-350cb0ce838ab0c30fe785a9
     resource: repo://src/engine/journal.rs
+  - id: openwiki-source-a49be758573b96f47b54fa8f
+    resource: repo://src/healthcheck.rs
   - id: openwiki-source-ed8bf05e307c6278442542c2
     resource: repo://src/lib.rs
   - id: openwiki-source-b55a21a31ede1b56cd31a6a6
@@ -37,77 +43,72 @@ sources:
     resource: repo://tests/shutdown.rs
   - id: openwiki-source-c95390410c68bc05a64b4fb1
     resource: repo://tests/socket_workers.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T16:32:45.362Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T20:24:47.149Z" }
 ---
 
 # Runtime overview
 
-Rillcache is a single-process Redis-compatible server. The library exposes the
-engine, protocol, session and server modules, together with `Config`, `Server`,
-`ServerHandle` and `TlsSniCertificate`; the crate forbids `unsafe` code. The
-`rillcache` binary adds bounded option parsing, readiness reporting and signal
-supervision. It does not turn storage-owner or socket-worker settings into a
-cluster.
+Rillcache is a single-process Redis-compatible server. `Server::bind` creates the
+runtime; the `rillcache` binary adds configuration-file expansion, readiness
+reporting and signal supervision. Storage owners and socket workers change the
+in-process execution topology; they do not create a cluster, replication or
+failover service.
 
-## Process lifecycle
+> **Production boundary:** the canonical readiness checklist still says **NOT
+> PRODUCTION READY**. Passing runtime tests or completing a local run must not be
+> read as a production claim. See `docs/production-readiness-gaps.md` for the
+> authoritative open-work boundary.
+
+## Startup and configuration materialisation
 
 ```mermaid
 flowchart TD
-    A["CLI or library Config"] --> B["Validate options and resolve memory budget"]
-    B --> C["Server::bind"]
-    C --> D["Load auth, TLS and journal state"]
-    D --> E["Bind plaintext and optional TLS listeners"]
-    E --> F["Start signal supervisor in binary path"]
-    F --> G["Report readiness"]
-    G --> H["Accept and serve connections"]
-    S["SIGINT or SIGTERM or stop handle"] --> I["Set shared stop flag"]
-    I --> J["Stop admission and drain admitted work"]
-    J --> K["Join frontend and owner workers"]
-    K --> L["Flush enabled journal"]
-    L --> M["Exit or return result"]
+    A["CLI arguments"] --> B["Optional bounded config file"]
+    B --> C["Later CLI options override"]
+    C --> D["Config::validate"]
+    D --> E["Resolve memory bound and load auth and TLS material"]
+    E --> F["Open and replay journal when enabled"]
+    F --> G["Bind plaintext and optional TLS listeners"]
+    G --> H["Install binary signal supervisor"]
+    H --> I["Announce readiness"]
 ```
 
-This diagram is the normal binary and library lifecycle; `Server::spawn` uses the
-same server loop behind a managed thread.
+This shows the binary startup path. A configuration file is UTF-8, accepts one
+supported directive and value per line, is capped at 1 MiB per file and 4 MiB in
+aggregate, and rejects unknown or multi-value directives rather than silently
+ignoring them. `--check-config` performs parsing and `Config::validate` only: it
+reports that options were validated and does not bind sockets or check whether
+server resources can be opened. The standalone binary defaults to loopback on
+port 6379; `--healthcheck` is a separate one-second, read-only PING/status probe.
 
-`--check-config` validates startup options and exits without binding. `--healthcheck`
-is a separate read-only probe. In the normal run path, the binary installs its
-signal supervisor before printing the plaintext address (and the TLS address, if
-configured), so the log is a readiness announcement rather than only a successful
-socket bind.
+`Config::default` sets `max_clients` to 128, `max_data_bytes` to 64 MiB,
+`idle_timeout` to 30 seconds, `frame_assembly_timeout` to 60 seconds,
+`write_stall_timeout` to 30 seconds, `shutdown_deadline` to 25 seconds and the
+TLS handshake timeout to 5 seconds. Validation bounds the process shutdown
+deadline, frame assembly deadline and write-stall deadline to at most 600 seconds
+(and requires the shutdown deadline to be non-zero). A configured resident-memory
+bound is materialised as a derived payload budget at bind time; the budget covers
+key and value bytes, not allocator, thread, map or network overhead.
 
-## Construction and ownership
+## Bind, owners and listeners
 
-`Server::bind` performs the complete validation pass. It resolves a declared memory
-bound into the payload budget, loads authentication and TLS certificate-user
-mappings, loads audit and journal HMAC material, constructs either an in-memory or
-append-only store, attaches runtime limits and services, and binds the listeners.
-Append-only construction opens and replays the journal before serving. A bind or
-initialisation failure is a startup error; there is no degraded listener mode.
+`Server::bind` validates the configuration, loads authentication and audit/AOF
+HMAC material, constructs the store, optionally attaches audit sinks, and binds a
+non-blocking plaintext listener. When append-only mode is enabled it opens and
+replays the journal before serving. A configured native TLS 1.3 listener is a
+second listener with its own acceptor and handshake deadline. Any validation,
+materialisation, journal or listener failure is a startup error; there is no
+degraded listener mode.
 
-The library's `Server::run` and `Server::run_until` serve until protocol shutdown,
-an unrecoverable error, or a caller-controlled stop flag. `run_until` flushes an
-enabled journal after the serving loop returns. `Server::spawn` returns a
-`ServerHandle`; shutting down the handle sets the same stop flag, joins the managed
-server thread and flushes persistence. `SHUTDOWN` is an additional protocol-level
-stop request, not a replacement for the process supervisor's deadline.
-
-## Transport and worker modes
-
-The bind-time `SchedulingPolicy` records the immutable transport decision:
-
-| Configuration | Runtime path | Ownership consequence |
-| --- | --- | --- |
-| Unix, default (`worker_threads = None`) | Mio readiness reactor | One owner-local reactor by default; `socket_workers` can opt into shared-store reactors |
-| Unix, `--io-mode tokio`, no fixed workers or cold compatibility features | Current-thread Tokio transport | Plain sockets use the local shard executor |
-| `worker_threads = Some(1..=64)` | Fixed standard-library worker lanes | Bounded blocking clients with bounded active polling and run quanta |
-| Non-Unix or compatibility fallback | Managed blocking clients | The portable fallback retains bounded admission and joined workers |
-
-Tokio is opt-in, not the default. ACL-file authentication, audit sinks, append-only
-operation and mixed TLS require compatibility or cold-service handling rather than
-the plain local Tokio path. A TLS listener is separate from plaintext and is served
-by a joined TLS accept/worker path; mixed TLS ensures the external owner remains
-alive until both frontends finish.
+The default Unix path is one Mio readiness reactor and one local data owner.
+`--socket-workers N` (1..=16) selects additional connection-owning reactors; on
+first data use a connection may migrate to the owner reactor, while session state
+and reply order remain with the connection. Maintenance (journal sync, bounded
+expiry purging and rewrite attempts) runs in the owner reactor rather than once
+per socket worker. `--storage-owners N` (1..=64) is independent: for N greater
+than one, the server seeds a Unix `MultiOwner` router from the initial store and
+submits same-owner batches. A connection has at most one active run and replies
+are restored to request order; a router failure becomes an internal store error.
 
 ```mermaid
 sequenceDiagram
@@ -117,73 +118,79 @@ sequenceDiagram
     participant Session
     participant Journal
     Acceptor->>Reactor: Admit bounded connection
-    Reactor->>Session: Parse complete request turn
-    Session->>Owner: Execute owner-local or deferred command batch
-    Owner-->>Session: Ordered command replies and side effects
+    Reactor->>Session: Parse bounded request turn
+    Session->>Owner: Execute local or deferred command batch
+    Owner-->>Session: Return ordered replies and side effects
     Session->>Journal: Append transaction when enabled
     Journal-->>Session: Acknowledge or report persistence error
-    Session-->>Reactor: Queue RESP reply
-    Reactor-->>Acceptor: Flush reply and retain readiness until drained
+    Session-->>Reactor: Queue response bytes
+    Reactor-->>Acceptor: Flush until writable or drained
 ```
 
-The sequence describes the ownership boundary, not an extra network hop for the
-default local path. A command turn keeps session state (transactions, blocking and
-pub/sub) with the connection while data execution remains with its selected owner.
+The diagram is an ownership boundary, not necessarily a network hop. `max_clients`
+bounds admission. Readiness paths retain runnable connections until `WouldBlock`,
+and fixed-worker paths use bounded polling and run quanta. Incomplete request
+assembly and pending reply writes have separate controls, so a slow reader can be
+shed even if its read-side idle timeout has not expired.
 
-## Storage owners and socket workers
+## Runtime modes exposed by the binary
 
-The default Unix reactor owns its connection and its local `Data`. With
-`socket_workers = 2..=16`, additional reactors own connections and migrate a data
-connection to the owner reactor on first data use; session state and pipelined reply
-order survive that migration. The maintenance loop belongs to the owner reactor,
-not every socket worker. `tests/socket_workers.rs` covers default colocation,
-worker fan-out, migration, transactions, pub/sub and blocking clients.
+| Selection | Effective path and important consequence |
+| --- | --- |
+| No `--threads`, Unix, default `--io-mode mio` | Mio readiness transport; one owner-local reactor unless socket workers or storage owners are explicitly selected |
+| No `--threads`, Unix, `--io-mode tokio` | Current-thread Tokio plain transport, but only for a warm plain configuration: append-only, ACL-file, audit-sink and mixed-TLS configurations use the compatibility path instead |
+| `--threads 1..=64` | Fixed standard-library worker lanes with bounded active polling; more than one worker also has a bounded run quantum |
+| Non-Unix or unsupported/cold fallback | Managed blocking clients with bounded admission and joined worker shutdown |
+| `--tls-bind ADDRESS` | Separate TLS accept/worker path in addition to plaintext; mixed transport keeps the external owner alive until both paths join |
 
-`storage_owners = 2..=64` is a separate Unix opt-in. The server starts a bounded
-`MultiOwner` router, seeds it from the initial store, and submits same-owner batches.
-A connection has at most one active run and replies are emitted in original request
-order even when commands are distributed across owners. Router failure is surfaced
-as an internal store failure and poisons the serving path rather than allowing
-partially trusted state to continue. This is still one process, not replication or
-failover.
+Tokio is therefore an explicit opt-in, not the default. `Server::run` serves until
+protocol shutdown or an unrecoverable error. `Server::run_until` additionally
+accepts a caller stop flag and flushes an enabled journal after serving returns.
+`Server::spawn` runs the server on a managed thread and returns a
+`ServerHandle`; handle shutdown sets the shared stop flag, joins that thread and
+flushes the journal. These library APIs do not install the binary's process-level
+signal deadline.
 
-## Request execution and maintenance
+## Signal cancellation and bounded shutdown
 
-Admission is bounded by `max_clients`; Tokio also limits task start and applies live
-limit changes to new connections. Each frontend parses bounded RESP frames and
-processes a finite quantum. It tracks idle activity, incomplete-frame assembly and
-pending-reply write stalls. A slow reader is therefore shed independently of an
-otherwise long idle timeout. Edge-triggered reactors retain runnable connections
-until `WouldBlock`, so progress is not lost when a bounded pass ends mid-work.
+```mermaid
+stateDiagram-v2
+    [*] --> Serving
+    Serving --> Stopping: SIGINT or SIGTERM
+    Serving --> Stopping: stop handle or protocol SHUTDOWN
+    Stopping --> Draining: stop admission and half-close reads
+    Draining --> Joining: drain admitted replies
+    Joining --> Flush: join frontends and owners
+    Flush --> Complete: journal flush succeeds
+    Flush --> Failed: serving or flush error
+    Joining --> Forced: transport drain exceeds 1 second
+    Stopping --> Forced: another signal
+    Joining --> Forced: shutdown deadline exceeded
+    Complete --> [*]
+    Failed --> [*]
+    Forced --> [*]
+```
 
-Every serving path performs bounded maintenance. The reactor periodically syncs the
-journal, purges a limited number of expired entries and attempts due cooperative
-rewrite work. Maintenance and request execution are not a promise of an unlimited
-background worker: they run in the owner/frontend loops and are stopped with them.
+The binary starts the signal supervisor before announcing listener addresses.
+On the first signal it sets the shared stop flag; frontends stop accepting,
+half-close reads for admitted clients, drain replies, and join workers. The
+transport drain window is one second, after which remaining sockets are force
+closed. The server then reports completion to the supervisor, and the enabled
+journal is flushed on the serving path. The supervisor waits up to the configured
+`shutdown_deadline` (25 seconds by default and no more than 600 seconds); a
+second signal or expiry logs `forced termination: ...` and exits non-zero.
 
-## Shutdown boundaries
+Protocol `SHUTDOWN` and `ServerHandle::shutdown` exercise the in-process stop and
+join path, but neither supplies the binary's signal supervisor. Tests cover
+signal cancellation, protocol shutdown, journal flush, all worker modes and the
+short-deadline forced-termination path; the deadline integration test uses
+300 ms and verifies bounded non-zero exit when an unread reply prevents joining.
 
-A signal in the binary sets the shared stop flag. Frontends stop accepting new
-connections, half-close reads for admitted workers, continue draining replies, and
-join them; remaining sockets are force-closed after the transport drain timeout.
-The enabled journal is flushed after the serving loop. The signal supervisor then
-waits for completion up to `shutdown_deadline`; expiry logs `forced termination:
-shutdown deadline exceeded` and exits non-zero. Repeated signals while waiting are
-also treated as forced shutdown. `tests/server_signal_shutdown.rs` and
-`tests/shutdown_deadline.rs` exercise graceful and deadline paths, while
-`tests/shutdown.rs` covers protocol `SHUTDOWN`, all worker modes and journal flush.
+## Operational boundary
 
-The process deadline belongs to `src/main.rs`. `ServerHandle::shutdown` and
-protocol `SHUTDOWN` join in-process workers but do not install that process-level
-supervisor. An unrecoverable frontend, owner or worker panic is returned as a
-server error (and Tokio task panic activates fail-stop) rather than silently
-continuing with an unknown owner state.
-
-## Boundaries and related architecture
-
-There is no replication, failover, Sentinel, cluster bus, module system, Lua, RDB
-format or multiple logical databases. See [network frontends](network-frontends.md)
-for listener and handoff detail, [ownership and sharding](ownership-and-sharding.md)
-for owner routing, and [request lifecycle](request-lifecycle.md) for session and
-command sequencing. Operational flags and probes are described in
-[configuration and startup](../operations/configuration-and-startup.md).
+There is no replication, failover, Sentinel, cluster bus, RDB format, HTTP
+protocol or multiple logical databases. The runtime is one process, even when it
+has multiple owners or frontends. For listener and handoff detail see [network
+frontends](network-frontends.md); for owner routing see [ownership and
+sharding](ownership-and-sharding.md). Operational flags and probes are described
+in [configuration and startup](../operations/configuration-and-startup.md).

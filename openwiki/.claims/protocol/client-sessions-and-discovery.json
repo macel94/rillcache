@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:cf115dc1f049357466adcb1d426643c6a76a99e241d0691fa443dae95966cc10",
+  "pageVersion": "sha256:50d4bced03062e7b69ad527c78e511579df1fddc546d0f2f2d5a85bc2f0b751f",
   "claims": [
     {
       "id": "claim_75dd9939d0c74e9f8fa06d6b5d17a635",
@@ -209,10 +209,70 @@
           "version": "repo-lines-v1:sha256:81e01311bd05d1c61812e6bd99b88798bcf1085540aaf336cca1ffe18b6dfd15:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlODVjMWE5Y2JjNDdlNDllZTI5ZDcyOTc0YzdjODk0YzVlZWU3ZmU2ZjM4NWRjODc0MzQyNmFmMDRlMjQzMmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmMWVmOGFlMDdlZDA4OTVlNDhkZjViODJhM2I4YWVmYWY2NjRiOWVhODUxYjZiMWFlZWNhMWM1OTNjNDdkOGEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_0224a68a791543ffa54cb90268ac756f",
+      "statement": "Standalone AUTH accepts either a password for the default user or a username/password pair, while HELLO AUTH requires username/password options; both paths validate authentication and source throttling before committing session negotiation or credentials.",
+      "evidence": [
+        {
+          "resource": "repo://src/session/auth.rs#L10-L63",
+          "version": "repo-lines-v1:sha256:5a566aeaf224aba850ed79082ec2944d5614a5b16c885abfb6632cfb7d87915f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhY2Q2ZDdiMDBkNmE0MjAzYzg2Mjc4YWI2OTJmNDdiNjliNzQwZjRjYzgxMDliMDU4ZDdhODViMTc2ZmFjOWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1ZDQzMmExNTcyMmZlYzY0MzE0MzhjZjdhOTQ0Mzk3MTRkZGE4MzE0NDk1NzBhZWNiYjJjOWNlYjQwYWY0YjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmOWNjNGY3YTBkYTU3M2EzOGUyMDVjYTZhNjc2ZmRjYTk0NzQ1ZjQzNGE2NDE4M2IzMjQzZGRkZWU2YmFlODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmM2UzN2Y2NzljZDY2NzAyYjcxZjNmOThkN2IyYjYyZTAwMGEzM2FkYjQ4OTE1NDdjNjZhOTJkNDEyNGIxNzkifQ"
+        },
+        {
+          "resource": "repo://src/session/client.rs#L14-L117",
+          "version": "repo-lines-v1:sha256:6deeab6718388d6c04fe6ce980543b219b14a006edb6cba5360a66600c3aa466:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlMzFkNGIwNmNjNmJjZDdkOWRjMmQ1MTQ1ODJhZjcwYjQyNjAwMzFlMzY3OGM3MDg5NmM0YjFiNDZmNWI1YzFmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0ZmFkZjVmOTlkNTBjYzU1MjhiNGRlOGZmNDBmNzgxYmVjMDMwNGQxNzFhYzBjM2ViN2YzODg1M2Q5MmYwYzExIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlMjZkNmFjYWU4NzFmZTM1ZjE4YjdmYTMwNWIwNThkODQzNTE2MThmYmQxNzFmZGQ0MjFkZGEzOTBiNzM1ODlhIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_a08efe2f67094ae0be87a2e086d0fcd0",
+      "statement": "Client idle time is sampled when a command is accepted, and session metadata is synchronised to the execution owner with the negotiated protocol, name, library fields and authenticated user.",
+      "evidence": [
+        {
+          "resource": "repo://src/session/client.rs#L150-L162",
+          "version": "repo-lines-v1:sha256:3410d0d3554bcc360556b4febc46616cc40db385a156e899d36632ff1539665d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljNWUzOGRiYzFhMGYzNjljZWE3OGQyMTNiZmMxMmU2ZWI4Y2QzOGM5ZjA2ZjAyODdjMWI2ODRkZGU2NGU2MzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJlNTFlZDEzZGFkNjcyMGE3Mjc0MmYwMmM0ODRkMDY1NjBkZDIxZTM5YjNjZGRlOTg0MjVlMjdkNjM2MDgwZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYzNjZlMmRjNGZlYjc3Yzc2NTJhMjE2YWEwNjNiYjg0Nzk1ODAyMDNmZmExYjZmMzI4YTNjNTg4NzMwZDMyNTYifQ"
+        },
+        {
+          "resource": "repo://src/session/mod.rs#L112-L130",
+          "version": "repo-lines-v1:sha256:dbbe996f3fd2946530fb34aa2ce0f9932145da830adb774a51cc03ecffa03ac4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzYzQxZTcxYTk1NjA0NjRjYjM5OGYwZTljMGRhZDA1MDZlNjIyMzdjYTAzNDMyMGJkMjY5ZmRkMzMyYmZkN2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhOTY1ZGExOGM1NjliNzIyNmJhZGZlZmQwNjE0ZTU0MDk5NmQxNWZjZTg2NmZiZmNhNTRkZWJmMjk2MDk1YTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzYmM5NzEwNGNlODZjZTEyYzdmZjNhNzQ5OTdlZGJkZTU3MTUyNmFjNTkyYTgxZGRlYTE2YmVhMDgwMWY4MGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmNjFiYTk3NWE3Yzc4NGM0NjgxNWE5N2YxZWM1YjZjMzA3MmFhMWNjOGM5OTkwMTg0NmFkY2Y0ZTdkNzg5ZjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3cd95ed4bc6948a3a817e155e260a9c3",
+      "statement": "Eligible ordinary data commands may be deferred to the owner executor, but connection commands and stateful transaction, subscription, monitoring, blocking or paused sessions remain on the synchronous session path; deferred replies are appended in pipeline order and converted according to the session protocol.",
+      "evidence": [
+        {
+          "resource": "repo://src/session/dispatch.rs#L114-L133",
+          "version": "repo-lines-v1:sha256:d05bf419eee09a48aecbcb7e8caf584fdaf286b6f5520f9dfad5286e390b518c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlOGVjZmNmNWZjNWU3YzEyOTUxMTBiY2ViNWY3ZGRkZDJjYmQzODc5MDlmY2M4YjY5MDUwNzZlZTk4ZDA3ZTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0MDlhM2MxNzliOTIwMDI4ZjMyZDdmZGRjM2VhOWUxNDRlYTNlMzc2NDEzMGNkMTkxNWU2MmMxNDJmODEzNzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM0YmQwYjlmN2FlZTVjNmUzOTMzOGE2NWI2OTA4YTU3NTg0M2UwZTcwOTU2MzU5ODE4ZTA0ODU3MzE2Zjk3YTkifQ"
+        },
+        {
+          "resource": "repo://src/session/dispatch.rs#L16-L111",
+          "version": "repo-lines-v1:sha256:798048e590f5aad709a6b0d87c07c96072db411c0d0bff8767c364d22958f29b:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzODQzN2FjZGQwMjNlMzEzYTk1N2NmOGExZjlmN2YxMWI4YWFlYWVhZjczMjE5NmYzOTMxZmZkZGY3OTdiMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwNjVkNGNiMzEyZDAyMDhjNTgzYTFjNWQxZDI5ODg2NTNjNTYxZGVjMWFmZmRlYTRmMjRmNTZiYzFlZjU1MzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwN2VjNGE1MWM5NmM1NzhkOGRhNzQyNGIwNTJiZWRjMmZjNTdjYzBjZTE2MWVhOGRiYjFlOGM5MjRhMWMwMmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4a92d0428da84e918e69be9e81ce689c",
+      "statement": "COMMAND LIST FILTERBY uses the bounded command registry: PATTERN is byte-oriented, ACLCAT accepts prefixed or bare categories and may return bounded subcommand entries, MODULE returns no results, and malformed filter forms fail.",
+      "evidence": [
+        {
+          "resource": "repo://docs/discovery.md#L10-L20",
+          "version": "repo-lines-v1:sha256:9a606f1bda397671d3dcfd0b13f16f14968f5c2b7586c8779a8ad2dc4d8643c2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyMmJhZTA5ZDZmMmRjOTJhYWY2M2FkMDBhOTA5NWY5YWQ5NjkxMTVmMWRmOGZlNTI1OTNmOTRjN2MyYzI4N2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1YzcxZDdkYTQwMjA0YmJjMWUxOWExYjEzMDEzNDA3YTNmOTY5ZGY0NmNkOTlmZDRmNzgwYjU0YjVhMDU1MDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4MmFmNzdlNTg4YTM4OWVhY2ZhZmMyYjFiMzdmNWNiNmI1YmNmZjAyZmMwOTVjNWEyN2Q3YjFmYjAyNGU5NTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyNjY3MTc5YjE2NjEyNjZkMDE2MTUyM2I4YTY5OWRhYTk1YzI2NDk3NTJkZTNkY2FhNWFiOTk1NWNmYWQ1M2EifQ"
+        },
+        {
+          "resource": "repo://src/engine/discovery/mod.rs#L48-L80",
+          "version": "repo-lines-v1:sha256:90a5e260a982ce523a2b6f79bed7e93fa123bea4de01633406af6e7017e5b9f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmZDFkMjk3YjlmYWE0ZDRhNjZhMzZmYjgyYmM2YTNiMGE1YmZkNzBmNmY2MTJjNjU5NmNlMDdjNmEwYzc5NWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkMmNjMzc3YzY1NjNkZDQ3OGU0ZjEwMWJlMGVjN2UxZGFkYzQ1NDZhNjEzODBlZWRlZjVjZDVhNDUzY2U3NDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1OTI4NDYzYjU2NTlmMmY2ODM2ZDkyOWQxNDk0M2Q1ZjVjMGMxYjIyNjBlYWY5NTZmYjM0ZTYxMDdkYmMwN2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhZThkZWM3NWFjZTQ4NDRhMWYxMTA4OGVlM2VmMTkwNjJiZDJhOTI4NzNiMjA5MDRkN2RlYWNkMjQzNDI3MzgifQ"
+        },
+        {
+          "resource": "repo://src/engine/discovery/mod.rs#L990-L1018",
+          "version": "repo-lines-v1:sha256:043e2d4a7d98cbc9733a316e6df525e44adc302b5f6e7d7b438edb418fac4dec:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzNTE3YWRkYjAxZTYzYTVlMDBmNTc4MmI5YzE0NGQ1MzhkOWRhYTQyY2Q3YzdlZTk0MjQxNTAyMzlmYTJjZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0NTMzMTA1ZjYwMGRhODcyZmFiY2M1YTJhOThjMWQ3MzViMjFjMGFhZDNiMDdlMjY3ZWNkZWY0NWU1OTE2ODciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwNjNjNGQxYWY4Y2Q4OWJiMGJkZDc2NTdmZmNiZjY4MDZhNjEwZDc5ZDZjOGQ0YzMwN2MyNDFkZjM5MDA1MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2Mjg1MDVmNjdkOTQ1ZGU0NDBlMzk1YmY0ZThiYjc5MDgwZjlkNjE4ZWI0ODI1NzAwZWFjMDZkZjE2YWI3YTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T16:32:45.362Z"
+    "at": "2026-11-29T20:24:47.149Z"
   }
 }

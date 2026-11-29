@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b92207ba8a48fac2a138f5cb1b3cb47bdf36ddf8197188d0c7c7994e716af142",
+  "pageVersion": "sha256:0560f0ed07c20399b7381f5ade9c38e59ca22565b25e834bd81806a53fc2dad7",
   "claims": [
     {
       "id": "claim_a2d7454873b84dc9b067441f0d5bcc23",
@@ -145,10 +145,24 @@
           "version": "repo-lines-v1:sha256:f9bfa052942d9c8c0827b9c5300a9cd40f7dc3475b40f076329a571ece5651f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3ZTAxZTBhYWI2MTBkOGU4NjgzYWI4MWEwOGY5NGYwMDliMzBjOGM5MTVmYzYxY2M5MDMwNzBhNmY5ZWM5YjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwMDlkYjQ1Njc1NjFjYTQ2YmZlYmU2Y2M2MWY5YTNiN2UyMjM0YzUzOTYwZjZlNjI0Mzg5Yzk3M2U4OGI4OTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzZmNmNzdjMGRjMmMxNDRkN2M5MWI1NzQ3MWUwY2U4YzA0NzNlOTQyZTQ2NjMxZmZiMmY3MDE3YWUyNzI2YTEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_1bd89298d78b4dbd94c8e167c4be6afb",
+      "statement": "The repository's widening validation ladder is intentionally scoped: `make test` runs the Cargo suite under worker modes 0, 1 and 4, while `make ci` runs `check`, smoke validation and the core benchmark; `check` adds constrained and opt-in Tokio tests, so these targets provide evidence for defined modes rather than a production approval.",
+      "evidence": [
+        {
+          "resource": "repo://Makefile#L42-L82",
+          "version": "repo-lines-v1:sha256:39ae7bbb312da7f546287b11fbd6f3a3556fb97e6a5c8c8307947eb04e9659c9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5NTRiMDI1ZWNmNjlhY2M0YWQwYzUyYmE1MTVmNTMyYzhiYzllYzBkYWVmMjdkYTMwOGExZDBhZDEyYzg4NjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlNmNmYmZiYzZmZjAyYmM4MjE1NjZjYTE3YjQ0MGVkOTA2ZGE1OTY3ZjkyZTAyOGVjMmU2NjYwZmEzMzJmYTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzNTg5ZTY1NTVlNzQ5Yjg3ZjMzZWVmNDE4NGMzNmJmNDMwM2E1YTgxMjFhMTI3MGQ4MjI4YjAxYzAxNTNhZWUifQ"
+        },
+        {
+          "resource": "repo://Makefile#L84-L98",
+          "version": "repo-lines-v1:sha256:cfb4c16690f088c313b177e91e19c4e7babb1751c715784580277c6d780b61c5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4M2MwNDE2NzU3MTQxNGEyMmE5ODhiMzMxNWRmZGVlYmVjZDJkNDg1Yjc0ZDMxOWQ3NDEzMjFmNDVkYzU0ZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyMmU1NjIxNzRkZTkwOWEzOTNkOWRjOTkzYjMzYzFlZmZlY2Q5MzYzZWMxN2M0ZDY5OTA2OTA3OTI0ZDE2NjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhNjBhOWNmN2I5ZmIwZTNjODQxNjEzZDQ3NzlkYWRhYmFiN2JjZTJhYmNmOWQxNGIwYzNlMzUzMzIxNGZlZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3MWM3ODMyNzRjOGM5MGIyZGYzMDk5MDIxYjRmYTlkNjAxYzMxN2Q1YzgyYzNhMTEyMWE4YjA0ZmZlZGFiYzAifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T16:32:45.362Z"
+    "at": "2026-11-29T20:24:47.149Z"
   }
 }

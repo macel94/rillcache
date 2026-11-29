@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b459848f35c85ef3591fedcdbca9c56725834238d1d559211c481d198a45b4a8",
+  "pageVersion": "sha256:fc03b88dd1481738e5d97f11660265b1567e1e8c82911aacc6e4f4f5971178b5",
   "claims": [
     {
       "id": "claim_8336ce8b64a94ca699d56ed7df75796f",
@@ -271,10 +271,52 @@
           "version": "repo-file-v1:sha256:e0742069edfaa524545da602689d7dab52a14467440c01c0aef18a353f1fcfbe"
         }
       ]
+    },
+    {
+      "id": "claim_2f493d09be1244d28f43ccf7cfce2fb6",
+      "statement": "The command registry is assembled from feature-owned command groups, flattened into a strictly name-sorted table, and reused for command enumeration, case-insensitive lookup, arity, write classification, key-spec extraction and command-statistics indices; therefore advertised registration is a separate contract from complete option or subcommand support.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/commands.rs#L21-L112",
+          "version": "repo-lines-v1:sha256:d237481b7b9ef90830a8ab9d5392965832528c286940a8ca4ad3530466ae2406:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlZjdlMWM5YjA4ZDcwOWIyZDczZjM1YTNlMzcyMDczYWYzYjExODJiNmMzNjVlNTE4MTI3MzFiMjI2OGUwMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjMTBkODc1YTIxNTU4NmI1OThjMzU0NjY2NzUzNzQ2Y2U5YzM3NmM2ZjFhYzY0NzVkYTY0N2Q2MTYwNjI5ZjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjMjUwYjllZDAxNWM4ZTc2NGUwYTBkZWI0NGI4ZjllNTdlMzViZGI5YmE5YWU1NzIyZmUyYjdkNzQ3YjI0ZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU3YTA1OWE0NDk0ZTExZjliNDg2NzIyYWNjMmFhZDg0MDNmMjFiMjhjYWY4MGZiZDU1Y2ZhNzNjZDAxZjI1NmMifQ"
+        },
+        {
+          "resource": "repo://src/engine/discovery/mod.rs#L1571-L1624",
+          "version": "repo-lines-v1:sha256:32b225bf7b25d8a4f1de122860c7073bf6db755e426bb29b3175232428e20120:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2Nzg4NGZkZmVlNmM2MzM1ODMyNjJmYzBkZjdkMmEyMjRiODg0ZWRlODlhODZjZTk2YjJkZjRmY2EzOWM2YmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjOTE2NTljYmY0NWU5NmUwZmZiNmIzNzVmNGIyZjgxNGJmMzkzMmM5OTY3ZDgwNzkwZGJhZjUzMWI3MmVjNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0MzliNjQxNjkwMjkyMzlmNDUyNjAzZGUwODZiOGM2ZDUwNjAzYWEwODI1ZmE5ZGFmMWQ3N2QwMDFhNDk0NWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEwMGRiMDQwZjI5MDliZjk3OGZmMGE5NTZhNTVlODNjNjUzNDE4ZGU2YmI2OGY4MDQxZGE5NzZmOGQzZDIyNzAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e7d6726b5259482299f2fa65d0f6869e",
+      "statement": "Command accounting distinguishes accepted network processing from command-level statistics: accepted commands increment a sharded processed counter, enabled commandstats records calls, elapsed microseconds, latency buckets and failed replies by registry entry while separately counting NOAUTH and NOPERM, queued MULTI commands are not counted when they return +QUEUED, and overload-budget rejections are recorded before execution rather than as store-command statistics.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine.rs#L841-L879",
+          "version": "repo-lines-v1:sha256:dc54be8e0f0aa43a8f3a714639230ab7dc8789b4d9c59c8c3bdc0837ae577b48:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4ZjYyMzJkMDI1MzcyYTMwY2UzNGUwZmY4ZmUyNzdlMDdhMzk1MjUyZTk1NDNmMGMwOTVkY2QxNDE5OGQwODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5ODE1MTk2M2UxNWYyYjkyMjEyMmFhNzBjNGE0MDc2OTVkYzA5MGFmZmY4OWU2NjcyOWVjNGRjOWI4OGRmYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjOWI4MTI4MmMxODQwOTJkNmQyZjUzNDdkOTI2ODhmOTUxYjMwMDI2MThlMGE0OTEzOWY0N2Y0MjgxYzllMGYifQ"
+        },
+        {
+          "resource": "repo://src/session/mod.rs#L191-L320",
+          "version": "repo-lines-v1:sha256:486e3600b32a9835b0d4963642c8528a5314b990ca83f1593d6736510006a71a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3NDA5YTNjMTc5YjkyMDAyOGYzMmQ3ZmRkYzNlYTllMTQ0ZWEzZTM3NjQxMzBjZDE5MTVlNjJjMTQyZjgxMzc0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2Y2MyNzAwMWQzN2I0ZjdlNzI5NDdlODA5OTYxMGExZTI5ZDJhZTQ1ZjE3OTgwZTNhZWVhNjIxOTQ2ZDQ4MzI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1Mzg1OGRlZGZlOGMyZWYwYjcyNjcwNTA3YjU5YmVlYzNiYTIwNDFjYjc4MzhhOWNjOWZmNmU1MWFjOTRkZDQxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5NzQyNjkwYTZhZjc1MzA0Mzc2NDZmNjk3ZGFlNjI1MGI0OTRjNGYxNzI0NGE0ODI1NDEwYjUzNWJjODk4NmI2In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_210eed1c1b2348c48dcdc42ddae53114",
+      "statement": "Non-hot store commands are routed through disjoint family handlers in the order strings, keyspace, collections, streams, pubsub and admin; the collections router checks the extended collection handler before the compact collection handler so their shared ZADD and ZRANGE arms resolve consistently.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/dispatch/collections.rs#L1-L24",
+          "version": "repo-lines-v1:sha256:7f1288f4787baedc3f1f06a6c09c0f20f20181375695b6989a20be66143d929f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1MzVlYzJkNjhlZTJjZGE1OTI3ODlhNzY2ODc2OWEzODI5YmJmMWQ1YzFjMWY1MjI5ZmJiNTI2YWFmYWE1MmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/engine/dispatch/mod.rs#L1-L67",
+          "version": "repo-lines-v1:sha256:b2fdecf15563d2c4019ba2dd406886989ba410742c7cc2bb36c3b7eeed804bbb:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3ZTI1ZGFhOTY0YTk1YTk5YWEwYjY4NDlkM2M5ODQ4ZjU4OWNiMWQzMmFkNDUyMTM1Y2I2ZDJjMTZmYjA0NTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T16:32:45.362Z"
+    "at": "2026-11-29T20:24:47.149Z"
   }
 }

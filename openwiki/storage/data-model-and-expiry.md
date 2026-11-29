@@ -5,12 +5,14 @@ description: Owner-local entries share one keyspace and account for key and payl
 tags: [storage, expiry, ttl, accounting, eviction, watch]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T16:32:45.362Z
+    at: 2026-11-29T20:24:47.149Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
   - id: openwiki-source-b1fffd486916f9c015825d3d
     resource: repo://docs/eviction.md
+  - id: openwiki-source-14edd632e05711377b527b45
+    resource: repo://docs/keyspace.md
   - id: openwiki-source-a2e0fa8cf10aa5bb38d8c447
     resource: repo://src/engine/collection_config.rs
   - id: openwiki-source-30674e3164247caba35d0590
@@ -35,7 +37,7 @@ sources:
     resource: repo://src/server.rs
   - id: openwiki-source-7d8e5118b8a3765a540ebded
     resource: repo://tests/memory_bound.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T16:32:45.362Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T20:24:47.149Z" }
 ---
 
 # Data model and expiry
@@ -70,9 +72,10 @@ sequence/epoch state, bounded journal and lifecycle queues, field-expiry counts,
 and expiry/eviction counters. There is no second keyspace per data type.
 
 Collection payload is the sum of stored member bytes; hashes count field and
-value bytes, sorted sets count member bytes, and streams count field and value
-bytes. Empty collections are not retained. A successful mutation updates the
-payload high-water mark and mutation sequence, even when the value is unchanged.
+value bytes, sorted sets count member bytes (their numeric scores are excluded),
+and streams count field and value bytes. Empty collections are not retained. A
+successful mutation records the payload high-water mark and mutation sequence,
+even when the logical value is unchanged.
 
 ## Collection representations
 

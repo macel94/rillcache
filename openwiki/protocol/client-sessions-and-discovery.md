@@ -5,7 +5,7 @@ description: RESP2 and bounded RESP3 negotiation, binary-safe request framing, c
 tags: [protocol, resp, sessions, client, discovery, compatibility]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T16:32:45.362Z
+    at: 2026-11-29T20:24:47.149Z
 sources:
   - id: openwiki-source-b043a13fb5b305282e0ccf86
     resource: repo://docs/client-sessions.md
@@ -29,6 +29,8 @@ sources:
     resource: repo://src/session/auth.rs
   - id: openwiki-source-97481e3068f82b8807e4a145
     resource: repo://src/session/client.rs
+  - id: openwiki-source-24a66ac673c5f61cbcd03906
+    resource: repo://src/session/dispatch.rs
   - id: openwiki-source-bf6cda76234f60dd7eecaa7f
     resource: repo://src/session/mod.rs
   - id: openwiki-source-cf4980b5015623603aeae602
@@ -39,7 +41,7 @@ sources:
     resource: repo://tests/resp3_client_subset.rs
   - id: openwiki-source-fdf89b772c3fe634921300db
     resource: repo://tests/sessions.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T16:32:45.362Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T20:24:47.149Z" }
 ---
 
 # Client sessions and discovery
@@ -101,12 +103,12 @@ replication capability.
 
 `HELLO` parses and validates every `AUTH` and `SETNAME` option before committing
 protocol, metadata or credentials. Authentication therefore cannot leave a
-partially negotiated session. `AUTH` accepts either a password for the default
-user or username plus password, and the `HELLO ... AUTH ...` form uses the same
-server-side authentication and source-throttling path. Wrong credentials return
-`WRONGPASS`; missing configured password, connection limits, internal failures
-and throttling have distinct errors. Repeated failures can request connection
-closure according to the configured failure limit.
+partially negotiated session. Standalone `AUTH` accepts either a password for
+the default user or username plus password; `HELLO ... AUTH` supplies username
+and password through the same server authentication and source-throttling path.
+Wrong credentials return `WRONGPASS`; missing configured password, connection
+limits, internal failures and throttling have distinct errors. Repeated failures
+can request connection closure according to the configured failure limit.
 
 RESP3 conversion is frame-aware and recursive: RESP2 null bulk and null array
 frames become `_`, while binary bulk payloads are copied unchanged even if their
@@ -128,7 +130,12 @@ name and library metadata, authentication and failure state, reply suppression,
 transaction and watch state, blocking and pause state, Pub/Sub and monitor
 subscriptions, and deferred-command ownership state. It has no socket handle and
 is moved with the client lease or worker hand-off; it is not reconstructed from or
-shared with another client.
+shared with another client. Connection commands and stateful operations stay on
+the session path, while eligible ordinary data commands may be deferred to the
+owner executor; the session appends the owner's reply in its original pipeline
+position and applies that session's RESP3 conversion. Deferral is disabled for
+transactions, subscriptions, monitoring, blocking or paused clients, and when
+observation features would make the hand-off unsafe.
 
 ```mermaid
 stateDiagram-v2
@@ -164,9 +171,12 @@ Names are limited to 256 bytes and each library field to 128 bytes. Metadata mus
 be printable non-space ASCII; an empty `CLIENT SETNAME` clears the name.
 `CLIENT INFO` and `CLIENT LIST` expose measured values such as ID, addresses,
 age/idle, flags, database zero, subscription counts, RESP version, user and
-library fields; they omit unmeasured Redis statistics. `CLIENT LIST` filters are
-intersected. `CLIENT KILL` protects the caller by default with `SKIPME yes`.
-Standalone master/replica filters match nothing.
+library fields; they omit unmeasured Redis statistics. `idle` is sampled when a
+command is accepted, so it has one-second granularity and does not advance while
+the client is blocked inside a command. `CLIENT LIST` filters are intersected.
+`CLIENT KILL` protects the caller by default with `SKIPME yes`; standalone
+master/replica filters match nothing. Client metadata is synchronised to the
+execution owner when protocol, name, library or user state changes.
 
 The session command surface includes `CLIENT ID`, `SETNAME`, `GETNAME`,
 `SETINFO`, `INFO`, `LIST`, `KILL`, `PAUSE`, `UNPAUSE`, `UNBLOCK`, `REPLY`,
@@ -199,8 +209,10 @@ Supported forms are:
 - `COMMAND COUNT` returns the registry count; `COMMAND LIST` returns sorted
   lower-case names.
 - `COMMAND LIST FILTERBY PATTERN`, `ACLCAT` and `MODULE` filter the same
-  registry. Module results are empty because modules are not loadable. Unknown
-  ACL categories are empty; malformed forms fail.
+  registry. Pattern matching is byte-oriented; ACL categories accept `@`-prefixed
+  or bare names and can include bounded subcommand entries. Module results are
+  empty because modules are not loadable. Unknown ACL categories are empty;
+  malformed or duplicate filter forms fail.
 - `COMMAND GETKEYS` and `GETKEYSANDFLAGS` validate command and arity, then use
   declared key extraction. `GETKEYSANDFLAGS` returns one `RO` or `RW` access
   class per extracted key. Extraction includes counted key lists, `STORE`
@@ -234,9 +246,10 @@ inline parsing and exact one-request pipeline consumption. `tests/resp3_client_s
 pins fragmented `HELLO 3`, supported wire types, array-shaped hash replies,
 transactions, Pub/Sub push frames and explicit excluded-feature errors;
 `tests/protocol_resp3_hash.rs` covers the `HRANDFIELD WITHVALUES` conversion,
-including `EXEC`. `tests/clients.rs` exercises metadata, listing, Pub/Sub counts,
-filters and kill behaviour. `tests/discovery.rs` pins sorted truthful metadata,
-count/list/info behaviour and key extraction across worker modes.
+including `EXEC`. Session tests in `src/session/tests.rs` and
+`tests/sessions.rs` exercise reset, metadata, listing, Pub/Sub counts, filters,
+kill behaviour and worker hand-off. `tests/discovery.rs` pins sorted truthful
+metadata, count/list/info behaviour and key extraction across worker modes.
 
 The practical contract is RESP2 plus a deliberately limited RESP3 subset,
 bounded requests, connection-local state, and truthful discovery. It is not full

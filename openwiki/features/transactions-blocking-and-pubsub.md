@@ -1,16 +1,18 @@
 ---
 type: feature
 title: Transactions, blocking and Pub/Sub
-description: How connection-local transactions and watches are validated, how blocked sessions poll and resume, and how bounded Pub/Sub and keyspace-notification delivery behave across owners and reconnects.
-tags: [transactions, watch, blocking, pubsub, notifications, delivery]
+description: Session-local transactions, optimistic watches, blocked commands, pause handling and in-process Pub/Sub/keyspace notifications, including their ownership, queue and delivery boundaries.
+tags: [transactions, watch, blocking, pubsub, notifications, sessions]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T16:32:45.362Z
+    at: 2026-11-29T20:24:47.149Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
   - id: openwiki-source-f423c2121b5be8a6e4c32b01
     resource: repo://docs/pubsub.md
+  - id: openwiki-source-37a426f7584544f2585efc9a
+    resource: repo://docs/transactions.md
   - id: openwiki-source-084743025f42ef1296943886
     resource: repo://src/engine/blocking.rs
   - id: openwiki-source-b156f0c5004fc1ca4c6d7464
@@ -43,93 +45,86 @@ sources:
     resource: repo://tests/notifications_reconnect.rs
   - id: openwiki-source-7625d5d5bc504a45e266b479
     resource: repo://tests/pubsub_queue.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T16:32:45.362Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T20:24:47.149Z" }
 ---
 
 # Transactions, blocking and Pub/Sub
 
-These features split responsibilities at the connection boundary and the data
-ownership boundary. A session owns transaction, subscription, blocked and paused
-state; an owner (or the router coordinating several owners) performs data work,
-journal commits and notification publication. This distinction matters when a
-connection is disconnected: ephemeral session state is not a durable store
-feature.
+These facilities combine connection-owned state with owner-local data turns. A
+`Session` owns transaction queues, watch tokens, subscriptions, blocked
+continuations and a deferred paused command; the execution owner performs data
+access and publication. None of these ephemeral queues or continuations is a
+replicated or durable store feature.
 
-## MULTI, EXEC and WATCH
+## Transactions and optimistic watches
 
-`MULTI` creates connection-local state and replies `+OK`; nesting is an error.
-Commands are copied into the queue and acknowledged with `+QUEUED`. The queue is
-bounded at 10,000 commands. Unknown commands, wrong arity, session commands
-(`HELLO`, `CLIENT`, `SELECT`, `AUTH`, subscription commands and `PUBSUB`), blocking
-commands and `SHUTDOWN` make it dirty. `EXEC` then returns `EXECABORT` without
-running the queue. `QUIT` is immediate and discards transaction state, while
-`WATCH` inside `MULTI` is rejected without dirtying the queue.
+`MULTI` starts queueing on one session and returns `+OK`; nested `MULTI` is an
+error. Supported commands are copied into the session queue and acknowledged
+with `+QUEUED`, up to 10,000 commands. Unknown commands, table-arity errors,
+connection/session commands, blocking commands and `SHUTDOWN` report an
+immediate error and dirty the transaction, so `EXEC` returns `EXECABORT` without
+running the queue. `WATCH` inside `MULTI` is rejected without dirtying it.
+`PUBLISH` and `SPUBLISH` are ordinary queueable commands and publish only when
+replayed by `EXEC`.
 
-Before execution, every queued command is authorised again. An ACL change between
-queueing and `EXEC` therefore cannot allow a revoked command to run. In a
-single-owner turn, `EXEC` checks watches and executes the queue in order, emitting
-one RESP array. A command error is an array element; earlier successful writes are
-not rolled back.
+At `EXEC`, every queued command is authorised again, protecting against an ACL
+change after queueing. The owner checks all watch tokens and then executes the
+queue in order as one synchronous turn. It returns one RESP array (or the RESP3
+conversion); a command error occupies an array element and does not roll back
+earlier writes. A watch conflict returns a null array and executes no queued
+command. `DISCARD`, `EXEC`, `QUIT` and disconnect clear transaction/watch state.
 
-In multi-owner mode the router derives all participating owners from both the
-queued commands and watched keys. It reserves those owners, probes every watch,
-then replays the batch while the reservation is held. Commands are not independently
-routed and another data operation cannot interleave between them. This is the
-transaction atomicity boundary; it is not a claim that the queue is durable or
-that a failed command rolls back earlier commands.
+A watch records the owner, key, mutation version, logical presence and store
+epoch. Expiry is made observable during snapshot/checking, so a changed
+version, presence or epoch aborts. The bounded version metadata fails closed
+when its capacity is exhausted or a flush advances the epoch: conservative
+aborts are preferable to missing a mutation. This is optimistic locking, not a
+durable transaction log, replication guarantee or crash-recovery commit.
 
 ```mermaid
 sequenceDiagram
+    participant Client
     participant Session
-    participant Router
-    participant Owners
-    Session->>Session: copy queued commands
-    Session->>Router: EXEC with watch tokens
-    Router->>Owners: reserve participants
-    Owners-->>Router: probe versions and presence
+    participant Owner
+    Client->>Session: MULTI and commands
+    Session-->>Client: OK and QUEUED replies
+    Client->>Session: EXEC
+    Session->>Owner: re-authorise and validate watches
     alt watch changed
-        Router-->>Session: null array
-    else watches valid
-        Router->>Owners: replay commands in order
-        Owners-->>Session: one RESP array
+        Owner-->>Session: null array
+    else valid
+        Owner->>Owner: execute queued commands in order
+        Owner-->>Session: one RESP array
     end
 ```
 
-This sequence shows the reservation and watch-check path shared by single- and multi-owner execution.
+This sequence shows the session queue and the owner-local atomic execution turn.
 
-`WATCH key ...` snapshots each key's mutation version, logical presence and owner
-store epoch. `UNWATCH`, `DISCARD`, `EXEC`, `QUIT` and disconnect clear the snapshot.
-At `EXEC`, a version, presence/expiry or epoch mismatch aborts with a null array and
-changes no data. `FLUSHDB`/`FLUSHALL`, or exhaustion of the bounded 65,536-entry
-version table (or its 4 MiB key-byte budget), advances the epoch and fails
-outstanding watches closed: a false abort is preferred to missing a mutation.
+## Blocking, polling and cancellation
 
-## Blocking commands and wakeups
+A blocking list, sorted-set, stream or `WAITAOF` command first attempts its
+operation. If it is not ready, the session stores a `Blocked` record containing
+keys, deadline and a command-specific continuation, emits no reply and stops
+parsing that connection. Pipelined commands therefore remain behind the
+blocked command and are processed only after its complete reply. A zero timeout
+has no deadline; invalid, negative, non-finite or out-of-range timeout values
+are rejected by the relevant parser.
 
-Blocking list, list-move, sorted-set, stream and `WAITAOF` commands first attempt
-the operation. If it is not ready, the session stores a `Blocked` record containing
-keys, a deadline and a command-specific continuation. It emits no reply and stops
-parsing that connection; pipelined input remains ordered behind the blocked command
-and runs after its reply. Blocked clients are exempt from ordinary socket inactivity,
-but still honour the command timeout. Zero waits forever. Invalid, negative, NaN,
-infinite or out-of-range values are rejected (with the command-specific parser
-where applicable).
-
-The relevant owner operation is retried by bounded polling at about 10 ms. This is
-not a condition-variable wakeup and does not guarantee a precise latency. A
-successful pop/move commits journal records and publishes its keyspace events
-before the session makes the reply available. A timeout or `CLIENT UNBLOCK` clears
-the record; `CLIENT UNBLOCK` can request either a null timeout reply or an
-`UNBLOCKED` error. Disconnect and reset/shutdown cleanup also clear blocked state.
-The state is exposed through blocked-client counters and `INFO`/`CLIENT LIST`
-observability.
+The server polls the blocked continuation rather than registering a
+condition-variable waiter. Each poll retries the owner operation; success or
+timeout clears the session record and produces the reply. `CLIENT UNBLOCK`
+clears it with either a null timeout reply or an `UNBLOCKED` error. Disconnect,
+reset and shutdown cleanup also remove the session state. Blocking status is
+reported to the client/observability layer, but the continuation is not a
+persistent queue. Owner turns commit successful pops before their keyspace
+events are published, and only then does the session expose the reply.
 
 ```mermaid
 stateDiagram-v2
     [*] --> Ready
     Ready --> Attempt: blocking command
-    Attempt --> Ready: value available
-    Attempt --> Blocked: empty
+    Attempt --> Ready: operation ready
+    Attempt --> Blocked: operation empty
     Blocked --> Polling: owner poll
     Polling --> Blocked: still empty
     Polling --> Ready: value or timeout
@@ -137,36 +132,34 @@ stateDiagram-v2
     Blocked --> Closed: disconnect or reset
 ```
 
-This lifecycle is session state; the owner performs each retry and mutation.
+This lifecycle is session-local; polling and the mutation are owner-local, not a
+cross-owner notification subscription. Blocking commands are rejected while
+queueing in `MULTI`, so `EXEC` cannot suspend part-way through. A replayed
+blocking-shaped command is consequently not a deferred wait.
 
-Blocking and connection-local commands are rejected while queueing rather than
-being allowed to suspend `EXEC`. `BLMPOP`, `BZMPOP` and blocking `XREAD` variants
-accepted by the command table execute one non-blocking attempt when replayed by
-`EXEC`.
+## Pub/Sub subscriptions and delivery
 
-For a multi-owner blocking operation, the router reserves the participating owners,
-gathers the relevant entries into a scratch executor, applies the operation, and
-scatters changed entries back before releasing the reservation. This keeps a
-cross-owner attempt coherent, but the blocked continuation is still session-local;
-it is not a persistent waiter or a cross-process notification subscription.
+Normal channels, patterns and sharded channels have separate owner-local
+registrations. `SUBSCRIBE`/`PSUBSCRIBE` and `SSUBSCRIBE` update the session and
+hub; their unsubscribe variants remove them. `PUBLISH` reaches exact and
+matching pattern registrations, while `SPUBLISH` reaches only the independent
+sharded namespace. Equal bytes in a normal and sharded channel do not cross
+deliver. `PUBSUB` introspection reports the corresponding namespace.
 
-## Pub/Sub and session modes
+Each admitted subscriber has a synchronous queue bounded to 1,024 frames. The
+publisher uses non-blocking `try_send`; a full or disconnected queue removes
+that registration rather than blocking the publisher or other subscribers.
+Frames are formatted before enqueue and drained by the owning connection loop,
+so pushed messages do not interleave with that connection's ordinary reply
+stream. The queue-full counter is process-lifetime accounting for failed full
+sends, not a delivery ledger.
 
-`SUBSCRIBE`/`PSUBSCRIBE`, `SSUBSCRIBE` and their unsubscribe commands use separate
-exact-channel, pattern and sharded-channel tables. Matching normal and sharded
-channel bytes therefore does not cross-deliver. Each subscriber has a bounded
-1,024-frame synchronous queue. Publishers use `try_send`; a full or disconnected
-queue removes that subscriber rather than blocking the publisher or another
-subscriber. Frames are formatted before enqueue and drained by the owning
-connection loop, so pushes do not interleave with that connection's ordinary reply
-stream.
-
-RESP2 subscriber mode permits only subscribe/unsubscribe variants, `PING`, `QUIT`
-and `RESET`. RESP3 retains ordinary commands and represents messages and
-subscription replies as push frames. `RESET` removes subscriptions and returns the
-session to RESP2. Subscription changes and `PUBSUB` introspection are not queued
-in `MULTI`; `PUBLISH` and `SPUBLISH` are ordinary queued commands and publish when
-`EXEC` reaches them.
+In RESP2 subscriber mode only subscription commands, `PING`, `QUIT` and
+`RESET` are allowed. RESP3 keeps ordinary commands available and represents
+messages and confirmations as push frames. `RESET` removes subscriptions and
+returns the session to RESP2. Subscription and `PUBSUB` introspection commands
+are not queued in `MULTI`; `PUBLISH` and `SPUBLISH` are queued normally and
+fan out when `EXEC` reaches them.
 
 ```mermaid
 sequenceDiagram
@@ -175,83 +168,86 @@ sequenceDiagram
     participant Queue
     participant Connection
     Publisher->>Hub: PUBLISH or SPUBLISH
-    Hub->>Queue: try_send formatted frame
-    alt queue full or disconnected
-        Hub-->>Hub: remove subscriber and drop frame
+    Hub->>Queue: non-blocking send of formatted frame
+    alt full or disconnected
+        Hub-->>Hub: remove registration and drop frame
     else accepted
-        Queue->>Connection: drain frame
+        Queue->>Connection: owning loop drains frame
         Connection-->>Connection: write complete frame
     end
 ```
 
-This flow shows why a slow subscriber cannot stall publishers or healthy subscribers.
+This sequence shows why a slow subscriber cannot stall publishers or healthy
+subscribers.
 
-Delivery is process-local and at-most-once: it is not persisted or replicated and
-has no acknowledgement, replay, dead-letter queue or cross-owner ordering contract.
-A reconnect receives only messages published after it subscribes. Sharded Pub/Sub
-is a namespace split, not cluster hash-slot routing; `SPUBLISH` reaches only
-sharded subscribers and `PUBLISH` reaches only normal/pattern subscribers.
+Delivery is process-local and at-most-once: it is not persisted or replicated,
+has no acknowledgement, replay or dead-letter queue, and provides no ordering
+contract across independent publishers. Reconnects must subscribe again and
+receive no messages published while disconnected. Sharded Pub/Sub is a separate
+namespace, not cluster hash-slot routing.
 
-## Keyspace notifications and ordering
+## Keyspace notifications
 
-`--notify-keyspace-events` and `CONFIG SET notify-keyspace-events` enable Redis-shaped
-channels:
+`--notify-keyspace-events` and `CONFIG SET notify-keyspace-events` enable
+Redis-shaped channels:
 
 ```text
 __keyspace@0__:<key>     payload: <event>
 __keyevent@0__:<event>   payload: <key>
 ```
 
-`K` and `E` select the channel shape. `g$lshztxe` select generic, string, list,
-set, hash, sorted-set, stream, expired and evicted categories. `A` expands to those
-categories. The implementation also supports explicit `m` key-miss and `n` new-key
-categories; module notifications are not supported and unknown flags are rejected.
-A mutation that did not take effect (for example a rejected conditional, wrong type
-or payload error) emits no mutation event.
+`K` and `E` select channel shape. `g$lshztxe` select generic, string, list, set,
+hash, sorted-set, stream, expired and evicted categories; `A` expands to those
+categories. The implementation also supports `m` key-miss and `n` new-key
+categories. Module notifications and unknown flags are rejected. Events are
+published only for actual supported changes or configured miss/new/lifecycle
+observations; rejected, wrong-type and other non-mutating writes do not create
+mutation events.
 
-Expiry, eviction and related lifecycle queues are bounded at 1,024 records and drop
-their oldest records under pressure. Lifecycle events are drained around the
-triggering command or maintenance pass before that command's own mutation events;
-within a transaction, command events retain execution order. Blocking pops publish
-their pop events after the owner commits the mutation. No event is queued for an
-offline subscriber. Notification delivery is process-local, at-most-once,
-non-persistent and non-replicated, so notifications are not an audit log or durable
-work queue.
+Lifecycle records are held in bounded per-kind queues of 1,024 entries and older
+records can be dropped under pressure. They are drained around the triggering
+command or maintenance pass before that command's own mutation events. Within a
+transaction, command events retain execution order. Blocking pops publish their
+pop event after the owner commits. No event is queued for an offline subscriber
+and reconnect does not replay it. Notifications are therefore process-local,
+at-most-once and unsuitable as an audit log or durable work queue; cross-owner
+or cross-connection global ordering is not promised.
 
-## MONITOR and CLIENT PAUSE interactions
+When enabled, mutation capture and publication use the store's exclusive
+transaction gate. Publication happens after changed keys are captured and
+before the mutating client reply is written, but this does not establish a
+global happens-before order between independent connections.
 
-MONITOR observes accepted commands through the common execution path, including
-commands that later queue or execute as part of a transaction. Monitor lines are
-bounded and credentials are redacted; monitoring does not turn Pub/Sub or
-notifications into a durable stream.
+## Pause, monitoring and boundaries
 
-`CLIENT PAUSE` defers at most one command on a connection. A write-only pause
-defers writes while allowing reads; an all-command pause also defers reads.
-`CLIENT PAUSE`, `CLIENT UNPAUSE`, `AUTH`, `HELLO` and `QUIT` remain usable as
-management/handshake exceptions. A deferred command runs when the pause ends, so a
-pause can delay `EXEC`, a publish, a notification-producing mutation or a blocked
-command's transition without changing their connection-local state rules. Paused
-and blocked connections remain visible to session/observability counters; a pause
-does not itself wake a blocked data wait.
+`CLIENT PAUSE` can defer at most one command on a session. Write-only pause
+defers writes; all-command pause also defers reads. `CLIENT PAUSE`,
+`CLIENT UNPAUSE`, `AUTH`, `HELLO` and `QUIT` remain management/handshake
+exceptions. The deferred command runs when the pause no longer applies, so
+`EXEC`, a publish or a notification-producing mutation may be delayed without
+changing its session-local rules. Pause does not itself wake a blocked command.
 
-Transactions, blocking waits, Pub/Sub delivery and pause are separate session
-states: a connection cannot parse new commands while blocked, cannot use ordinary
-RESP2 commands while subscribed, and may have one paused command waiting for the
-pause to end. Owner reservations protect each data turn, but do not make ephemeral
-queues, notifications or blocked continuations durable across disconnect or process
-boundaries.
+`MONITOR` observes accepted commands through the common execution path,
+including commands that later queue or execute in `EXEC`; it is not a durable
+Pub/Sub or notification stream. A connection cannot parse ordinary pipelined
+commands while blocked, RESP2 ordinary commands are restricted while
+subscribed, and a paused session holds one deferred command. These are separate
+session states; owner reservations/data turns do not make their queues durable.
 
-## Focused tests
+## Focused tests and source map
 
-- `tests/blocking.rs` covers wake-up after a push, key-order selection, timeout,
-  wrong-type handling, pipelining behind a blocked command and idle-timeout exemption.
-- `tests/client_unblock.rs` covers targeted timeout/error wakeups and RESP3 timeout
-  representation.
-- `tests/pubsub_queue.rs` pins the 1,024-frame bound, overflow accounting,
-  disconnected-subscriber removal and non-replay on resubscription.
-- `tests/sharded_pubsub.rs` checks normal/sharded namespace separation and execution
-  in single- and multi-worker modes.
-- `tests/notifications_reconnect.rs` checks channel ordering, no-op silence and
-  loss across disconnect/reconnect.
-- `src/engine/transaction_tests.rs` exercises watch conflict, queue validation
-  and execution ordering.
+- Transaction control flow, queue limits, ACL re-checks, watch conflicts and
+  no-rollback execution: `src/session/tests.rs`, `src/engine/transaction_tests.rs`
+  and `tests/transaction_tests.rs`.
+- Blocking success, timeout, wrong type, pipeline ordering, unblock and idle
+  behaviour: `tests/blocking.rs` and the blocking/session tests.
+- Normal and sharded namespace separation, push framing and queue behaviour:
+  `tests/pubsub.rs`, `tests/sharded_pubsub.rs` and `tests/pubsub_queue.rs`.
+- Notification flags, event ordering, blocking-pop publication and reconnect
+  loss: `tests/notifications.rs` and `tests/notifications_reconnect.rs`.
+
+The implementation boundaries are [transactions](../../docs/transactions.md),
+[Pub/Sub](../../docs/pubsub.md), [notifications](../../docs/notifications.md),
+`src/session/transaction.rs`, `src/session/blocking.rs`,
+`src/session/pubsub.rs`, `src/engine/transaction.rs`, `src/engine/blocking.rs`,
+`src/engine/pubsub.rs` and `src/engine/notify.rs`.

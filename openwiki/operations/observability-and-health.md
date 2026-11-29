@@ -5,7 +5,7 @@ description: Reference for the bounded INFO, command and latency accounting, slo
 tags: [observability, metrics, introspection, healthcheck, operations]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T16:32:45.362Z
+    at: 2026-11-29T20:24:47.149Z
 sources:
   - id: openwiki-source-4fa3524567a5716d4731b072
     resource: repo://ci/slo-v1.json
@@ -49,7 +49,7 @@ sources:
     resource: repo://tests/persistence_info.rs
   - id: openwiki-source-b6ada455759c2274aaf2834c
     resource: repo://tests/slo_contract.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T16:32:45.362Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T20:24:47.149Z" }
 ---
 
 # Observability and health
@@ -58,7 +58,11 @@ Rillcache exposes bounded, process-local operational state. Most counters and
 histories reset on restart; relaxed atomic snapshots can lag concurrent work.
 The surface is diagnostic rather than a billing ledger. It has no Prometheus
 endpoint, tracing pipeline, structured log schema, alerting or dashboard, so
-missing fields are omissions rather than zero measurements.
+missing fields are omissions rather than zero measurements. The INFO section
+selection and field rendering are implemented at the discovery boundary
+([`src/engine/discovery/mod.rs`](../../src/engine/discovery/mod.rs#L1120-L1318));
+network-session accounting and observer timing are applied around dispatch
+([`src/session/mod.rs`](../../src/session/mod.rs#L181-L308)).
 
 ## INFO and accounting
 
@@ -93,7 +97,10 @@ index, thread, socket and shared pages), plus cgroup current/limit observations
 when readable. These observations are not allocator statistics and do not
 replace payload admission or eviction policy. A memory-bound service can also
 report the derived RSS bound, baseline, cgroup limit, payload limit and its
-payload-admission enforcement scope.
+payload-admission enforcement scope. `/proc/self/status` and cgroup reads are
+observational only ([`src/engine/process_memory.rs`](../../src/engine/process_memory.rs#L1-L58));
+the INFO renderer labels the derived bound as not a hard RSS cap
+([`src/engine/discovery/mod.rs`](../../src/engine/discovery/mod.rs#L1145-L1180)).
 
 `INFO keyspace` reports `db0:keys`, `expires`, exact mean remaining `avg_ttl` for
 live keys with deadlines (zero if none), and `subexpiry`, the number of live hash
@@ -234,7 +241,10 @@ The probe allocates one overall deadline (one second for the normal CLI path)
 across TCP connect, optional TLS handshake, authentication, PING write and reply
 read. It sends canonical RESP2 PING and requires the exact `+PONG\r\n`; refusal,
 timeout, truncation, wrong reply or any failed status check exits non-zero and
-reports an error, while an ordinary successful probe is quiet.
+reports an error, while an ordinary successful probe is quiet. The shared deadline
+is applied to socket I/O, including TLS handshake loops, in
+[`src/healthcheck.rs`](../../src/healthcheck.rs#L75-L119), and the request/status
+sequence is in [`src/healthcheck.rs`](../../src/healthcheck.rs#L181-L249).
 
 ```mermaid
 sequenceDiagram

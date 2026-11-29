@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d3a4f7847f3d47b2f1a9d6905f9ea0e35b1d0437a6802970f1dddec68bcbbf57",
+  "pageVersion": "sha256:b2763af043f79a921146beaf3331b9f69c327ef4f7d65da828c344eee0b0a093",
   "claims": [
     {
       "id": "claim_01d58708d8e143a1a2e3176b7b30b30a",
@@ -471,10 +471,94 @@
           "version": "repo-lines-v1:sha256:6215620a6acd05048aaa3ffd0265edc0f33ab5294c8b8329e18dfe8d3f6b78df:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjMjBmNmJlYjVkZGIxZWU2YWRmOGNlMmU5YmY5MWQxODE1ZGJkZmQwMjEwOWQxOTVhYjhmZjI2YTlmM2VkYmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmOWRlNjE5ZTM0MzMwYWI2NGNiMmI4YmE4YjI3OGY5ZjNkYzc0MDBmMDk1Mzg3ZjZiMjQzMzE5ZDJmZmFlN2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjMzYxOTE0ZDY3MWRlZTJlY2I2NGY0YTZlZTU3ZjY4NjZjNjEyNDQ2NTIyMDFkOTZlMzFhYmNiOGEzMWFlN2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_6773eccc1db2450587ee75b737a4f998",
+      "statement": "The upstream compatibility workflow validates lightweight harness tests before building pinned candidate and native reference tools, then runs declared profile, language-client, replication-exclusion, ACL and Tcl compatibility matrices; each matrix preserves row-level results or failures as workflow artefacts, while the redis-py TLS check is an optional workflow-dispatch diagnostic.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/upstream-compatibility.yml#L120-L165",
+          "version": "repo-lines-v1:sha256:6629a141da298d7be1bb914060f27685b834ee7b6bde423be48acd5232b62ea8:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljMDdlMTY5OGE5YTJhZjkyZmU5M2QyZTFmNzM3MzkwOGY5NjQ2ODVkZWVlODNkN2JiZmQ3MjEzNmNjYWJiOTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4MmMwOGVjOGZlM2Y4NjFkZTY1MjY0MTMxNmY5MjFmZmE4NzZhNGUzYTQ5MjRlZGI2YzA4Nzg4NjZmYjAxYmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMjVlZjFmNzgzYzAxYmMyMzEzZThiZWZmYjFiZTQ4MWI5ZWI3YWFjZTdmYTg5ODg3ZDg3NTljZWUwYzI5YmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY0MGUxMGJlMWJjZjhlZDdlYTdjNjJiMzlkMzg2YmUxNzU3NWNmOGNiYWQ4MmI0MTNiYTViMTNiMjRlMWY2ZWYifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/upstream-compatibility.yml#L167-L207",
+          "version": "repo-lines-v1:sha256:9fcf7e186366b63e994ccd05ee02af560061e8da8d6a6cf8846591025e3835c5:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzYjFlYzc3MDQ4ZDdiZmE0MGUxZGRiNzgwMWUxZWNlZjQzMTkxNTIwMmU2Zjk0ZjlhMzY4YzgwYjNiNmRmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1YmNkNzlmN2Y0ZmJjNjNlNjNhYTBhZmI1OTE5MWM0OWI0Njk0NzU5OTVmYTk5ZThmNTI3MjFhNGM4NzRjMWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmYjhhZGMwOTM0MTNhMTZlMDIwN2U2NzI3ZWNmZjllMjE1NTQ1YzBjMjIwYzM1ZGJmNDFkYjM2N2YxODdlZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIzNWIxZWI4MGJhMWJmZDRiNDM0MjA5MGZhMzkwYzg0MmY4OWRlMjY5MTM3ZDg5YTNhOTc1NWQyYzNhMDFjNzgifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/upstream-compatibility.yml#L209-L257",
+          "version": "repo-lines-v1:sha256:4ba6297928d73520c5580994a72f9ee11eecee2af952b502000c51cf9b757717:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyMTk0NzMwN2JiYzgyMjRhMTNhYzRmZDFjOTEwYmRkZjUyYTQxODU3OGU5Zjg5YjAwY2UwZTA1ODRlZTQyNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiNDk0MDYyNDFjNWUxYWQyZTE1ZjI2OTE4MzUwMjk0ZmJmMWMwYzFhYjM3NDJiN2U3OWU3YzM4ZWMxNDEyNjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0ZGQ1MWRiNTAyOTEwMjU1ZmZkZWFmZTY3N2U4OGZmNTAwOTRkMzljZjc0OGQ0M2Q4NDIxYmQ2Y2Q5ZDRmMjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/upstream-compatibility.yml#L23-L50",
+          "version": "repo-lines-v1:sha256:bfae2500c164b4290ad18e4d2d5de23dd6c240ff5448bd41416afa894f919b05:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0Y2Q1NmE2MGRmMTJiZDFhYTk3ZjhiNWE4YTI0NmY3NTg0MTljYTM0NTJkZGJmOWMzYjg2OTVlYTJhOTFkNmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkMDJiZWQ1N2E1N2I0YzIzMjExM2U5NjMzMzA4ODUxZmY1OTBiY2Y0NGQzZDllMjMxOWIzNDNmNjY3ZmQ0NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZjMzdiYjEyNmMwMzJmZjRmYjI4ZWFjZThhZTc4YzYxNDhkYmY5NGRjNmVkOTlhZTkyNGRjYmExODNjYTI0YTIifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/upstream-compatibility.yml#L51-L79",
+          "version": "repo-lines-v1:sha256:096d05a6959f0c354fc6628dd4912644815deeee7e4131b2559025445eb261c3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjMGM2YzY0NWEyMmQ3OWFiZDg5OTY5MGE2NjZiOWYyMGRmNzJlNzk3ZDhlOTIxZTVhNzUxZjBjYzc2NDA0OTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzNzcwMzRhMWI2NDExOWYxMTQ1ODBjZDFkM2NkN2FmNDk1YWRmOTcyYTNmMzA5ZDE0ZjNmOThjMTkwODcyMjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdkYjI3NjZiZDcxYTI4M2M0OGQyMmM3YTZhNDE0OTM2MmJlOTMyYWQxZmRkNmU2OWNjNDU3OWVkZmUyMTI2MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2YjM3OWRmM2FhY2Y5NTgyOWI2Mzg2ZWMwNmQxMDU1NGQ5Mzk3ZjdhMGIwZWYzODUyMTRlYTU5ZTE1YjExZjIifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/upstream-compatibility.yml#L81-L118",
+          "version": "repo-lines-v1:sha256:b99282fa25abbe5075275e8aaeb0a6e87ec544a27aa7b4b8af697348c6eab8b5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwZThjMmI4OGFiZWVmMTY3ZjI4ODE1OWZlMWI3MDJlMjE0MGM2NmFhODEwOGFkMTIxYjc0NGY1MjVkYWY3Y2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzNjEyYTNhMzgwMzlmNWI1YjlkYmRhMmZiNWRhNzIzNzdkMDNjYTJhYWM2M2E0ZDJjOTgyNGFjN2M3Yjc2ZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5YmZkMGZhMGY3YjcwZjNhMTZiZjZhNDk0MzFjZjY2NDRjMzQyYjQ5YjNhOWIxOGYzZGZhZmViNWM3MjAzOTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY3NDA4MTFkNGVhNDM0YWEzN2VmNWViNjJmYmI4NDZmOTc0Yjk0OWVjZTk5ZmFiYTNmNGM1YzkwNmI0YTdiYTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ea85fcd21089449e893d068aa037c7b3",
+      "statement": "The upstream compatibility workflow runs each selected Tcl suite first against a pinned native reference and then with identical options against the candidate, preserving both endpoints, counts, prerequisites, exclusions and unreached tests; its profile and client validators can also be run offline with --check.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/upstream-compatibility.yml#L167-L207",
+          "version": "repo-lines-v1:sha256:9fcf7e186366b63e994ccd05ee02af560061e8da8d6a6cf8846591025e3835c5:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzYjFlYzc3MDQ4ZDdiZmE0MGUxZGRiNzgwMWUxZWNlZjQzMTkxNTIwMmU2Zjk0ZjlhMzY4YzgwYjNiNmRmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1YmNkNzlmN2Y0ZmJjNjNlNjNhYTBhZmI1OTE5MWM0OWI0Njk0NzU5OTVmYTk5ZThmNTI3MjFhNGM4NzRjMWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmYjhhZGMwOTM0MTNhMTZlMDIwN2U2NzI3ZWNmZjllMjE1NTQ1YzBjMjIwYzM1ZGJmNDFkYjM2N2YxODdlZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIzNWIxZWI4MGJhMWJmZDRiNDM0MjA5MGZhMzkwYzg0MmY4OWRlMjY5MTM3ZDg5YTNhOTc1NWQyYzNhMDFjNzgifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/upstream-compatibility.yml#L56-L79",
+          "version": "repo-lines-v1:sha256:16386b6ac254b34204b9e6e8f6fbbeadc370131828c8e56b62617fd5e146ca4d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiMzJiOTg3MjYzZGYyMTYzZTcyNmQ0OGI5MmY2Zjk2NTE0OGNiNmI2ZDI4MzE3OTE1MTRjOTM5ZjgzN2ExNDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzNzcwMzRhMWI2NDExOWYxMTQ1ODBjZDFkM2NkN2FmNDk1YWRmOTcyYTNmMzA5ZDE0ZjNmOThjMTkwODcyMjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmNTNkNTEwYTRhZTg3MzY5MjMwNDdhMDYzNTg5NmQ3MGM4ZjkzZmQwOTdjYTQ3ZWQwMDc5MTlhOTllNjAyMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2YjM3OWRmM2FhY2Y5NTgyOWI2Mzg2ZWMwNmQxMDU1NGQ5Mzk3ZjdhMGIwZWYzODUyMTRlYTU5ZTE1YjExZjIifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/upstream-compatibility.yml#L95-L118",
+          "version": "repo-lines-v1:sha256:1511e9cc0a6b32b016ccd4faba89012c0cc646021fd1ef28d7a2e0dae5899d96:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjNWY5NTRiZGY3ZGZmOTkzMDA5YzMwOGIwMDkwZDlhMDM4N2YxZTVmYmM1OGZlY2QzODgxMDM1NmJkYTU4NjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzNjEyYTNhMzgwMzlmNWI1YjlkYmRhMmZiNWRhNzIzNzdkMDNjYTJhYWM2M2E0ZDJjOTgyNGFjN2M3Yjc2ZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3M2MxZGRjOTcwOTA4NDM3YzE0MmM0MTIxYzI5MTQyYjIyMzUwYmM1OGM0YWVlOTY3OWEyMDczNDkyYzcxMTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY3NDA4MTFkNGVhNDM0YWEzN2VmNWViNjJmYmI4NDZmOTc0Yjk0OWVjZTk5ZmFiYTNmNGM1YzkwNmI0YTdiYTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5e6ba7f131464be38fc3cb461731b41e",
+      "statement": "The required CI workflow gates its Tests and offline CI job on storage-fault, isolated restore and upgrade-rollback drills, and preserves drill evidence even on failure; the verification job then runs make ci and retains benchmark-smoke evidence.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L20-L58",
+          "version": "repo-lines-v1:sha256:76fa6852a8d1df49b3b6d5e9fb64ba687b99d0caefdd68ab6495ec934baf3c34:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5ZDgwMTU0ZWQ0MmZjNWM3NzliMTMzMTU3OGI1OGI4OWM4MDFlYWNlNzRmMjRjZDQ4ZWI0YTIzNTc5NDBhOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwYTRhNzZiNGFkMjk2YmM5YjI1ZjlkYzY0NjVjZTgxMjJiZjE2ZWZmYTA0NDAyZWYyNzY1MTVlNDhhODJkYWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlNDI2ODAyZmNiNTg5MGI1NDRmNmQzYWNjNWM5MmVhNTU4NjJlMGM2MGJiZmViNmI2Y2EzY2EwOGI5ZDU2NmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1OThiOWQ1MTQwMTM4YmY2NThhMjBiYzYwMGY5NmMyMjdjNjk3ZTRjOTFhOTY5OTgyMTE4OTRlZmJjNTlmMDQifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/ci.yml#L60-L87",
+          "version": "repo-lines-v1:sha256:1c9bb3efc7ca8660b33d308a8159121b4e27d70757251eea738bc1acbeedd193:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3NmYzZTE4OGU0ZmRmYzk4ZDE4OGYwZmIwY2I2MjU0YWJiZjM3NjI5Nzc0YWNkYWJlMmQyYmM0ZjA5MGQ5Y2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4OTk5MTEwM2Y2YmE4ODhlM2RlNzY1MWM1YTMwNWM3N2U1NTQ3Njc3M2FiYTgzOTU5MWVjYzViZDBmMmFiMWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2MDZmMzg2YThjODZjMDE5YzNlZTg5OGQyMzY4NDZjN2RjYmUyNzgwNjczZWM5YmQ2YTFhZmYzODQzYTVjODAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1YzEwNjFjODIwNWI3NDYyNGQ5YzdmNDk2YjJmMmQ1ZTZhNDgxNTYxYmFjMzQ5YWE3NmVjYTdkMDRkOGYxYzcifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/ci.yml#L88-L138",
+          "version": "repo-lines-v1:sha256:51dfc0f7ce3bba823240e7e349f9cbdf967a50f9c01b99ead99cbc7bdeffc742:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzZDRmZGEzNDc1NDk2ODZkYTEwODkzOTc4YzczNTk2ZjI2YzZmM2QzMjQ2NjIyZGRkNDcwMTY1MzIyYjUzMTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2NmQwNGZhNzkyMDQxYWEwNGMxY2ZmYjZkN2IxNWFkYTc1N2UxZGU4OTFlNDY2MzFmYmZmYzU2YTFhZThmNjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllNTNjZDViOTM3OTYxODBhYzQ5MjA1MDRlMzY0ZTVhNWFkMmMxYWVmNTA2YjhhYTllMGJkZTQzZjdkYTg3MDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a3503332f4fc4369839fe637d2153c78",
+      "statement": "The local Makefile exposes offline validators for the declared compatibility matrices and separates fast checks from environment-dependent storage-fault, restore and async/constrained tests; make ci runs the all-mode check, release smoke and core benchmark rather than serving as a universal production-readiness gate.",
+      "evidence": [
+        {
+          "resource": "repo://Makefile#L146-L157",
+          "version": "repo-lines-v1:sha256:9dcc46dbf29ee1f8027b51c83a232e302ef248f76daa5fb88bf87df5f22b9895:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkNzY4ZTFmMDU0NTgwMzYwM2M5NDAxNmUyZmYwZjVlOGY5ZjhiZWQ1YjdjM2RjM2RlNWIxNDA2ZmVmYjc5NzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjY2RjMjg0NjJlMGEwNTBmNjQxYjAwZDcxY2M5YWUzMjJiYTNjYmJkODRjZjg4OTI4NmQ4MmNhYTdkZmRkOGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxMjBmMjNlYWU2Zjc1ZjYyYzM1MGE3MmU4MWJmZWIzNzc0MmFkMWFiNDYzZjA1YWZjOGNhMjhjNjZmNTk2NjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0MzcyNmE1MTVmNmU4ZTVhZTY1M2NmZTJiOGJkYjYxNGU4OTRjNGQzMTQ5Nzg1N2E0MTIzMzNlMjE2NTMwOGQifQ"
+        },
+        {
+          "resource": "repo://Makefile#L35-L91",
+          "version": "repo-lines-v1:sha256:cb55f2163c6a63897d501bdfc5b5b6739ffbbf420bc22ec305fcdf07e8c2d6af:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkMTM5ZjQ3NWM0MTkzMmRlZDU1Zjg1MzZhNTQ0NmZhOTdkNTZkMTA2OTEwZjI3MTk1OWE4Y2JmNDlmOWY2ZmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmOGQ2MmQ4Yzc5YmQ5OTYwZTIxM2E2ZGUyNTYwNzhjNzY5Nzg3NDg0ZjY4MTRhYWZhNGY2ODJiNDU1MTY3ODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZhMGFiNTc2YTc5OTU1YWE5NGRlMjVmYzM4MjI4MWNmYjQyODUyMjFhOGNkNWMzNGFmYmZmZTIwOGNkYzlkYzIifQ"
+        },
+        {
+          "resource": "repo://Makefile#L93-L137",
+          "version": "repo-lines-v1:sha256:b4c0fc67e4d02c6bdb01780ac9615d26a215cbe455d87a032d4498ecb934f579:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjOWM2YzE0YjEyODA5N2Y1MWQ5MGMxMTdiNDMxY2IxZGZiZmFhMWYyOWIzMTQwZDkxYzI3NzhhNTljOGU0YjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1MzNkYmRkNjNhMDViYzIxODkyY2YxYWI1MmMzNDU4ZTk0NjI5MDBhNjJmNzA2ZWU2MGYyNjczNGNkOTQyMDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1MjY5MDFjNTlhMDM0NzdlNjMwYmM3NmUyYTk4ODM4ZDg1NTBiZjVmYzc2MjBlNTdjMGIxZTNiYzRjMzQ2MTYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T19:36:40.256Z"
+    "at": "2026-11-29T20:24:47.149Z"
   }
 }
