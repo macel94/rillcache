@@ -152,6 +152,43 @@ fn systemd_runbook_uses_a_least_privilege_authenticated_probe() {
 }
 
 #[test]
+fn owner_only_provisioning_preflight_is_documented_and_tested() {
+    let profile = read("docs/production-profile.md").to_lowercase();
+    let runbook = read("docs/containers.md").to_lowercase();
+    for required in [
+        "check_owner_only_paths.py",
+        "--config",
+        "--data-dir",
+        "--staging",
+        "0600",
+        "0700",
+        "existing journal",
+    ] {
+        assert!(
+            profile.contains(required),
+            "production profile must state the owner-only contract ({required})"
+        );
+    }
+    assert!(
+        runbook.contains("check_owner_only_paths.py"),
+        "systemd runbook must run the owner-only provisioning preflight"
+    );
+    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let output = Command::new("python3")
+        .args(["-m", "unittest", "test_owner_only_paths"])
+        .current_dir(manifest.join("scripts"))
+        .env("PYTHONDONTWRITEBYTECODE", "1")
+        .output()
+        .expect("Python 3 is required by the provisioning preflight tests");
+    assert!(
+        output.status.success(),
+        "owner-only preflight tests failed:\n{}\n{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
 fn unit_has_no_second_instance_escape_hatch() {
     let unit = read("deploy/systemd/rillcache.service");
     assert_eq!(
