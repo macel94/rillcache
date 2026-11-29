@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0f6ebb4decff904644c0e63842d1386fc58e90e3d4deeb352f8160d8b642e619",
+  "pageVersion": "sha256:73b785facfac8e5d1a044804791ac11648895a78a8375ffec4fbfdf3b68d4b2f",
   "claims": [
     {
       "id": "claim_b5cd236f2d98497a8b975d385e0dfae8",
@@ -324,7 +324,7 @@
     },
     {
       "id": "claim_4737c3f95f10419a938877f797fb7101",
-      "statement": "The independent-review charter publishes a threat model, ten in-scope threat surfaces, fourteen penetration cases, findings and a candidate-bound sign-off requirement, but no reviewer is appointed and independent sign-off SO-2 remains outstanding. The project-authored security_review_probe.py runs eleven cases and reports three documented skips; its output and tests are repeatable project evidence for reviewer re-execution, never an independent review, third-party verdict or sign-off.",
+      "statement": "The independent-review charter publishes a threat model, ten in-scope threat surfaces, fourteen penetration cases, findings and a candidate-bound sign-off requirement, but no reviewer is appointed and independent sign-off SO-2 remains outstanding. The current project-authored security_review_probe.py declares twelve runnable cases and two explicit skips (P-10 and P-13); main executes every runnable case, appends skipped cases with their prerequisite reasons, and emits a case-keyed table or JSON report. Its tests pin that every charter case is runnable or skipped, the skip reasons, fail-closed missing-binary behaviour and the summary format. This remains repeatable project evidence for reviewer re-execution, never an independent review, third-party verdict or sign-off.",
       "evidence": [
         {
           "resource": "repo://docs/security/independent-review.md#L1-L31",
@@ -335,12 +335,16 @@
           "version": "repo-lines-v1:sha256:1bef828246cb613b2ac4a97fac8af3f719a829d93cd351f764f3349554028051:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0MjQyNWVhZWYzMDU0MDQ1NDQ2ZmJkMjMyNGEwYzNhYmU4ZDJiYzEzZjFjN2VmMmEzZGM0NDAwMDA2NWZlNjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwM2VlZDJmYWIxN2Q0NTM1YzNlOGM1MTVhYTVhNGE2MzhkNmFjYjk0MjI0YzliNGM5MDMzYTMzZTM3ZmM1ODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2ODZmNjE0MDZjMjY0NmY1ZWRmNWM3ZjkwYmI2NTAyNTgzYzQwNzM0MDI5ZmQxODA1NzA2MDRlMGMyYjRjY2YifQ"
         },
         {
-          "resource": "repo://scripts/security_review_probe.py#L1-L35",
-          "version": "repo-lines-v1:sha256:6e73efb7468283926f9afa2537894629d12888b439c3c275bb3904b7f4bb27ca:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ODJjYmRiNGM4YjA3NTE4YmY0ODZjNTg5OTBmYzM5MTc4M2FhMjBhOTE2YmZiMjdhZDIxMWViMWQ1YzM2NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyYmY1NDRkYWJhNWVmZWM0ZjNhNWEyMGE3ZmVhZmYzYWExN2M0MGI4OGQ2ZDBhNDkxZTRjNDU3MzZkOGU0NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc3OGMxMjQzYThhNjBmNzZiMmUzZTZhMTE0NDI3MTlmYzQ3Njc4NmNjMTgyYzU1ZjU1NjUxZmRkMzI0MzRjNzgifQ"
+          "resource": "repo://scripts/security_review_probe.py#L1-L44",
+          "version": "repo-lines-v1:sha256:a209ac342cc4dfba7a7fc8343710fc191c4dabfc7e8b4b5e9fc3f0019a61547d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ODJjYmRiNGM4YjA3NTE4YmY0ODZjNTg5OTBmYzM5MTc4M2FhMjBhOTE2YmZiMjdhZDIxMWViMWQ1YzM2NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwNzRjMWZhYzM4N2M1NzZkZmNiMWQxZWZhMDJlMDNlMTE1YTI5NWFhZjI5NDdjM2VkYjg2OTA4ZTMyMjUxZDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4Y2ZkODMxZTA5OWQzNjMxMWRiZjdmZWZhOTc5M2FkYWU0NGQzYjRkNDZjNGNmOWM4M2ZiZTY4Y2FmZTU1NDIifQ"
         },
         {
           "resource": "repo://scripts/security_review_probe.py#L530-L560",
-          "version": "repo-lines-v1:sha256:25728b5b7386735e7ac6d057ae3362adb4a9b42dffec97035836f720bedabb39:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxOWY2ZDAwNGFhODQ0ODk2YTgyOTllNjQ0YzU5MjkzNzIxNDllM2I5MDBhYzllMzdkZGYxYzU4NDU5MThjYjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmNzU5OGQwZGUzNTk3MGYyMjM0MGUzZTc1ODExNTdjZTQyNzczMzU0MzIyNWJhYTI2ZDdkOTMwNWYxZDQ0M2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiMjJkY2M2M2IxYjE4MDNhNDlkYzNmNGY5NGM0MzRlMGM4MTRmZTQ0N2MxNzU4ZDYwZWRjMDYwZDU2ZTdlMDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmZDE4ZTU3YTU4NTFkOTFjMTVmYTg5Y2JjNjE5M2Q2NGNlMjE5ZTFlZTExMTEzMjQ1NWY2OWIwYjlhNDI5YWUifQ"
+          "version": "repo-lines-v1:sha256:14a89052d4b84522eae8ce49f70a201d9e8a0f2c01c0b24364b1f6e1119f60f1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhZTAzOWMzMTJmZjU4ZDIwYTI5NjM2YTdkZjYxMTc3MzJiMzg0ZmQyOWE2OWRiZjYyNjBkMWNkYzYzZTk1ZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNzI3YjgzZTMxN2E4YTJhYzY5MzU2NTA3MGQzY2Y0NjBlYzc0MTA4ODMxNGJiYTYwOTc3N2VkMzc1MDIzYTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhNjA5NDI5MjIzNTMwMDdjZDdjZTNlZmUxZTAwMWI2OWI1NmIyM2FiMWZiMGMyZTUwODRjY2JiMzY4OWY3OWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3Mzk4ZmNiZTkyZmYxNjg3MGM5YmI1ZTMxNTQ0NDVlZDhjNGZhNjFjYmIwMGU0ODVjZGVjMDZiMzExMzcwMjgifQ"
+        },
+        {
+          "resource": "repo://scripts/security_review_probe.py#L581-L644",
+          "version": "repo-lines-v1:sha256:d4659cbeaf72417b85debcf086b55a4a0850a476488c0fe867106ae03a70f266:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2MzcyNmIwNWQzODllYjA5NzM5NTBhMDk0OWMzZTA4YjA5YWNmZjRiNjg4NzExYzA1YzIyMjMyMDg0YjJjNGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFhMzk2ODQ1ODllMTU4MjMyYjAxN2M4YjA5ZDVhMjczMTZkMTI0ZjhmMjQ0OTRhMzYwYWFlMTMxOWIyMzliZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://scripts/test_security_review_probe.py#L15-L39",
@@ -405,6 +409,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T19:01:08.758Z"
+    "at": "2026-11-29T19:36:40.256Z"
   }
 }

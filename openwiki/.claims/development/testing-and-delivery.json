@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:685a4428b963f0dbac28c2ebba19e266e9a7a20c0c7d2280564f6cd9afad1da7",
+  "pageVersion": "sha256:d3a4f7847f3d47b2f1a9d6905f9ea0e35b1d0437a6802970f1dddec68bcbbf57",
   "claims": [
     {
       "id": "claim_01d58708d8e143a1a2e3176b7b30b30a",
@@ -420,15 +420,23 @@
     },
     {
       "id": "claim_42dae2abbca54d66b537a954d78cf370",
-      "statement": "scripts/security_review_probe.py is a disposable-server evidence generator: it executes eleven runnable review cases, reports three prerequisite-dependent cases as SKIP, supports --dry-run, --json and an explicit binary path, and fails with a missing-binary error; its output is project evidence for reviewer re-execution rather than an independent verdict.",
+      "statement": "scripts/security_review_probe.py is a disposable-server evidence generator: it defines and runs twelve runnable review cases, reports the two prerequisite-dependent cases as SKIP with their reasons, supports --dry-run, --json and an explicit --binary path, fails with a missing-binary error, records unexpected probe exceptions as case failures, and returns non-zero when any case fails; its output is project evidence for reviewer re-execution rather than an independent verdict.",
       "evidence": [
         {
           "resource": "repo://scripts/security_review_probe.py#L1-L15",
-          "version": "repo-lines-v1:sha256:2013281cb1a0abc7c89d5f9ef3db773092f4057abde85ee4c6801103f6d63039:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ODJjYmRiNGM4YjA3NTE4YmY0ODZjNTg5OTBmYzM5MTc4M2FhMjBhOTE2YmZiMjdhZDIxMWViMWQ1YzM2NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1M2U1YTUyODYxNzJmYjBhNDc3Mjg0M2JhM2VkNjIzMzE2ODdiY2I5OTM5ZWM5YzQ5ZTkwNjZkNGVlNDI3MmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwYmExNjY1YzMwZDRiZGRiMGU1NjQxMjIzYTQwOGE2NGNmOGQxN2M5ZTE0Yzc4OTc4MTE2MDUxZmM5NmFiYjIifQ"
+          "version": "repo-lines-v1:sha256:2013281cb1a0abc7c89d5f9ef3db773092f4057abde85ee4c6801103f6d63039:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ODJjYmRiNGM4YjA3NTE4YmY0ODZjNTg5OTBmYzM5MTc4M2FhMjBhOTE2YmZiMjdhZDIxMWViMWQ1YzM2NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1M2U1YTUyODYxNzJmYjBhNDc3Mjg0M2JhM2VkNjIzMzE2ODdiY2I5OTM5ZWM5YzQ5ZTkwNjZkNGVlNDI3MmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0ZWZhYTVjY2ZmNjFmZDFmZWMxZTk2NmJjZmYwNDg5ZWJjNWU0N2NiYTdlN2I1NzUwOWZjMzE2YzBhODU1YWIifQ"
+        },
+        {
+          "resource": "repo://scripts/security_review_probe.py#L25-L43",
+          "version": "repo-lines-v1:sha256:8105bf09eca31d62ada3901381e68d305dba40cf45642bf703bab443a2f39240:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjYjlmZmNjYmE1MTQ2YjJkZDE3N2EzMGMzMDU3YTQzOTVlYmQ1Yzc0NWQwNzg5ZDJlZDk1ZDBjZjRhZmUyNzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1MDNiZWQxODdmN2YxMzI2MmVkOGZhMDNmZTRjNDVkZjhjZDYwNGVmYmM5NjU5MDk4YWIwMjZiY2VhZGM4MTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhODAzOGY2Njc3MjZlMGQ3Y2FkZDM3NDNmZmQ4MWY0ZDhkNWFjOTBkNGVmYjQyNDhlMDFiYjg1N2QyYzUyNTUifQ"
         },
         {
           "resource": "repo://scripts/security_review_probe.py#L501-L596",
-          "version": "repo-lines-v1:sha256:7cf34d78a7c0b58318169597b9d88103971638c8733314407a8a168ac2b760f6:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwM2ZjMTE2MjIxMDMxYjNlMWZmYmI2OGZhMzZhZDkxMGZkM2FhZjJlZTNlNDM1NzY2NjY1ZDhjNmY0NTFjZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2MzcyNmIwNWQzODllYjA5NzM5NTBhMDk0OWMzZTA4YjA5YWNmZjRiNjg4NzExYzA1YzIyMjMyMDg0YjJjNGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3MDA3ZjM4MjNjZTFkOWMxODA5ZWZkM2U4MWYyZjIxNjY3OGI0YjQwNWUwNTcyNTAxOTM4NmJkYzMxMTU1ZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:2f9a6707be8be918cb48b136807a841215a675106ce45822be82d39df912c129:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3Y2FkMzQ4NDE5ZjcyYzVmYmNjMzY4OWE0OGM5ZGI1ZTY1Mjc5ZDJlMmY4YjM0NDlmMzZhZjNkMzc1OGExYWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzM2ZkYWY2M2IxMWM1OTYzZmY2ZWI5MWQzMjQ5ZTQxYTdlNTlmZjE1YzA1MjRkOWQ3YTY0MDk0YWU0MmRkODMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4MGVlMWJlYTVkZDcwMjYzMzVjN2EzNDE2OTRkMjA1MGNmYzhhZmY0NTFmNGMxYzRjZmVlZjk1MzlkNzIwNGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzYzIxNDlhMTI2YmVhZWFjYWYzNzRjNmVjMGJmMzllN2JjZDMyMWEyYmMwNDk0YzM0ODBmZjhiZTRjZTVlOTYifQ"
+        },
+        {
+          "resource": "repo://scripts/security_review_probe.py#L601-L644",
+          "version": "repo-lines-v1:sha256:47786d18402b3d67ea94c321abe3a4c616b591edc3d34b7c8d9f34bf20a22426:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwZjI3NGYwYjVlYzA0ZTE3YmI2YzQ0N2U4MDJkNzRjZTg4MzUxOTAyM2M2MmFlYjc0NDQ3M2Y0MjMwMDg3M2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2MzcyNmIwNWQzODllYjA5NzM5NTBhMDk0OWMzZTA4YjA5YWNmZjRiNjg4NzExYzA1YzIyMjMyMDg0YjJjNGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlZDliYmNiMzczMTE0YWNhYWI0NGNmZGZmZDA3ZjVmYWM1ZDY1ZmVkMDFmNTk5MWFiOTFkZDM4YjU1MDAxOGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://scripts/test_security_review_probe.py#L16-L40",
@@ -467,6 +475,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T19:01:08.758Z"
+    "at": "2026-11-29T19:36:40.256Z"
   }
 }

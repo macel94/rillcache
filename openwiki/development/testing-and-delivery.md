@@ -5,7 +5,7 @@ description: Current local, CI and release workflow for Rillcache, including ben
 tags: [testing, continuous-integration, benchmarks, release, pull-requests, SLO]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T19:01:08.758Z
+    at: 2026-11-29T19:36:40.256Z
 sources:
   - id: openwiki-source-d9332865c23c8b4a4c8af05d
     resource: repo://.github/pr-workflow-gates.json
@@ -85,7 +85,7 @@ sources:
     resource: repo://tests/security_gate.rs
   - id: openwiki-source-b6ada455759c2274aaf2834c
     resource: repo://tests/slo_contract.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:01:08.758Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:36:40.256Z" }
 ---
 
 # Testing and delivery
@@ -217,13 +217,16 @@ row remains **independent reviewer only**. A green project test, CI status, merg
 approval or maintainer comment cannot create that signature.
 
 `scripts/security_review_probe.py --binary target/release/rillcache` is the
-reproducible evidence generator for the reviewer. It runs eleven disposable-server
-cases (including extra admission, ACL, TLS/SNI and journal configurations), reports
-three cases as `SKIP` with their missing prerequisites, prints a case-keyed table
-and can write JSON with `--json`; an absent binary fails closed. Its output is
-explicitly project evidence for re-execution, never the independent verdict.
-Use `--dry-run` to inspect the complete runnable/skipped plan, and run the offline
-controls with:
+reproducible evidence generator for the reviewer. It runs twelve disposable-server
+cases (including extra admission, ACL, TLS/SNI, subscriber and journal
+configurations), reports two prerequisite-dependent cases as `SKIP` with their
+missing prerequisites, prints a case-keyed table and can write JSON with `--json`;
+an absent binary fails closed. Each runnable case is recorded as `pass` or `fail`,
+and an unexpected socket/process/value error is converted into a `fail` detail
+rather than crashing the review run; the process returns non-zero if any case
+fails. Its output is explicitly project evidence for re-execution, never the
+independent verdict. Use `--dry-run` to inspect the complete runnable/skipped plan,
+and run the offline controls with:
 
 ```sh
 python3 scripts/test_security_review_probe.py

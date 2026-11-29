@@ -5,7 +5,7 @@ description: Evidence-backed limits of Rillcache’s tested Redis protocol and c
 tags: [compatibility, unsupported, production-readiness, redis, boundaries]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T19:01:08.758Z
+    at: 2026-11-29T19:36:40.256Z
 sources:
   - id: openwiki-source-4fa3524567a5716d4731b072
     resource: repo://ci/slo-v1.json
@@ -79,7 +79,7 @@ sources:
     resource: repo://tests/stream_pel_tombstones.rs
   - id: openwiki-source-752ca826b2e5c2d392344065
     resource: repo://tests/unsupported_surface.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:01:08.758Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:36:40.256Z" }
 ---
 
 # Compatibility and production boundaries
@@ -236,13 +236,18 @@ release acceptance.
 The independent-review charter publishes a threat model, ten in-scope threat
 surfaces, fourteen penetration cases, findings and the required candidate-bound
 sign-off, but the reviewer is still not appointed and `SO-2` remains outstanding.
-The project-authored `scripts/security_review_probe.py` runs eleven cases and
-reports three documented skips (P-10, P-12 and P-13); its tests pin the runnable
-versus skipped case mapping and output format. This is repeatable project
+The current project-authored `scripts/security_review_probe.py` declares twelve
+runnable cases and two explicit skips (P-10 and P-13); `main()` executes every
+case in `RUNNABLE`, appends the skipped cases with their prerequisite reasons,
+and emits a case-keyed table (or JSON report). Its offline tests pin that every
+charter case is either runnable or skipped, the two skip reasons, fail-closed
+missing-binary behaviour and the summary format. This is repeatable project
 _evidence for the reviewer_, not an independent review, third-party verdict or
 sign-off (`docs/security/independent-review.md#L1-L31`,
 `docs/security/independent-review.md#L102-L144`,
-`scripts/security_review_probe.py#L1-L35`, `scripts/security_review_probe.py#L530-L560`,
+`scripts/security_review_probe.py#L1-L44`,
+`scripts/security_review_probe.py#L530-L560`,
+`scripts/security_review_probe.py#L581-L644`,
 `scripts/test_security_review_probe.py#L15-L39`).
 
 ## How to verify a boundary change
