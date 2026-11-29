@@ -4,7 +4,7 @@ okf_version: "0.2"
 
 # Files
 
-- [Rillcache wiki quickstart](quickstart.md) - A task-oriented entry point to Rillcache's architecture, protocol, storage, operations, data types, testing and production boundaries.
+- [Rillcache wiki quickstart](quickstart.md) - A task-oriented route through Rillcache's request path, ownership model, storage invariants, sessions, operations and compatibility boundaries. It also gives safe local build, test, refresh and delivery-audit commands.
 
 # Directories
 

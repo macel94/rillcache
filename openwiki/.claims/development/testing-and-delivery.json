@@ -1,52 +1,60 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2c1a869ebb814ff755042bc95395809766049d3a809e4d144450f9e255424bf9",
+  "pageVersion": "sha256:e769ff0cc98b6a6e10d71bddc48bbe2ee971460762e828236801046a6a9efb9a",
   "claims": [
     {
       "id": "claim_01d58708d8e143a1a2e3176b7b30b30a",
-      "statement": "The local feedback ladder is make dev-check for editing, make test across worker modes 0, 1 and 4, and make ci for formatting, Clippy, all-mode, constrained and async tests plus release smoke and core benchmarks.",
+      "statement": "The local feedback ladder is make dev-check for formatting, all-target Clippy and one library pass; make test across default worker modes 0, 1 and 4; and make ci for check, release smoke and the core benchmark. make check additionally runs constrained and opt-in Tokio suites.",
       "evidence": [
         {
-          "resource": "repo://Makefile#L101-L124",
-          "version": "repo-lines-v1:sha256:7729dece45e26e6ad936570e0d0de4c89cf291fd16fcb68abc5484931281f090:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhYzFlZDk1NmVlYTg0ODEwZWM3ZmRhZTlmNGUyMzBlNGIxZmQwOGQ5MTJmNTY1ODZkZjRhYjg3NmNmMjdlNTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlYjY3YzQ2YmQwMzBlNmRhNTVmNmVmNzkyMmZiMWI4YTIzMzQ0NTRiOWZkODJlYjk3ZGYxODk1OTA5MmIyNGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE4NDc1NzIwNjcyZTdkNjhmODU2YWRiMzUyMDUyM2I1ZDZlZTBkNGEyODliNGMyZDQzMjg5ZGY3NzU1MWM2M2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1MWQ3OTJjNjE2ZDY1ZjcxYWExODYzM2FlZjVkY2U1ODFkNjAxNzA0ZWFiMDcxOGMwMzVkMjdkM2E1ZWNiNTUifQ"
+          "resource": "repo://.github/workflows/ci.yml#L86-L112",
+          "version": "repo-lines-v1:sha256:3929dc00990bc8f7c03d5bc5a9049dd42ade8f8ae2df70a448d3243534037100:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxNzQ4ZDBhNmVjY2E4OTc1NTBhYTExMWJhMGNiZDdhYzFiNzlhNDU5NWQ0NmNkZTlhMWFkZWZkMWNkYzI4NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzZDRmZGEzNDc1NDk2ODZkYTEwODkzOTc4YzczNTk2ZjI2YzZmM2QzMjQ2NjIyZGRkNDcwMTY1MzIyYjUzMTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdhNzhhOTU5ZThmNTY3MzY0MTRhYjYyZjFlZWRmZjBjYzUyYWFiMjIzZDFiYTk3NzgzNDcyNjk5ODJiOTYwMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyOTVmZGE4ZDQwYmEzMjVlZWEzOGU2MDJiNTMzMWVjNmIwNGQyNzZhZTk3ZmU5YTYzYmE1OTcwZmQwZjg5MzQifQ"
         },
         {
-          "resource": "repo://Makefile#L34-L82",
-          "version": "repo-lines-v1:sha256:273d734b71c4a98cb34ded11c4e63d49f191b318d8d0ba23082fbdefc081dbe2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViZThjNDU0YTc3OTY4NWI0OGE2ZGQ0NjE2Mzg0MzY1NWNhYjNjZTVhYTZlNGViMjdiOGE0OTA5ZTZjZjJmZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViODgzYjgzNDAxZGU2MWUyMDM0N2U3M2MxOGRlMTNlZjlkY2VlMmEwZTY4ZTRiMGFjMzI3YmQ5ZTk4OTdkMTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkNjYxNDAxZjc0OTI1NzQ0M2FmMWUzNmFjZGViZDBmMjM3NGQ0YmU2YTQ0ZDY4MmY1M2ZlMTRiZTliZDVhMWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1NjQ4ZjdlNzUyZmVhYjczMjY0NzBkMzU1YjNjOGI0OWE5YmZiYjk0YjJhYjc4NGYxMzY5NDE2YjI2OTE3NDIifQ"
+          "resource": "repo://Makefile#L129-L155",
+          "version": "repo-lines-v1:sha256:5e13d58c6926fe9d058fb55a0ac122a038bfb73b67185b980663246ab3bd2ff8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwYTNlYjRiNjIzYjYxYzc0OGY3YjA0NTk3NmYxMDQzNzAzYWJhN2FlNjM0YmQ0OWUxNWE2YzAyNzVmYzc1NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhZmIyYTMzZTFiOTg0OGQzZDk2YjQwNDdjYTJkZTQ1OWE5YjljYzEzNzliMTNhMWQ5MTJkNzhkYjA4YTE0ZDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2OTFlMzM5ZDhiYzllNmM3NmVlZWZlYWFiYmNiZjcyMTg2MmVjMmEwY2YxOTlmMjcwN2U0MTYxMzdjOTcxOWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1NjljNTVjZDEwYjQ5ODJjZjFiY2Q2N2EyMDI5YmExMWQwMGJmZThiOGZkMTE0YmVlYTRkNWU1OTAxMzJiZjkifQ"
+        },
+        {
+          "resource": "repo://Makefile#L34-L95",
+          "version": "repo-lines-v1:sha256:772c602aa11c921d72215b4f6241b0e3b506748b80188caeb64f7f33809b6f80:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViZThjNDU0YTc3OTY4NWI0OGE2ZGQ0NjE2Mzg0MzY1NWNhYjNjZTVhYTZlNGViMjdiOGE0OTA5ZTZjZjJmZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmOGE5MTE1N2ViZGMwZGIzNmI2YzMyZWJiMzhlYWQwZWNhN2YzMmMwYmM2YzUyMTYyYmMzNjdkZjBhOTFkMjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhM2VmYTAzYzA3YzM0YmMxNTU4ZWY4ZWUxMzNmNzdjMmQxMjhiY2ZhNzVjNDRhN2UzOTU2YzhiZDE1YTg2MDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMyZmFjZWEyOTVjMjRhMzIyMDY2MDFmZmI1NjhlMzY5NmMyN2ZmYWY0YWIyYWU3NjFiNzlkNTQxNWY0ZDEwN2YifQ"
         }
       ]
     },
     {
       "id": "claim_561d9b30bf2c43bbb00c3735433b95dc",
-      "statement": "The Tokio transport has a separate test target that runs transport and readiness suites, including a constrained one-CPU run when taskset is available, because the default mode matrix covers the Mio path.",
+      "statement": "Tokio has a separate test target because it is opt-in; that target runs server/network, readiness and transport-topology suites and, when Linux taskset is available, a one-CPU Tokio server run, while the default worker matrix exercises the proven reactor.",
       "evidence": [
         {
-          "resource": "repo://Makefile#L55-L80",
-          "version": "repo-lines-v1:sha256:f249d7d6910aea6b79852c7da62729b3a5be13a5a9a38a78e2983e6bab25740d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzYWJmYjJmNzI2NWRlMzFjMjYxYzRiY2RmNGZjNDNiZmQwYjJhZjFkMDNjZmUxYWFjZGRjNTdhM2MwMDYwMzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlY2IzODFhYjc5MmQ4MjNmMDEzZjgyYzcwNjdmY2YwNjE0NTZjY2I2ODU2ZTJmYTNkMzZkNDA2ODZiZjhlYjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJhM2U3NjgyZTM4NjliMDc3NTAwY2ZmZmE4OWM1NTUxZWE4ZDUzNGVkM2RhMGViZTM2MDg1NmExMzVhZGM2N2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwZTI0N2EyNzIxMzkzNTg0ODM4YWEzMGE5NzAyZGE2ODQxZTBlZDVjNzAzYzc0NGU2ZDg0YzMyYTk1YTgxNmMifQ"
+          "resource": "repo://Makefile#L55-L90",
+          "version": "repo-lines-v1:sha256:4b4b075ed9ae02f32459067728f31dee21c98682c7d611c9c148bd943912b1b0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzYWJmYjJmNzI2NWRlMzFjMjYxYzRiY2RmNGZjNDNiZmQwYjJhZjFkMDNjZmUxYWFjZGRjNTdhM2MwMDYwMzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlY2IzODFhYjc5MmQ4MjNmMDEzZjgyYzcwNjdmY2YwNjE0NTZjY2I2ODU2ZTJmYTNkMzZkNDA2ODZiZjhlYjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJhM2U3NjgyZTM4NjliMDc3NTAwY2ZmZmE4OWM1NTUxZWE4ZDUzNGVkM2RhMGViZTM2MDg1NmExMzVhZGM2N2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwZTI0N2EyNzIxMzkzNTg0ODM4YWEzMGE5NzAyZGE2ODQxZTBlZDVjNzAzYzc0NGU2ZDg0YzMyYTk1YTgxNmMifQ"
         }
       ]
     },
     {
       "id": "claim_1496f20b35d74967b00fa6b8729fd0f9",
-      "statement": "Main is PR-only, allows squash merging only, requires strict up-to-date checks from the GitHub Actions integration, code-owner review and review-thread resolution, and rejects administrator bypass.",
+      "statement": "main is pull-request only: direct and force pushes, deletion and administrator bypass are disallowed; squash is the only merge method, required checks must be up to date and Actions-produced, review threads must be resolved, and configured policy changes require code-owner review.",
       "evidence": [
         {
-          "resource": "repo://docs/pr-quality-gate.md#L1-L52",
-          "version": "repo-lines-v1:sha256:94a1dec3b11e4336bfaaa53014b022f6a1ca48ed55e931a19cee6b2e113bacfe:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1MjU0MjA0YWNlMWUwZmIyMWM4Nzk5NDc0MmQzNDFlNjM0MDc2ZjczYjlhZjYxNWUzYWMyZjdkMDUzNjBiMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwZmQ2YTFiYzRhNDRkMjY5NjAxNzQxZGVmYjViNWFjNmNlYmUyNjc4YTJhZDlmNWI4NmY1Y2QwNGFiZWE0NjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmZTA0NDRkYTIwYWFhNmVkNWNmNGI4MGNlM2ZkMTUzZjIyNWMxNDU2MjM2YTIxMjE0ZGYxZmFiMTM1MDRiOWMifQ"
+          "resource": "repo://CONTRIBUTING.md#L1-L20",
+          "version": "repo-lines-v1:sha256:d77396a911291b95abd8318ef75aad900c2082a679eecd275a8ec89ebd7edb04:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4YjJhNzVjZTBmM2Y3ZDU0MGJkYWYwZGU2YjM3MDQzYzc0MWI5ZTZjZTU0NzRiNWI0YWI1ZTc4NzYxNDMwOWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1MDNlZGRmNzIzMGNlMWQwZmRhMTIwNDlhODhmYmJlZDdhNTU5Y2JiOTdlYmYwZjBjYWY2ODYxMDg4ODg4YTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiMzY5NThiM2MxMzMzZTdlZDNhYTY1Zjk3ZmI2NDVkOTg1NGQ1YTM2YWY5ZmYxMDg3NjdiY2U4MDlkMmVjOGIifQ"
+        },
+        {
+          "resource": "repo://docs/pr-quality-gate.md#L2-L45",
+          "version": "repo-lines-v1:sha256:1bd6ac11e84547ba9e5b356ed21d4e429712bd86c2ec8801cb589e658fce5a8b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxNzg0OWJmMzFkYTBmZmQ4YTY1OGY5MDYzMDdmNGE3MDIwNjFhOGU1ZGJhODE5NGZlOGM2NjYwY2MyNGRkYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoxLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg1MjU0MjA0YWNlMWUwZmIyMWM4Nzk5NDc0MmQzNDFlNjM0MDc2ZjczYjlhZjYxNWUzYWMyZjdkMDUzNjBiMGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0ZWFlOGExOTY0M2Q2ZDdjZjg3ODgzZGVmMWUxN2MyYzZlNzg0OWU3YTljZjhhYjJmNTYxMTNlYTA2ZWIwYzUifQ"
         }
       ]
     },
     {
       "id": "claim_2402d75d950548f7a3d309c2c4c86d4a",
-      "statement": "The repository defines 14 app-pinned required contexts across six PR workflows, including CI, both Valkey gates, container verification and both native builds, the Tcl matrix and PR policy self-tests.",
+      "statement": "The repository defines 14 app-pinned required contexts across six PR workflows: offline CI, two Valkey gates, container verification and both native builds, the pinned compatibility build plus six Tcl rows, and PR policy self-tests.",
       "evidence": [
         {
-          "resource": "repo://docs/actions-gate-audit.md#L38-L56",
-          "version": "repo-lines-v1:sha256:aabace94ba3d74de43b66e25a04460762fbd27874937ec63e808765db4231ae8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhYjhlYzIxODFjNjk5NmY2OTkyNDIxYmNmZGMxYWRjYzg5NTNiNDg3YTY5ODNiNTg0Nzk2ZjU0YzNmZTk2MmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0ZDkzZTcxZDhlZGY5MzU0ZGE5MGMzNDFhNzZmYWU4OGIxMjE2ODk1MjdmY2E1ZmNhZWM0ZjkyZmUzMTY4MDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiOThjNjU0MjY0MDliNWMzN2MxYTU3NTAwNjNiOWVlMTg0NDczYWM4Mjg3NTBlMDIzM2U2NDViYTEzNzM2NTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI2ZDBhMzMxNGE1ZDk4NWZjYTNiZWE1NmQ2NWI0ODVlMzk3ZDhkNzliMTI1MGYzYjUyYjZjNGFkODAzZTgzYzcifQ"
+          "resource": "repo://.github/pr-workflow-gates.json#L7-L105",
+          "version": "repo-lines-v1:sha256:8af551f9b89b2b414d570851cc4285313fa706d97b4d0b4ccde0b0ef099d5f76:eyJzZWxlY3RlZExpbmVDb3VudCI6OTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1OWY3ZDhmYTA0Y2VlNjkzMGQ0NzQ4ZDNiYjkxOGZmODhiZmFkOTgzZDNlM2I0NTNiYzQ5NzNjMTZiMjc3NTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhMjhhZGUwZWIxNmE3ZTMyMjk2YWFmMTM4Y2RkYWUzY2I2ZjRlZTkzMjhmNDU4MTEzMjZkZmY2ZTRmMTg4YmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzZmMyMzA2ZDNkOGJmZWE0YjI5ZjM1ZjU3MGI5OGQ1MWZhM2E4ZTJkNWI3NTMzMmRkNTJkM2Y3NTRkYzQzOWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNlNzFmZjkxZjRhNzBhMjI5M2MxMzJhZDY4N2M3MGM2ZDNiNmFhNTc2Mzg4ODMyNDRjNTU1OWE5NjRjZDJhODcifQ"
         },
         {
-          "resource": "repo://docs/pr-quality-gate.md#L12-L42",
-          "version": "repo-lines-v1:sha256:fd52f687ed72bd9074939cf81e227812a3c01e7136d3a9bd8c7e5410884ea287:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyOTYwMGZjN2JhMTU5ZmFkYjI2YzZhYzMxZTYxNTNlYTViMTA3YTUwNzlmNWFmMTU3ZWJmMzIzNTFhNzYzNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxNzg0OWJmMzFkYTBmZmQ4YTY1OGY5MDYzMDdmNGE3MDIwNjFhOGU1ZGJhODE5NGZlOGM2NjYwY2MyNGRkYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlZDBhZDhhMTU1ZTViNTAyNmRhODU1M2ZkNjk5MjM1ODEyOTk5ZWM0MWVkYWFjYTQzY2FiZTlkOWRmNWU1OGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0ZWFlOGExOTY0M2Q2ZDdjZjg3ODgzZGVmMWUxN2MyYzZlNzg0OWU3YTljZjhhYjJmNTYxMTNlYTA2ZWIwYzUifQ"
+          "resource": "repo://docs/pr-quality-gate.md#L22-L42",
+          "version": "repo-lines-v1:sha256:038a1acd9dc9bba42786b7b1c1908f43544807547b302cf61d2cf7b907100aa3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMzcxODU5NDRmMDY4NmIxMjZiNGE5MDM5ZWFiZWMxOTE1OGJkYzhhYWVjYjM2ZTc2ZmQ2MTk3M2RiNzRhMGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3MmJmNjU2MWE2ZmQ5MGFjNWRjZDU3YjVjZDM3Mzg0ZjIwZDMzOWM4M2ZkMzBhZWFjMWExMmRkMjEyOGJiYTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE4ZDU5YzU4NzEyODEzY2VhZmI0Yzc5ODBkOTg2MzQ1MTViOThlOTI4YjYwOTgwNTgyNTU4YTZhNDVjOGYzMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhY2NlZDc0YjkxNGRmOTE5ZDNhMWJhNDI2YTIxZDIxNDVhYzhmYzY0OWRiMTM0MmY3MjA1ZDNjYmQxNzIyYWYifQ"
         }
       ]
     },
@@ -55,28 +63,44 @@
       "statement": "The original Valkey gate requires strictly higher medians in all 20 workload/profile/pipeline rows with the documented fixed clients, keyspace, values, warmups, repetitions and validation.",
       "evidence": [
         {
-          "resource": "repo://docs/pr-quality-gate.md#L54-L97",
+          "resource": "repo://docs/pr-quality-gate.md#L57-L100",
           "version": "repo-lines-v1:sha256:21b49175f90b12f844dfe1c163dd19f7352912c8c6eb8bb967198a9eb592f36a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2NjE0NmFlOTgyMmI5MWYwNzY1MjlkMjk3NDc5ZTc5NmVlMDU1YTk4YWFmYjdjYTFhZGQ1ZjdmN2I0ZTQ4YTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiZGM3NTQ1Y2NiMWE5NjEzMDVhM2Q4NTcxNTEyZDQ0MWRjZTFjZDNlOThiMjNhOGJhODAyYjJjNDlkNWM3M2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2NGEzMDJiOWJkMGZlNGJlYTM3NDBmZmUxNzQxNjcxMDVjNThkYWU4MDg1ZGEzMDE2NjQ2NzMyMmFiYTkzODQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYzZjBkYzhkYTkxNWFhN2ZmODU0NjMzNGI3ZjIxODJiYjQwODliODQ1NTEyZjgyNjE4MDNiOTVlYjg4MWY2OGMifQ"
         }
       ]
     },
     {
       "id": "claim_62f7c8ddb1244cbe926b6ac5a74858cb",
-      "statement": "The official four-CPU gate requires all 10 Valkey medians and all 10 same-setup Dragonfly medians to be strictly higher, using the unchanged valkey-benchmark, ten-second samples, five alternating Valkey repetitions on the same four allowed logical CPUs and parallel per-workload cohorts.",
+      "statement": "The official four-CPU workflow uses unchanged valkey-benchmark with ten-second samples, five alternating repetitions, the same four allowed logical CPUs and parallel workload cohorts; each Valkey row must have a strictly higher Rillcache median with a bootstrap interval excluding parity, while an interval containing parity is inconclusive and a resolved loss fails. The same run records a diagnostic Dragonfly comparison whose losses do not decide the required context, although incomplete or corrupt evidence fails closed.",
       "evidence": [
         {
-          "resource": "repo://docs/pr-quality-gate.md#L99-L206",
-          "version": "repo-lines-v1:sha256:6e6e48cd5ac81752ddfd723e4f3ae8aa814a4f9a0194483d19489eebd8b82a0f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5YjM5MmI2NzNlZGU0YzI0NmU5ZjRjYzRiYmQzMTdlNWJiZDFlYzI5YzgwM2Q2NDJiY2Y2ZWYzYWExMWU2YTMxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5ZTE1NGI3YmFkMGEzOTc3ZTM5ODcxYzMzYWFlNTlhZTNlOTIzMGRjZDNlNGY4ZTgzOTg3YmQ2YjZhMGQ4OGM2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1NWYyZWUyODRjODhhZjkyY2VkMTQ2ZDQ3YzE1Yjc4YjA3N2ZmOGVlZWM0NmM3ZWU3YTE2MWFmOWY0OWQ0ZTA1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwZjQyMjRjYzQxZDljNTdjZWEyNTQ2YzA1ZDkwOGNmMjQwNzllZDU2ZGNhZTAyYTlhMzYxMDhmY2M1MDFkN2I2In0"
+          "resource": "repo://.github/workflows/pr-multicpu-quality.yml#L1-L80",
+          "version": "repo-lines-v1:sha256:cc4165c2db774a4ba918604b3c535092f0ef3e5712e85066a79a54fb3de1079d:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1OGMxZGFiZGJhOWNkM2IyYWNiMzM5ODA3OWU2ZTBhNzg2ZTMzMWE3ZGNkZGU1OTQ2ZmQxMjc0ODllMjNmZmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzZDRmZGEzNDc1NDk2ODZkYTEwODkzOTc4YzczNTk2ZjI2YzZmM2QzMjQ2NjIyZGRkNDcwMTY1MzIyYjUzMTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBmNjlmMmY4NjBmYjkxYTgzZmJiODE4NDc1ODA0MGM4ZjVhZTc5NGFiOTYxYmViNWYwZmQ4ZDI0ODk4Njc1MzcifQ"
+        },
+        {
+          "resource": "repo://docs/pr-quality-gate.md#L154-L206",
+          "version": "repo-lines-v1:sha256:ab0985160112ec4c237a14a7f2f0abdb894a50bd8b03fe1c8d2c14e17f03581e:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxY2EzZDUwZWMzNWNlMDYzYWI0ZGMzZGU0YWE2MzkxYTc2MzRlOGFlM2FkZTY4M2RiNGJiYjBhMjY1ODkzYTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhYjY3M2VhOTY1ZjM2MDg0MzM2MzM4Njk2ODJlZGU4MThkODgwMjg5YzUzYTQwYzA0MTE3MGMyM2Q3MDU3ODMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkOTU0N2I1YTk4ZjNkZDAxZjVhZjA2ZDQ0MWM5N2RjMjA4MzIxZTM5ZWMyYzE4OGNhNjQ2ZjkzN2JjMDA5NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEwMTZmNWIwZWIwYzgwZmU0NjM0Njc1MzY5OTRhZGRjZjViNWIzYzgyY2U4MTA3YzdhZTQ1Zjk4MjAzYzY2Y2EifQ"
+        },
+        {
+          "resource": "repo://docs/pr-quality-gate.md#L99-L151",
+          "version": "repo-lines-v1:sha256:78e0333624c9a05bdc207162ae6f9493e917a0899dd09d33e307d4c144286959:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxMzI4MDk5ODFiMzM5Y2FlNjAyM2Y3NWFjZjFlMmQ0YmYyMjBmOWNkNDZiNjUyMjQwOGJhZGJlNDQ2NjYwYWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0MDYzN2EzOWYyMjI1MDRkMjQwZWE2ODYxYTllMDU3ZDNkMTU0Y2NiZjVjNGYzZGE1ZmY1MjhkNjdlOTAxZjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2YTE4YTkyYzhiZmEzMTYwMGIxN2I0MjZmOGQxZjZlMzI0MmM0YTg5NTA1ZDVlN2QwMzVjNTE2YjBiMzc5YmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczNjlhMDk2YzNiMThiZDQ5MjIxNjM3MGJmZjVlOTU1NWZkYTI0MDA0Nzk0ZGM0NWJhNmUxNzcwZjkwZjc3NTIifQ"
         }
       ]
     },
     {
       "id": "claim_58b801cd0acf43d587f2fa96ed64e3f0",
-      "statement": "The upstream compatibility matrix runs only three unchanged Redis/Valkey Tcl files with native controls first, records scope exclusions, and does not patch tests or proxy protocol frames.",
+      "statement": "The upstream compatibility workflow builds checksum-pinned tools, runs native controls before unchanged Redis/Valkey Tcl files for string, incr and keyspace, adds unchanged keyspace child files, and records exclusions and unreached results without patching Tcl or proxying protocol frames; separate profile, language-client, replication-exclusion and ACL matrices are auxiliary prerequisites.",
       "evidence": [
         {
-          "resource": "repo://docs/upstream-ci.md#L73-L127",
-          "version": "repo-lines-v1:sha256:2063e484dac457c95902c1df828e32c8f1073f7c8bbbd3453a414ad825c260ef:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmMzNlNDI3Nzc3YTMyOTA4NTY2ODU0ZjQwOTUyOGM5OWRjYjM1NjdkMTUzOWZmYThmZDRiOGExZDFkOGIxNzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwZWY2MzVhNzY4MGEzNmE5MWQxNjBmNGYzZDJmZGU0YjNiMGJkM2UyMzA5N2I1ZjBjODQ2ODViMWMyOTkzNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlZjBkMmY5YjZkODY2YmQxNGNiNjhmYjA3NGUwOTA2ODcxMjAxZmM0ZGEzY2I4NThiZTlmYmFhOTQ2MzU2NTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhMDhjMDVhMGI1M2QwNzFmNTUzZGU3YTI4ODYzZGFlNWY3MTVkNGFiZmJjMDJmOGQwODYxZTNkOWIxMjZkY2UifQ"
+          "resource": "repo://.github/workflows/upstream-compatibility.yml#L31-L221",
+          "version": "repo-lines-v1:sha256:be46e6a467c6a6f88cbb1b040cbd91c55bf665d6480242f9e67008500c037ba2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTkxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwYjMyYjk4NzI2M2RmMjE2M2U3MjZkNDhiOTJmNmY5NjUxNDhjYjZiNmQyODMxNzkxNTE0YzkzOWY4MzdhMTQyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmUyNDhmM2IxMDdkZjAyOGIwMDUwNGI0OWM1YzQyN2IyZDBkZDVlNmQwZTk2OWJmODU0NmJkMTVjZjQ0NTk4IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhMjA0ZmM1Zjk2ZTllN2Y5NmJjYzk4NTVjMzEzNTA1MWE4YWI2ODdiN2YzOWE5ZDVjYmFiNTYxNTNmMDRjMzdkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjNWI0YzU3ZGI5NTMzYTg5MjFjZjMyOGI2NDMyNzIzYTgyYjA4ZmRmZGE2YWMwNmM2YzBhOWY1ODcwZDhkMWUzIn0"
+        },
+        {
+          "resource": "repo://docs/upstream-ci.md#L180-L260",
+          "version": "repo-lines-v1:sha256:41a5d9f0679350031a7e3b3e6211cbda45a446d2188f23b1ca3500b9a44b7e3b:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkOWE4ZDA4MDM1MTE3Y2M2NmFhMWU3ODZkZTYyNjIzNDA2NTA0MmJjMzI1YjQ0ZDI3Y2E0YzY3ZTc2OTMzODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4MzI4MzVhMTMzMjdiMGYyYjMxYjAwN2FjYjg4MTZhMjA3Y2RjOGJiMjBhYjk4ZDRiMzE4NzUzZjZmMWNkNjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5MjhlM2QyY2JkZDJlZWFjYTg5MDZkMTRiZDAxZmQ0ZmY5MDcyMzU2YzhjNDhjYTRmNmMyOGMzZjAwZmEyZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4NTZjNDZmNTI4OGU1MzU1M2Q4ZjA0NzZjYzI4MjNiNGQ1MzYzZTAzNGQ3YjE1M2MzMjRkODBkYTdhMjcwZjYifQ"
+        },
+        {
+          "resource": "repo://docs/upstream-ci.md#L2-L42",
+          "version": "repo-lines-v1:sha256:dbe01fd2defcef4165be95fc3872f4fd5a672fbe447a9f4fc4d1083a8d6f3c64:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0ZTY2NDUwMTcyMDYwODQ5YzdjZjAzNDY4ZmQ3MjUxNDRkYWVlZDNmZTliYTNmNTE3NDBiYTY3OGNjMmIwMTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoxLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxZjExNmU1ZjU3YTQ1NTIyNTVmNjg0ZTMxNmRlMzYxM2ZmMDQwOWM1NTA3NzU1YThiZDFiM2U2MDUyZjY4OWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmYmM0ODE0ZDUzNzYwZTBlMTI3NTgzZGJhMDg2NTA1M2M2MjU0ZDBkZDMyNjFmZTZiNjI4NzJkZDMyNjZjYzgifQ"
         }
       ]
     },
@@ -96,15 +120,15 @@
     },
     {
       "id": "claim_11aadfe490a64b7bad676197f7b0543e",
-      "statement": "Delivery rules forbid direct main pushes, gate relaxation, losing-workload omission, self-approval, administrator bypass and retrying an unchanged failed candidate until green.",
+      "statement": "Delivery rules require branch-based pull requests and forbid direct main pushes, gate relaxation, omission of losing workloads, self-approval, administrator bypass and rerunning an unchanged failed candidate until it passes; workflow changes become active only after their protected PR merges.",
       "evidence": [
         {
           "resource": "repo://AGENTS.md#L1-L20",
           "version": "repo-lines-v1:sha256:bdcb7e31d5d4c7e1df359f596311f6b79d0a0b2a08efbda46ae7b7ac8af987ae:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0Y2Q0NWI5Zjg3M2ZhZmU0OGQ3ZmExYTQ4ZjlkZWY5MDMxMjhmNDEyZjU2NjJjMWQ2YTEzYjVjM2E2YzczYmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkM2IxZDk0OGQxOThiNTU2NzY0NjQ5YjFjOGVlNDBhZTI0ZjgzMTFjZWZjNmRiYjJlNWNkMWFlMjMxZmI4NGUifQ"
         },
         {
-          "resource": "repo://CONTRIBUTING.md#L1-L45",
-          "version": "repo-lines-v1:sha256:cff93bdeb63fe92959f3c2ca6a90c34e53b9c700b5f24f28f28591257eea6af9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4YjJhNzVjZTBmM2Y3ZDU0MGJkYWYwZGU2YjM3MDQzYzc0MWI5ZTZjZTU0NzRiNWI0YWI1ZTc4NzYxNDMwOWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljY2I4ZmJkMGIzN2ZkODg3MjAwMDQ1OTZjMDU3MGY0ZDVhNDAwMWUxMTk1YWIyYmUzYmQ1MDY1NTRkNWUxODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlYjFmYTExZjdmNWU0N2YzZDg2MmEwYzdkZmU3Y2E4Y2JlN2Y2ZjEwMjIyMjMyMGUyMDdmZWVlNjgyYjg4NGUifQ"
+          "resource": "repo://CONTRIBUTING.md#L1-L52",
+          "version": "repo-lines-v1:sha256:d624da73fde14e1ee518045df4f8c4083cde6c463c3ef7ae505d63b71051fcfa:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4YjJhNzVjZTBmM2Y3ZDU0MGJkYWYwZGU2YjM3MDQzYzc0MWI5ZTZjZTU0NzRiNWI0YWI1ZTc4NzYxNDMwOWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljZTMxZTZlMDFiZTljNTU5YTg5NDJmM2VlMzMxYWI0ZDRlNjU2MGU4NDQ1NzAyNjk1MWUwMjUzN2VhYjY3YTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlYjFmYTExZjdmNWU0N2YzZDg2MmEwYzdkZmU3Y2E4Y2JlN2Y2ZjEwMjIyMjMyMGUyMDdmZWVlNjgyYjg4NGUifQ"
         }
       ]
     },
@@ -121,10 +145,38 @@
           "version": "repo-lines-v1:sha256:832aea11b0ec4a5fb89aa04fd318e2ce53b7e9bb14e925ff7efb1578fff452ac:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwNmJjNTAxNzVhOTllNTY4MDQ2MWE5MWNjNWY0ZjMzZTY5YmI2MjcwM2Y3ZWIwMmE5YzFmNmZmZTI5ZDM5ZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2NzU2NTM4MzQ4YTNmOTMzYzI3NGY3MWRlOTdhNGZhZDBkMmJlMmFlOTViMTQ3MDdiYzgwOTg1YTE2NzhiMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE3MTUxNzY1MTVjZjFkY2QxOGM5MDA3ZjVhNzhjMjA1OTRkZGZjODY0NmFjMGMxNDk2OGNmNjAwYzYzOTJiYTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwNzcxNWI0ODdjNDU4Yzc0ZDdjNGFiNDhkYTYyYThkMWE2MTY3MDUxYzQ5NWY4OTdlNDNmOTNlNjNkYTdjNTEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_3a131aae8bd84c3e9e72b5f42cd4ce43",
+      "statement": "The command-matrix integration test starts real servers in default, one-worker and four-worker modes and compares the advertised command surface and wire replies with the committed matrix; a separate offline test checks matrix invariants.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/command_matrix.py#L1-L40",
+          "version": "repo-lines-v1:sha256:e5df1647f9cf1fe3507ec613063f16037e67a940a38effdcf851e46b8dd778ab:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ODJjYmRiNGM4YjA3NTE4YmY0ODZjNTg5OTBmYzM5MTc4M2FhMjBhOTE2YmZiMjdhZDIxMWViMWQ1YzM2NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1NjdjMjBlYmM1MTJhZjYwNjM4OWYxNDQwOTFlZjBhMWU1ZTRkOTRjNDg0Mjg1MzczNmJlNWMxNGUwY2EwMzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExNGY1MDQ2ODI2Y2EwNDdlODY0N2I0MmI2YmQyYzljNWYwMTgwZTgzYmMzZWFlZDZhOWUxZjAwZmZiZWM2YjEifQ"
+        },
+        {
+          "resource": "repo://tests/command_matrix.rs#L7-L61",
+          "version": "repo-lines-v1:sha256:20f3f53418235f91a2d630d2f3d38c9a331b9443333aba6eea6723012f84703f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhMzk4Yzg5NjJmNWY3NTAyMjYzMDM5MzNiODI2NzNmODcwZGQwZWIyZjAyYjZmOTA0NzA3NjE0NDFiOGVmMTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6218b2c7f1e4416ea00929da64c11e0c",
+      "statement": "The configuration-schema integration test verifies documented defaults against Config::default, validates merged file and CLI options through --check-config, and requires future, misplaced, unknown or invalid settings to fail before a listener binds.",
+      "evidence": [
+        {
+          "resource": "repo://src/main.rs#L1-L80",
+          "version": "repo-lines-v1:sha256:a80eca8624f01832e9262d0ba169fce59809af2956d1f9c48922c6533c55c6d1:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzMjNjOTI2MmY4NjIwODNhZDAzMDI0NmRmYWUyYjIxOTUzNDg0NTY2YTI0NjU5ZGQ0NmU1OGVlYmI2NzI1NGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4MmYxOWE2NmE4ZDg3YzJlOThkZTNlNWVkYmIzMmQyN2U5YTVhN2ZmMWUyZGNkNjNmNjJmMDdhYzhkODQ5YzEifQ"
+        },
+        {
+          "resource": "repo://tests/config_schema.rs#L31-L133",
+          "version": "repo-lines-v1:sha256:68c08f0ae3b850cce1e911d29e6043861f2e05785179bd30888a26bcf5618a99:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3NDAxZTRlNTUwODY3NTJhNTFmZGE0MzZhZTllMmU1ZGY2ZWZhOTQxZmI2ZGY3ZmY4NjhmMTk1ZWE0MTgzNDY5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1NDFjZmQ2NjVlZjM5NmQzMzZkMWZjNTMyMWZlNWUxMTcwMjE4ZDA3Mjk2ZDJjNGM5ZmI1OTI1ODNlYTNlYzA0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-11T08:27:05.780Z"
+    "at": "2026-11-29T10:44:47.088Z"
   }
 }

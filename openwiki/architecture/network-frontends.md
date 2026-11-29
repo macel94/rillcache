@@ -1,11 +1,11 @@
 ---
 type: architecture
-title: Network frontends and client handoff
-description: How Rillcache accepts sockets, schedules client I/O, moves data connections to the owner and selects the optional Tokio and TLS frontends.
+title: Network frontends
+description: How Rillcache accepts plaintext and TLS connections, schedules readiness work, migrates sessions to the data owner, and sheds work under backpressure or deadlines.
 tags: [networking, mio, tokio, tls, reactors, backpressure]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-13T08:58:25.918Z
+    at: 2026-11-29T10:44:47.088Z
 sources:
   - id: openwiki-source-dfa02c19f5d8e4215d36f9c0
     resource: repo://src/server.rs
@@ -21,151 +21,189 @@ sources:
     resource: repo://src/server/tokio_io.rs
   - id: openwiki-source-b677509f3d7eabbfd760e3a9
     resource: repo://src/server/topology.rs
-generated: { by: "opencode", at: "2026-11-11T08:27:05.780Z" }
+  - id: openwiki-source-b02c1992776a5de81c5a8eb9
+    resource: repo://tests/frame_assembly_deadline.rs
+  - id: openwiki-source-3db94691943bea6f6ca8fe88
+    resource: repo://tests/tls_write_stall.rs
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T10:44:47.088Z" }
 ---
 
-# Network frontends and client handoff
+# Network frontends
 
-Rillcache has one command engine but several transport arrangements. The bind-time
-choice decides who accepts sockets, which thread executes commands and whether a
-data connection can stay on the thread that accepted it. That decision is visible
-in `SchedulingPolicy` and in the `INFO`/benchmark fields that capture it.
+Rillcache has one command engine but several transport arrangements. Startup policy
+selects the listener implementation, the owner of `Data`, and the lifecycle used
+to stop client I/O. Plaintext and TLS listeners are separate: `--bind` serves
+plaintext and `--tls-bind` adds a TLS listener, with distinct addresses required.
 
-## Default plain-TCP frontend
+## Plaintext selection and acceptance
 
-On Unix, an unconfigured server uses the Mio readiness reactor. `IoMode` defaults
-to `Mio`; Tokio must be requested explicitly with `--io-mode tokio`. The reactor
-uses epoll on Linux and kqueue where supported, and it keeps edge-triggered events
-in a runnable queue until a read or write actually returns `WouldBlock`.
+On Unix, the default non-fixed-worker path is the Mio readiness reactor. `IoMode`
+defaults to `Mio`; `--io-mode tokio` is an explicit opt-in for the supported
+Tokio configuration. Fixed `--threads N` selects the portable lane pool instead.
+The server always bounds admission with `max_clients`; an over-capacity plaintext
+peer receives `-ERR max number of clients reached` when it can still be written,
+then is closed.
 
 ```mermaid
-flowchart LR
-    A[Kernel readiness] --> B[Ingest events]
-    B --> C[Bounded accept: 64]
-    B --> D[Runnable queue]
-    D --> E[Service up to 256 turns]
-    E --> F[Parse and execute]
-    F --> G[Flush bounded output]
-    G --> D
-    C --> D
+flowchart TD
+    Bind["Bind plaintext listener"] --> Select{"Transport policy"}
+    Select -->|"Mio"| Events["Poll readiness events"]
+    Select -->|"Tokio"| Runtime["Accept on current-thread runtime"]
+    Select -->|"fixed threads"| Lanes["Admit to bounded worker lanes"]
+    Events --> Queue["Queue validated connection token"]
+    Queue --> Turns["Service at most 256 runnable turns"]
+    Runtime --> Tasks["Spawn bounded client task or route lane"]
+    Lanes --> Turns
+    Turns --> RESP["RESP parse and command execution"]
+    Tasks --> RESP
+    RESP --> Flush["Flush replies and re-arm writable interest"]
+    Flush --> Queue
 ```
 
-The reactor owns an indexed slot table rather than growing storage with total
-connection count. A slot can be reused, but its selector token cannot: queued
-events carrying an old token are ignored after reuse. Accept work is capped at 64
-connections per pass, and accept readiness is retained if the kernel queue was not
-drained, because edge-triggered readiness does not promise a second edge.
+This diagram shows the mutually selected plaintext acceptance paths and their common RESP work.
 
-Each client gets bounded input and output vectors. A pass may execute at most 64
-commands or produce roughly 64 KiB of output, after which it yields so a pipelined
-client cannot monopolise the loop. One atomic reply may cross the soft output
-limit; the limit is not a maximum RESP reply size or a process-wide memory bound.
-Already-buffered input and output are serviced before an inactivity check, so
-scheduler delay does not discard work.
+The Mio reactor uses edge-triggered readiness, but does not depend on another edge
+for unfinished work. It keeps connections in a runnable queue until a read/write
+operation returns `WouldBlock`; each pass accepts at most 64 sockets and services
+at most 256 queued turns. Connection slots are recycled, while selector tokens are
+monotonic and validated against the live slot, so a stale queued event cannot act
+on a replacement connection. The listener remains considered ready after a
+bounded accept batch so an un-drained kernel queue is revisited.
+
+Each client has bounded input and output buffers. A pass processes a bounded
+command/output quantum (one reply may cross the soft output chunk), flushes before
+reading more, and enables writable interest only while output remains. Thus a
+slow reader cannot make the reactor continue consuming unlimited input. The
+frame limit is separate from the frame-assembly deadline: a partial frame is
+closed when its configured assembly deadline expires, while a complete buffered
+request is processed before that deadline is applied. This is also true when a
+client is paused or blocked; the focused deadline tests cover Mio, Tokio, and
+fixed-worker modes.
 
 ## Socket workers and owner migration
 
-On Unix without fixed workers, the plain-TCP reactor count defaults to one, or the
-explicit `--socket-workers` value from 1 to 16. Append-only persistence, an ACL
-file, an audit sink or a TLS listener forces one reactor because those paths need
-the external or bridge owner. The first reactor installs the owner-local
-`ShardExecutor`; additional reactors accept connections but execute only bare
-`PING`, `ECHO` and `QUIT` while the session is free of transaction, subscription,
-monitor, blocked and paused state. The first other command detaches the connection
-and sends it to the owner reactor.
+On Unix without fixed workers, plain Mio socket workers default to one. The
+explicit `socket_workers` value is validated from 1 to 16, but append-only
+persistence, an ACL file, an audit sink, or TLS forces one reactor because those
+paths require the external/bridge owner. More socket workers add accept and local
+command capacity; they do not partition the keyspace.
 
-Migration is a transfer of socket, buffers, session and pubsub receiver, not a
-copy of the keyspace. The owner reactor drains its migration inbox on every pass
-and registers the moved client with a fresh token. Shutdown joins every worker and
-reports the first join error; a worker failure also sets the shared stop flag.
+The first reactor installs the owner-local `ShardExecutor`. Worker reactors execute
+only connection-local `PING`, `ECHO`, and `QUIT`. Before a transaction,
+subscription, monitor, blocked, paused, or data command is attempted, the worker
+moves the socket, buffers, session, and pub/sub receiver to the owner reactor; the
+owner registers it with a fresh selector token. The connection is therefore
+migrated, not copied into a second keyspace owner.
 
-The safety-critical consequence is that ordinary data commands always execute
-where the single `Data` value lives. More socket workers add accept and local-command
-capacity, not additional keyspace partitions. The opt-in multi-owner router is a
-separate execution path described in [ownership and sharding](ownership-and-sharding.md).
+```mermaid
+sequenceDiagram
+    participant Kernel
+    participant Worker as Worker reactor
+    participant Owner as Owner reactor
+    participant Data as Data owner
+    Kernel->>Worker: Readiness for accepted socket
+    Worker->>Worker: Run bare PING ECHO QUIT locally
+    Worker->>Owner: Transfer socket buffers session and pubsub receiver
+    Owner->>Owner: Register fresh token and drain inbox
+    Owner->>Data: Execute first data or stateful command
+    Data-->>Owner: Reply and session state
+    Owner-->>Kernel: Flush reply under writable readiness
+```
 
-## Busy-client leases
+This sequence shows the boundary between connection-local work and the single ordinary data owner.
 
-On the portable managed-client fallback, and in the small-CPU default path before
-the readiness reactor is selected, Rillcache can temporarily lend a busy client's
-socket and buffers to an existing client thread. The owner thread parks without
-performing I/O while the lease is active. A coordinator polls all loans with the
-same bounded `Client::poll` used elsewhere, then returns each client to its home
-thread.
+Shutdown sets the shared stop flag, stops acceptance, drains or force-closes
+clients at the deadline, joins every socket worker, and reports the first join
+failure. The separate multi-owner router is an opt-in execution path, not a
+consequence of increasing `socket_workers`; see [ownership and sharding](ownership-and-sharding.md).
 
-Leases are deliberately short and bounded:
+## Tokio frontend
 
-- one-CPU mode uses a 50 µs idle window and permits a single-reply yield;
-- small multicore mode uses a 100 µs window and adaptive polling;
-- a lease epoch has a 100 ms maximum even while traffic continues;
-- more than four CPUs, an unknown capacity hint, fixed worker mode and TLS do not
-  enable handoff;
-- two coordinators are allowed at four CPUs only when Linux reports SMT disabled;
-  missing or malformed status falls back to one.
+The plain Tokio frontend is available on Unix only when there is no fixed worker
+count, append-only persistence, ACL file, audit log, or audit syslog, and when
+`io_mode` is `Tokio`. In the plain case one current-thread runtime accepts and
+serves clients with `Data` installed locally, so ordinary commands do not cross a
+bridge. Tokio's compatibility arrangement for mixed TLS or multiple network
+runtimes uses an external owner instead.
 
-The SMT probe reads at most three bytes and accepts exactly `0\n`. It is a
-machine-wide hint, not an affinity claim or a physical-core count. The public
-`client_handoff_*` fields in benchmark metadata record the policy actually used,
-rather than resampling the host later.
+Tokio keeps disk-capable cold work away from network runtimes. A separately joined
+cold-service thread receives at most one queued job and has one semaphore permit;
+it handles ACL `GENPASS`, paused/blocked resumption, and maintenance operations
+that may touch disk. Network runtimes are current-thread runtimes: runtime zero
+preserves launcher affinity, while remote workers may attempt per-worker
+affinity. Shutdown stops acceptance, joins client tasks and network lanes, drains
+cold work, then joins the cold thread.
 
-## Fixed worker lanes
+## TLS acceptance and session handoff
 
-`--threads N` selects the portable bounded lane implementation instead of the
-readiness reactor. Each lane owns a channel of admitted clients and polls them
-round-robin with nonblocking sockets. A shared admission counter bounds queued,
-active and in-flight clients by `max_clients`.
+`--tls-bind` creates a second listener. The accept loop admits a socket, then a
+per-client TLS thread performs the rustls handshake before entering the ordinary
+RESP client loop. The server configuration permits TLS 1.3 only, loads a PEM
+certificate chain and private key, and can select up to the configured SNI
+identities. A client CA enables mutual TLS; certificate-to-user mappings are
+checked against enabled ACL users. The handshake has its own deadline, so a peer
+that does not complete it does not consume a client indefinitely.
 
-After real progress a lane polls for up to 50 µs before returning to its idle
-park. Multi-lane runs also have a 100 µs cooperative run budget between voluntary
-yields. Empty passes never rearm either window. With one lane, the lane installs
-the local owner; with several lanes, commands use the shared compatibility path.
+```mermaid
+flowchart TD
+    Accept["Accept TLS socket"] --> Handshake{"TLS 1.3 handshake before deadline"}
+    Handshake -->|"failure or timeout"| Close["Close and unregister"]
+    Handshake -->|"success"| Verify{"Optional client certificate mapping"}
+    Verify -->|"missing or unmapped"| Reject["Reject and unregister"]
+    Verify -->|"valid or not configured"| RESP["Enter ordinary RESP loop"]
+    RESP --> Reply["Write encrypted reply"]
+    Reply --> Stall{"Write progress within deadline?"}
+    Stall -->|"yes"| RESP
+    Stall -->|"no"| Close
+```
 
-## Optional Tokio transport
+This flow distinguishes handshake failure, optional certificate identity checks, and post-handshake write-stall handling.
 
-Tokio is available only on Unix, with no fixed worker count and no append-only,
-ACL-file or audit configuration. Those configurations retain the proven frontend
-because journal sync/rewrite and ACL file operations are synchronous disk work
-that must not run on a network runtime.
+After the handshake, read idleness uses `idle_timeout`. A pending TLS write uses
+the configured `write_stall_timeout`, capped by `idle_timeout`; a non-reading peer
+is closed once that stall deadline elapses, even if its read-idle deadline is much
+longer. A reader that continues making write progress is retained. The same
+write-stall rule is applied by the plaintext client poller: the stall clock starts
+when a nonblocking flush would block and is cleared by progress. Closing sheds
+unsent reply bytes and releases admission, rather than waiting for the peer.
 
-The plain Tokio path starts one current-thread runtime that accepts and serves
-clients and owns `Data` locally. Ordinary commands do not cross a bridge. A second
-bounded cold-service thread handles ACL `GENPASS`, paused/blocked resumption and
-maintenance work that may touch disk. The cold queue has one permit and one queued
-job, so it cannot grow into an unbounded blocking pool.
+TLS-owned state is kept independent of a reactor-owned local store: a TLS listener
+forces the shared external owner, and TLS connections do not use the busy-client
+lease path. Reloading a configured TLS generation affects later handshakes while
+active connections continue with their established generation.
 
-Mixed plaintext and TLS with Tokio uses the external compatibility owner and up to
-`min(64, available_parallelism)` network runtimes. Runtime zero keeps the launcher's
-affinity; only remote workers attempt safe per-worker affinity and log whether the
-attempt succeeded. Shutdown stops acceptance, closes registered controls, drops
-queued registrations, joins client tasks and lanes, drains cold work and then joins
-the cold thread. The `--io-mode tokio` choice is a transport opt-in, not a claim
-that async is faster; the repository records pipeline-1 trade-offs in its
-[performance evidence](../boundaries/compatibility-and-production-gaps.md).
+## Backpressure, deadlines, and operations
 
-## Native TLS
+The important failure order is bounded admission, bounded buffering, then
+connection-local shedding. Input reaching `max_frame_bytes` gets the protocol
+frame-limit error and closes. A partial RESP frame starts the frame-assembly
+clock; inactivity alone uses `idle_timeout`; a blocked output uses
+`write_stall_timeout`. Already-buffered complete commands and replies are serviced
+before an inactivity check, so scheduler delay does not discard valid work.
 
-`--tls-bind` starts a second listener; plaintext remains on `--bind` and the two
-addresses must differ. The TLS acceptor is rustls with TLS 1.3 only. It loads a PEM
-certificate chain and private key, optionally requires client certificates from a
-PEM CA, completes the handshake under the configured handshake timeout, then
-switches the socket to the idle timeout before handing it to the same RESP loop.
+```mermaid
+stateDiagram-v2
+    [*] --> Ready
+    Ready --> Reading: readable
+    Reading --> Ready: complete request or WouldBlock
+    Reading --> FrameDeadline: incomplete frame
+    FrameDeadline --> Ready: more bytes arrive
+    FrameDeadline --> Closed: assembly deadline expires
+    Ready --> Writing: reply buffered
+    Writing --> Ready: write makes progress
+    Writing --> Stalled: WouldBlock arms stall clock
+    Stalled --> Ready: write makes progress
+    Stalled --> Closed: stall deadline expires
+    Ready --> Closed: idle timeout or protocol error
+    Closed --> [*]
+```
 
-TLS connections use dedicated per-client threads in the current implementation.
-They never use the busy-client lease path, and a mixed TLS configuration forces
-the store to use the shared external owner so a plaintext reactor can exit without
-destroying TLS-owned state. The transport exposes no OpenSSL or sidecar process;
-the dependency exception is documented in [security and audit](../operations/security-and-audit.md).
+This state flow summarises the independent frame, idle, and write-stall failure paths.
 
-## Acceptance and backpressure
-
-Across frontends, admission is bounded by `max_clients`. A rejected client receives
-`-ERR max number of clients reached` where the transport can still write, and is
-then shut down. Reads are capped by `max_frame_bytes`; a full input buffer produces
-the protocol frame-limit error and closes the connection. Output is flushed before
-more input is consumed, and a single connection cannot execute the next command
-while its reply is backpressured.
-
-Shutdown is joined rather than detached: the accept loop stops, control sockets
-are shut down, lanes and client threads are joined, the cold service is drained and
-the store's owner status is checked. This is the transport half of the lifecycle;
-the command half continues in the [request lifecycle](request-lifecycle.md).
+Operationally, choose Mio for the general Unix readiness path, Tokio only when its
+configuration constraints are acceptable, and fixed lanes when an explicit
+portable worker count is required. Tune `max_clients`, frame limits, idle and
+assembly timeouts, and the write-stall timeout together: increasing a frame or
+reply limit without considering slow-reader shedding increases per-connection
+resource exposure. Shutdown is joined rather than detached; the transport half
+therefore completes before the command lifecycle described in [request lifecycle](request-lifecycle.md).

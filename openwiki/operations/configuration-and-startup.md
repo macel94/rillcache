@@ -1,15 +1,21 @@
 ---
 type: operations
 title: Configuration and startup
-description: Rillcache's CLI and programmatic configuration, validated defaults, listener selection, persistence settings, password/ACL inputs and the absence of a configuration-file parser.
+description: Rillcache combines bounded startup configuration files with command-line overrides, validates the merged options before binding, and separates resource-open failures from option errors. This page covers limits, secrets, persistence, TLS, health probes and deployment shutdown behaviour.
 tags: [configuration, startup, cli, defaults, persistence, tls]
 sources:
+  - id: openwiki-source-e201e686a785f09b6d899f0b
+    resource: repo://compose.yaml
+  - id: openwiki-source-4655d8a502a379ec34e5e1b1
+    resource: repo://deploy/kubernetes.yaml
   - id: openwiki-source-bb1ebe868e35e9e500714501
     resource: repo://Dockerfile
   - id: openwiki-source-37d619b6bb7c649a39dcca8f
     resource: repo://docs/containers.md
   - id: openwiki-source-0117ac68a72ed7ce495ae997
     resource: repo://docs/persistence.md
+  - id: openwiki-source-ae8a355d88f50b3f18239449
+    resource: repo://src/config_file.rs
   - id: openwiki-source-0541899300248196690b9ec6
     resource: repo://src/engine/administration.rs
   - id: openwiki-source-350cb0ce838ab0c30fe785a9
@@ -18,21 +24,42 @@ sources:
     resource: repo://src/healthcheck.rs
   - id: openwiki-source-b55a21a31ede1b56cd31a6a6
     resource: repo://src/main.rs
+  - id: openwiki-source-6e0f976f17448d8c76977167
+    resource: repo://src/memory_bound.rs
   - id: openwiki-source-dfa02c19f5d8e4215d36f9c0
     resource: repo://src/server.rs
-generated: { by: "opencode", at: "2026-11-11T08:27:05.780Z" }
+  - id: openwiki-source-9dc64221d59fdfd32e9041ef
+    resource: repo://tests/config_schema.rs
+  - id: openwiki-source-cbf7a56c4c66ae390b99fa5f
+    resource: repo://tests/runtime_config.rs
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-11T20:57:56.397Z
+    at: 2026-11-29T10:44:47.088Z
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T10:44:47.088Z" }
 ---
 
 # Configuration and startup
 
-Rillcache has no `redis.conf` parser. A binary start is a finite command line, and
-an embedded start constructs `Config` directly. Both paths are validated before a
-listener is bound or a journal is opened.
+Rillcache has two startup input layers: a bounded Rillcache configuration file and
+long command-line options. The file is not a `redis.conf` implementation. An
+embedded caller can construct `Config` directly. In every case, option validation
+happens before a listener is bound; opening journals, credentials and certificates
+is a later resource step.
 
-## Basic start
+## Startup flow
+
+```mermaid
+flowchart TD
+    A["CLI arguments"] --> B["--config files expanded at their position"]
+    B --> C["Last value wins"]
+    C --> D["Config::validate"]
+    D -->|invalid options| E["Exit 2 or library error"]
+    D -->|valid options| F["Bind plaintext and optional TLS listeners"]
+    F -->|resource open or replay failure| G["Exit 1"]
+    F --> H["Start workers and signal supervisor"]
+```
+
+This flow shows parsing and precedence before validation, binding and runtime startup.
 
 ```sh
 # Native binary
@@ -43,192 +70,160 @@ docker run --rm --init -p 127.0.0.1:6379:6379 \
   ghcr.io/macel94/rillcache:latest
 ```
 
-The standalone binary and library defaults bind `127.0.0.1:6379`. The container
-entrypoint overrides this to `0.0.0.0:6379` inside the container, while the
-published host port in the examples stays loopback-only. Binding to a wider
-interface is a deployment decision, not a default.
+The standalone binary and library defaults bind `127.0.0.1:6379`. The scratch
+container entrypoint adds `--bind 0.0.0.0:6379`; later arguments can override it.
+The example host publication remains loopback-only. Kubernetes and systemd
+manifests are single-instance examples, not replication or failover topologies.
 
-`--help` prints the complete option list. `--version` prints the crate version.
-Invalid options, missing values, malformed addresses and out-of-range numbers exit
-with status 2 before any network activity.
+The CLI has finite help, version, healthcheck and run modes. Unknown or malformed
+options return status 2. `--check-config` must be the first argument: it parses and
+validates the merged startup options, reads configured password files and performs
+secret-permission checks when requested, but does not bind, start workers or open
+journal/audit resources. It prints no secret values or paths.
 
-## Common configurations
+## Configuration files and precedence
 
-```sh
-# Password from a file (preferred over a visible process argument)
-rillcache --requirepass-file /run/secrets/rillcache
+`--config PATH` (also `-c`) reads at most 1 MiB per file and 4 MiB total per
+invocation. Files must be UTF-8 and contain one directive plus one value per line;
+blank lines and unquoted `#` comments are allowed, as are `directive value` and
+`directive=value`. Values may be quoted. Names use the long option spelling,
+with `_` equivalent to `-`; `maxmemory` aliases `max-data-bytes` and `maxclients`
+aliases `max-clients`. Unknown, multi-value or unsupported Redis directives fail
+closed. `config-version 1` is optional for backwards compatibility, but if used
+must be the first directive and is checked independently in every file.
 
-# Multi-user ACL file (mutually exclusive with requirepass)
-rillcache --aclfile /etc/rillcache/users.acl
+Arguments are processed in order. A file is expanded at the position of its
+`--config` option, so later CLI options override earlier file values, while a file
+listed later can override an earlier CLI option. Multiple files and duplicate
+settings follow the same last-value-wins rule. There is no include, live reload or
+`CONFIG REWRITE`; the startup file is read-only once the process runs.
 
-# Append-only journal with fsync on every acknowledged write
-rillcache --appendonly yes --dir /data --appendfsync always
-
-# Authenticated journal (the key requires --appendonly yes)
-rillcache --appendonly yes --dir /data \
-  --aof-hmac-key-file /run/secrets/rillcache-aof.key
-
-# Offline backup and restore of a stopped server's journal
-rillcache-backup create --dir /data --output /backups/rillcache.rcb
-rillcache-backup verify --input /backups/rillcache.rcb
-rillcache-backup restore --input /backups/rillcache.rcb --dir /restore
-
-# Opt-in async plaintext transport
-rillcache --io-mode tokio
-
-# Opt-in multi-owner data execution
-rillcache --storage-owners 4
-
-# Native TLS 1.3 on a distinct listener
-rillcache \
-  --tls-bind 127.0.0.1:6380 \
-  --tls-cert-file /etc/rillcache/server.pem \
-  --tls-key-file /etc/rillcache/server.key
+```conf
+config-version 1
+bind 127.0.0.1:6379
+maxclients 1024
+max-data-bytes 268435456
+appendonly yes
+appendfilename appendonly.aof
+appendfsync everysec
+dir /var/lib/rillcache
+requirepass-file /run/secrets/rillcache-password
 ```
 
-The plaintext listener remains active when TLS is enabled. Keep it on loopback or
-private space. `--tls-client-ca-file` additionally requires client certificates.
-`--tls-bind` must differ from `--bind`.
+```sh
+rillcache --config /etc/rillcache/rillcache.conf --max-clients 2048
+rillcache --check-config --config /etc/rillcache/rillcache.conf --max-clients 2048
+```
 
-## Defaults
+## Defaults and resource limits
 
 | Setting | Default | Notes |
 | --- | --- | --- |
-| Bind | `127.0.0.1:6379` | Loopback only |
-| Max clients | 128 | Admission bound, not a file-descriptor limit |
+| Bind | `127.0.0.1:6379` | Container entrypoint overrides the internal bind |
+| Max clients | 128 | Admission bound, not an FD limit |
 | Idle timeout | 30 s | Socket inactivity |
-| Max data bytes | 64 MiB | Key/value payload, not RSS |
+| Max data bytes | 64 MiB | Logical key/value payload, not RSS |
 | Max request frame | 2 MiB | Configurable up to 512 MiB |
 | Max bulk argument | 1 MiB | Must fit inside the frame |
 | Max arguments | 1024 | Per request |
+| Shutdown deadline | 25 s | Configurable up to 600 s |
 | Worker mode | Mio readiness | Tokio is explicit |
-| Socket workers | 1 reactor | 1–16 when set; forced to 1 for journal/ACL/audit/TLS |
-| Storage owners | 1 local owner | 2–64 opt-in |
+| Socket/storage workers | 1 by default | Socket workers 1–16; owners 1–64 |
 | Append-only | Off | `everysec` when enabled |
-| Journal basename | `appendonly.aof` | Basename only, inside `--dir` |
-| Journal authentication | Off | HMAC key requires append-only mode |
-| Maxmemory policy | `noeviction` | Eviction is opt-in per policy |
-| Notifications | Off | Empty flag string |
-| Error dialect | `valkey` | Selects verified MSETEX wording |
-| TLS | Off | TLS 1.3 only when configured |
-| Auth | Off | Password or ACL file enables it |
+| Journal basename | `appendonly.aof` | Basename inside `--dir` |
+| Maxmemory policy | `noeviction` | Eviction is opt-in |
+| TLS | Off | TLS 1.3 when configured |
+| Authentication | Off | Password or ACL file enables it |
 
-Payload limits are deliberately smaller than Redis defaults. They bound key and
-value bytes only; they do not include maps, allocator slack, expiry indexes,
-threads, sockets or journal buffers. The process can use substantially more memory
-than `--max-data-bytes`.
+The payload limit is deliberately not an RSS cap: maps, expiry indexes, allocator
+slack, stacks, sockets and journal buffers also consume memory. Optional
+`--memory-bound-bytes` and `--memory-bound-headroom-bytes` must be supplied
+ together, with positive headroom smaller than the bound. The bound must fit a
+readable cgroup limit and leave room beyond the measured startup resident set;
+otherwise startup fails closed. The derived payload budget is the smaller of the
+configured payload limit and bound minus headroom and baseline RSS.
 
 ## Validation before bind
 
-`Config::validate` rejects:
+`Config::validate` checks relationships and ranges including worker, owner and
+socket-worker counts; non-zero clients, payload and timeouts; frame/bulk limits;
+authentication and password size; audit paths and bounds; journal HMAC, migration
+and rollback-anchor dependencies; journal basename and directory; TLS listener,
+certificate/key, SNI and client-certificate mapping rules; and strict secret-file
+metadata when `--secure-secret-files` is enabled. It also rejects a fixed TLS and
+plaintext address collision. It does not bind sockets or test whether ordinary
+server resources can be opened.
 
-- `--threads` outside 1–64 and `--socket-workers` outside 1–16;
-- zero clients, zero payload budget or a zero timeout;
-- a request frame below 8 bytes or above 512 MiB;
-- a bulk limit larger than the frame limit;
-- an empty or over-1024-byte password;
-- both `requirepass` and `aclfile`;
-- an empty audit path or an audit rotation bound outside 1 KiB–1 GiB;
-- an audit syslog port of zero;
-- both audit HMAC key file and keyring file;
-- an empty journal HMAC key path, `--aof-hmac-migrate` without a key, or journal
-  authentication without append-only mode;
-- `--storage-owners` outside 1–64;
-- TLS options without a TLS listener, a TLS listener without certificate and key,
-  or identical TLS and plaintext addresses;
-- a journal basename containing `/` or `\`, or an empty `--dir`.
+Validation errors make the binary exit 1 during an ordinary run (and status 2 for
+`--check-config` or parser errors). A library caller receives an `io::Error` from
+`Server::bind`. By contrast, a busy bind address, unreadable certificate/ACL/journal
+or replay corruption is a resource/startup failure after validation and exits 1.
+`Config` debug output redacts password bytes and the password-file path.
 
-The error is returned before binding. The binary prints it to stderr and exits 1.
-The library caller receives an `io::Error` from `Server::bind`.
+## Authentication and TLS
 
-`Config`'s `Debug` implementation redacts the password. It still prints the ACL
-file and audit paths, so do not put secrets in paths.
+`--requirepass` is visible in process arguments and shell history; prefer
+`--requirepass-file`, which must contain 1–1024 bytes after stripping at most one
+trailing LF or CRLF. `--aclfile` loads Redis-style users and is mutually exclusive
+with `requirepass`. `--secure-secret-files` additionally requires regular
+owner-only secret files on Unix and a command-line password of at least 16 bytes.
 
-## Authentication inputs
+TLS is an optional distinct TLS 1.3 listener configured by `--tls-bind`, certificate
+and private-key paths. Client CA, CRL, exact SNI identities, OCSP and certificate-
+to-ACL-user mappings are additional constrained options. The plaintext listener
+remains active when TLS is enabled, so keep it private or disable exposure at the
+deployment boundary.
 
-`--requirepass` is accepted for local experiments, but it is visible in process
-arguments and shell history. Prefer `--requirepass-file`; the file must be
-nonempty, at most 1024 bytes, and have at most one trailing line ending stripped.
-
-`--aclfile` loads Redis-style `user ...` lines. The password and ACL-file options
-are mutually exclusive to avoid ambiguous default-user state. ACL `SAVE` requires
-a writable directory; a read-only secret mount can load users but cannot persist
-runtime edits.
-
-See [security, TLS and audit](security-and-audit.md) for the authorization model.
-
-## Persistence settings
+## Persistence and journal ownership
 
 ```sh
 rillcache --appendonly yes --dir /data --appendfilename appendonly.aof \
           --appendfsync everysec
 ```
 
-`--dir` must exist and be writable by the process. The journal file is created
-with mode `0600` on Unix. `--appendfilename` is a basename, not a path; `.` and
-`..` are rejected. Startup claims `<journal>.lock` with the owner PID and kernel
-start time, so a second process on the same journal fails rather than interleaving
-appends; the lock is advisory and local-filesystem only.
+Append-only persistence is startup-only. `--dir` must be nonempty and writable at
+resource-open time; the basename cannot contain `/`, `\\`, `.` or `..`. The journal
+is opened with restrictive permissions on Unix. Startup claims a local advisory
+`<journal>.lock` containing the owner PID and kernel start time. A live second owner
+fails, while a stale lock is reclaimed only when the owner is demonstrably gone;
+it is not a shared-filesystem or distributed lease.
 
-`--aof-hmac-key-file` adds a keyed HMAC-SHA256 chain over every journal
-transaction. `--aof-hmac-migrate` is the one-time seal for an already checksummed
-journal; omit it on later starts. The offline `rillcache-backup` binary accepts the
-same key for create, verify and restore.
+`--aof-hmac-key-file` enables an HMAC-SHA256 chain over journal transactions.
+`--aof-hmac-migrate` is a one-time seal for an existing checksummed journal and
+requires the key; rollback anchors add another startup integrity boundary. Keep
+keys and anchors outside logs and redact them from operational output.
 
-At runtime, `CONFIG GET` can inspect `appendonly`, `appendfilename` and
-`appendfsync`. Only `appendfsync` is mutable with `CONFIG SET`; `appendonly` and
-`appendfilename` are startup-only. There is no configuration reload and no
-`CONFIG REWRITE`.
+The current command implementation does **not** implement runtime `CONFIG SET`
+settings: `CONFIG GET` returns no settings, `CONFIG SET` rejects options, and
+`CONFIG REWRITE` is explicitly unsupported. `appendonly`, `appendfilename` and all
+other startup directives therefore require a restart. Do not confuse this with
+file reload.
 
-## Runtime configuration
-
-A subset of settings is mutable through `CONFIG SET`, including:
-
-- `requirepass`;
-- `maxclients`;
-- `maxmemory` and `maxmemory-policy`;
-- collection listpack/intset thresholds and legacy aliases;
-- `notify-keyspace-events`;
-- slowlog threshold/length, latency threshold and commandstats;
-- `appendfsync` and automatic rewrite thresholds.
-
-`CONFIG GET` never returns the password in plaintext. Unsupported settings or
-options return an explicit error rather than silently succeeding. There is no
-general configuration-file parser, no include mechanism, no precedence chain and
-no atomic multi-setting transaction beyond the documented paired options.
-
-## Healthcheck and startup failure
+## Healthcheck and deployment entrypoints
 
 ```sh
 rillcache --healthcheck 127.0.0.1:6379
 ```
 
-The probe sends RESP2 `PING`, expects `PONG`, and is quiet on success. It uses one
-one-second socket deadline and exits 0 or 1. It checks request service, not the
-journal, persistence or replication. A server at its client limit can make the
-probe fail; leave headroom if a supervisor depends on it.
+The probe uses one RESP2 PING over plaintext by default, with one one-second
+end-to-end socket deadline, and is quiet on success. It exits 0 only for the
+expected PONG; rejected authentication, denied PING, malformed/truncated replies,
+timeouts and connection failures exit 1. Optional password/ACL-user authentication,
+TLS CA verification, journal-status and payload-headroom checks make the probe
+stricter without weakening it. File/argument errors such as a missing healthcheck
+secret exit 2. A full client admission limit can make a probe fail.
 
-If the bind address is occupied, the process exits 1 with the OS error. If the
-journal cannot be opened or replayed, startup fails before listening. If an ACL
-file is malformed, startup fails rather than silently disabling authentication.
+The Docker image is `scratch`, runs as UID/GID `65532:65532`, sets a shell-free
+healthcheck and `STOPSIGNAL SIGTERM`, and defaults its internal bind to
+`0.0.0.0:6379`. Compose publishes only `127.0.0.1:6379`, uses a read-only root,
+and sets example 256 MiB/1 CPU limits. Kubernetes uses one Recreate replica with
+startup/readiness exec probes and a ClusterIP service. The systemd unit runs one
+persistent instance with ACL auth, append-only `always`, strict secret files and
+an explicit 35-second stop timeout.
 
-## What is missing
+The standalone binary installs a portable signal supervisor (SIGINT/SIGTERM on
+Unix, Ctrl-C on Windows). A signal stops admission, joins workers and flushes an
+enabled journal up to `shutdown-deadline-ms`; forced termination is used if the
+join exceeds that deadline. Protocol `SHUTDOWN` also requests the managed path.
 
-Rillcache does not implement:
-
-- `redis.conf` parsing, includes or file-based reload;
-- `CONFIG REWRITE`;
-- hot certificate reload, SNI or OCSP;
-- a portable SIGTERM/SIGINT drain in the standalone binary;
-- shared-filesystem journal coordination; ownership is a local advisory lock, not
-  a distributed lease;
-- a general TLS cipher/version policy beyond TLS 1.3 and the rustls provider.
-
-The container sets `STOPSIGNAL SIGTERM`, but the safe-std server has no portable
-signal handler. A supervisor that sends SIGTERM is relying on process termination,
-not the in-process joined-shutdown path. Protocol `SHUTDOWN` or dropping a
-`ServerHandle` uses the managed path. This is a production gap, not a hidden
-feature.
-
-The remaining operational blockers are recorded in
-[compatibility and production gaps](../boundaries/compatibility-and-production-gaps.md).
+See [security and audit](security-and-audit.md), [persistence and recovery](../storage/persistence-and-recovery.md), and [observability and health](observability-and-health.md) for related operational details.
