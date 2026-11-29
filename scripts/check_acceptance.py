@@ -208,6 +208,50 @@ def outstanding(registry: str) -> list[str]:
     return result
 
 
+def request(registry: str, findings_path: str) -> list[str]:
+    """Return a ready-to-edit packet for every scope that is not signed."""
+    statuses: dict[str, str] = {}
+    try:
+        _, finding_rows = _rows(findings_path, FINDINGS_HEADER)
+        for fields in finding_rows:
+            if len(fields) == len(FINDINGS_HEADER):
+                statuses[fields[0]] = fields[6]
+    except FileNotFoundError:
+        pass
+    try:
+        header, rows = _rows(registry, HEADER)
+    except FileNotFoundError:
+        return ["registry missing; nothing to request"]
+    by_scope = {fields[1]: fields for fields in rows if len(fields) == len(HEADER)}
+    packet: list[str] = []
+    for scope in SCOPES:
+        fields = by_scope.get(scope)
+        if fields is not None and fields[8] == "signed":
+            continue
+        candidate = fields[0] if fields else "(no row: use the release candidate SHA)"
+        evidence = fields[4] if fields else "-"
+        referenced = [item for item in (fields[6] if fields else "-").split(",") if item not in ("", "-")]
+        state = fields[8] if fields else "unassigned"
+        packet.append(f"## {scope} ({state})")
+        packet.append(f"candidate\t{candidate}")
+        packet.append("candidate note\treplace with the exact release candidate SHA if this row is historical")
+        packet.append(f"reviewer kind\t{REQUIRED_REVIEWERS[scope][0]}")
+        packet.append(f"evidence\t{evidence}")
+        if referenced:
+            for identifier in referenced:
+                packet.append(f"finding\t{identifier}\t{statuses.get(identifier, 'missing')}")
+        packet.append(
+            "row template\t"
+            f"{candidate}\t{scope}\t<reviewer>\t<maintainer|independent>\t{evidence}\t"
+            "<what you reviewed at this candidate>\t"
+            f"{','.join(referenced) if referenced else '-'}\t<YYYY-MM-DD>\tsigned"
+        )
+        packet.append("")
+    if not packet:
+        packet.append("every scope is signed; nothing to request")
+    return packet
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -232,6 +276,11 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="list the third-party signatures that are still missing and exit 0",
     )
+    parser.add_argument(
+        "--request",
+        action="store_true",
+        help="print a ready-to-edit sign-off packet for every unsigned scope and exit 0",
+    )
     args = parser.parse_args(argv)
 
     registry = os.path.join(args.root, args.registry)
@@ -239,6 +288,17 @@ def main(argv: list[str] | None = None) -> int:
         if args.candidate:
             parser.error("--outstanding cannot be combined with --candidate")
         for line in outstanding(registry):
+            print(line)
+        return 0
+    if args.request:
+        if args.candidate:
+            parser.error("--request cannot be combined with --candidate")
+        findings_path = (
+            os.path.join(args.root, args.findings)
+            if args.findings
+            else os.path.join(os.path.dirname(registry), "findings.tsv")
+        )
+        for line in request(registry, findings_path):
             print(line)
         return 0
     findings = os.path.join(args.root, args.findings) if args.findings else None
