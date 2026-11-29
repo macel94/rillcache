@@ -342,6 +342,11 @@ pub struct ServerServices {
     security_word: std::sync::atomic::AtomicU32,
     acl_restricted: AtomicBool,
     journal: Option<std::sync::Mutex<journal::Journal>>,
+    /// State restored by the replay at construction, adopted by the first
+    /// executor created for this store. Data lives in the executor, so replay
+    /// and service must share one; stashing it here lets the socket owner adopt
+    /// it instead of forcing every command onto the bridge thread.
+    restored_data: std::sync::Mutex<Option<Data>>,
     journal_limits: Limits,
     pubsub: RwLock<pubsub::PubSub>,
     clients: RwLock<std::collections::BTreeMap<u64, clients::ClientRecord>>,
@@ -480,6 +485,7 @@ impl ServerServices {
             acl_restricted: AtomicBool::new(auth.restricted()),
             auth: RwLock::new(auth),
             journal: None,
+            restored_data: std::sync::Mutex::new(None),
             journal_limits: Limits::default(),
             pubsub: RwLock::new(pubsub::PubSub::default()),
             clients: RwLock::new(std::collections::BTreeMap::new()),
@@ -1424,6 +1430,11 @@ impl ShardExecutor {
     }
     /// Scratch executor over a private, already-cloned key set. Used by the
     /// multi-owner router to run one command on a fenced snapshot.
+    /// Take the restored state out of a replay executor.
+    pub(crate) fn take_data(&mut self) -> Data {
+        std::mem::take(&mut *self.data.borrow_mut())
+    }
+
     pub(crate) fn with_data(services: Arc<ServerServices>, data: Data) -> Self {
         #[cfg(test)]
         let owner_thread = std::thread::current().id();
@@ -1452,7 +1463,12 @@ impl ShardExecutor {
             .lock()
             .unwrap()
             .push(("construct", owner_thread));
-        let mut data = Data::default();
+        let mut data = services
+            .restored_data
+            .lock()
+            .ok()
+            .and_then(|mut restored| restored.take())
+            .unwrap_or_default();
         data.eviction = services.eviction_policy();
         data.set_collect_events(services.notifications_enabled());
         Self {

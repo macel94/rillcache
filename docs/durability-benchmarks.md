@@ -71,6 +71,28 @@ claimed. The ~100 µs/op CPU gap beyond the append syscall is tracked in #750;
 recovering it or implementing the concurrent/ordered design can raise these
 floors in a later, separately measured change.
 
+## Inline journal execution (2026-11-29)
+
+Journaled commands used to leave the socket reactor: opening a journal created the
+bridge owner during replay, so every mutation became a cross-thread submit-and-wait
+(measured at ~100 us of extra CPU per `SET`, independent of record size, `PING`
+unaffected). Replay now runs at construction on a temporary executor and its restored
+state is adopted by the executor that serves, the reactor installs the local owner
+with a journal attached, and shutdown flushing no longer routes through that owner.
+
+Same host, 8 pipelined clients, 20,000 x 64 B `SET` per run:
+
+| Policy | Before (req/s) | After (req/s) | After vs AOF-off | Server CPU per op |
+| --- | ---: | ---: | ---: | ---: |
+| AOF off (baseline) | ~80,800 | ~64,800-80,800 | 1.000 | 10-12 us |
+| `no` | ~7,000 | ~56,700-71,900 | 0.88-0.89 | 15-19 us |
+| `everysec` | ~7,000 | ~48,600-60,400 | 0.75 | 17-18 us |
+
+Hosted-runner numbers in the section below predate this change and measure the same
+workload with the old handoff; the delta above is the mechanism, not a different
+workload. `always` remains fsync-bound (one `fdatasync` per command) and is not moved
+by this change.
+
 ## Measured result (2026-11-28, hosted shared runner)
 
 Run `46135095874` on commit `127253a9` (scheduled benchmark runner, 2 vCPU, 8
