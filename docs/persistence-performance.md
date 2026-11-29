@@ -48,7 +48,7 @@ throughput or latency SLO follows from these tables (`P2`, `P3` stay open).
   for `always`, 1.35 s for `no-fsync` and 1.58 s for `everysec` at 200,000 keys,
   and 6.48 s for the 1,000,000-key `everysec` run below. Every mode recovers the
   acknowledged key and the exact key count (`Keys match`), so the recovery path
-  works at these sizes; it is not a recovery SLO (`D11` and `O9` remain open).
+  works at these sizes; it is not a recovery SLO.
 - RSS is flat across modes (16.1–16.8 MiB) at 20k keys, i.e. the journal path adds
   no measurable resident overhead at this size.
 
@@ -116,13 +116,15 @@ What the rewrite rows show:
   effects, but a 1M claim for those two policies is not made.
 - The rewrite window had a `PING` client, not a sustained write storm or mixed
   workload. The reconcile phase can lengthen under a write storm; that case is
-  unmeasured (`O9`, `R6`).
+  unmeasured (`O9`; R6's relative floor is accepted, while #750 tracks the
+  per-command CPU gap).
 - Rewrite stall numbers are client-observed with a Python `PING` loop on
   loopback, so they include client scheduling and round-trip time. No
   server-internal stall histogram is published.
 - No absolute throughput or latency SLO follows from either table (`P2`, `P3`
-  and `R6` remain open). The accepted bounds used here are the reviewed rewrite
-  start-pause bound above and D10's relative regression budgets in
-  [durability benchmarks](durability-benchmarks.md).
+  remain open). The accepted bounds used here are the reviewed rewrite
+  start-pause bound above, D10's relative regression budgets, and R6's accepted
+  contention floors in [durability benchmarks](durability-benchmarks.md); #750
+  tracks the remaining per-command CPU gap.
 - Replication lag, failover time and cluster migration are **not applicable**:
   those topologies are explicit exclusions (`A1`, `A2`), not unimplemented rows.

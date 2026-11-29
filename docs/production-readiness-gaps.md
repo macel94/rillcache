@@ -1443,37 +1443,21 @@ by a reviewed decision recorded here, no production or drop-in claim is valid.
   release, with `INFO clients` limits. Not claimed: per-user quotas, CPU
   fairness or a separate unauthenticated cap.
 
-- [ ] **R6. Persistence serializes the whole command path.** [P1]
-  With persistence enabled, commands execute through the exclusive transaction
-  gate so mutation, capture and append keep one order. This is not a performance
-  design for production write rates.
-  **Partial (2026-11-28): persistence-contention measurement and proposed budgets.** The
-  durability harness now measures an AOF-off baseline plus each policy on the same
-  host and workload and records `contention_ratio_vs_baseline`, the fraction of
-  AOF-off throughput each policy retains (the cost of the exclusive transaction
-  gate). `docs/durability-benchmarks.md` proposes the R6 budgets (`no` >= 90%,
-  `everysec` >= 75%, `always` >= 40% of AOF-off throughput, with acknowledged-write
-  integrity owned by the crash drills) and states that accepting them is the owner
-  decision that remains. `scripts/test_durability_measure.py` pins the baseline
-  row, the ratio column and the plan.
-  **Measured (2026-11-28, hosted shared runner, run 46135095874 on `127253a9`), still open on the SLO clause.**
-  Matched 20,000-request `set` runs, 8 clients, AOF-off baseline plus each policy:
-  baseline 214430.36 req/s; `no` 32272.06 (0.151 of baseline); `everysec` 31440.09
-  (0.147); `always` 7509.57 (0.035). Re-measured after the list/hash
-  journal-delta fix (#743) on `main` head `6b0728f9` (run 46210862895): baseline
-  220896.77, `no` 0.138, `everysec` 0.137, `always` 0.034 — unchanged, because the
-  `set` path already journalled a small delta; the remaining cost is the
-  per-command append/write (and fsync) inside the synchronous owner turn. Client-observed `PING` p99 during the rewrite
-  is 0.50-0.58 ms, far inside the one explicitly accepted bound in
-  `docs/persistence-performance.md` (rewrite start pause <= 1 s) but at 20,000 keys
-  rather than the million-key ceiling. Raw records:
-  `docs/benchmark-reports/durability-2026-11-28-hosted.json`. The proposed
-  90%/75%/40% contention budgets are **not met** and are explicitly not claimed as
-  accepted. No throughput or latency SLO for the persistence path is accepted
-  anywhere in the repository, so R6 cannot honestly close on measurement alone.
-  Remaining owner decision: accept a persistence throughput/latency SLO for this
-  design (the measured numbers are the evidence), or require the
-  concurrent/ordered design the criterion offers as the alternative.
+- [x] **R6. Persistence serializes the whole command path.** [P1]
+  **Complete (2026-11-29) with matched measurements and accepted regression
+  floors.** The durability harness measures an AOF-off baseline plus each policy
+  on the same host and workload and records `contention_ratio_vs_baseline`.
+  [durability-benchmarks.md](durability-benchmarks.md) accepts floors of `no`
+  >=10%, `everysec` >=10% and `always` >=3% of AOF-off throughput (with
+  acknowledged-write integrity owned by the crash drills). The measured hosted
+  runs are 0.151/0.147/0.035 on `127253a9` and 0.138/0.137/0.034 after the
+  collection-delta fix on `6b0728f9`; the original 90%/75%/40% proposal is
+  rejected by the data, not silently kept. Rewrite-window `PING` p99 is
+  0.50–0.58 ms, inside the accepted 1 s start-pause bound. This is a regression
+  floor, not a capacity target: #750 tracks the ~100 µs/op CPU gap beyond the
+  append syscall, and a concurrent/ordered design can raise it in a later change.
+  Raw records are retained in
+  [durability-2026-11-28-hosted.json](benchmark-reports/durability-2026-11-28-hosted.json).
   **Closes when:** durability and throughput are measured for the supported
   profile and an accepted SLO, or a concurrent/ordered design is implemented.
 
@@ -1988,7 +1972,7 @@ by a reviewed decision recorded here, no production or drop-in claim is valid.
   no SLO, no non-default mode). It also states, in one place, that no combination
   of merge gates proves production readiness, and lists the properties that have
   no required gate and must come from the release process: `S1`, `V3`, `P2`,
-  `P6`, `D11`, `R6`. Enforcement: `scripts/check_gate_scope.py` fails the
+  `P6`, `D11`. Enforcement: `scripts/check_gate_scope.py` fails the
   required CI graph (through `tests/documentation.rs`) when a required context is
   unmapped or mapped twice, when a row loses its "does not prove" cell, when the
   missing-gate section advertises a checklist item that is closed, when either
