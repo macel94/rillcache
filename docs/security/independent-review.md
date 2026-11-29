@@ -94,22 +94,21 @@ not as findings the project disputes.
 | P-14 | T10 | Send scripting, module, cluster and replication commands | Explicit unsupported errors, no partial execution path |
 
 3. **Executable probe.** `scripts/security_review_probe.py --binary target/release/rillcache`
-   runs every case that needs only a disposable server and local `openssl`:
-   P-01, P-02, P-04, P-08, P-14 (shared password-protected server) plus P-03
-   (`--max-clients` admission and release), P-05 (ACL file with `default off`
-   refuses startup), P-06 (TLS 1.3 handshake accepted; wrong hostname, wrong CA,
-   forced TLS 1.2 and plaintext all refused), P-07 (mismatched SNI key material
-   rejects the generation) and P-09 (a subscriber that stops reading cannot stall
-   other clients). It reports `SKIP` with the exact missing prerequisite for P-10
-   (privileged OOM drills), P-11 (format-aware journal fixtures; covered by the
-   journal and durability suites), P-12 (needs the CI-built
-   `rillcache-audit-collector`) and P-13 (offline rebuild, which runs in CI under
-   the hosted-only build policy). It prints a table keyed by case id and can write
-   a JSON report for the reviewer's own verdicts. Its output is project evidence
-   for the reviewer to re-execute, never a substitute for the independent verdict.
-   Verified against the published artifact
-   `ghcr.io/macel94/rillcache@sha256:96ff582e…` on 2026-11-29: ten cases pass, four
-   documented skips.
+   runs eleven of the fourteen cases with a disposable server and local `openssl`:
+   P-01, P-02, P-04, P-08, P-14 (shared password-protected server); P-03
+   (`--max-clients` admission and release); P-05 (an ACL file without an enabled
+   default is refused); P-06 (TLS 1.3 accepted; wrong hostname, wrong CA, forced
+   TLS 1.2 and plaintext all refused); P-07 (mismatched SNI key material rejects
+   the generation); P-09 (a subscriber that stops reading cannot stall other
+   clients); and P-11 (a corrupted complete journal record refuses startup). It
+   reports `SKIP` with the exact missing prerequisite for P-10 (privileged OOM
+   drills), P-12 (needs the CI-built `rillcache-audit-collector`) and P-13
+   (offline rebuild, which the hosted-only build policy runs in CI). It prints a
+   table keyed by case id and can write a JSON report for the reviewer's own
+   verdicts. Its output is project evidence for the reviewer to re-execute, never
+   a substitute for the independent verdict. Verified against the published
+   artifact `ghcr.io/macel94/rillcache@sha256:96ff582e…` on 2026-11-29: eleven
+   pass, three documented skips.
 
 4. **Retest.** Every finding the reviewer raises gets an owner, a fix reference
    and a retest with the same case id. Project retests are recorded as evidence
