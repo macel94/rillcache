@@ -57,8 +57,23 @@ by a reviewed decision recorded here, no production or drop-in claim is valid.
 
 ## Gate summary
 
-| Gate | State | Worst gap |
+Derived from the item table below: a gate lists only items that are still open, and a
+gate with no open item says so instead of repeating a gap that has since been closed.
+This is checklist state, not a production claim.
+
+| Gate | State | Open items |
 | --- | --- | --- |
+| Compatibility and command surface | Partial | C11 (geospatial complexity/benchmark at a named target scale) |
+| Durability and recovery | No open items; exclusions recorded | None. The exclusions (no RDB or interoperable AOF, no device-level fault or power-loss evidence, cross-platform recovery) are profile decisions, not unchecked work |
+| Availability and topology | No open items; exclusions recorded | None. Replication, cluster and failover remain excluded by reviewed decision; recorded-pair upgrades/rollback are complete |
+| Security and transport | Partial | S1 (independent review signature), S5 (OCSP responder/certID authentication plus the external review) |
+| Observability and operations | No open items | None. Payload-only accounting and the absence of an external collector contract remain stated limits |
+| Resource safety and scalability | No open items | None. One-owner default, the measured multi-owner cost and the declared memory bound are documented limits |
+| Performance evidence | No open items for the declared workload | None. Scopes, measured workloads, controlled runs and the stated SLOs are in `docs/benchmarks.md`, `docs/slo-and-capacity.md` and `docs/durability-benchmarks.md`; they are not general capacity promises |
+| Distribution, release and legal | No open items for the binary | None. Container image rebuilds are not claimed reproducible (documented limit in `docs/build-reproducibility.md`) |
+| Verification and documentation | Partial | V3 (independent human validation) |
+
+--- | --- | --- |
 | Compatibility and command surface | Partial | RESP3/session features (C6), notification coverage (C8) |
 | Durability and recovery | Partial / deferred | No RDB or interoperable AOF, no device-level fault or power-loss evidence, cross-platform recovery unmeasured |
 | Availability and topology | Excluded / open | Replication, cluster and failover excluded; recorded-pair upgrades/rollback complete (A4); topology runbooks and failure exercises (A5) still open |
