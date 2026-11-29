@@ -6,7 +6,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from production_readiness import AREAS, CHECKLIST, ROOT, inspect, inventory, main
+from production_readiness import AREAS, CHECKLIST, ROOT, evidence_citations, inspect, inventory, main, missing_evidence
 
 
 def checklist() -> str:
@@ -102,3 +102,54 @@ class ProductionReadinessTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EvidenceCitationTests(unittest.TestCase):
+    """A checked item may only cite evidence a reader can open."""
+
+    EXTRA = "\n- [x] **V2. Wrong path.** [P2]\n  Evidence: `tests/missing.rs`.\n"
+
+    def setUp(self):
+        self.entry = tempfile.TemporaryDirectory()
+        self.addCleanup(self.entry.cleanup)
+        root = Path(self.entry.name)
+        (root / "docs").mkdir()
+        (root / "tests").mkdir()
+        (root / "tests" / "present.rs").write_text("#[test] fn a_test() {}\n")
+        (root / "README.md").write_text("[gaps](docs/production-readiness-gaps.md)\n")
+        (root / "docs" / "README.md").write_text("[gaps](production-readiness-gaps.md)\n")
+        source = checklist() + self.EXTRA
+        self.source = source
+        self.root = root
+        (root / "docs" / "production-readiness-gaps.md").write_text(source)
+
+    def test_closed_items_cite_existing_files_only(self):
+        self.assertEqual(missing_evidence(self.root, self.source), [("V2", "tests/missing.rs")])
+
+    def test_open_items_may_name_a_future_file(self):
+        citations = evidence_citations(self.source.replace("- [x] **V2.", "- [ ] **V2."))
+        self.assertNotIn(("V2", "tests/missing.rs"), citations)
+
+    def test_a_test_name_only_validates_its_file(self):
+        citations = evidence_citations("- [x] **A1. Example.** [P1]\n  `tests/present.rs::a_test`\n")
+        self.assertIn(("A1", "tests/present.rs"), citations)
+
+    def test_check_alone_tolerates_a_partial_tree(self):
+        # Release fixtures reuse the canonical checklist inside a partial tree; the
+        # structural check must keep working there. Evidence is opt-in.
+        status, gaps = inspect(self.root)
+        self.assertEqual(status, "NOT PRODUCTION READY")
+        self.assertTrue(gaps)
+
+    def test_check_evidence_refuses_unopenable_evidence(self):
+        with self.assertRaises(ValueError) as error:
+            inspect(self.root, evidence=True)
+        self.assertIn("V2 -> tests/missing.rs", str(error.exception))
+
+    def test_placeholders_are_not_treated_as_paths(self):
+        source = self.source.replace("tests/missing.rs", "tests/<case>.rs")
+        self.assertEqual(missing_evidence(self.root, source), [])
+
+    def test_real_checklist_has_no_unopenable_evidence(self):
+        source = (ROOT / CHECKLIST).read_text(encoding="utf-8")
+        self.assertEqual(missing_evidence(ROOT, source), [])
