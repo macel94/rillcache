@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:447270339bf4e629005d9517a94b10eaaba2bb4f4825ed43740285cc36515c60",
+  "pageVersion": "sha256:90d666de04b62413ea3b573abd1366541f0d336cedd33d41b1abaa4b55e9fac1",
   "claims": [
     {
       "id": "claim_b5cd236f2d98497a8b975d385e0dfae8",
@@ -256,15 +256,19 @@
     },
     {
       "id": "claim_714eb71ada3c4e00b5c1d733ae246e96",
-      "statement": "A stable release requires signed acceptance for profile, security, performance, recovery and release; security must be signed by an independent reviewer, and the current registry records security unassigned with performance and recovery withheld, so test or benchmark success alone is not release acceptance.",
+      "statement": "A stable release requires acceptance rows for profile, security, performance, recovery and release for the exact candidate; security must be signed by an independent reviewer, and the current candidate b27da3441219514a2e9badb777be3dfbcd0904dd has signed profile and release rows but security, performance and recovery are unassigned, with findings F-001, F-002 and F-003 still open, so tests or benchmarks alone are not release acceptance.",
       "evidence": [
+        {
+          "resource": "repo://docs/acceptance/findings.tsv",
+          "version": "repo-file-v1:sha256:109a7f96c2a4764d2ea7777f9b149b8e73e1523c655c1dda4989803046801ccd"
+        },
+        {
+          "resource": "repo://docs/acceptance/signoffs.tsv",
+          "version": "repo-file-v1:sha256:d67c8c3092749ad48d2d6f9dd704ad3f00bcb9c816a85ae3e39971468ccd4ad4"
+        },
         {
           "resource": "repo://docs/release-acceptance.md#L8-L25",
           "version": "repo-lines-v1:sha256:89e4cfdb9a2f1e94fe8ceaa73574519066794bdae629b4e671c14370a5fd677c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1ZGI0MGY3MGJkMDkzY2YxYzY5Zjg2OWM2N2ZjYmQzYzRmNWZkZWVlMzZhMTkwOGMyYjdkOWJmMjIwOTRkYzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxNzJhODEyMWE4NjI1YmQ0MzUzMjYzZTQzMmQ3N2JiMmM5MjQwYTJhMWY1MWFiZTg0NjkzMTE3NWZlOGQ0NGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5NzA3NTAzOTViMGIwNmNjZDE2MjgzY2MxMDk5MTE2OWQzMGVkMDk1MWMzODUzMGM4MWU1YzViMzhmM2I1YjIifQ"
-        },
-        {
-          "resource": "repo://docs/release-acceptance.md#L87-L98",
-          "version": "repo-lines-v1:sha256:f4436822c124512bd9d9bc5a1e9923b342fe0d75d398eeb1cbf84d148b118fa3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiMzg4MTAzMTkyM2QwODc0ZDU0OTBiZTAyODAwZDdjZGRjNzY2NDI3MzU3NTc2YzBmMjg1NmM1OGM1MDI1NjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2M2JiMzBkZmZlNzg4NGJjYWZmYjkxYjc1NDBmYjVjMmUzOGZlMzQ4ZDQyM2RhOWVlYTZmZThhYTY1ZWUwMmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAwNDZiMjVjZWVkYjFiOWFkYWUzMTdjYWM5ZmFlMmU3MDhiMzRiZjFlODI5MGY2YzAxYjBiYjJmODFkZTQ0MjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkYTJlZDJiNzZmNDM5OGM3MzcxMTgxMmMzNDgwN2I1MGY0NDIwMmU0OGI5MWZlMmRmOTk3NzlmY2IxYTBkMmQifQ"
         }
       ]
     },
@@ -335,10 +339,28 @@
           "version": "repo-lines-v1:sha256:89c61aa270eeec9543999436b4248f2eef5bb5d38bef9ba12d3f9a2a7581eb41:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmY2M1MjIwODMxZDlmMzIzMjUyMjg4OGQ4OWZjMzFiMmU3MzBlODFkOWU1M2UyZTBkZmRiZWRlZjBlMzIxYjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlM2I4ZjdmOWE1ZWExMmJhY2QxZjUyM2E1MmFlODQzYmM5YjU5YzkzNDE4ZjZiOGJkZWYwNzBmNGFlNWVlOTQifQ"
         }
       ]
+    },
+    {
+      "id": "claim_9825e6078b814d01af75b65100ee0e79",
+      "statement": "The acceptance checker treats unassigned and withheld rows as visible but non-accepted states: ordinary validation permits them, whereas --require-all or exact-candidate validation requires every scope and rejects those states; signed rows additionally require a full candidate SHA, named reviewer, existing evidence, ISO date, review scope and only closed findings, with security restricted to an independent reviewer.",
+      "evidence": [
+        {
+          "resource": "repo://docs/release-acceptance.md#L37-L91",
+          "version": "repo-lines-v1:sha256:58b4e19e6c867f7abd59498492c2f6fb6fa046e6f81ca0e1ee5bbbe016f43119:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2ZTE3ZDU3MWM1ZTY3NjgyY2JmZWRlMGY1YzhiMGFiZjQ5OTI3OGUxMDY4MDAwYjZmYzFjZGViMmYzMmZhZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzYzFiYTcyNTM1ZTViNTY1MGMyYjRhNTgyZWViMjExZTBiZWNjODgzOWMwN2NhZDI0ZWU4NzdlMDY3MzA2YjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjNDI4YzljNDIxZGZmZDJkYTk2NjhjYzcwMThkZjE0NDc4MWEzNWYxOGU2YjQ4YjJiNGVlYTE1ZjY2MTg2OTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1NThhZmJiZWVhOGFiOTk0OTIxNjIzMDdkYjc5N2JlNmI1NWY2YTEwMjQzYTI4Nzk2MmI2N2Q0ZDM3MmFlNjgifQ"
+        },
+        {
+          "resource": "repo://scripts/check_acceptance.py#L132-L184",
+          "version": "repo-lines-v1:sha256:5d61b5044ea55db43d7f373f8b616eab0121adb39b37d36462ddbf66af231e21:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4NWM4YTMzZjVhMzQxNWQ1MGNiNDJiNDU0NzRiMjNlMDMzYmQ0ZTE2MGQ1MzU4YjhjN2QwYTYwOWFjMWYzNDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5ZWM5OWI2YjVlNTBkZDEwODU4YTFiOTRhMDExZjViODA3Y2UxYjc4NGI5M2ZiMjVlNGYzMjc4YTFlMjQ5YWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyNjNiZDM1MjdkYjE4YzcxNzJmODgwMThhMzk4ZjNkMGYwOGZhNDcyZGUxNDEwZDMzYjk3NGNlNGQ0NGJiZmYifQ"
+        },
+        {
+          "resource": "repo://scripts/check_acceptance.py#L21-L42",
+          "version": "repo-lines-v1:sha256:d2b634294fbf3a68a6478df0a0c1dde029e97e421d4ca0e64519b89fa6b3e1ec:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1MTc1Nzc4NTFjNDg5ZTQ1YWJhZTI1OTEyNTZjNDA0MDRhMDVjNmQxOWNkNGQ1YWU3ZmQyMmIwMDg0Y2VjNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhYTYxMDg5Y2QzYmExOWRhYzFkYWE3MWZjZWY1NDYxM2VmNzJkNDUzYjFmZDk5MGNjMzhiOWEyNGQzYWY2MzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkNGU0NzVjYjgxYTM0MjI3YmU2OWNiZTNhZjY0MWZjOTJjZWZiY2ZlMjMzZTUwMGY4ODYzMDU2OTg3MmMzZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzNzg1NTk2Yzc3YWRlYmQ2ZGM3NzZkNTE4Yjg0NjkyMWY1OWY2OTBkZDFiYjhlZGVmNDc1NzkyMzhjMTY1NzgifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T16:32:45.362Z"
+    "at": "2026-11-29T17:13:29.106Z"
   }
 }
