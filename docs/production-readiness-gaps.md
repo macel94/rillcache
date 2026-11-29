@@ -1450,12 +1450,14 @@ by a reviewed decision recorded here, no production or drop-in claim is valid.
   [durability-benchmarks.md](durability-benchmarks.md) accepts floors of `no`
   >=10%, `everysec` >=10% and `always` >=3% of AOF-off throughput (with
   acknowledged-write integrity owned by the crash drills). The measured hosted
-  runs are 0.151/0.147/0.035 on `127253a9` and 0.138/0.137/0.034 after the
-  collection-delta fix on `6b0728f9`; the original 90%/75%/40% proposal is
-  rejected by the data, not silently kept. Rewrite-window `PING` p99 is
-  0.50–0.58 ms, inside the accepted 1 s start-pause bound. This is a regression
-  floor, not a capacity target: #750 tracks the ~100 µs/op CPU gap beyond the
-  append syscall, and a concurrent/ordered design can raise it in a later change.
+  runs are 0.151/0.147/0.035 on `127253a9`, 0.138/0.137/0.034 after the
+  collection-delta fix on `6b0728f9`, and **0.624/0.623/0.043** on the exact merged
+  head `8a46a8e5` (run 46241485728) after #762 removed the cross-thread handoff that
+  cost ~100 µs/op (#750, closed); the original 90%/75%/40% proposal is rejected by
+  the data, not silently kept. Rewrite-window `PING` p99 is 0.45–0.58 ms, inside the
+  accepted 1 s start-pause bound. The accepted floors are regression guards, not
+  capacity targets; turn-level group commit remains optional future capacity work
+  for the fsync-bound `always` policy, not a readiness decision.
   Raw records are retained in
   [durability-2026-11-28-hosted.json](benchmark-reports/durability-2026-11-28-hosted.json).
   **Closes when:** durability and throughput are measured for the supported
