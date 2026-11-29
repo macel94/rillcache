@@ -433,12 +433,38 @@ path is a verified restore, not a live failover.
 
 Operator runbook (the same sequence the drills exercise):
 
-1. **Deploy** — install the unit and `/etc/rillcache/users.acl`, create
-   `/var/lib/rillcache` owned by `rillcache` with mode `0700`, then
+1. **Deploy** — install the unit and an owner-only
+   `/etc/rillcache/users.acl` (mode `0600`, owner `rillcache`) containing an
+   enabled least-privilege probe user, and write the same secret to the
+   owner-only `/etc/rillcache/probe-password` (mode `0400`, owner `rillcache`);
+   create `/var/lib/rillcache` owned by `rillcache` with mode `0700`, then
    `systemctl enable --now rillcache`.
-2. **Verify** — `rillcache --healthcheck 127.0.0.1:6379 --healthcheck-require-aof
-   --healthcheck-aof-write-probe /var/lib/rillcache` and confirm
-   `aof_last_write_status:ok` in `INFO persistence`.
+
+   Minimal ACL line for the probe (replace the placeholder; keep the ACL file
+   and password file owner-only):
+
+   ```text
+   user probe on >PROBE_PASSWORD -@all +ping +info|persistence
+   ```
+
+   Do not use a `nopass` or all-command user for the probe. The ACL file contains
+   the secret, so it is as sensitive as the password file.
+2. **Verify** — run the authenticated probe, then confirm
+   `aof_last_write_status:ok` in `INFO persistence`:
+
+   ```sh
+   rillcache --healthcheck 127.0.0.1:6379 --healthcheck-require-aof \
+     --healthcheck-aof-write-probe /var/lib/rillcache \
+     --healthcheck-user probe \
+     --healthcheck-password-file /etc/rillcache/probe-password
+   ```
+
+   `--healthcheck-require-aof` needs `+info|persistence` (or `+info`); the
+   `--healthcheck-aof-write-probe` temp-file test needs local filesystem
+   read/write/execute permission on `/var/lib/rillcache`, not another ACL
+   command. Run the probe as `rillcache` or grant that directory permission
+   explicitly. A successful probe is silent (exit 0) and must not be confused
+   with an unauthenticated PING test, which fails on an ACL-enabled instance.
 3. **Restart** — `systemctl restart rillcache`; SIGTERM lets workers join and the
    journal flush, and the unit's `TimeoutStopSec` exceeds
    `--shutdown-deadline-ms`. Confirm the same key count after restart.
