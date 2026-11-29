@@ -1,14 +1,20 @@
 ---
 type: operations
 title: Observability and health
-description: Reference for INFO, command and latency accounting, slowlog, MONITOR, memory and persistence status, plus health-probe failure semantics. It also records the deliberately bounded telemetry surface and readiness evidence without treating it as production-readiness evidence.
+description: Reference for the bounded INFO, command and latency accounting, slowlog, MONITOR, memory and persistence status surfaces, plus health-probe failure semantics. It distinguishes tested health and readiness behaviour from durability measurements, stated SLOs and performance evidence.
 tags: [observability, metrics, introspection, healthcheck, operations]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T10:44:47.088Z
+    at: 2026-11-29T13:56:47.521Z
 sources:
+  - id: openwiki-source-4fa3524567a5716d4731b072
+    resource: repo://ci/slo-v1.json
+  - id: openwiki-source-22a3c0b93000f81a593a9bcb
+    resource: repo://docs/durability-benchmarks.md
   - id: openwiki-source-d7644d9029aaf56c189e640b
     resource: repo://docs/observability.md
+  - id: openwiki-source-87b43b9ea0e6d6fda3d9563a
+    resource: repo://docs/slo-and-capacity.md
   - id: openwiki-source-ccfe8cc4504f25c304787a46
     resource: repo://src/engine.rs
   - id: openwiki-source-48c84a451bc541a1bb256a33
@@ -33,15 +39,18 @@ sources:
     resource: repo://tests/observability_contract.rs
   - id: openwiki-source-6abc84868eb7671d62b63495
     resource: repo://tests/persistence_info.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T10:44:47.088Z" }
+  - id: openwiki-source-b6ada455759c2274aaf2834c
+    resource: repo://tests/slo_contract.rs
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T13:56:47.521Z" }
 ---
 
 # Observability and health
 
 Rillcache exposes bounded, process-local operational state. Most counters and
 histories reset on restart; relaxed atomic snapshots can lag concurrent work.
-The surface is diagnostic rather than a billing ledger, and it does not provide
-a metrics endpoint, tracing pipeline, structured log schema or dashboard.
+The surface is diagnostic rather than a billing ledger. It has no Prometheus
+endpoint, tracing pipeline, structured log schema, alerting or dashboard, so
+missing fields are omissions rather than zero measurements.
 
 ## INFO and accounting
 
@@ -229,6 +238,33 @@ headroom behaviour. The separate SLO contract checks that stated throughput,
 p50/p99, error, restart and RSS targets are published and tied to a controlled
 host runner; that is evidence of a test plan, not an independently accepted SLO
 or a production-readiness declaration.
+
+## SLO, durability and performance evidence
+
+The v1 SLO file defines a controlled single-node profile, not a live telemetry
+contract. Its objectives are at least 800 operations per second, p50 no more
+than 5 ms, p99 no more than 150 ms, zero errors, clean restart readiness within
+2 seconds, and RSS no more than 268,435,456 bytes. The repository's SLO contract
+checks that these objectives, the dedicated-host conditions and the controlled
+runner are published and linked; it does not turn that publication into an
+independent acceptance or production-readiness decision.
+
+Durability benchmarks are a separate evidence class. The harness compares fresh,
+matched `no`, `everysec` and `always` journal runs against an AOF-off baseline,
+recording throughput, batch p99 and `PING` during rewrite. The accepted D10
+budgets are workload-specific regression budgets: `always` must lose no
+acknowledged write and remain within 6x the `no` batch p99, `everysec` must remain
+within 10% of `no`, rewrite `PING` p99 must stay below 250 ms, and the measured
+rewrite stall bound is at most 1 second at the documented million-key point.
+These are not absolute throughput or latency SLOs.
+
+The machine-checked R6 contention floors in `ci/slo-v1.json` require at least
+0.40 of the matched AOF-off throughput for `no` and `everysec`, and 0.03 for
+`always`; the benchmark report describes these as regression floors, not capacity
+promises. The post-#762 hosted measurement records ratios of 0.624, 0.623 and
+0.043 respectively for the documented 20,000 x 64-byte `set` workload. Those
+results are evidence for that harness, host and workload only, not a declaration
+that the service is production-ready or that other workloads have the same cost.
 
 ## Deliberate gaps
 

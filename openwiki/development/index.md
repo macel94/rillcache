@@ -1,3 +1,3 @@
 # Files
 
-- [Testing and delivery](testing-and-delivery.md) - Local Rust and Python checks, focused integration and compatibility suites, protected pull-request gates, benchmark evidence and the contributor delivery contract for Rillcache.
+- [Testing and delivery](testing-and-delivery.md) - Current local, CI and release workflow for Rillcache, including benchmark and SLO evidence gates, documentation and acceptance checks, and protected pull-request branch reconciliation.

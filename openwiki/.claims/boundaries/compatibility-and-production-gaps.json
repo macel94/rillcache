@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1a05fc6f8d6a533ece1767a7e01ca0dae7677e326c153669f43ab5ba5517ae78",
+  "pageVersion": "sha256:66bc30356cdc5e271604ca0ee9b3843c0017ba966d836eb32b205e886756a9ad",
   "claims": [
     {
       "id": "claim_b5cd236f2d98497a8b975d385e0dfae8",
@@ -185,10 +185,102 @@
           "version": "repo-lines-v1:sha256:272edaf0c2c174cfad61f1614b26647c7d6bfd457538922544aaaf3bdd594992:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzNDI5MzczYjVmYzA0NTg5M2EyM2ZiZTZjYjg2Mjc0ZTM5Yzg4NmM1YThmNDNmNWFhYzEwZDM5ODgxYWRkODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0NGJhNTUyMzEwZmUwN2VmZThhYmNkODNlMTRiY2U0OTA1NTEyM2ViN2Y5MWJhZGMzYWEzMTJiMDU2ODU1ZDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiNTQwYjYzOGQzZDBjYzZlOTA0M2ZhMzk4ZmZkOTEyNzRkZjkzZmRlM2NjZWJlOTVmNTBkNDBjZTZkN2IwZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFlMWEwMmRmNjViMjY1ZDY3NWJkNjc0MjY1ZmI4OWIxNTg1ZTcyOGViZDZjMTk3ZmZlMjg5ZWRlODFlOTA5OWQifQ"
         }
       ]
+    },
+    {
+      "id": "claim_572310999d7c4932a9d28bbdd645d288",
+      "statement": "Rillcache advertises a 247-command Redis-wire-protocol subset, and its command matrix checks the advertised inventory plus explicit absent-command replies in default, fixed-one and four-worker modes; discovery metadata does not establish option- or subcommand-level Redis parity.",
+      "evidence": [
+        {
+          "resource": "repo://docs/compatibility.md#L44-L58",
+          "version": "repo-lines-v1:sha256:a0e0b8d91e5b7a29fed27712849aee2847ae1c49c3cfd45d927f973b0dbe198e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0NTgyNmE1YjM3ZjRkOGIzZmM4MWFjYjM0ZjBiZGFhYjBlNjk5NzlkMWY2MDcyZTg2YmI1ZTBjNGIwYTRmYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjYjc5ZDc0M2U4ZDYwYTJjNTRiODQ4ODFmZjE4YjdmMzhlZDA2N2M2YzA1MDE4NzAyMjMwNjc5Mzk3ZmNkZjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2NzZhNjY5ODY4OWYwODYzYTUyYzk4YzllNDRhN2I3YmE1Mzk5MzUxODFmNGUzNDcwM2YwYzhkY2I3MjQzODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiODIwMDQ3YTQ1YTJiNDMyNjY0M2FhNzQ3ZDk5ODc5YjRmMzI5OGNhMTI0ZWYxOGE2NzBiYjgzMzE5NjgyMDEifQ"
+        },
+        {
+          "resource": "repo://docs/production-readiness-gaps.md#L82-L116",
+          "version": "repo-lines-v1:sha256:a23f7ed73ad47b8caa3f23948c5885ac6dc850a000e86bf887841b4f0bb3de9b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExMjYzOGEwNjIwYmMwYTRmODdjYWQ0ODJjNmMyY2U4ZDJhMjBkN2IyNjM5YmYxY2RhZmQ2MWM5OGFlMDJlZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwNjIxMmM0ZjNkODY4ZmEyMzYzYzUzODk0OGMyOTdmMWQ0NjE0MzZkYjI3YjNiY2I5Zjc3MzEzMGYwMTFmNzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjczOGM1OTkzMjFlMzZlODEwMGMwYjY5NTY1NTRhZTMxYmFmZDYzYjQwNDdjMzkxNmE3OGMzZDU1NDJkOGJmMjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhYjE1OTEwMTcyYTZjZjZlMGI3N2JjMGE0YTgwZjBlM2UwZjIxNDdkNWQzYTRhMzYyMzRjYjNmOTJjZDc1OGMifQ"
+        },
+        {
+          "resource": "repo://tests/command_matrix.rs#L8-L58",
+          "version": "repo-lines-v1:sha256:eb4c959692628f6c6e6788b9523371d1770d7bc787b3574f3fb136efc0cfccdc:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzNDI5MzczYjVmYzA0NTg5M2EyM2ZiZTZjYjg2Mjc0ZTM5Yzg4NmM1YThmNDNmNWFhYzEwZDM5ODgxYWRkODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4YjkyMzdhYzA0MjAxNzA0NWQzNTY4ZDE5YzY2NWE1MjlhNmM5ZWU4MmIxMDE3MmU4ZGI1ODllYTA5ODY3ZTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiNTQwYjYzOGQzZDBjYzZlOTA0M2ZhMzk4ZmZkOTEyNzRkZjkzZmRlM2NjZWJlOTVmNTBkNDBjZTZkN2IwZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhMWNkYzM5ZjVhODljMDhmMjczZWM3ODVmYjdiOWNkMzgzNWIwNWU2ODQzMmUzMWQ0YjU1YjZhOTYwNjJjN2YifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_57a4139951954a4c818e761cc8ac2908",
+      "statement": "Rillcache explicitly excludes cluster routing, replication and failover, modules, scripting and functions, non-zero logical databases, and Redis RDB or multipart-AOF interchange; these boundaries are exposed as bounded errors or empty standalone replies rather than inferred compatibility.",
+      "evidence": [
+        {
+          "resource": "repo://docs/compatibility.md#L60-L104",
+          "version": "repo-lines-v1:sha256:1d0157f0969fadc0feddc3ea4a78cd6aefed30be6454996e860afd342efb040d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiNTMxMTFhZDI4ODE4ZmExM2M5YjQ5MzA1YTI3ZjBkYzg4MDI1NTMxMzRiZTVkMDVmMjljM2UwOGVkMGIxOGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MWE0ZTk5NWY5MmY2ODgwN2EwZDkxYzliYTBjMWNiYjU3NjNlMmFlNjcyMTlhYTFkMzdkYTc3MDkwZTNjMGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlN2M5MGFmOTA0N2IwMjRjODhiYThkODNjYjA2NDZkM2Q1ZWNkYzIzMDc0ZTkyY2RiMTAwOGY1ZWQ0YzA4YjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3N2E4ZWNhN2UzMTVjMjM4M2QyODJkZGJlZTM4OWFkNDNmMjgzNzQ4MWUzMTAzYjZhMTI2NDhiODk0OTFkOTQifQ"
+        },
+        {
+          "resource": "repo://tests/unsupported_surface.rs#L91-L220",
+          "version": "repo-lines-v1:sha256:130c3f5167b86d1b5500fb53fabef334c3a279d293302fbe364c0405ae10f7a7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiYmFmMDk3MDQyMGE4MDEwN2NlNTIzN2FmOWNmNjZhYTIzNzQwMjlmZjdkMWNiNWNlNzAyN2IxNTM1NGZiYmNkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0OTI0MWE1NDRhNTUzYjg3NmQ4YTFiYzRhZjZlY2Q0M2U3NmE1ZDBkMzk3MWU4ZGMyYTVhZjNhYTYwN2FiYmY4IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2NjZjNTk0YzdlYmYyNjZjMTA5YjIxMzg2NGU3MDYzZGMyZjJlYmQ2ZGE3NGI4YzcyNzhmYzhlYzcyYmJlYjM5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhNzk0Y2UwYTU4OGUxMTA4OWMyNGFiNGZhMTBiN2ExOWQxYTBhOWNjOTcwMWVhYjQyM2FkZmQyN2UwZDVlMDA2In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_58c686bc2701475893ade7c18e394276",
+      "statement": "The accepted durability evidence is workload-specific: the harness measures matched set workloads for no, everysec and always, with machine-checked contention floors of 40%, 40% and 3% against an AOF-off baseline, while stream-heavy journal cost remains separately retained.",
+      "evidence": [
+        {
+          "resource": "repo://ci/slo-v1.json#L12-L22",
+          "version": "repo-lines-v1:sha256:044727b9fb4355a43acc3b72a90099c401426561252122c49a8a30ce5a5be91a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxM2NhMDc5YTMwZTY5NzI5M2U2MjNkYjg1MTJmODZmZDVlZmMyMTM1OGYyMTQzOWQxMzBiZGRmMDIwMzA0OTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://docs/durability-benchmarks.md#L44-L95",
+          "version": "repo-lines-v1:sha256:e8650fe731c9068b352de5d320b02ea101046cdc5e703086807b1c542d18df95:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiNjlmZmY3OTRlMjc2OTAwNmU5OTRhMjliZjNiZGU5MWU2NDk1OGU0MmM1NjU0ZTc1N2YzZDE5NmZkNjNlZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiNTUzMGY3YmY0NDcwN2YwMTQwODQxMGNlYjdjMDYyOGU1M2E3M2VmZjMyYTY1NWI0M2U2YTc1ZTVhMmYyYmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg4MjhiZDdkNjBhYzQzZGYwM2ZlZjUwODk0YWI2Y2E1NDI2MTExMmYxMDdlMmRkNjFhYTU5MjVkODIxZTkwMWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0ZWU3NmRhYmIxOWJlZTA4M2UxMWNiZDZkNDkyNDYwYzIyNmUyMDUxNjhkM2IxNDIwODM4NDU1MTYxNDM3YjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6aa874fb0b5741ba98ac5a828f40cfe8",
+      "statement": "The stated SLO v1 is a declared standalone, dedicated-host envelope rather than an independently accepted production SLO: it specifies 800 mixed-workload operations per second, p50 at most 5 ms, p99 at most 150 ms, zero protocol errors, clean restart within 2 seconds and RSS at most 256 MiB, and the controlled run passes those checks.",
+      "evidence": [
+        {
+          "resource": "repo://docs/slo-and-capacity.md#L1-L15",
+          "version": "repo-lines-v1:sha256:90178bba63ccfd01bdfb3e36db42ae5253ae4d3533b3cd45192e632850294ede:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmYWI1ZWFjMjY2OWRhZGFjMGMyODg5N2E4NjIxODBiMDBhYjhlMTYwZDk5OGU0OTgyOGZiODk1ODkyZTQyZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1NzZmMzRkMTU0MWZhMGQ3MDA4NTFhMThmNjA5MDUyNGY3ZTAwZWY5NjY1ZWY3YmRlMTY4Njk4YmUwYzgwOGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIzMWE5ODAyOGIwMTZlYjBhZmMxMjJlYjdmZmVhMWYxZmM3MWU4NTk2YzZiNDYwNTAxNzc3ZTFiMmM5MDg0NmMifQ"
+        },
+        {
+          "resource": "repo://docs/slo-and-capacity.md#L27-L59",
+          "version": "repo-lines-v1:sha256:9eaaaeb37d2f1432cb568ebef2afc21d935ab739b88ba3ca5e71d3ffc0248edb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3YzA2YzU2MWQ1YzMyNzM0MzY4NTI2OGE0NmIzMzkxZjM5OThlZWU4OTBkMmJlNTFmMGQyMWNjNGE1M2FlNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5OWQ0M2Q3ZTZlNTAwNTI4Y2E4NWRiZGRkY2ZjMzBkNThjNzdkYTExYTE4YjRhNmYwMTJiMmU2ZjEwODQ5OGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVkZjhhYzQ3MTU5ZGZmY2RhY2E2ODc0ODViOWRmZDRhY2ZkYzg1ODEwNDkyYzNkYTI3NmU1MDFmMjM0OGYwMjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY2YTQ3NWI4MGJkNWUxYTY1MDJlYTljZjJmODRmNTExZjZkMTdkNTcyM2QwZmRmNTY2YTdjNTEzZjhjY2MwMDMifQ"
+        },
+        {
+          "resource": "repo://tests/slo_contract.rs#L7-L49",
+          "version": "repo-lines-v1:sha256:61de89acca1a6f810056104228daef206506e33724c4e23f2411f2f861c06e36:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiMzY2YTM2MjU3MTMyY2JmYjUyODg0ZGJkZTM3NmIxMjNlMzE5ZGU4NjY2ZWE1NDkyZTUyODRlOTZiZGRhNjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiMGI2ZmIyNzgzZTkyN2Y0MGFiMzg0YWQxMDBkYjc3Njg2MDRiMDIzOGY3MzBlOTg1ZjJmOGNmNmYyZGNmNWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4MWUzMmFjMzliMjFiOWRhYmUxNjA2ZWFjYzE0NWI5MjNjZWVkN2FjYjEyZGMzYzgzNjc5ODNlM2FiMzI1MDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_714eb71ada3c4e00b5c1d733ae246e96",
+      "statement": "A stable release requires signed acceptance for profile, security, performance, recovery and release; security must be signed by an independent reviewer, and the current registry records security unassigned with performance and recovery withheld, so test or benchmark success alone is not release acceptance.",
+      "evidence": [
+        {
+          "resource": "repo://docs/release-acceptance.md#L8-L25",
+          "version": "repo-lines-v1:sha256:89e4cfdb9a2f1e94fe8ceaa73574519066794bdae629b4e671c14370a5fd677c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1ZGI0MGY3MGJkMDkzY2YxYzY5Zjg2OWM2N2ZjYmQzYzRmNWZkZWVlMzZhMTkwOGMyYjdkOWJmMjIwOTRkYzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxNzJhODEyMWE4NjI1YmQ0MzUzMjYzZTQzMmQ3N2JiMmM5MjQwYTJhMWY1MWFiZTg0NjkzMTE3NWZlOGQ0NGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5NzA3NTAzOTViMGIwNmNjZDE2MjgzY2MxMDk5MTE2OWQzMGVkMDk1MWMzODUzMGM4MWU1YzViMzhmM2I1YjIifQ"
+        },
+        {
+          "resource": "repo://docs/release-acceptance.md#L87-L98",
+          "version": "repo-lines-v1:sha256:f4436822c124512bd9d9bc5a1e9923b342fe0d75d398eeb1cbf84d148b118fa3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiMzg4MTAzMTkyM2QwODc0ZDU0OTBiZTAyODAwZDdjZGRjNzY2NDI3MzU3NTc2YzBmMjg1NmM1OGM1MDI1NjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2M2JiMzBkZmZlNzg4NGJjYWZmYjkxYjc1NDBmYjVjMmUzOGZlMzQ4ZDQyM2RhOWVlYTZmZThhYTY1ZWUwMmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAwNDZiMjVjZWVkYjFiOWFkYWUzMTdjYWM5ZmFlMmU3MDhiMzRiZjFlODI5MGY2YzAxYjBiYjJmODFkZTQ0MjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkYTJlZDJiNzZmNDM5OGM3MzcxMTgxMmMzNDgwN2I1MGY0NDIwMmU0OGI5MWZlMmRmOTk3NzlmY2IxYTBkMmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cddddb0831a94124b30ea83084e9d344",
+      "statement": "Crash and storage-fault tests establish bounded journal recovery behaviour: appendfsync always recovers acknowledged writes after SIGKILL, everysec recovers a contiguous prefix, and real tmpfs drills cover ENOSPC, short writes and rewrite failure, while device EIO, power loss, block rotation and filesystem corruption remain untested.",
+      "evidence": [
+        {
+          "resource": "repo://tests/durability_crash.rs#L7-L20",
+          "version": "repo-lines-v1:sha256:bc1a023c4d181f096692b3e13cf80550ed280a2bb74f5ece5989fb769875c4bc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyMzkzYjNiYmUzYjMzNDZhZWQzYzNiMjEyMGFmY2I1MjYyMDJhZTQ2Mjc1YzNhNDViYjgwNzA5MGZhYmE0YWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjN2QwZjAyZjVjMGE0MGQ2MzFmNzg1NDcwNWY2NDdjM2JhZGMxMzgxMjVmMzlhODM4MDRhNmI3Y2QwYmZkOTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5YmJkYTAxY2FjMjllNjNkMDQ4NWE4Yzg1YzE1MmZmNDdlZDhiNTNhNjEyODA4ZmMxMmMwOTA1NGJhYmM0MDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyODEzYTk2MjAzMTNjYmUwNjA3ZmRlM2E2NTU3Njk5YTRhZWExNDM4YThmNjM4YjA5NDlmNzEyNzU0MTkyOTYifQ"
+        },
+        {
+          "resource": "repo://tests/durability_faults.rs#L5-L29",
+          "version": "repo-lines-v1:sha256:b3b67d60001ad9f7640910024cb36687f0bd61511512ce0113e9e1cbd8b60b69:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwNjU3MzdlMDcxZjlmYmNkZjU0YjhhZDM4ZTY2ZTRiNmYxZjlmYTFjMDFlZDZhZjlkOTY2NGQyMjJhOTY0MDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5ZTlhMjYzMTZhMTFhOTczNzRlMDhiZjAyYWI4YjRjOTdkNGM1ZDVlYjk3MWIzN2UyMTIxMDVmOGE2ZmI4YzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1NDE0NjZlODY3MTdlNjJiOGEzNjIyMDY0MzMwYzVhNGQ0ZDQzNmJmYjg1YmNmMTVjZTNhYWMxNmQ2OGMwMzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwZjdhOTdlOGIxYWQyODA2NzBmODRmMDc2NTczMjI3OWNhOGUwOWFiMjk4ODU5Y2U4MzFmZjE1MzdkNGExMTcifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T10:44:47.088Z"
+    "at": "2026-11-29T13:56:47.521Z"
   }
 }

@@ -36,8 +36,8 @@ sources:
     resource: repo://tests/auth_source_limit.rs
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T10:44:47.088Z
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T10:44:47.088Z" }
+    at: 2026-11-29T13:56:47.521Z
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T13:56:47.521Z" }
 ---
 
 # Security and audit
@@ -102,13 +102,16 @@ sequenceDiagram
 
 *The diagram shows the fail-closed authentication and authorisation path; denial logging is advisory to the command result.*
 
-Secret files are operator custody. `--requirepass-file` strips at most one
-trailing newline and rejects empty or oversized input. `--secure-secret-files`
-requires owner-only permissions for supported Unix secret files; the collector
-also checks that HMAC key files are regular files and have no group/other
-permissions. This protects file access, not the secret once supplied to the
-process. Prefer long random passwords; the compatibility SHA-256 digests are
-unsalted and are not encryption at rest.
+Secret files are an operator-custody boundary. `--requirepass-file` strips at
+most one trailing newline and rejects empty or oversized input. With
+`--secure-secret-files`, Unix startup validation requires configured credential,
+ACL, audit/AOF key, TLS-key, reload-trigger and certificate-mapping paths to be
+regular owner-only files; the standalone audit collector applies the same
+regular-file and no-group/other-permissions check to HMAC key files. Secure mode
+also requires a `requirepass` of at least 16 bytes when one is configured. These
+checks protect filesystem access, not the secret once supplied to the process.
+Prefer long random passwords; the compatibility SHA-256 digests are unsalted and
+are not encryption at rest.
 
 ## ACL model and live evaluation
 
@@ -197,27 +200,29 @@ configured, not sender identity. Bind it to loopback or a private network.
 `--tls-bind` starts a distinct native rustls listener; plaintext may still run on
 `--bind`, so bind or firewall plaintext privately. The listener negotiates TLS
 1.3 only, carries RESP directly and offers no HTTP ALPN. The server supports
-exact-name SNI certificate mappings, with no wildcard matching and no default
-fallback for an unknown configured name. It can load operator-provided stapled
-OCSP bytes and an optional DER CRL; CRL status is enforced for client
-certificates, while OCSP signature and certificate-binding verification remain
-client-side limitations.
+exact-name SNI certificate mappings, with no wildcard matching; when SNI
+mappings exist, an unknown name fails the handshake, while no-SNI uses the
+default identity. With no SNI mappings, the default identity is used for any SNI
+name. It can load operator-provided stapled OCSP bytes and an optional DER CRL;
+CRL status is enforced for client certificates. Server-side OCSP structure,
+status and freshness are checked, but OCSP signature and certificate-binding
+verification remain client-side limitations.
 
 With `--tls-client-ca-file`, client certificates are required. A certificate is
-not automatically an ACL identity: optional SHA-256 leaf-certificate mappings
-(`--tls-client-cert-user` or the bounded mapping file) must identify an enabled
-ACL user, otherwise the handshake is rejected before RESP. The mapped identity
-is then subject to ordinary ACL rules; `AUTH` can explicitly switch users and
-`RESET` returns to the certificate identity.
+not automatically an ACL identity: SHA-256 leaf-certificate mappings
+(`--tls-client-cert-user` or the bounded mapping file) require mTLS and must
+identify an enabled ACL user, otherwise the handshake is rejected before RESP.
+The mapped identity is then subject to ordinary ACL rules; `AUTH` can explicitly
+switch users and `RESET` returns to the certificate identity.
 
 TLS certificates, SNI/OCSP/CRL material and a reloadable certificate-user map
 are rebuilt as one immutable generation when an operator changes the
-`--tls-reload-trigger` token. A failed candidate is rejected and the previous
-generation remains active; established sessions retain their captured ACL
-identity, while new handshakes use the new generation. Mapping files are bounded
-to 1 MiB and 4,096 records. Inline mappings are startup-only. Handshake, idle,
-frame-assembly and write-stall deadlines limit slow TLS peers, but do not provide
-availability or resource isolation.
+`--tls-reload-trigger` token. Only the mapping-file form reloads; inline mappings
+are startup-only. A failed candidate is rejected and the previous generation
+remains active; established sessions retain their captured ACL identity, while
+new handshakes use the new generation. Mapping files are bounded to 1 MiB and
+4,096 records. Handshake, idle, frame-assembly and write-stall deadlines limit
+slow TLS peers, but do not provide availability or resource isolation.
 
 ```sh
 rillcache \

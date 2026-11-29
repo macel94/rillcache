@@ -1,12 +1,14 @@
 ---
 type: contributor quickstart
 title: Rillcache wiki quickstart
-description: A task-oriented route through Rillcache's request path, ownership model, storage invariants, sessions, operations and compatibility boundaries. It also gives safe local build, test, refresh and delivery-audit commands.
-tags: [quickstart, navigation, architecture, operations, compatibility]
+description: A task-routing map for changing Rillcache safely, covering startup, request ownership, TLS, persistence, benchmarks, release acceptance and production boundaries. It points to focused wiki pages and the repository evidence that must be checked before a change is called ready.
+tags: [quickstart, navigation, architecture, operations, delivery, compatibility]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T10:44:47.088Z
+    at: 2026-11-29T13:56:47.521Z
 sources:
+  - id: openwiki-source-a1df48dc3e1e0da5b9487e78
+    resource: repo://.github/workflows/benchmarks.yml
   - id: openwiki-source-f317ee207e1653d2033c81a4
     resource: repo://CONTRIBUTING.md
   - id: openwiki-source-bb1ebe868e35e9e500714501
@@ -25,6 +27,10 @@ sources:
     resource: repo://docs/pr-quality-gate.md
   - id: openwiki-source-c23acd0ff2503357d054416d
     resource: repo://docs/production-readiness-gaps.md
+  - id: openwiki-source-5f1fe7e7f1592897b27425c0
+    resource: repo://docs/release-acceptance.md
+  - id: openwiki-source-0459bddad56312b433da4cce
+    resource: repo://docs/release-lifecycle.md
   - id: openwiki-source-012f2c78e3b1446dfc35803f
     resource: repo://Makefile
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
@@ -41,125 +47,56 @@ sources:
     resource: repo://src/server.rs
   - id: openwiki-source-bf6cda76234f60dd7eecaa7f
     resource: repo://src/session/mod.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T10:44:47.088Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T13:56:47.521Z" }
 ---
 
 # Rillcache wiki quickstart
 
 Rillcache is an early-stage, safe-Rust Redis-compatible server for development and
-evaluation. This page is the map for coding agents: identify the owning boundary,
-read the focused page and tests, then verify the exact behaviour against the
-repository before changing it.
+evaluation. It is **not production ready** and is not a drop-in Redis replacement.
+Use this page as a routing map, not as a second implementation manual: find the
+owning boundary, read its focused page and tests, then verify the exact behaviour
+against the repository before changing it.
 
 ## Choose the right domain
 
 | Task | Start here |
 | --- | --- |
-| Process startup, listeners, reactors, owners or shutdown | [Runtime overview](architecture/runtime-overview.md) and [Network frontends](architecture/network-frontends.md) |
+| Process startup, listeners, workers, signals, TLS or shutdown | [Runtime overview](architecture/runtime-overview.md) and [Configuration and startup](operations/configuration-and-startup.md) |
 | Trace bytes to a reply, including admission and side effects | [Request lifecycle](architecture/request-lifecycle.md) |
-| Change sharding, mailboxes, owner execution or cross-owner work | [Ownership and sharding](architecture/ownership-and-sharding.md) |
-| Change keys, TTLs, expiry, eviction, payload or WATCH versions | [Data model and expiry](storage/data-model-and-expiry.md) |
+| Change socket accept, TLS handshake/reload, OCSP or write stalls | [Network frontends](architecture/network-frontends.md) |
 | Change the journal, replay, compaction, backup or recovery | [Persistence and recovery](storage/persistence-and-recovery.md) |
-| Change RESP, HELLO, CLIENT, AUTH or session-local state | [Client sessions and discovery](protocol/client-sessions-and-discovery.md) |
-| Change MULTI/EXEC, WATCH, blocking or pub/sub | [Transactions, blocking and pub/sub](features/transactions-blocking-and-pubsub.md) |
-| Add or alter a command or data type | [Data types and commands](features/data-types-and-commands.md) |
-| Change startup flags, limits, TLS or health probes | [Configuration and startup](operations/configuration-and-startup.md) |
-| Change INFO, metrics, slowlog or readiness | [Observability and health](operations/observability-and-health.md) |
-| Change authentication, ACLs, TLS or denial records | [Security and audit](operations/security-and-audit.md) |
-| Run tests, benchmarks or prepare a PR | [Testing and delivery](development/testing-and-delivery.md) |
-| Decide whether a Redis feature is actually supported | [Compatibility and production gaps](boundaries/compatibility-and-production-gaps.md) |
+| Change authentication, ACLs, secret files, certificates or denial records | [Security and audit](operations/security-and-audit.md) |
+| Change health probes, SLO evidence or operational signals | [Observability and health](operations/observability-and-health.md) |
+| Run tests, benchmarks or delivery checks | [Testing and delivery](development/testing-and-delivery.md) |
+| Decide whether a Redis feature or deployment claim is supported | [Compatibility and production boundaries](boundaries/compatibility-and-production-gaps.md) |
 
-## Request and ownership mental model
+For command, session, data-model and ownership details, follow the links from the
+request-lifecycle and runtime pages rather than duplicating those inventories here.
 
-A socket starts a connection-local session in RESP2. The session applies protocol,
-authentication, ACL, transaction, pause, blocking and subscription rules before
-routing a command. The normal store is owner-thread-confined: `ShardExecutor`
-contains `Data`, and `Data` owns entries, payload totals, expiry indexes,
-per-key versions and bounded lifecycle/rewrite queues. Optional multi-owner mode
-routes work explicitly; extra socket workers do not themselves partition the
-keyspace. Replies are converted back to the negotiated protocol and queued for
-the client only after the relevant execution and side effects have completed.
+## The change loop
 
-```mermaid
-sequenceDiagram
-    participant Socket as Socket or reactor
-    participant Session as Session
-    participant Router as Router and owner
-    participant Data as Owner-local Data
-    participant Effects as Journal and notifications
-    Socket->>Session: RESP or inline bytes
-    Session->>Session: admission, auth and session gates
-    Session->>Router: local or deferred command
-    Router->>Data: execute one command turn
-    Data-->>Router: result and lifecycle changes
-    Router->>Effects: append and publish effects
-    Effects-->>Session: converted reply or deferred completion
-    Session-->>Socket: ordered RESP reply
-```
+1. **Locate ownership.** Identify the process, transport, session, execution owner,
+   journal or release gate that owns the behaviour. Read its callers, state owner
+   and focused tests; do not infer ownership from a similarly named option.
+2. **State the boundary.** Record binary data, limits, ordering, concurrency,
+   failure and compatibility expectations before editing. A passing command test
+   does not establish a production SLO or a Redis support claim.
+3. **Make a small change and test its edges.** Add unit and wire-level coverage,
+   including invalid arguments, limits, fragmented input, slow clients and
+   failure paths where relevant. Use ephemeral ports and managed server handles;
+   do not use fixed sleeps for readiness.
+4. **Run evidence in widening circles.** Start with a focused test, then run the
+   complete local matrix and the domain-specific durability, recovery, acceptance
+   or benchmark checks. Preserve exact-head identity, raw cohorts and losses.
+5. **Review delivery evidence.** A local pass, image, artifact or benchmark win is
+   not by itself release acceptance or production readiness. Check the live policy,
+   candidate commit, required workflows and acceptance registry before making a
+   claim.
 
-*The diagram shows the normal command path; blocking, pause and multi-owner
-commands add deferral and wake-up edges rather than bypassing session state.*
-
-The important invariants when changing this path are: binary-safe bytes; atomic
-failure for a command; bounded request, reply, queue and payload accounting; owner
-thread confinement; stable WATCH/version invalidation; and joined shutdown. Read
-callers and focused tests before moving a state owner across a thread.
-
-## Storage and persistence boundaries
-
-The in-memory default is volatile. `--appendonly yes` enables a private RESP command
-journal in `--dir`; `appendfsync` is `always`, `everysec` (the default) or `no`.
-Mutation capture preserves command order and stores final key state, TTL deadlines
-and stream-group records in the supported subset. Checksummed segments use CRC32;
-optional HMAC-SHA256 authenticates the journal chain, and a local ownership lock
-prevents two processes from appending to the same journal. Rewrite is cooperative
-or synchronous rather than background/forked. `rillcache-backup` supports offline
-verification, backup and restore.
-
-Replay verifies complete groups, discards only a torn final group and fails on
-committed corruption. An append or sync failure is surfaced, latches the journal
-failed and prevents later writes being presented as durable. The current documented
-boundary is deliberately narrower than a durable system of record: there is no RDB
-format or Redis AOF interchange, no background rewrite, no shared-filesystem lease,
-and stream consumer pending state is not restored after restart. Treat `always`,
-`everysec` and `no` as different acknowledgement contracts, not interchangeable
-safety levels. See [persistence and recovery](storage/persistence-and-recovery.md)
-and the repository's [persistence profile](../docs/persistence.md).
-
-## Protocol, sessions and operations
-
-RESP2 is the starting mode; `HELLO 2` and `HELLO 3` negotiate a documented,
-bounded RESP3 subset. Session state includes connection ID, client name and library
-metadata, protocol and reply mode, authentication, `MULTI`/`WATCH`, subscriptions,
-blocking and pause state. Only database 0 exists. Discovery describes the advertised
-registry, but a command-family entry does not promise every Redis option or
-subcommand.
-
-The standalone and library default is `127.0.0.1:6379`, with authentication,
-TLS and persistence off. The container entrypoint deliberately overrides this to
-`0.0.0.0:6379`; examples publish the host port on `127.0.0.1` only. Keep the
-plaintext listener private when adding TLS, mount secrets read-only and remember
-that payload limits are not RSS limits.
-
-Useful local start-up examples:
-
-```sh
-cargo run --locked --offline --release --bin rillcache
-redis-cli -2 PING
-
-# Optional persistence and an offline backup of a stopped instance
-rillcache --appendonly yes --dir /data --appendfsync always
-rillcache-backup create --dir /data --output /backups/rillcache.rcb
-
-# Validate configuration without binding a socket
-rillcache --check-config --bind 127.0.0.1:6380
-```
-
-For deployment-specific flags and health checks, use [configuration and startup](operations/configuration-and-startup.md), not assumptions from a local run.
-
-## Safe change, test and refresh loop
-
-Work on a branch and keep the head current without rewriting someone else's work:
+The repository requires branch-only work: keep `main` untouched, update it with
+fast-forward-only pulls, and use the pinned offline toolchain. A useful editing
+sequence is:
 
 ```sh
 git fetch --prune origin
@@ -171,50 +108,90 @@ make test
 make ci
 ```
 
-`make dev-check` is editing feedback; `make test` covers the supported execution
-modes and suites; `make ci` adds constrained/release smoke and core benchmark
-checks. Focused Rust checks are useful while editing, for example:
+`make dev-check` is editing feedback. `make test` exercises the supported execution
+modes; `make ci` adds constrained/async checks, release smoke and core benchmark
+checks. Focused checks are not delivery evidence.
+
+## Startup and operations map
+
+The native binary starts on `127.0.0.1:6379`; authentication, TLS and persistence
+are off by default. `--check-config` validates startup options without binding a
+socket. A normal run constructs the server, installs signal supervision, reports
+plain and optional TLS addresses, runs until a stop signal, then joins workers and
+reports whether the enabled journal was flushed. See [configuration and
+startup](operations/configuration-and-startup.md) for parsing, bounded config files,
+validation ordering, secret handling, healthchecks and deployment entrypoints.
+
+Current defaults include 128 clients, a 64 MiB key/value payload budget, 1 MiB bulk
+and 2 MiB frame limits, a 30-second idle timeout, a 60-second incomplete-plaintext
+frame deadline, a 30-second pending-write stall deadline and a 25-second shutdown
+deadline. The payload budget is **not** an RSS or process-memory limit; metadata,
+indexes, buffers, threads and sockets also consume memory. A declared memory bound
+is a separate opt-in configuration. These defaults are defined by `Config::default`
+and the startup documentation, not by container resource limits.
 
 ```sh
-cargo test --locked --offline --lib FILTER
-cargo test --locked --offline --test TARGET FILTER
-make command-matrix
-make acceptance-check
+cargo run --locked --offline --release --bin rillcache
+redis-cli -2 PING
+
+# Validate configuration without binding a socket
+rillcache --check-config --bind 127.0.0.1:6380
+
+# Optional native TLS 1.3 and append-only persistence
+rillcache --tls-bind 127.0.0.1:6381 --tls-cert-file server.pem --tls-key-file server.key
+rillcache --appendonly yes --dir /data --appendfsync always
 ```
 
-Use `make test-storage-faults` and `make restore-drill` when changing durability,
-and `make container-smoke` only when container tooling is deliberately available.
-Do not call a focused pass delivery evidence. Preserve exact-head provenance,
-complete benchmark cohorts and losing rows; never select the fastest sample or
-relax a gate. The complete workflow and benchmark commands are in [testing and
-delivery](development/testing-and-delivery.md).
+TLS is a distinct native TLS 1.3 listener. Certificate chains, keys, optional
+OCSP staples, SNI identities, client CA/CRL checks, certificate-to-user mappings
+and reload triggers have their own security and frontend boundaries; mount secret
+files read-only and do not assume that enabling TLS makes plaintext safe to expose.
 
-## Compatibility and proof boundary
+## Durability and recovery map
 
-The repository explicitly says Rillcache is not a drop-in Redis replacement and is
-not production ready. The canonical gap checklist still covers, among other gaps,
-RDB/interoperable persistence, replication, failover and clustering, scripting and
-modules, the bounded RESP3/client-library surface, independent security review,
-resource and durability evidence, and realistic production performance evidence.
-A passing command test or benchmark subset cannot remove those boundaries.
+Append-only mode writes a private RESP command journal under `--dir`; `appendfsync`
+is `always`, `everysec` or `no`. Authenticated journals use HMAC-SHA256 and an
+anchor is required for authenticated rollback/truncation. Replay ignores only a
+torn final group and fails on committed corruption. Append or sync failure is
+surfaced and prevents later writes being presented as durable. Rewrite is
+synchronous/cooperative rather than background or forked. `rillcache-backup`
+provides offline verification, backup and restore.
 
-Protected delivery is stricter than a local pass: the PR policy requires 14
-app-pinned contexts, the original 20-case Valkey gate and the separate official
-four-CPU Valkey gate. That four-CPU job also retains ten same-setup Dragonfly
-comparisons, but Dragonfly is diagnostic and its wins are not a merge criterion.
-Audit the actual protected head and live rules rather than trusting a copied report:
+The supported boundary remains narrower than a durable system of record: there is
+no RDB format or Redis AOF interchange, no replication/failover/cluster topology,
+and stream consumer pending state is not restored after restart. Run
+`make test-storage-faults` for bounded ENOSPC/short-write/rewrite faults and
+`make restore-drill` for the measured restore exercise when changing durability.
+Route detailed format, ownership and failure semantics to [persistence and
+recovery](storage/persistence-and-recovery.md).
 
-```sh
-python3 scripts/pr-performance-gate.py --self-test
-python3 scripts/test-pr-policy.py
-python3 -m unittest scripts.test_pr_gate_policy -v
-python3 scripts/pr_gate_policy.py --live
-python3 scripts/test-multicpu-performance.py
-python3 scripts/test-dragonfly-performance.py
-```
+## Benchmark, acceptance and release map
 
-These checks validate policy and archived evidence offline; comparative performance
-itself is Actions-only. Before claiming delivery, inspect the exact-head Actions
-checks and compare live enforcement with the tracked workflow inventory. Never
-turn a benchmark win, container image or published artifact into a production
-readiness claim.
+Use `make bench` for local microbenchmarks and `make compare` only with the pinned
+competitor setup and retained environment metadata. The comparative workflow
+first runs `make check`, measures each fsync policy and rewrite pause, then records
+rotated-order cohorts for default, pipeline and separated server/client CPU
+budgets. Its optional mixed-workload soak is manually dispatched and is evidence,
+not a pull-request gate. Never select the fastest sample, discard losses or turn a
+shared-runner comparison into a universal SLO.
+
+For delivery, use `make command-matrix` and `make acceptance-check` where relevant.
+The release cutter requires the exact candidate head, version and changelog,
+release notes with compatibility and rollback limits, and the required workflow
+state. Release acceptance is separate: the five scopes are profile, security,
+performance, recovery and release; security requires an independent reviewer, and
+unassigned or withheld rows do not count as acceptance. See [testing and
+delivery](development/testing-and-delivery.md) and the repository's [release
+acceptance](../docs/release-acceptance.md) and [release lifecycle](../docs/release-lifecycle.md).
+
+## Compatibility and production boundary
+
+The canonical checklist says **NOT PRODUCTION READY**. It still records gaps in
+compatibility breadth, durability and recovery evidence, availability topology,
+independent security review, resource accounting, realistic performance/SLO
+evidence and operational runbooks. The current experimental `v0.1.0` release is
+not production approval; `latest` and `main` container tags carry no stability
+promise. Do not promote a benchmark result, passing CI run, container image or
+published binary into a production claim. Use [Compatibility and production
+boundaries](boundaries/compatibility-and-production-gaps.md) for the current
+profile, exclusions and readiness checklist.
