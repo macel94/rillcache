@@ -97,6 +97,28 @@ What this measures and what it does not:
   throughput or latency SLO for the persistence path is accepted; `P2`, `P3` and
   `R6` remain open.
 
+## Re-measured after the collection-delta fix (2026-11-29)
+
+Run **46210862895** on `main` head **`6b0728f9`** (which includes the list/hash
+journal-delta fix #743, merged to bound collection-write amplification) with the
+same workload as the earlier run: 20,000 `set` requests, 8 clients, 3 runs.
+
+| Policy | Throughput median req/s | vs AOF-off | batch p99 median us | PING p99 during rewrite ms |
+| --- | ---: | ---: | ---: | ---: |
+| AOF off (baseline) | 220896.77 | 1.000 | 51.574 | 0.538 |
+| `no` | 30565.74 | 0.138 | 317.185 | 0.474 |
+| `everysec` | 30317.35 | 0.137 | 318.636 | 0.501 |
+| `always` | 7609.97 | 0.034 | 1227.559 | 0.594 |
+
+Raw records: [`benchmark-reports/durability-2026-11-29-hosted.json`](benchmark-reports/durability-2026-11-29-hosted.json).
+
+The collection-delta fix does not move these numbers, as expected: the measured
+`set` path already journalled a small `DEL`+`SET` delta, so the remaining cost is
+the per-command append/write (and fsync for `always`) inside the synchronous owner
+turn. The contention conclusion is unchanged — ~86 % of AOF-off throughput is lost
+for `no`/`everysec` and ~97 % for `always` — and R6 still needs an accepted SLO or
+the turn-level group-commit design described on the issue.
+
 ## Evidence retention
 
 `target/benchmarks/durability.json` (raw records) and `durability.md` (summary
