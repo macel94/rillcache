@@ -200,22 +200,43 @@
     {
       "id": "F-02",
       "threat": "T6",
-      "title": "No enforced RSS/cgroup memory bound and no tested OOM behavior",
+      "title": "RSS bound is enforced through the payload budget; allocator accounting and kernel OOM behaviour remain unverified",
       "severity": "high",
       "status": "open",
       "owner": "readiness O1",
       "tracking": "O1 memory accounting and enforcement",
-      "detail": "maxmemory bounds key/value payload only; RSS and cgroup values are observational, so the kernel can still OOM-kill the process."
+      "detail": "Operators declare an RSS bound with --memory-bound-bytes and --memory-bound-headroom-bytes; startup fails closed when the pair is incomplete, the headroom cannot fit, or the bound exceeds a readable cgroup limit, and the derived payload budget (bound minus headroom minus baseline RSS) is enforced on the admission path, so a crossing write is refused before it is applied. INFO memory reports the bound source, headroom, baseline, cgroup limit and enforcement state. Residual risk: allocator-level accounting is excluded (it needs an allocator swap), enforcement is on the payload budget rather than a hard RSS cap, and kernel OOM-killer behaviour on dedicated hardware is a D-series drill.",
+      "controls": [
+        "Declared bound + headroom validated against the measured baseline and readable cgroup limit (fail closed)",
+        "Derived payload budget enforced on admission with the documented OOM error",
+        "INFO memory bound/scope/enforcement fields"
+      ],
+      "evidence": [
+        "src/memory_bound.rs",
+        "tests/memory_bound.rs",
+        "docs/production-profile.md"
+      ]
     },
     {
       "id": "F-03",
       "threat": "T5",
-      "title": "No configurable slow-client threshold or kill policy",
+      "title": "Slow-client shedding exists; no fair share or per-tenant queue reservation",
       "severity": "medium",
       "status": "open",
       "owner": "readiness O6 / S9",
       "tracking": "O6 slow-client and queue policy",
-      "detail": "Backpressure and connection limits exist, but operators cannot set a stall threshold, kill a stalled client or reserve a fair share for large replies."
+      "detail": "A configurable write-stall deadline (--write-stall-timeout-ms), bounded subscriber queues with a drop counter and the overload-and-slow-client contract are enforced and tested. Residual risk: no fairness guarantee between clients and no per-tenant queue reservation, so one slow consumer can still use its bounded share of the connection and queue budget.",
+      "controls": [
+        "Configurable write-stall timeout closes stalled clients",
+        "Bounded per-subscriber queues drop and count rather than grow without limit",
+        "Overload policy documented with the client-visible outcome for each threshold"
+      ],
+      "evidence": [
+        "docs/overload-policy.md",
+        "tests/queue_policy.rs",
+        "tests/overload_policy.rs",
+        "tests/tls_write_stall.rs"
+      ]
     },
     {
       "id": "F-04",

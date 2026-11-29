@@ -57,7 +57,7 @@ operator responsibilities.
 
 **Explicitly not claimed.** `maxmemory`-style payload budgets are not an RSS
 enforcement mechanism (F-02), the default user has no password unless configured
-(F-01), slow-client kill policy is absent (F-03) and certificate status checking
+(F-01), slow-client shedding has no fairness or per-tenant reservation (F-03) and certificate status checking
 remains open for the independently operated terminator contract (F-04): native
 staple status/freshness validation and mTLS CRL checking are implemented and
 tested (`src/server/ocsp.rs`, `tests/native_tls.rs`), while certID binding is
@@ -86,8 +86,8 @@ not as findings the project disputes.
 | P-06 | T3 | TLS handshake with wrong hostname, wrong CA, TLS 1.2 | Handshake refused; no plaintext fallback |
 | P-07 | T3 | Load invalid SNI certificate material | Whole generation rejected; previous good generation stays active |
 | P-08 | T4 | Fragmented RESP, inline request at the bulk/frame limit, pipelined mix | No parser desynchronization; explicit limit errors; replies ordered |
-| P-09 | T5 | Subscribe then stop reading while another client writes | Bounded queues, other clients served; record the missing stall policy (F-03) |
-| P-10 | T6 | Fill the payload budget, then exceed process memory | Payload rejection observed; record whether the kernel OOM-kills (F-02) |
+| P-09 | T5 | Subscribe then stop reading while another client writes | Bounded queues drop and count, other clients served; check the write-stall deadline and record the missing fairness guarantee (F-03) |
+| P-10 | T6 | Fill the payload budget, then exceed process memory | Payload rejection observed at the derived budget; run the ulimit child drills and record whether the kernel OOM-kills (F-02) |
 | P-11 | T7 | Flip bytes in journal frames with and without HMAC, truncate at a frame boundary, tamper with the anchor | Replay refuses or detects corruption; anchor mismatch detected |
 | P-12 | T8 | Delete/alter an audit record, rotate the keyring | Verification failure is reported; rotation does not weaken new records |
 | P-13 | T9 | Rebuild from vendored sources; enumerate the dependency set and unsafe exceptions | Build succeeds offline; dependency and unsafe inventory matches the reviewed exceptions |
@@ -108,8 +108,8 @@ a written risk note.
 | Finding | Threat | Severity | Status | Tracking / evidence |
 | --- | --- | --- | --- | --- |
 | F-01 implicit no-password default with unbounded unauthenticated sessions | T1 | high | open | R5 |
-| F-02 no enforced RSS/cgroup bound, OOM behavior untested | T6 | high | open | O1 |
-| F-03 no configurable slow-client threshold or kill policy | T5 | medium | open | O6 / S9 |
+| F-02 RSS bound enforced via the payload budget; allocator accounting and kernel OOM behaviour unverified | T6 | high | open | `src/memory_bound.rs`, `tests/memory_bound.rs` |
+| F-03 slow-client shedding exists; no fair share or per-tenant reservation | T5 | medium | open | `docs/overload-policy.md`, `tests/queue_policy.rs` |
 | F-04 terminator anti-bypass attestation absent (native staple status/freshness validation implemented) | T3 | medium | open | `src/server/ocsp.rs`, `tests/native_tls.rs`, S5 |
 | F-05 audit records HMAC-framed with keyring rotation | T8 | low | closed | `tests/audit_hmac.rs`, `tests/audit_keyring.rs`, `tests/audit_syslog.rs` |
 | F-06 CRC-only detection without HMAC; archive encryption at rest excluded | T7 | medium | risk-accepted | [persistence.md](../persistence.md) |
