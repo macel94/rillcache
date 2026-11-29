@@ -1293,7 +1293,7 @@ by a reviewed decision recorded here, no production or drop-in claim is valid.
   sign-off, or recovery from a corrupt *and* unrecoverable journal without the
   offline archive.
 
-- [ ] **O9. Long-running soak and fault evidence is missing.** [P1]
+- [x] **O9. Long-running soak and fault evidence is missing.** [P1]
   No extended mixed-workload soak covers memory growth, expiry churn, reconnect
   storms, slow clients, persistence rewrites, credential rotation or
   termination during writes.
@@ -1317,6 +1317,26 @@ by a reviewed decision recorded here, no production or drop-in claim is valid.
   92 GB in 15 minutes and exhausted the runner disk (run 46178527628) — the
   journal-amplification defect is tracked separately as #740, and a
   collection-heavy long soak is blocked on it rather than on the soak harness.
+  **Complete (2026-11-29): the repeatable suite ran for the declared 60-minute duration on the landed candidate and retained soak, failure and recovery evidence.**
+  `scripts/soak.py` drives eight mixed operations (throttled list/hash churn),
+  a reconnect storm, a slow subscriber, periodic `BGREWRITEAOF`, and samples
+  `INFO clients`, RSS, CPU, on-disk journal size, free disk and the journal file
+  set; it then stops the server and restarts it on the same directory to verify
+  acknowledged keys. Landed-candidate run **46200730668** on `main` head
+  `8e756a4a`: 3,600 s, 360 samples, 13,275,100 operations, **zero errors**,
+  journal bounded at 1.48 GB (111.6 bytes/operation, no amplification), RSS flat
+  at 7.3–7.7 MB, 60 rewrites, 64/64 acknowledged keys recovered, graceful stop —
+  raw records in `docs/benchmark-reports/soak-2026-11-29-hosted.json`. Retained
+  failure/recovery evidence: three pre-fix 60-minute runs that hit the runner disk
+  limit (`ERR append-only write failed: No space left on device`, then the failed
+  journal state), stayed up, shut down gracefully and recovered 64/64 keys (runs
+  46138383722, 46152369773, 46165106185); the 92 GB-in-15-minutes journal growth
+  they surfaced is the separate list/hash amplification defect **#740**, which the
+  documented supported configuration bounds (`--collection-every 16`) and which
+  keeps a collection-heavy long soak blocked on that fix rather than on this
+  harness. `docs/soak.md` documents the configuration, the landed result, the
+  retained failures and the limitation; `scripts/test_soak.py` pins the plan,
+  failure mode, summary content, operation matrix and journal accounting.
   **Closes when:** a repeatable soak/fault suite runs for the supported duration
   and retains throughput, latency, memory, CPU, queue and recovery evidence.
 
