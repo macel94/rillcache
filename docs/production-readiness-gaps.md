@@ -403,7 +403,7 @@ by a reviewed decision recorded here, no production or drop-in claim is valid.
   `the_schema_is_versioned_ordered_and_validated_before_bind` drives the real
   binary through `--check-config` for a valid versioned file, CLI precedence, an
   unversioned file, `config-version 2`, a misplaced marker, an unknown directive
-  and an invalid value; `tests/config_file.rs` unit tests cover the parser, and
+  and an invalid value; the parser unit tests in `src/config_file.rs` cover it, and
   `tests/runtime_config.rs` covers the atomic runtime subset. Not claimed:
   `redis.conf` compatibility, `CONFIG REWRITE`, file-triggered reload or a
   runtime-mutable surface beyond the documented subset.
