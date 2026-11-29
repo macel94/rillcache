@@ -6,8 +6,8 @@ and that stay honest as the tree moves:
 
 * `CHANGELOG.md` names the version and links `docs/releases/v<version>.md`,
 * the notes contain the sections the release contract requires,
-* **Accepted limitations** lists exactly the open P0 gap ids from the canonical
-  checklist -- listing a closed gap, or omitting an open one, fails,
+* the current release's **Accepted limitations** agrees with the canonical
+  checklist; historical notes retain the limitations of their own release,
 * the verification section names the exercised upgrade/rollback drills and every
   command path it references exists in the tree, and
 * any journal/format change statement is accompanied by a migration *and* a
@@ -78,7 +78,11 @@ def validate(root: Path) -> list[str]:
 
     p0 = open_gaps(root, "P0")
     p1 = open_gaps(root, "P1")
-    _require(p0, "canonical checklist reports no open P0 gap; refusing to validate")
+    current = versions[0]
+    if int(current.split(".", 1)[0]) > 0:
+        _require(not (p0 or p1), "stable release notes cannot declare open P0 or P1 blockers")
+    else:
+        _require(p0, "canonical checklist reports no open P0 gap; refusing to validate")
 
     checked = []
     for version in versions:
@@ -99,18 +103,19 @@ def validate(root: Path) -> list[str]:
                 f"v{version}: section '{section}' is missing or empty",
             )
 
-        declared = set(re.findall(r"`([A-Z]\d+)`", found["Accepted limitations"]))
-        missing = p0 - declared
-        closed_but_declared = declared - p0 - p1
-        _require(
-            not missing,
-            f"v{version}: accepted limitations omit open P0 gaps: {sorted(missing)}",
-        )
-        _require(
-            not closed_but_declared,
-            f"v{version}: accepted limitations list gaps that are not open: "
-            f"{sorted(closed_but_declared)}",
-        )
+        if version == current:
+            declared = set(re.findall(r"`([A-Z]\d+)`", found["Accepted limitations"]))
+            missing = p0 - declared
+            closed_but_declared = declared - p0 - p1
+            _require(
+                not missing,
+                f"v{version}: accepted limitations omit open P0 gaps: {sorted(missing)}",
+            )
+            _require(
+                not closed_but_declared,
+                f"v{version}: accepted limitations list gaps that are not open: "
+                f"{sorted(closed_but_declared)}",
+            )
 
         verification = found["Verification"]
         for drill in REQUIRED_DRILLS:
@@ -152,7 +157,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     print(
         "Release notes valid: "
-        f"{len(versions)} version(s) checked against the open P0 inventory"
+        f"{len(versions)} version(s) checked; current notes match the readiness inventory"
     )
     return 0
 

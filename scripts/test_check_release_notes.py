@@ -97,6 +97,26 @@ class ValidCase(ReleaseNotesCase):
         self.assertIn("0.1.0", versions)
 
 
+class StableCase(ReleaseNotesCase):
+    def setUp(self) -> None:
+        super().setUp()
+        self._write("CHANGELOG.md", CHANGELOG.replace("## 0.1.0", "## 1.0.0\n\n"
+                    "Release notes: [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md).\n\n## 0.1.0", 1))
+        stable = NOTES.replace("v0.1.0", "v1.0.0")
+        for gap in ("S1", "S5", "V3"):
+            stable = stable.replace(f"- `{gap}` — open.\n", "")
+        stable = stable.replace("## Accepted limitations\n\n", "## Accepted limitations\n\nStandalone only.\n")
+        self._write("docs/releases/v1.0.0.md", stable)
+
+    def test_stable_notes_reject_open_blockers(self) -> None:
+        self.assert_invalid("stable release notes cannot declare open P0 or P1 blockers")
+
+    def test_stable_notes_preserve_historical_limitations(self) -> None:
+        self._write("docs/production-readiness-gaps.md", CHECKLIST.replace("[ ]", "[x]"))
+        self.assertEqual(check.validate(self.root), ["1.0.0", "0.1.0"])
+        self.assertEqual((self.root / "docs/releases/v0.1.0.md").read_text(), NOTES)
+
+
 class DriftCase(ReleaseNotesCase):
     def test_missing_notes_file_fails(self) -> None:
         (self.root / "docs/releases/v0.1.0.md").unlink()
