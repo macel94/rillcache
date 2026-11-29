@@ -1,11 +1,11 @@
 ---
 type: workflow
 title: Testing and delivery
-description: Local Rust and Python checks, focused integration and compatibility suites, protected pull-request gates, benchmark evidence and the contributor delivery contract for Rillcache.
-tags: [testing, ci, benchmarks, compatibility, delivery, pull-requests]
+description: Current local, CI and release workflow for Rillcache, including benchmark and SLO evidence gates, documentation and acceptance checks, and protected pull-request branch reconciliation.
+tags: [testing, continuous-integration, benchmarks, release, pull-requests, SLO]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T10:44:47.088Z
+    at: 2026-11-29T13:56:47.521Z
 sources:
   - id: openwiki-source-d9332865c23c8b4a4c8af05d
     resource: repo://.github/pr-workflow-gates.json
@@ -13,223 +13,294 @@ sources:
     resource: repo://.github/workflows/ci.yml
   - id: openwiki-source-380a394a4ec8e02da4e26a7a
     resource: repo://.github/workflows/openwiki-freshness.yml
+  - id: openwiki-source-368ac3b30880c42db49e6dc5
+    resource: repo://.github/workflows/pr-branch-updater.yml
   - id: openwiki-source-bb116eaf4dabfeff99afa5ff
     resource: repo://.github/workflows/pr-multicpu-quality.yml
   - id: openwiki-source-b07692311eca9c3589d68fcb
     resource: repo://.github/workflows/upstream-compatibility.yml
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
+  - id: openwiki-source-4fa3524567a5716d4731b072
+    resource: repo://ci/slo-v1.json
   - id: openwiki-source-f317ee207e1653d2033c81a4
     resource: repo://CONTRIBUTING.md
   - id: openwiki-source-796a6be7cd7592c1844f8094
     resource: repo://docs/actions-gate-audit.md
+  - id: openwiki-source-910e65f71a026772cdd38812
+    resource: repo://docs/parallel-pr-delivery.md
   - id: openwiki-source-e600869a83d04cf90374b713
     resource: repo://docs/pr-quality-gate.md
+  - id: openwiki-source-5f1fe7e7f1592897b27425c0
+    resource: repo://docs/release-acceptance.md
+  - id: openwiki-source-0459bddad56312b433da4cce
+    resource: repo://docs/release-lifecycle.md
   - id: openwiki-source-3989644b876c3ddd6e4b127e
     resource: repo://docs/upstream-ci.md
   - id: openwiki-source-012f2c78e3b1446dfc35803f
     resource: repo://Makefile
+  - id: openwiki-source-fe3b2704e0fc84c0566a1b10
+    resource: repo://scripts/check_acceptance.py
+  - id: openwiki-source-55c126a13f356d15861e44e8
+    resource: repo://scripts/check_release_notes.py
   - id: openwiki-source-ca5bb0c9dc5f4757dd1eeca3
     resource: repo://scripts/command_matrix.py
+  - id: openwiki-source-f252418e4c76ed35b3442a33
+    resource: repo://scripts/cut-release.sh
+  - id: openwiki-source-42a59452d704ac0058be5dab
+    resource: repo://scripts/durability_measure.py
   - id: openwiki-source-09a820a7145b3cd5f8ae5126
     resource: repo://scripts/pr_gate_policy.py
+  - id: openwiki-source-a5f3190cc60ab94a8c1b8e8d
+    resource: repo://scripts/test_durability_measure.py
+  - id: openwiki-source-3a0937e3f368e5294a954a52
+    resource: repo://scripts/update-pr-branches.py
   - id: openwiki-source-b55a21a31ede1b56cd31a6a6
     resource: repo://src/main.rs
   - id: openwiki-source-e7728f321a4d96d57770bdef
     resource: repo://tests/command_matrix.rs
   - id: openwiki-source-9dc64221d59fdfd32e9041ef
     resource: repo://tests/config_schema.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T10:44:47.088Z" }
+  - id: openwiki-source-6379d286f608c9f7e3ff7e87
+    resource: repo://tests/documentation.rs
+  - id: openwiki-source-b6ada455759c2274aaf2834c
+    resource: repo://tests/slo_contract.rs
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T13:56:47.521Z" }
 ---
 
 # Testing and delivery
 
-Rillcache separates fast local feedback from merge evidence. Local Cargo checks use
-the pinned toolchain, `Cargo.lock` and vendored dependencies; the normal path is
-`--locked --offline`. Hosted workflows add native reference builds, compatibility
-matrices, container builds and performance measurements. A passing focused test is
-evidence for one behaviour, not permission to merge.
+Rillcache uses layered evidence rather than a single “green build” claim. Local
+checks provide fast feedback; protected CI verifies behaviour, compatibility,
+storage drills and packaging; benchmark and SLO checks measure bounded scenarios;
+and release acceptance adds candidate-specific human sign-off. None of those
+measurements, alone or together, is proof of production readiness.
 
-## Local feedback ladder
+## From a local change to protected delivery
 
 ```mermaid
-flowchart TD
-    edit["Edit a logical change"] --> dev["make dev-check"]
-    dev --> test["make test"]
-    test --> ci["make ci"]
-    ci --> review["Open a ready pull request"]
-    review --> gates["Protected CI and evidence gates"]
+flowchart LR
+    edit["Edit one logical change"] --> focused["Run focused tests"]
+    focused --> local["make dev-check and make test"]
+    local --> ci["make ci and review documentation"]
+    ci --> pr["Open ready pull request"]
+    pr --> protected["Protected checks and reviews"]
+    protected --> merge["Squash merge to main"]
+    merge --> release["Candidate acceptance and release gates"]
 ```
 
-This diagram shows the intended progression from editing feedback to protected delivery.
+This flow shows the repository path from local feedback to a release candidate; a
+measurement or check is evidence for its defined scope, not a production approval.
+
+### Local feedback ladder
 
 ```sh
 export PATH="$HOME/.cargo/bin:$PATH"
-make dev-check   # fmt-check, all-target Clippy and one library-test pass
-make test        # all default worker modes and the TCP suite
-make ci          # offline checks, smoke validation and core benchmark
+make dev-check
+make test
+make ci
 ```
 
-The Make targets are intentionally distinct:
+The Make targets have deliberately different scopes:
 
-| Target | Scope |
+| Target | What it checks |
 | --- | --- |
-| `make fmt` / `make fmt-check` | Apply or verify `cargo fmt --all` |
-| `make lint` | All targets and features under Clippy with warnings denied |
-| `make test-unit` | One offline library-test pass |
-| `make dev-check` | `fmt-check`, `lint`, `test-unit` |
-| `make test` | `RILLCACHE_TEST_THREADS=0`, `1` and `4`, each running the Cargo suite |
-| `make test-constrained` | Default TCP server tests on one allowed CPU when Linux `taskset` is available; otherwise it reports that the affinity test is unavailable |
-| `make test-async` | Opt-in Tokio server/network tests, readiness and transport topology; adds a one-CPU Tokio run when available |
-| `make check` | Formatting, Clippy, the worker-mode suite, constrained test and async test |
-| `make ci` | `check`, release build/smoke and the `core` benchmark |
-| `make command-matrix` | Build binaries and compare the committed command matrix with a disposable server |
+| `make fmt` / `make fmt-check` | Apply or verify `cargo fmt --all`. |
+| `make lint` | All targets and features under Clippy with warnings denied. |
+| `make test-unit` | One offline library-test pass. |
+| `make dev-check` | Formatting, Clippy and one library-test pass. |
+| `make test` | The Cargo suite under worker modes `0`, `1` and `4`. |
+| `make test-constrained` | Default TCP server tests on one allowed CPU when Linux `taskset` is available; otherwise it reports that the affinity test is unavailable. |
+| `make test-async` | Opt-in Tokio server/network, readiness and transport-topology tests, with a one-CPU run when available. |
+| `make check` | Formatting, Clippy, the worker-mode suite, constrained tests and async tests. |
+| `make ci` | `check`, release build/smoke checks and the core benchmark. |
+| `make command-matrix` | Real binaries against the committed command and wire-behaviour matrix. |
+| `make acceptance-check` | Acceptance-registry validation, outstanding-signature reporting and checker regression tests. |
 
-`make test` covers the proven default reactor; Tokio is opt-in (`--io-mode tokio`),
-so it has a separate target. The constrained targets need Linux affinity support,
-while the ordinary matrix remains portable. `make ci` is the same fast verification
-invoked by the required `Tests and offline CI` job. The smoke test sends requests at
-pipeline eight with four clients and also checks one- and four-worker variants,
-validating replies rather than only process exit. The core benchmark is a
-store-level benchmark, not a network performance gate.
+`make ci` is the fast verification used by the required CI job. Its smoke path
+checks replies with multiple clients and worker variants; the core benchmark is a
+store-level measurement, not a network performance gate. Storage-fault tests,
+backup/restore drills, container checks and native compatibility runs need their
+specific environments and are not silently substituted by an offline local run.
 
-Some checks are deliberately outside the offline path. `make test-storage-faults`
-needs a bounded tmpfs and root or passwordless `sudo`; `restore-drill` builds the
-release binaries and measures backup/restore behaviour. Container targets need a
-container engine and network access. Native Redis/Valkey compatibility and the
-comparative performance gates run in GitHub Actions, not as a local prerequisite.
+## Focused contracts and documentation checks
 
-## What the tests protect
+The command-matrix integration test starts real servers in default, one-worker and
+four-worker modes, then compares the advertised command surface and wire replies
+with the committed matrix. A separate offline check validates matrix invariants.
 
-- **Library and integration tests** cover parsing, data structures, expiry,
-  accounting, eviction, journal replay, transactions, authentication, routing,
-  ownership transitions and server behaviour over real RESP/TCP.
-- **Focused contract tests** prevent documentation and runtime drift. The
-  `command_matrix` integration test starts the server in default, one-worker and
-  four-worker modes, then runs `scripts/command_matrix.py`; a companion check
-  validates the matrix invariants offline. The `config_schema` test checks that
-  documented defaults match `Config::default`, that overrides are merged before
-  validation, and that invalid or future ordered configuration fails through the
-  side-effect-free `--check-config` entrypoint.
-- **Upstream profile and client checks** validate the versioned compatibility
-  profile, pinned language clients and declared exclusions against fresh candidate
-  listeners. They are distinct from the required Tcl contexts.
-- **Tcl compatibility** runs original upstream files against pinned Redis and
-  Valkey controls. Native control runs first; setup failures, candidate failures
-  and zero executed assertions remain failures. The workflow also runs the
-  declared profile, client, replication-exclusion and ACL auxiliary checks before
-  the six required Tcl rows.
-- **Policy and documentation checks** audit workflow inventory, gate identity,
-  dependency/safety policy and source hygiene.
+The configuration-schema test is the startup contract. It compares documented
+defaults with `Config::default`, merges file options before later CLI overrides,
+and exercises `--check-config` without binding a listener. Versioned, misplaced,
+unknown and invalid settings fail the check; the test also records that an
+unversioned file remains accepted for compatibility.
 
-For a behaviour change, add a test that fails before the implementation and passes
-after it. For performance work, record the mechanism, predicted effect, matched
-baseline and rejection condition before measuring. A focused test does not establish
-compatibility, production readiness or a performance win.
+Documentation is tested as part of delivery, not treated as decoration:
 
-## Protected main and required checks
+- `tests/documentation.rs` runs onboarding, readiness, release-lifecycle and
+  acceptance checks and verifies the public entry points link the canonical
+  readiness inventory.
+- `scripts/check_acceptance.py` validates the tab-separated registry and findings
+  log. A signed row needs a named reviewer, full candidate SHA, evidence,
+  review-scope statement, valid date and closed referenced findings. Security may
+  be signed only by an independent reviewer; `--require-all` is the release mode.
+- `scripts/check_release_notes.py` ensures every version in `CHANGELOG.md` links
+  existing notes with compatibility, migration, rollback, support-window,
+  limitations and verification sections. It keeps current limitations aligned
+  with the readiness checklist and requires the upgrade and restore drills.
+- `tests/slo_contract.rs` checks that the published SLO page and machine-readable
+  contract remain linked, including the durability floors.
 
-`main` is pull-request only: no direct or force pushes, deletion or administrator
-bypass. Squash merging is the only merge method; the head must be up to date and
-all review threads resolved. Required contexts must be produced by the GitHub
-Actions integration, and configured code-owner review applies to CI, benchmark,
-pin, safety and build-policy changes. Ordinary implementation PRs have no blanket
-approving-review quota, and authors cannot approve their own PRs.
-
-The repository tracks **14 app-pinned required contexts across six PR workflows**:
-
-| Workflow | Required contexts |
-| --- | --- |
-| `ci.yml` | `Tests and offline CI` |
-| `pr-quality.yml` | `Valkey performance gate` |
-| `pr-multicpu-quality.yml` | `Valkey 4-CPU performance gate` |
-| `container.yml` | `verify`, amd64 native build and arm64 native build |
-| `upstream-compatibility.yml` | pinned tool build and six Redis/Valkey Tcl rows |
-| `pr-branch-updater.yml` | `read-only-self-tests` |
-
-`.github/pr-workflow-gates.json` is an inventory, not proof that GitHub is enforcing
-it. Run `python3 scripts/pr_gate_policy.py` for the tracked policy and
-`python3 scripts/pr_gate_policy.py --live` for bounded read-only ruleset checks.
-GitHub may redact bypass actors; the checker reports that as `UNVERIFIED`, not as an
-empty bypass list. The exact required contexts and effective controls are therefore
-part of the live operator check.
-
-## Performance evidence and limits
-
-The original Valkey gate has 20 rows: PING, SET overwrite, GET hit, NX-existing
-rejection and XX-existing overwrite, at inherited and one-logical-CPU server
-profiles, with pipelines 1 and 16. It uses eight clients, 1,024 cyclic keys,
-64-byte values, 1,000 warmup commands per client and three alternating repetitions.
-Every Rillcache median must be strictly higher than pinned Valkey; ties, a slower
-row, incomplete or corrupt evidence and a successful no-op fail the gate.
-
-The independent four-CPU workflow uses the unchanged official `valkey-benchmark`,
-eight connections, two generator threads, 1,024 random keys, 64-byte values, 8,000
-warmups, seed 42, ten-second samples and five alternating repetitions. Both servers
-receive the same first four allowed logical CPUs, and ten workload/pipeline rows run
-as parallel matrix cohorts. The aggregation job reloads the raw evidence and fails
-closed on missing, duplicate, mismatched or corrupt rows. A Valkey row passes only
-when its whole-cohort Rillcache median is strictly above Valkey's and its
-bootstrap interval excludes parity; an interval containing 1.0 is inconclusive and
-is not a win. A resolved loss fails. The gate does not retry until green, choose a
-favourite sample or remove a workload.
-
-The same run records a **diagnostic** Rillcache-versus-Dragonfly comparison using
-the same generator and ten rows. Dragonfly losses do not decide the required
-context, but missing, partial or corrupt Dragonfly evidence still fails closed.
-This must not be described as Valkey-versus-Dragonfly or as a universal performance
-claim. Shared runners, small RESP2 values, cyclic/random key choices and fixed
-workloads are measurement limits, not a production SLO; persistence, TLS, eviction,
-large values, mixed TTLs and long-running failure modes need separate evidence.
-
-Weekly `benchmarks.yml` refreshes benchmark reports and supports an optional manual
-mixed-workload soak; it is not a PR gate. Daily/manual comparative studies are also
-advisory. Preserve raw logs, hashes, environment and failed cohorts rather than
-publishing only a summary.
-
-## Compatibility workflow and environment
-
-`upstream-compatibility.yml` is PR-triggered and manual. Its build job runs pinned
-Python harness tests, installs native build prerequisites and Tcl, checksum-verifies
-pinned archives, and shares exact same-run tools. The required matrix runs the
-unchanged `unit/type/string`, `unit/type/incr` and `unit/keyspace` files for both
-Redis and Valkey, with native control first. The keyspace context additionally
-covers the unchanged set, bitfield, scan, quit and geo child files. It does not
-patch upstream Tcl, proxy protocol frames or invent feedback for unsupported
-features; exclusions are recorded and unobserved or partial results remain visible.
-
-Local validation for this expensive workflow is limited to:
+Run the focused controls directly when editing these contracts:
 
 ```sh
-python3 -m unittest discover -s scripts/upstream -p 'test_*.py' -v
-python3 scripts/upstream/profile_matrix.py --check
+python3 scripts/test_check_acceptance.py
+python3 -m unittest scripts.test_check_release_notes -v
+python3 scripts/test_durability_measure.py
 ```
 
-A hosted run needs Ubuntu, native compiler prerequisites, Tcl, checksum-pinned
-archives and GitHub Actions artifacts. Inspect a completed run with
-`gh run view RUN_ID --log` and `gh run download RUN_ID`; queued or cancelled runs
-are not passes. The binary/client/profile artifacts and failure logs are retained
-for investigation, but no local daemon, secret or third-party service is required.
+## CI evidence and protected checks
 
-## Delivery rules
+The required CI workflow runs storage-fault, isolated restore and upgrade/rollback
+drills before `Tests and offline CI`. That final job runs `make ci`, packages
+successful main builds, and retains benchmark-smoke evidence. The drills preserve
+failure evidence as well as successful results; a packaged binary is a tested
+artifact, not a production-readiness statement.
 
-1. Work on one branch and open a ready pull request; never commit to `main`.
-2. Include complete behaviour, wiring and tests; do not substitute a plan or stub.
-3. Run focused checks while editing, `make test` after a logical change and `make ci`
-   before review. Mark only behaviour actually verified by tests as supported.
-4. Preserve failed benchmark evidence. Do not omit a losing workload, lower a
-   threshold, select the best sample or rerun an unchanged failed candidate until
-   it passes.
-5. Do not self-approve, disable gates or use administrator bypass. Required reviews,
-   failed checks and conflicts remain visible blockers.
+Protected `main` accepts pull requests only: direct and force pushes, deletion and
+administrator bypass are disallowed; squash is the merge method, the head must be
+current, review threads must be resolved, and configured policy changes require
+code-owner review. Required contexts are produced by the GitHub Actions app. The
+tracked workflow inventory is not itself proof of live enforcement:
+
+```sh
+python3 scripts/pr_gate_policy.py
+python3 scripts/pr_gate_policy.py --live
+```
+
+The live mode performs bounded read-only ruleset checks. Redacted bypass actors are
+reported as `UNVERIFIED`, not as an empty bypass list. Review the actual run and
+check identities before treating a protected result as evidence.
+
+## Benchmark and SLO evidence gates
+
+The PR benchmark gates are comparative tests with explicit limits, not universal
+performance claims. The Valkey gate measures fixed workloads and profiles and
+requires every Rillcache median to be strictly higher than its pinned Valkey
+control. The independent four-CPU workflow uses unchanged `valkey-benchmark`, equal
+CPU budgets, fixed clients, keys, values, warmups, samples and alternating runs;
+missing, duplicate, mismatched or corrupt evidence fails closed. A bootstrap
+interval containing parity is inconclusive, while a resolved loss fails. Its
+Dragonfly comparison is diagnostic and does not decide the required Valkey result.
+
+The weekly `benchmarks.yml` workflow refreshes comparative evidence and can run an
+optional manual mixed-workload soak. It is not a pull-request gate. Do not select a
+favourable sample, omit a losing workload or rerun an unchanged failed candidate
+until it passes. Preserve the source revision, environment, raw evidence and failed
+cohorts for review; fixed shared-runner workloads do not cover persistence, TLS,
+eviction, large values, mixed TTLs or long-running failure modes.
+
+`ci/slo-v1.json` is the machine-readable contract for a dedicated single-tenant
+host: minimum 800 operations/second, p50 at most 5 ms, p99 at most 150 ms, zero
+errors, restart at most 2 seconds and RSS at most 268435456 bytes. Its durability
+regression floors are fractions of the matched AOF-off baseline: `no` 0.40,
+`everysec` 0.40 and `always` 0.03. `scripts/durability_measure.py --check-floors`
+measures each policy with a matched `set` workload, samples PING latency before and
+during rewrite, and fails when a floor is violated. These are controlled evidence
+thresholds for their stated envelope, not an SLO for every production deployment
+and not proof that the system is production ready.
+
+## Candidate acceptance and release
+
+A merge gate is not release acceptance. `docs/release-acceptance.md` defines five
+candidate scopes: compatibility profile, security, performance, recovery and
+release. Each stable candidate needs one signed registry row for the exact full
+commit SHA. The security scope requires an independent reviewer; an
+`unassigned` or `withheld` row keeps the gap visible and never counts as accepted.
+Findings must be closed with disposition and retest evidence before a signed row
+can reference them.
+
+`scripts/cut-release.sh` validates the package version, release notes, changelog,
+readiness limitations and (for stable versions) the exact candidate's five signed
+scopes. With `--publish`, it additionally requires recorded public package
+visibility and a reproducible clean rebuild, then insists the candidate is on
+`main` and still matches `origin/main` before tagging. The release lifecycle keeps
+versioning, support, migration and rollback policy separate from experimental
+`0.x` limitations. Use validation without publishing first:
+
+```sh
+scripts/cut-release.sh --version 0.1.0
+scripts/cut-release.sh --version 1.0.0 --acceptance-registry /path/to/signoffs.tsv
+```
+
+A release note must state the compatibility profile, migration and rollback
+position, support window and accepted limitations. The release cutter's structural
+checks do not verify a person's identity and cannot replace independent security
+review.
+
+## Protected branch updates
+
+Branch freshness is maintained by the hosted updater, not a local daemon. It runs
+read-only self-tests on pull requests; its privileged reconciliation runs only from
+trusted `main`, checks out `main` without checkout credentials and never consumes PR
+artifacts or merges. It considers open same-repository pull requests targeting
+`main`, including drafts, but excludes forks, malformed identities and other
+repositories.
+
+```mermaid
+sequenceDiagram
+    participant Main as Protected main
+    participant Updater as Branch updater
+    participant GitHub as GitHub API
+    participant Checks as Required checks
+    Main->>Updater: Trigger push, schedule or workflow completion
+    Updater->>GitHub: List and validate open PR identities
+    Updater->>GitHub: Compare frozen main and head SHAs
+    GitHub-->>Updater: Current, ahead, behind or diverged
+    Updater->>GitHub: Update at most one stale branch with expected head
+    GitHub-->>Updater: Observe new head or report conflict
+    Updater->>Checks: Reconcile exact-head runs and required check identities
+    Checks-->>Updater: Pass, fail, pending or approval-held
+    Updater-->>Main: Retain summary and per-PR evidence
+```
+
+This sequence shows local-to-protected branch reconciliation and its evidence boundary.
+
+The updater freezes and rechecks the current `main` and PR head before calling
+GitHub's branch-update API; it never pushes or force-pushes. A pass performs at
+most one successful refresh, so each new head is re-gated without stampeding CI.
+Conflicts, races, timeouts and API errors remain visible. It matches workflow runs
+by immutable run `head_sha`, branch and workflow path, and accepts only the exact
+required GitHub Actions checks. A genuine exact-head failure remains sticky and is
+not retried until the owner changes the source; cancelled or superseded runs are
+not verdicts.
+
+The workflow definition is checked against protected `main` before privileged
+dispatch or approval. Approval-held `pull_request` runs are approved only after
+that identity check; workflow-dispatch evidence alone does not satisfy the PR merge
+box. The updater does not alter reviews, protection, labels, auto-merge or merge
+strategy. Its 1,000-PR pagination bound, 90-second update observation and 90-day
+outcome artifact are operational limits, not acceptance guarantees.
+
+## Delivery discipline and evidence review
+
+1. Work on one branch and open a ready pull request; never commit directly to
+   `main`.
+2. Add a regression test before or with a behaviour change, and run the focused
+   contract that owns the changed invariant.
+3. Run `make test` after a logical change and `make ci` before review; check
+   documentation and release-note drift when contracts change.
+4. Treat benchmark, SLO, compatibility, readiness and acceptance outputs as
+   scoped evidence. State their workload, candidate and limits rather than calling
+   them production proof.
+5. Keep failures, losing cohorts and unresolved sign-offs visible. Do not weaken a
+   threshold, omit a workload, self-approve or use administrator bypass.
 6. A workflow change becomes active only after its protected PR merges to `main`.
-   If using protected auto-merge, pin it to the reviewed head with
-   `gh pr merge <PR> --auto --squash --match-head-commit <SHA>` and verify the state.
 
-The OpenWiki freshness workflow separately checks saved evidence on main pushes and
-weekly, opening or updating a maintenance issue when a semantic refresh is needed;
-it does not silently rewrite or re-sign claims.
+The OpenWiki freshness workflow checks saved evidence on main pushes and weekly and
+opens or updates a maintenance issue when a semantic refresh is needed; it does not
+silently rewrite or re-sign claims.
 
-For the broader compatibility boundary, see
-[compatibility and production gaps](../boundaries/compatibility-and-production-gaps.md).
-For persistence drills, see [persistence and recovery](../storage/persistence-and-recovery.md).
+For the broader boundary, see [compatibility and production gaps](../boundaries/compatibility-and-production-gaps.md).
+For operational signals, see [observability and health](../operations/observability-and-health.md).
+For recovery drills, see [persistence and recovery](../storage/persistence-and-recovery.md).

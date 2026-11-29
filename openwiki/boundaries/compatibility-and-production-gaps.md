@@ -1,23 +1,31 @@
 ---
 type: boundary
 title: Compatibility and production boundaries
-description: Evidence-backed limits of Rillcache's tested Redis protocol and command surface, including explicit exclusions, recovery behaviour, and the production-readiness evidence that remains bounded.
+description: Evidence-backed limits of Rillcache's tested Redis protocol and command surface, including explicit exclusions, recovery behaviour, release acceptance and the production-readiness evidence that remains bounded.
 tags: [compatibility, unsupported, production-readiness, redis, boundaries]
 sources:
+  - id: openwiki-source-4fa3524567a5716d4731b072
+    resource: repo://ci/slo-v1.json
   - id: openwiki-source-1e8733fb319d9fc0ba9c1e2f
     resource: repo://docs/ci-benchmark-review.md
   - id: openwiki-source-13b88bc68a8f7d3107a6a226
     resource: repo://docs/compatibility-matrix.md
   - id: openwiki-source-491734283c0612f21b1858f0
     resource: repo://docs/compatibility.md
+  - id: openwiki-source-22a3c0b93000f81a593a9bcb
+    resource: repo://docs/durability-benchmarks.md
   - id: openwiki-source-0117ac68a72ed7ce495ae997
     resource: repo://docs/persistence.md
   - id: openwiki-source-c23acd0ff2503357d054416d
     resource: repo://docs/production-readiness-gaps.md
   - id: openwiki-source-c6698ebe740262f12ab4ce11
     resource: repo://docs/reference-conformance.md
+  - id: openwiki-source-5f1fe7e7f1592897b27425c0
+    resource: repo://docs/release-acceptance.md
   - id: openwiki-source-eb9d302b52d2c490966a1913
     resource: repo://docs/requirements/compatibility.md
+  - id: openwiki-source-87b43b9ea0e6d6fda3d9563a
+    resource: repo://docs/slo-and-capacity.md
   - id: openwiki-source-86a0414cf00af5910d8bf8e2
     resource: repo://docs/unsupported.md
   - id: openwiki-source-3989644b876c3ddd6e4b127e
@@ -32,53 +40,63 @@ sources:
     resource: repo://tests/command_matrix.rs
   - id: openwiki-source-c70ddd1cc4a17418b8fc2bf1
     resource: repo://tests/discovery.rs
+  - id: openwiki-source-2f9c767bcfca953553c05d19
+    resource: repo://tests/durability_crash.rs
+  - id: openwiki-source-e1b9a63022b9e84ddc8bdf84
+    resource: repo://tests/durability_faults.rs
   - id: openwiki-source-e7df2c90b7ec740840811e6f
     resource: repo://tests/resp3_client_subset.rs
   - id: openwiki-source-fdf89b772c3fe634921300db
     resource: repo://tests/sessions.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T10:44:47.088Z" }
+  - id: openwiki-source-b6ada455759c2274aaf2834c
+    resource: repo://tests/slo_contract.rs
+  - id: openwiki-source-752ca826b2e5c2d392344065
+    resource: repo://tests/unsupported_surface.rs
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T10:44:47.088Z
+    at: 2026-11-29T13:56:47.521Z
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T13:56:47.521Z" }
 ---
 
 # Compatibility and production boundaries
 
-Rillcache implements a tested, growing Redis-wire-protocol subset. It is not a
-drop-in Redis replacement and this page does not make a production-readiness
-claim. A green command or benchmark test is evidence for its stated scope, not
-for untested commands, client versions, topology, durability or service SLOs.
+Rillcache implements a tested, growing Redis-wire-protocol subset. It is **not
+production ready**, is not a drop-in Redis replacement, and this page makes no
+support promise beyond the documented profile and tests. A green command or
+benchmark test is evidence for its stated scope, not for untested commands,
+client versions, topology, durability or service SLOs.
 
-## Implemented surface
+## Implemented behaviour
 
-The discovery registry currently advertises **247 commands**. `COMMAND COUNT`,
-unfiltered `COMMAND LIST`, `COMMAND INFO` and case-insensitive targeted metadata
-are checked for consistency; discovery remains an inventory, not proof that every
-option or subcommand has Redis-equivalent behaviour.
+The discovery registry advertises **247 commands**. `COMMAND COUNT`, unfiltered
+`COMMAND LIST`, `COMMAND INFO` and case-insensitive targeted metadata are checked
+for consistency. Discovery is an inventory, not proof that every option or
+subcommand has Redis-equivalent behaviour.
 
-The documented and tested surface covers binary-safe RESP2 arrays and inline
+The documented and tested surface includes binary-safe RESP2 arrays and inline
 requests, ordered pipelines and fragmentation; strings, counters, expiry,
 bitmaps, `BITFIELD`, LCS, HyperLogLog, lists, sets, hashes, sorted sets,
 geospatial commands, bounded scans and `SORT`; streams with consumer groups,
-pending-entry inspection, claims and persisted consumer/PEL state; transactions
-(`MULTI`/`EXEC`/`WATCH`); pub/sub and keyspace notifications; ACL/password
-authentication and native TLS 1.3; payload-budget eviction; and an opt-in
-append-only journal with replay and cooperative `BGREWRITEAOF`. The exact options,
-limits and deliberate divergences remain in the area guides and the
-[compatibility guide](../../docs/compatibility.md).
+pending-entry inspection and claims; transactions (`MULTI`/`EXEC`/`WATCH`);
+pub/sub and keyspace notifications; ACL/password authentication; native TLS 1.3;
+payload-budget eviction; and an opt-in append-only journal with replay and
+cooperative `BGREWRITEAOF`. Exact options, limits and divergences remain in the
+area guides and the [compatibility guide](../../docs/compatibility.md).
 
 The journal is a private RESP command stream, not Redis multipart AOF. It supports
 `always`, `everysec` and `no` fsync policies, replay, partial-tail handling,
 CRC32 and optional HMAC-SHA256 integrity, a rollback anchor, cooperative rewrite,
-and an offline verified backup/restore path. Stream consumer and pending state is
-restored, subject to the documented clock and deleted/renamed-consumer limits.
+and an offline verified backup/restore path. Stream pending state is available
+for redelivery while a client remains in the running process, but consumer pending
+state does **not** survive a server restart; this is not Redis persistence
+interchange or a system-of-record guarantee.
 
 ## Explicit exclusions
 
 Unsupported capability branches return bounded errors or empty/standalone replies
 rather than fabricating state:
 
-- cluster routing is disabled; there are no topology redirects, hash-slot routing
+- cluster routing is disabled: there are no topology redirects, hash-slot routing
   or distributed cluster state;
 - `MODULE LIST` is empty and `MODULE LOAD`, `LOADEX` and `UNLOAD` are rejected;
 - `SAVE` and `BGSAVE` report that RDB persistence is unsupported, while
@@ -87,73 +105,85 @@ rather than fabricating state:
   and `WAIT` cannot acknowledge replicas;
 - only database 0 exists; nonzero `SELECT`, `MOVE`, `SWAPDB` and nonzero `COPY`
   database targets are rejected without changing the shared keyspace;
-- Lua scripts and Redis Functions are absent, and the named script/function
-  entrypoints are explicit exclusions rather than dormant execution support;
+- Lua scripts and Redis Functions are absent, and their named entrypoints are
+  explicit exclusions rather than dormant execution support;
 - RESP3 is bounded to the types emitted by the current command set, with no full
-  RESP3 map/set/boolean/double/attribute/streamed-string or tracking surface;
+  RESP3 map/set/boolean/double/big-number/attribute/streamed-string or tracking
+  surface;
 - Redis RDB and multipart-AOF interchange is not supported.
 
-The behaviour is implemented in the unsupported-command path and exercised across
-default, fixed-one and four-worker modes. A client requiring cluster routing,
-replication, modules, scripting, multiple logical databases or native Redis
-serialization cannot use Rillcache as a substitute for that capability.
+The unsupported-command path is exercised in default, fixed-one and four-worker
+modes. A client requiring cluster routing, replication, modules, scripting,
+multiple logical databases or native Redis serialization cannot use Rillcache as
+a substitute for that capability. Redis compatibility beyond the guide and tests
+is deliberately not claimed.
 
-## What the evidence actually covers
+## Evidence boundary
 
 ```mermaid
 flowchart TD
-    A["Advertised command and profile"] --> B["Offline Rust and wire tests"]
+    A["Declared profile and command inventory"] --> B["Offline Rust and wire tests"]
     A --> C["Pinned Redis and Valkey matrix"]
-    A --> D["Reference corpus"]
+    A --> D["Pinned language-client cases"]
     B --> E["Implemented behaviour evidence"]
     C --> E
-    D --> F["Focused differential evidence"]
-    E --> G["Do not infer untested compatibility or production readiness"]
-    F --> G
+    D --> E
+    E --> F["Separate durability, benchmark and SLO evidence"]
+    F --> G["Release acceptance and independent review"]
+    G --> H["No production or drop-in claim until required gaps are closed"]
 ```
-This flow separates command-surface evidence from the stronger claims it cannot establish.
+This shows why compatibility evidence, operational measurements and release
+acceptance must not be collapsed into one support claim.
 
-- The offline Rust suite covers protocol framing, command semantics, expiry,
-  accounting, transactions, persistence, TLS and worker modes. The command matrix
-  test runs the generated inventory check in all three worker modes.
-- The required original upstream Tcl contexts run unchanged against both pinned
-  Redis 8.10.2 and Valkey 9.1.2. They include `unit/type/string`,
-  `unit/type/incr`, `unit/keyspace`, `unit/type/set`, `unit/bitfield`,
-  `unit/scan`, `unit/quit`, `unit/geo` and `unit/type/hash` as the six required
-  contexts and child runs. Hash cases requiring `DUMP`/`RESTORE` are symmetrically
-  excluded for both native and candidate runs. The profile matrix additionally
-  checks declared rows and exclusions against both references.
-- A pinned language-client job exercises redis-py 5.2.1, node-redis 6.4.0 and
-  go-redis v9.14.0 over a declared fourteen-case set including AUTH/ACL, RESP2
-  and RESP3, pipelines, transactions, pub/sub, reconnect and TLS identity
-  rejection. This is evidence only for those versions and cases, not a support
-  promise for other libraries, versions, pools or workloads.
-- The dependency-free `tests/reference_baseline.rs` corpus runs locally without
-  Redis and can optionally replay against a disposable pinned Redis or Valkey.
-  It checks binary values, null versus empty replies, duplicate keys, atomic
-  failure, overflow, expiry, transactions, fragmentation, pipelining and selected
-  pub/sub behaviour. It is explicitly not a full compatibility, client-library,
-  cluster/isolation or performance suite. Current accounting is 201 of 247
-  advertised names with assertions; the remaining 46 have explicit exclusions or
-  nondeterministic/implementation-specific dispositions, so complete coverage is
-  not claimed.
+- The command matrix checks the generated inventory and explicit absent-command
+  replies in all three worker modes. The current profile records 247 advertised
+  names and excludes the remainder rather than treating discovery as proof of
+  parity (`tests/command_matrix.rs`).
+- The compatibility evidence is pinned: the profile matrix compares declared rows
+  and exclusions with Redis 8.10.2 and Valkey 9.1.2, while the language-client
+  matrix covers redis-py 5.2.1, node-redis 6.4.0 and go-redis v9.14.0 only. These
+  versions and cases are evidence, not a promise for other clients, versions,
+  pools or workloads.
+- The reference corpus and focused tests cover binary values, null versus empty
+  replies, duplicate keys, atomic failure, overflow, expiry, transactions,
+  fragmentation, pipelining and selected pub/sub behaviour. They are not a full
+  compatibility, isolation, cluster or performance suite.
+- Native TLS tests cover TLS 1.3, certificate verification, mTLS and configured
+  timeout/reload behaviour; TLS remains a server feature that requires operational
+  certificate, key, identity and client-policy management, not a hardening
+  certification (`docs/tls.md`, `tests/native_tls.rs`).
 
-Performance gates use a narrow pinned `redis-benchmark` shape: RESP2 loopback,
-16 clients at pipeline 1 and 16, small `PING`/`SET`/`GET`/`INCR` workloads and a
-single worker on shared GitHub runners. They do not establish tail latency,
-mixed-workload behaviour, client saturation, TLS/persistence performance, memory
-capacity or production stability.
+## Benchmarks, durability and SLOs
 
-## Durability and recovery boundary
+The durability harness measures matched `set` workloads for `no`, `everysec` and
+`always`, including throughput, batch p99, rewrite-window `PING` and contention
+against an AOF-off baseline. The accepted D10 budgets pass for that workload:
+`always` batch p99 is within 6× `no`, `everysec` retains at least 90% of `no`,
+rewrite `PING` p99 is under 250 ms, and the current machine-checked contention
+floors are 40% for `no` and `everysec`, and 3% for `always`. These are regression
+floors and workload-specific evidence, not absolute throughput, latency or
+capacity SLOs. Stream-heavy journal cost is separately retained because an
+`XADD` can serialise a full stream snapshot per entry.
 
-The current journal evidence is stronger than a purely unverified best-effort
-implementation, but it is not a durable system-of-record guarantee. Real tests
-cover crash boundaries, `SIGKILL`, ENOSPC and short writes; acknowledged prefixes
-are recovered and a failed append latches the journal into a safe failed state.
-The standalone supervisor handles SIGINT/SIGTERM and Windows Ctrl-C with bounded
-drain and journal flush, subject to forced termination and fsync policy. The
-recovery matrix also records filesystem-specific limits rather than treating one
-host run as universal evidence.
+The stated SLO v1 is for a declared standalone profile on a dedicated single-tenant
+host: at least 800 mixed-workload operations/second median, p50 at most 5 ms,
+p99 at most 150 ms, zero protocol errors, clean restart within 2 seconds and RSS
+at most 256 MiB after a bounded run. The controlled run passes those stated
+checks, but the document marks them **stated, not independently accepted**. It is
+plain TCP, RESP2 and one owner path; it does not establish TLS or persistence
+performance, tail behaviour under production workloads, multi-host capacity or
+stability.
+
+## Recovery boundary
+
+Crash tests show the intended acknowledgement contract: with `appendfsync
+always`, acknowledged writes are recovered after `SIGKILL`; with `everysec`, the
+recovered writes form a contiguous acknowledged prefix; and `WAITAOF` provides a
+stronger checkpoint on the tested host. Real tmpfs drills cover `ENOSPC`, short
+writes, rewrite failure and unwritable startup directories, with failed appends
+latching the journal into a safe state. Clean shutdown handles SIGINT/SIGTERM and
+Windows Ctrl-C with bounded drain and journal flush, subject to forced termination
+and fsync policy.
 
 The remaining boundary is material:
 
@@ -163,45 +193,50 @@ The remaining boundary is material:
 - no application-level encryption at rest, KMS integration or attacker-proof key
   custody; platform disk encryption is the stated control;
 - backup creation is quiescent and online backup and point-in-time recovery are
-  explicitly excluded; retention is implemented by the offline drill, not a
-  scheduler;
+  excluded; retention is implemented by the offline drill, not a scheduler;
 - local journal ownership prevents same-directory writer collisions, but there is
   no distributed lease or shared-volume guarantee;
-- device-level EIO, power loss, block rotation, filesystem corruption and
-  separate fsync-failure injection remain untested;
-- persisted stream activity has the documented wall-clock shortcut and does not
-  retain history for deleted or renamed consumers.
+- device-level EIO, power loss, block rotation and filesystem corruption remain
+  untested; `durability_faults` explicitly does not claim them;
+- stream consumer pending state is not restored across restart, and deleted or
+  renamed consumers have the documented clock/history limits.
 
-Read [persistence and recovery](../storage/persistence-and-recovery.md) for the
-acknowledgement, fault and restore contracts. In particular, `always` is the
-strongest current acknowledgement mode; `everysec` can lose recent writes on a
-crash and `no` delegates durability to the operating system or orderly shutdown.
+See [persistence and recovery](../storage/persistence-and-recovery.md) for the
+acknowledgement, fault and restore contracts. `always` is the strongest current
+acknowledgement mode; `everysec` can lose recent writes on a crash and `no`
+delegates durability to the operating system or orderly shutdown.
 
-## Remaining production gaps
+## Release acceptance and remaining gaps
 
-Authentication, ACLs, TLS, audit output, admission, payload budgets and worker
-modes are implemented boundaries, not a production certification. The repository
-still does not provide replication, failover, Sentinel or cluster availability;
-a deployment-wide rate limiter; an independent security review and full TLS
-hardening; process-wide RSS/allocator and network-memory accounting; realistic
-mixed-workload and tail-latency SLOs; complete runtime/configuration-file
-compatibility; image signing and SBOM; or a stable support and migration policy.
-Multi-owner execution is opt-in and must not be read as proof that the default
-single-owner path scales linearly.
+`docs/release-acceptance.md` requires a signed row for `profile`, `security`,
+`performance`, `recovery` and `release` before a stable tag. Security requires an
+independent reviewer; an unassigned or withheld row never counts as acceptance.
+The current registry records security as unassigned and performance and recovery
+as withheld. Therefore passing tests and benchmarks do not constitute release
+acceptance.
+
+The canonical readiness checklist still marks the broad gates as partial: no
+replication, failover or cluster availability; no deployment-wide rate limiter;
+no independent security review; incomplete TLS hardening and audit federation;
+no process-wide RSS/allocator and network-memory accounting; narrow workload and
+tail-latency evidence; incomplete runtime/configuration-file compatibility; and
+no stable support or migration policy. Multi-owner execution is opt-in and must
+not be read as proof that the default single-owner path scales linearly. The
+explicit status remains **NOT PRODUCTION READY**.
 
 ## How to verify a change
 
-1. Define the command, option, protocol and invalid-input behaviour, including
-   binary, empty, concurrent and failure cases.
+1. Define command, option, protocol and invalid-input behaviour, including binary,
+   empty, concurrent and failure cases.
 2. Add deterministic focused tests and update the command/profile or exclusion
    matrix; for persistence, include replay and fault evidence where relevant.
 3. Run the focused offline tests and `cargo test --offline --locked`; use the
    pinned native/client jobs only for their declared scope.
-4. Check the relevant area guide and production-readiness gap entry before
-   changing a boundary statement.
+4. Check the relevant area guide, release-acceptance registry and canonical
+   production-readiness checklist before changing a boundary statement.
 5. Do not turn a stub, plan, local benchmark or green subset into a production
    claim.
 
 For contributor checks see [testing and delivery](../development/testing-and-delivery.md);
-for implemented command families see [data types and commands](../features/data-types-and-commands.md);
-for security and audit boundaries see [security and audit](../operations/security-and-audit.md).
+for security and audit boundaries see [security and audit](../operations/security-and-audit.md);
+for client lifecycle and discovery see [client sessions and discovery](../protocol/client-sessions-and-discovery.md).
