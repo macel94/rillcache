@@ -1434,7 +1434,7 @@ impl Journal {
         Ok(())
     }
 
-    fn sync_all(&mut self) -> io::Result<()> {
+    pub(super) fn sync_all(&mut self) -> io::Result<()> {
         if let Err(error) = self.file.flush().and_then(|()| self.file.sync_all()) {
             self.failed = true;
             return Err(error);
