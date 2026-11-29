@@ -27,7 +27,7 @@ impl ShardExecutor {
     }
 
     fn blocking_pop_in_turn(&self, keys: &[&[u8]], left: bool) -> PopOutcome {
-        let marks = self.journal_marks();
+        let marks = self.journal_marks(&[]);
         let outcome = {
             let Ok(mut data) = self.data.try_borrow_mut() else {
                 return PopOutcome::JournalError;
@@ -104,7 +104,7 @@ impl ShardExecutor {
     }
 
     fn blocking_lmpop_in_turn(&self, keys: &[&[u8]], left: bool, count: usize) -> ListPopOutcome {
-        let marks = self.journal_marks();
+        let marks = self.journal_marks(&[]);
         let outcome = {
             let Ok(mut data) = self.data.try_borrow_mut() else {
                 return ListPopOutcome::JournalError;
@@ -144,7 +144,7 @@ impl ShardExecutor {
         from_left: bool,
         to_left: bool,
     ) -> ListMoveOutcome {
-        let marks = self.journal_marks();
+        let marks = self.journal_marks(&[]);
         let outcome = {
             let Ok(mut data) = self.data.try_borrow_mut() else {
                 return ListMoveOutcome::JournalError;
@@ -177,7 +177,7 @@ impl ShardExecutor {
     }
 
     fn blocking_zpop_in_turn(&self, keys: &[&[u8]], max: bool, count: usize) -> ZSetPopOutcome {
-        let marks = self.journal_marks();
+        let marks = self.journal_marks(&[]);
         let outcome = {
             let Ok(mut data) = self.data.try_borrow_mut() else {
                 return ZSetPopOutcome::JournalError;

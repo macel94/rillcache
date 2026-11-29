@@ -1561,7 +1561,7 @@ impl ShardExecutor {
             self.refresh_data_config();
         }
         if self.effects_enabled.get() {
-            let marks = self.journal_marks();
+            let marks = self.journal_marks(arguments);
             let start = output.len();
             let action = self.execute_command(arguments, output);
             self.commit_journal(marks, arguments, output, start);
