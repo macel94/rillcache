@@ -15,9 +15,11 @@ from __future__ import annotations
 import argparse
 import json
 import socket
+import ssl
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 PASSWORD = b"review-probe-password"
@@ -31,13 +33,13 @@ CASES = (
     ("P-08", "fragmented and over-limit frames fail closed without desync"),
     ("P-11", "a corrupted complete journal record refuses startup"),
     ("P-14", "excluded subsystems fail closed with explicit errors"),
+    ("P-06", "TLS refuses wrong hostname, wrong CA, TLS 1.2 and plaintext"),
+    ("P-07", "mismatched SNI key material rejects the TLS generation"),
+    ("P-09", "a subscriber that stops reading cannot stall other clients"),
 )
 
 SKIPPED = {
-    "P-06": "needs TLS material (wrong hostname/CA, TLS 1.2)",
-    "P-07": "needs invalid SNI certificate material",
-    "P-09": "needs a slow-subscriber harness",
-    "P-10": "needs the ulimit child drills",
+    "P-10": "needs privileged ulimit/cgroup OOM drills on dedicated hardware",
     "P-12": "needs audit files and a keyring",
     "P-13": "needs an offline rebuild of the vendored tree",
 }
@@ -134,6 +136,147 @@ def spawn(*extra: str) -> tuple[subprocess.Popen, str]:
     process, addr = start(BINARY, directory, extra)
     SPAWNED.append(process)
     return process, addr
+
+
+
+def material() -> dict[str, Path]:
+    """Synthetic CA, leaf for localhost, untrusted CA and a mismatched key."""
+    assert WORKDIR is not None
+    directory = Path(tempfile.mkdtemp(dir=WORKDIR, prefix="tls-"))
+    ca_key, ca_pem = directory / "ca.key", directory / "ca.pem"
+    openssl("req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", str(ca_key),
+            "-out", str(ca_pem), "-days", "2", "-subj", "/CN=review-ca",
+            "-addext", "basicConstraints=critical,CA:TRUE",
+            "-addext", "keyUsage=critical,keyCertSign,cRLSign")
+    leaf_key, leaf_csr, leaf_pem = directory / "leaf.key", directory / "leaf.csr", directory / "leaf.pem"
+    openssl("req", "-newkey", "rsa:2048", "-nodes", "-keyout", str(leaf_key),
+            "-out", str(leaf_csr), "-subj", "/CN=localhost")
+    ext = directory / "leaf.ext"
+    ext.write_text(
+        "subjectAltName=DNS:localhost,IP:127.0.0.1\n"
+        "basicConstraints=critical,CA:FALSE\n"
+        "keyUsage=critical,digitalSignature,keyEncipherment\n"
+        "extendedKeyUsage=serverAuth\n"
+    )
+    openssl("x509", "-req", "-in", str(leaf_csr), "-CA", str(ca_pem), "-CAkey", str(ca_key),
+            "-CAcreateserial", "-out", str(leaf_pem), "-days", "1", "-extfile", str(ext))
+    other_key, other_pem = directory / "other.key", directory / "other.pem"
+    openssl("req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", str(other_key),
+            "-out", str(other_pem), "-days", "2", "-subj", "/CN=other-ca",
+            "-addext", "basicConstraints=critical,CA:TRUE",
+            "-addext", "keyUsage=critical,keyCertSign,cRLSign")
+    return {"ca": ca_pem, "leaf": leaf_pem, "leaf_key": leaf_key,
+            "other_ca": other_pem, "other_key": other_key}
+
+
+def openssl(*args: str) -> None:
+    subprocess.run(["openssl", *args], check=True, capture_output=True)
+
+
+def tls_ping(addr: str, material_files: dict[str, Path], hostname: str, maximum=None) -> bytes:
+    host, port = addr.rsplit(":", 1)
+    context = ssl.create_default_context(cafile=str(material_files["ca"]))
+    if maximum is not None:
+        context.maximum_version = maximum
+    with socket.create_connection((host, int(port)), timeout=5.0) as raw:
+        with context.wrap_socket(raw, server_hostname=hostname) as tls:
+            tls.sendall(
+                b"*2\r\n$4\r\nAUTH\r\n$" + str(len(PASSWORD)).encode() + b"\r\n"
+                + PASSWORD + b"\r\n"
+            )
+            tls.recv(64)
+            tls.sendall(b"*1\r\n$4\r\nPING\r\n")
+            return tls.recv(64)
+
+
+def p06(addr: str) -> str:
+    files = material()
+    _plain, tls_addr = spawn_two("--tls-bind", "127.0.0.1:0",
+                                 "--tls-cert-file", str(files["leaf"]),
+                                 "--tls-key-file", str(files["leaf_key"]))
+    if tls_ping(tls_addr, files, "localhost") != b"+PONG\r\n":
+        return "trusted handshake did not serve PING"
+    for hostname in ("wrong.example",):
+        try:
+            tls_ping(tls_addr, files, hostname)
+            return f"hostname {hostname} was accepted"
+        except ssl.SSLError:
+            pass
+    untrusted = dict(files, ca=files["other_ca"])
+    try:
+        tls_ping(tls_addr, untrusted, "localhost")
+        return "a wrong CA was accepted"
+    except ssl.SSLError:
+        pass
+    try:
+        tls_ping(tls_addr, files, "localhost", maximum=ssl.TLSVersion.TLSv1_2)
+        return "TLS 1.2 was accepted"
+    except ssl.SSLError:
+        pass
+    host, port = tls_addr.rsplit(":", 1)
+    with socket.create_connection((host, int(port)), timeout=3.0) as raw:
+        raw.sendall(b"*1\r\n$4\r\nPING\r\n")
+        raw.settimeout(2.0)
+        try:
+            leaked = raw.recv(16)
+        except socket.timeout:
+            leaked = b""
+    if leaked == b"+PONG\r\n":
+        return "the TLS listener answered plaintext"
+    return ""
+
+
+def p07(addr: str) -> str:
+    files = material()
+    assert WORKDIR is not None
+    directory = Path(tempfile.mkdtemp(dir=WORKDIR, prefix="sni-"))
+    result = subprocess.run(
+        [str(BINARY), "--bind", "127.0.0.1:0", "--tls-bind", "127.0.0.1:0",
+         "--tls-cert-file", str(files["leaf"]), "--tls-key-file", str(files["leaf_key"]),
+         "--tls-sni-cert-file", "bad.example=" + str(files["leaf"]),
+         "--tls-sni-key-file", "bad.example=" + str(files["other_key"]),
+         "--dir", str(directory)],
+        capture_output=True, text=True, timeout=20,
+    )
+    if result.returncode == 0:
+        return "mismatched SNI key material was accepted"
+    return ""
+
+
+def p09(addr: str) -> str:
+    subscriber = Client(addr)
+    subscriber.call(b"AUTH", PASSWORD)
+    subscriber.call(b"SUBSCRIBE", b"review:slow")
+    publisher = Client(addr)
+    publisher.call(b"AUTH", PASSWORD)
+    payload = b"y" * 1024
+    for _ in range(2000):
+        publisher.call(b"PUBLISH", b"review:slow", payload)
+    publisher.close()
+    healthy = Client(addr)
+    try:
+        healthy.call(b"AUTH", PASSWORD)
+        if healthy.call(b"PING") != b"+PONG\r\n":
+            return "server stopped serving while a subscriber did not read"
+    finally:
+        healthy.close()
+        subscriber.close()
+    return ""
+
+
+def spawn_two(*extra: str) -> tuple[str, str]:
+    """Start a server with two listeners (plain + TLS) and return both addresses."""
+    assert BINARY is not None and WORKDIR is not None
+    directory = Path(tempfile.mkdtemp(dir=WORKDIR, prefix="case-"))
+    process, first = start(BINARY, directory, extra)
+    SPAWNED.append(process)
+    assert process.stderr is not None
+    while True:
+        line = process.stderr.readline()
+        if not line:
+            raise RuntimeError("server closed before the second listener")
+        if " listening on " in line:
+            return first, line.split(" listening on ")[1].strip()
 
 
 def p01(addr: str) -> str:
@@ -368,6 +511,9 @@ def p11(_addr: str) -> str:
 
 RUNNABLE = {
     "P-01": p01,
+    "P-06": p06,
+    "P-07": p07,
+    "P-09": p09,
     "P-02": p02,
     "P-03": p03,
     "P-04": p04,
