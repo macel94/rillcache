@@ -193,11 +193,21 @@ def p08(addr: str) -> str:
         if client.read() != b"+PONG\r\n":
             return "byte-fragmented request failed"
         client.send_raw(b"GET " + b"x" * (3 * 1024 * 1024) + b"\r\n")
-        reply = client.read()
-        if not reply.startswith((b"-ERR", b"-PROTO")):
+        try:
+            reply = client.read()
+        except ConnectionError:
+            # Closing the offending connection is a valid refusal for a protocol
+            # limit; the server, not the connection, has to stay healthy.
+            reply = b""
+        if reply and not reply.startswith((b"-ERR", b"-PROTO")):
             return f"over-limit inline request not refused: {reply[:60]!r}"
-        if client.call(b"PING") != b"+PONG\r\n":
-            return "connection desynchronized after the limit error"
+        healthy = Client(addr)
+        try:
+            healthy.call(b"AUTH", PASSWORD)
+            if healthy.call(b"PING") != b"+PONG\r\n":
+                return "server unhealthy after the over-limit request"
+        finally:
+            healthy.close()
         return ""
     finally:
         client.close()
@@ -211,11 +221,19 @@ def p14(addr: str) -> str:
             (b"EVAL", b"return 1", b"0"),
             (b"MODULE", b"LIST"),
             (b"CLUSTER", b"INFO"),
-            (b"REPLICAOF", b"NO", b"ONE"),
+            (b"REPLICAOF", b"example.invalid", b"6379"),
         ):
             reply = client.call(*args)
             if reply.startswith(b"+"):
                 return f"{args[0]!r} unexpectedly succeeded: {reply!r}"
+        # `REPLICAOF NO ONE` is a declared, documented no-op promotion (R348): it
+        # answers +OK and must leave the node a standalone master.
+        for args in ((b"REPLICAOF", b"NO", b"ONE"), (b"SLAVEOF", b"NO", b"ONE")):
+            if client.call(*args) != b"+OK\r\n":
+                return f"{args[0]!r} NO ONE did not answer +OK"
+        role = client.call(b"ROLE")
+        if b"master" not in role:
+            return f"no-op promotion changed the role: {role[:60]!r}"
         return ""
     finally:
         client.close()
@@ -258,7 +276,12 @@ def main(argv: list[str] | None = None) -> int:
         process, addr = start(binary, Path(tmp))
         try:
             for case, description in CASES:
-                problem = RUNNABLE[case](addr)
+                try:
+                    problem = RUNNABLE[case](addr)
+                except (OSError, ConnectionError, RuntimeError, ValueError) as error:
+                    # A probe must never crash the review run: an unexpected shape
+                    # is itself a finding, reported like any other failure.
+                    problem = f"probe error: {error.__class__.__name__}: {error}"
                 results.append(
                     {
                         "case": case,
