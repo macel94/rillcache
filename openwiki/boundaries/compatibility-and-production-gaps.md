@@ -5,7 +5,7 @@ description: Evidence-backed limits of Rillcache’s tested Redis and Valkey pro
 tags: [compatibility, unsupported, production-readiness, redis, boundaries]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T20:24:47.149Z
+    at: 2026-11-29T21:28:50.340Z
 sources:
   - id: openwiki-source-4fa3524567a5716d4731b072
     resource: repo://ci/slo-v1.json
@@ -83,7 +83,7 @@ sources:
     resource: repo://tests/stream_pel_tombstones.rs
   - id: openwiki-source-752ca826b2e5c2d392344065
     resource: repo://tests/unsupported_surface.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T20:24:47.149Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T21:28:50.340Z" }
 ---
 
 # Compatibility and production boundaries
@@ -258,15 +258,24 @@ recovery evidence is described as complete in the findings log, but their
 candidate-specific acceptance signatures are still absent
 (`docs/acceptance/signoffs.tsv#L1-L6`, `docs/acceptance/findings.tsv#L1-L4`).
 
-The independent-review charter is published, with ten threat surfaces and
-fourteen penetration cases, but its reviewer is not appointed and `SO-2` remains
-outstanding. The project-authored probe is repeatable evidence for a reviewer;
-it is not an independent review or third-party verdict. The charter explicitly
-records open risks such as the default no-password configuration, RSS accounting,
-slow-client fairness and terminator certificate-status boundaries
-(`docs/security/independent-review.md#L1-L31`,
+The independent-review charter is published, but no reviewer is appointed and
+`SO-2` remains outstanding. It defines ten threat surfaces and fourteen cases;
+its findings log keeps F-01 (the implicit no-password default and unbounded
+unauthenticated sessions), F-02 (RSS and kernel-OOM behaviour), F-03 (slow-client
+fairness and tenant reservation) and F-04 (the independent terminator
+anti-bypass/certificate-status boundary) open. The project-authored
+`scripts/security_review_probe.py` covers twelve cases (P-01 through P-09, P-11,
+P-12 and P-14) and records P-10 privileged OOM drills and P-13 offline rebuilds
+as explicit skips with prerequisite reasons; it emits case-keyed table or JSON
+results and fails closed when the binary is missing. This is repeatable project
+evidence for reviewer re-execution, not an independent review, third-party
+verdict or sign-off; even P-12 does not cover audit-key rotation or the external
+collector named by the charter (`docs/security/independent-review.md#L1-L31`,
 `docs/security/independent-review.md#L44-L80`,
-`docs/security/independent-review.md#L102-L153`).
+`docs/security/independent-review.md#L102-L153`,
+`scripts/security_review_probe.py#L1-L44`,
+`scripts/security_review_probe.py#L581-L644`,
+`scripts/test_security_review_probe.py#L15-L39`).
 
 The canonical checklist status is **NOT PRODUCTION READY**. Its current gate
 summary records compatibility as partial with C11 open, security and transport
