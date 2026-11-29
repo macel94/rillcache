@@ -95,7 +95,7 @@
         "tests/blocked_clients.rs",
         "tests/client_pause.rs"
       ],
-      "residual_risk": "No configurable slow-client threshold, kill policy or fair share for large replies (F-03 / O6).",
+      "residual_risk": "Slow-client shedding is enforced (configurable write-stall deadline, bounded subscriber queues with a drop counter, documented overload contract and tests), but there is no fairness guarantee or per-tenant queue reservation (F-03 / S9).",
       "status": "open"
     },
     {
@@ -112,7 +112,7 @@
         "tests/eviction.rs",
         "tests/memory_stats.rs"
       ],
-      "residual_risk": "Observation is not enforcement: no RSS/cgroup bound, headroom contract or tested OOM behavior (F-02 / O1).",
+      "residual_risk": "A declared resident-memory bound with headroom is enforced through the payload-admission path, fails closed when the declaration cannot be honoured, and the allocation-failure/recovery behaviour is tested with real ulimit child processes; allocator-level accounting, a hard RSS cap and kernel OOM-killer behaviour on dedicated hardware remain unverified (F-02 / O1).",
       "status": "open"
     },
     {
@@ -165,7 +165,7 @@
         "docs/requirements.md",
         "ci/upstream/pins.json"
       ],
-      "residual_risk": "No SBOM, image signature, provenance attestation or reproducible-build comparison yet (L3 / L8).",
+      "residual_risk": "SPDX SBOMs, signed image digests, provenance attestations and a byte-identical clean-rebuild comparison exist (L3 / L8); what remains is independent third-party verification of those artifacts, not their absence.",
       "status": "open"
     },
     {
