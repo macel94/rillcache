@@ -13,6 +13,8 @@ Standard library only. The server binary is supplied by the caller.
 from __future__ import annotations
 
 import argparse
+import hashlib
+import hmac
 import json
 import socket
 import ssl
@@ -32,6 +34,7 @@ CASES = (
     ("P-05", "an ACL file without an enabled default is refused; named users still work"),
     ("P-08", "fragmented and over-limit frames fail closed without desync"),
     ("P-11", "a corrupted complete journal record refuses startup"),
+    ("P-12", "a denial is audited with a verifiable HMAC keyring entry"),
     ("P-14", "excluded subsystems fail closed with explicit errors"),
     ("P-06", "TLS refuses wrong hostname, wrong CA, TLS 1.2 and plaintext"),
     ("P-07", "mismatched SNI key material rejects the TLS generation"),
@@ -40,7 +43,6 @@ CASES = (
 
 SKIPPED = {
     "P-10": "needs privileged ulimit/cgroup OOM drills on dedicated hardware",
-    "P-12": "needs audit files and a keyring",
     "P-13": "needs an offline rebuild of the vendored tree",
 }
 
@@ -378,6 +380,51 @@ def p08(addr: str) -> str:
         client.close()
 
 
+def p12(_addr: str) -> str:
+    """Audit denials are written with a verifiable HMAC keyring entry."""
+    assert BINARY is not None and WORKDIR is not None
+    key = bytes(range(32))
+    keyring = Path(WORKDIR, "audit-keyring.hex")
+    keyring.write_text(key.hex() + "\n", encoding="utf-8")
+    audit_path = Path(WORKDIR, "audit.log")
+    _server, addr = spawn(
+        "--audit-log", str(audit_path),
+        "--audit-hmac-keyring-file", str(keyring),
+    )
+    client = Client(addr)
+    try:
+        # Authentication denial: the client never proves an identity.
+        reply = client.call(b"GET", b"probe-object")
+        if not reply.startswith(b"-NOAUTH"):
+            return f"denial was not reported to the client: {reply[:60]!r}"
+    finally:
+        client.close()
+    deadline = time.time() + 10
+    lines: list[str] = []
+    while time.time() < deadline:
+        if audit_path.exists():
+            lines = [line for line in audit_path.read_text(encoding="utf-8").splitlines() if line]
+            if lines:
+                break
+        time.sleep(0.05)
+    if not lines:
+        return "no audit line was written for the denial"
+    line = lines[0]
+    fields = line.split(" ")
+    if len(fields) != 6:
+        return f"audit line has {len(fields)} fields, expected 6: {line[:60]!r}"
+    body = " ".join(fields[:5])
+    expected = hmac.new(key, body.encode(), hashlib.sha256).hexdigest()
+    if fields[5] != expected:
+        return "audit line HMAC does not verify against the configured key"
+    tampered = body.replace(fields[4], "00", 1)
+    if hmac.new(key, tampered.encode(), hashlib.sha256).hexdigest() == fields[5]:
+        return "a tampered audit line still verifies"
+    if fields[1] != "noauth":
+        return f"unexpected denial reason: {fields[1]!r}"
+    return ""
+
+
 def p14(addr: str) -> str:
     client = Client(addr)
     try:
@@ -520,6 +567,7 @@ RUNNABLE = {
     "P-05": p05,
     "P-08": p08,
     "P-11": p11,
+    "P-12": p12,
     "P-14": p14,
 }
 
