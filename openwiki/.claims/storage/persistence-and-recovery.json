@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:670eeb03d63e092503e36d0956ca5d2536f8a2f90b2065a0c6698b478cb9910f",
+  "pageVersion": "sha256:eb3b6a2bc7ac1d12feb35f454f9aa5ca14c95f7199c8f474fe807be05c171125",
   "claims": [
     {
       "id": "claim_d25febe34a1045029495c9a922322cc7",
@@ -315,10 +315,28 @@
           "version": "repo-lines-v1:sha256:74ef8a0cf6edb063d8c1d1e6ce853cf739093f7f51eb2bfd496b3339efbc0e55:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyY2Q0ZGI0OGEzNTBlOGYwYjQ3OTQ0YzQ2ZTNmZmRiYmExMzJkMjI5MGE5MWQ3MDEyYjU2ZWI0NmM4YWI0ZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2MjRhYzIyMDVlMWFjNTQzZjI5YTUyZmM5YTE0ZDQxZjBjMTU4NmIzM2IyZGQ3NmM0ODkyMWEwNWEyYTMxZDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlOWVjODA5YjAwNDRhMTE2OTNjZmNjZDkyOTI5MTI3NDFlMTMzZjQyNDI4N2Q0ODI4MDM4OGRkMTdiOWQyNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxNmNlNjA0ZjQzYTQxZWJlMzE2NDZjNjYzOTk5OTZjN2NmM2IyNmM0NWZlZGFhNTE2OTc1YWJhNTgwZDQ3ZTAifQ"
         }
       ]
+    },
+    {
+      "id": "claim_9abcfd3a7b054144bb0ab263f46565b2",
+      "statement": "Plain `XADD key id field value ...` commands without stream trimming or limiting options use a journal delta containing only the appended entry; replaying that delta preserves the stream ID and entry-count state, while other XADD forms fall back to whole-key encoding.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/journal.rs#L2304-L2349",
+          "version": "repo-lines-v1:sha256:d69f071c8f6ed33ee2142dd1ca4846e683c69ffebe4bc6b1175fdca1fe705f86:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkYTk3YzVjYjNjOTAzZjA1ZDg4NDc3NmU4OWYxYjRiOGY2ZDNjODBlOGFhN2M3MzZlOTkzZTVhMzMzZDIwZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3NzRiOTQzYjcwZGYyYWU4MDVjZTEyMTc4ZDIxMTllOTI5OWIwYmJhNDY4NmRiOTEwMWJjZjFkZmNiNDgxNGIifQ"
+        },
+        {
+          "resource": "repo://tests/xadd_journal_delta.rs#L2-L12",
+          "version": "repo-lines-v1:sha256:f65e9290f9a3f8ab0c27cc10497c24f235af6c239b95c699aa0ff7b7fcd2dae4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmMDU3ODQ0NzNkMGYxZmViYWY2YjQ1OTM1NWU5NjU2MmFkNWYxNGY5OWMzZWVmYTgzYzZlMTVkN2Y4NTcyZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoxLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5ZDNkNjNmNzdhMWY3NzE0YjliNDM2YjliNjY2OWVlYzhjODJjYjU4NmZhNzEzYTg2NGQ0ZGZhNGYyNzk4NzIifQ"
+        },
+        {
+          "resource": "repo://tests/xadd_journal_delta.rs#L44-L94",
+          "version": "repo-lines-v1:sha256:af753628a441ee9daa16775d60e6a5446dde87e1ba8ed5a92a73ce815f0f3ad7:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3MWYwZTBlMWYxOTlhYTdmZTBhZGQ4N2VmMGU5ZDQ1YjUyMmE1NGUyZmY3ZTBjMjYyOWRjNzJjODkyMGQwMGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2MGVhMDY2ZTE1ZmM3YTQ3MTI3ZjZjMzljN2E5Yjk2Y2MyN2JkOGJmYWRiMDM1NWVhZGVhNTI5OTZkZGZiYmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5YjA2MzRlNWRmZGMzMTg2NGQzZjhlYjMxNGUyNmM3OGNmNjFiM2M5ZTUyYjRkMzRhMDA5NjBkMWM2MjI0MjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T13:56:47.521Z"
+    "at": "2026-11-29T16:32:45.362Z"
   }
 }

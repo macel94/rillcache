@@ -1,6 +1,6 @@
 ---
 type: boundary
-title: Compatibility and production boundaries
+title: Compatibility and production gaps
 description: Evidence-backed limits of Rillcache's tested Redis protocol and command surface, including explicit exclusions, recovery behaviour, release acceptance and the production-readiness evidence that remains bounded.
 tags: [compatibility, unsupported, production-readiness, redis, boundaries]
 sources:
@@ -24,6 +24,8 @@ sources:
     resource: repo://docs/release-acceptance.md
   - id: openwiki-source-eb9d302b52d2c490966a1913
     resource: repo://docs/requirements/compatibility.md
+  - id: openwiki-source-2e29c46aa9900102b40d2a9f
+    resource: repo://docs/security/independent-review.md
   - id: openwiki-source-87b43b9ea0e6d6fda3d9563a
     resource: repo://docs/slo-and-capacity.md
   - id: openwiki-source-86a0414cf00af5910d8bf8e2
@@ -44,21 +46,31 @@ sources:
     resource: repo://tests/durability_crash.rs
   - id: openwiki-source-e1b9a63022b9e84ddc8bdf84
     resource: repo://tests/durability_faults.rs
+  - id: openwiki-source-26f7552c4be3cb3adc2d2112
+    resource: repo://tests/redis_cli_interop.rs
+  - id: openwiki-source-fbeacbafb7704906bae36231
+    resource: repo://tests/reference.rs
   - id: openwiki-source-e7df2c90b7ec740840811e6f
     resource: repo://tests/resp3_client_subset.rs
+  - id: openwiki-source-dd0f2e18f85f0b69b20826c3
+    resource: repo://tests/security_gate.rs
   - id: openwiki-source-fdf89b772c3fe634921300db
     resource: repo://tests/sessions.rs
   - id: openwiki-source-b6ada455759c2274aaf2834c
     resource: repo://tests/slo_contract.rs
+  - id: openwiki-source-dac36547cdfa4d8292e15c6a
+    resource: repo://tests/stream_claim.rs
+  - id: openwiki-source-e6e2b0066bbd9f4b898df142
+    resource: repo://tests/stream_pel_tombstones.rs
   - id: openwiki-source-752ca826b2e5c2d392344065
     resource: repo://tests/unsupported_surface.rs
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T13:56:47.521Z
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T13:56:47.521Z" }
+    at: 2026-11-29T16:32:45.362Z
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T16:32:45.362Z" }
 ---
 
-# Compatibility and production boundaries
+# Compatibility and production gaps
 
 Rillcache implements a tested, growing Redis-wire-protocol subset. It is **not
 production ready**, is not a drop-in Redis replacement, and this page makes no
@@ -86,10 +98,11 @@ area guides and the [compatibility guide](../../docs/compatibility.md).
 The journal is a private RESP command stream, not Redis multipart AOF. It supports
 `always`, `everysec` and `no` fsync policies, replay, partial-tail handling,
 CRC32 and optional HMAC-SHA256 integrity, a rollback anchor, cooperative rewrite,
-and an offline verified backup/restore path. Stream pending state is available
-for redelivery while a client remains in the running process, but consumer pending
-state does **not** survive a server restart; this is not Redis persistence
-interchange or a system-of-record guarantee.
+and an offline verified backup/restore path. Stream pending state is available for redelivery while a client remains in the
+running process and is rebuilt by the journal replay, including consumer ownership,
+delivery counts and timestamps; deleted or trimmed entries retain bounded PEL
+tombstones. This is not Redis persistence interchange or a system-of-record
+guarantee.
 
 ## Explicit exclusions
 
@@ -141,13 +154,24 @@ acceptance must not be collapsed into one support claim.
   parity (`tests/command_matrix.rs`).
 - The compatibility evidence is pinned: the profile matrix compares declared rows
   and exclusions with Redis 8.10.2 and Valkey 9.1.2, while the language-client
-  matrix covers redis-py 5.2.1, node-redis 6.4.0 and go-redis v9.14.0 only. These
-  versions and cases are evidence, not a promise for other clients, versions,
-  pools or workloads.
+  matrix covers redis-py 5.2.1, node-redis 6.4.0 and go-redis v9.14.0 only. The
+  optional `redis-cli` interop test negotiates RESP2 and RESP3 and exercises
+  authentication, ACL selection and a small string/client-metadata path; it skips
+  when the CLI is unavailable unless `RILLCACHE_REQUIRE_REDIS_CLI=1` is set. These
+  versions, cases and optional tooling are evidence, not a promise for other
+  clients, versions, pools or workloads.
 - The reference corpus and focused tests cover binary values, null versus empty
   replies, duplicate keys, atomic failure, overflow, expiry, transactions,
-  fragmentation, pipelining and selected pub/sub behaviour. They are not a full
-  compatibility, isolation, cluster or performance suite.
+  fragmentation, pipelining and selected pub/sub behaviour. The corpus includes
+  a current reference comparison path, but optional/ignored reference tests do not
+  become CI acceptance without a disposable reference server. These tests are not
+  a full compatibility, isolation, cluster or performance suite.
+- The protected upstream load model is also narrow: RESP2 loopback traffic from
+  16 clients at pipeline 1 and 16, using `ping`, `set`, `get-hit`, `get-miss` and
+  `incr` over a 1,024-key namespace with 64-byte values. Dragonfly 2.0.2, Garnet
+  2.2.5 and dotnet 10.0.14 are daily comparisons only, never compatibility gates;
+  the matrix does not model TLS, persistence, large values, mixed workloads,
+  client saturation or another hardware generation.
 - Native TLS tests cover TLS 1.3, certificate verification, mTLS and configured
   timeout/reload behaviour; TLS remains a server feature that requires operational
   certificate, key, identity and client-policy management, not a hardening
@@ -198,8 +222,10 @@ The remaining boundary is material:
   no distributed lease or shared-volume guarantee;
 - device-level EIO, power loss, block rotation and filesystem corruption remain
   untested; `durability_faults` explicitly does not claim them;
-- stream consumer pending state is not restored across restart, and deleted or
-  renamed consumers have the documented clock/history limits.
+- stream consumer pending state is restored through journal replay, including
+  bounded tombstones for deleted or trimmed entries; consumer activity is limited
+  when the keyspace has no tracked wall-clock activity, and deleted or renamed
+  consumer history is not retained.
 
 See [persistence and recovery](../storage/persistence-and-recovery.md) for the
 acknowledgement, fault and restore contracts. `always` is the strongest current

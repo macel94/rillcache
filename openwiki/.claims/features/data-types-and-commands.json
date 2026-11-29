@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:48490722cc60e41ab5e15ae74aab36dedeba44cc4de9d56fae23137fb9159084",
+  "pageVersion": "sha256:b459848f35c85ef3591fedcdbca9c56725834238d1d559211c481d198a45b4a8",
   "claims": [
     {
       "id": "claim_8336ce8b64a94ca699d56ed7df75796f",
@@ -153,10 +153,128 @@
           "version": "repo-lines-v1:sha256:20f3f53418235f91a2d630d2f3d38c9a331b9443333aba6eea6723012f84703f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhMzk4Yzg5NjJmNWY3NTAyMjYzMDM5MzNiODI2NzNmODcwZGQwZWIyZjAyYjZmOTA0NzA3NjE0NDFiOGVmMTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_2f4f84159c4a493a924c1a5a4edd63aa",
+      "statement": "A stored Entry is exactly one of a string payload, a Collection, or a Stream; the string classification is derived from both collection and stream being absent, so key lifecycle operations share one keyspace rather than separate type namespaces.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/data.rs",
+          "version": "repo-file-v1:sha256:4f8a90e6dfbce289cd55be415efb0c39bb555c30ad35b1bdcc29b8678fa6c8c3"
+        },
+        {
+          "resource": "repo://src/engine/keyspace.rs",
+          "version": "repo-file-v1:sha256:677015c2605535cf64674f98c8868f16cff4264e7c65fc7a19b14ec7db8bd476"
+        }
+      ]
+    },
+    {
+      "id": "claim_d0826740a184440689b499e2361f9bd8",
+      "statement": "Command routing is split into disjoint family modules after direct PING and the GET/SET/ECHO hot path, with strings, keyspace, collections, streams, pubsub and admin tried in that order; EXEC re-enters this store dispatcher while transaction markers remain session state.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/dispatch/collections.rs",
+          "version": "repo-file-v1:sha256:7f1288f4787baedc3f1f06a6c09c0f20f20181375695b6989a20be66143d929f"
+        },
+        {
+          "resource": "repo://src/engine/dispatch/mod.rs",
+          "version": "repo-file-v1:sha256:b2fdecf15563d2c4019ba2dd406886989ba410742c7cc2bb36c3b7eeed804bbb"
+        },
+        {
+          "resource": "repo://src/engine/dispatch/strings.rs",
+          "version": "repo-file-v1:sha256:daeaf6eb13f1495fda04e8169d0522fa1c78c7789fc3c9eee5adaea14eaf288e"
+        }
+      ]
+    },
+    {
+      "id": "claim_9275c1339baf47c8a4978db448d26f36",
+      "statement": "The collection implementation uses packed and general representations for lists, sets, hashes and sorted sets, and enforces a one-million-element per-key bound during mutation.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/collections.rs",
+          "version": "repo-file-v1:sha256:80561cc2ebf21f42e1ea743ef2b558b8d00f74226ffee1eb8ca79fc45614bcb5"
+        },
+        {
+          "resource": "repo://src/engine/data.rs",
+          "version": "repo-file-v1:sha256:4f8a90e6dfbce289cd55be415efb0c39bb555c30ad35b1bdcc29b8678fa6c8c3"
+        }
+      ]
+    },
+    {
+      "id": "claim_b0677539e7be448586c9b725b67c384e",
+      "statement": "Stream state owns entries, generated-ID state, entries-added/deleted metadata and consumer groups; groups and consumers retain pending references independently of stream-entry deletion, allowing tombstone reporting and later PEL cleanup.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/data.rs",
+          "version": "repo-file-v1:sha256:4f8a90e6dfbce289cd55be415efb0c39bb555c30ad35b1bdcc29b8678fa6c8c3"
+        },
+        {
+          "resource": "repo://src/engine/streams.rs",
+          "version": "repo-file-v1:sha256:9275a5cdf14c8838aeba0fe6f70d772392f57c9fe4bab68cf2a77fa0916e1c4d"
+        },
+        {
+          "resource": "repo://tests/stream_pel_tombstones.rs",
+          "version": "repo-file-v1:sha256:d5c0f260a2c7d5b344f80efefa65acfcb5c01a9104038d60fd8fe35e61556f44"
+        }
+      ]
+    },
+    {
+      "id": "claim_770598dee5ff403ea725f4590da87971",
+      "statement": "HyperLogLogs are private HYLL string payloads with an exact sorted-hash representation up to 4,096 distinct hashes and a 16,384-register dense representation after promotion; the implementation explicitly does not claim Redis HLL payload interchange.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/hll.rs",
+          "version": "repo-file-v1:sha256:7fbba83d1d66c9d7c549b1a08f585664b52625b6e58637e9dd222216dc38c2a1"
+        },
+        {
+          "resource": "repo://tests/hll_interchange.rs",
+          "version": "repo-file-v1:sha256:f1675830b88d4b6381534ce4bd1229da45b07dd5a7bcfcae94d6eb94ce4f8c47"
+        },
+        {
+          "resource": "repo://tests/hyperloglog.rs",
+          "version": "repo-file-v1:sha256:a74b991349c5c656cc8baa1fe12910c24827a2f86217af58eb2918a3352c553f"
+        }
+      ]
+    },
+    {
+      "id": "claim_bc9fa4e60f7944b491e24988a4b9d189",
+      "statement": "The command matrix is checked in default, one-worker and four-worker server modes, while focused tests separately exercise collections, streams, geospatial commands, HLL behaviour and unsupported replies.",
+      "evidence": [
+        {
+          "resource": "repo://tests/collections.rs",
+          "version": "repo-file-v1:sha256:d72305f3ebaa9cfc0d5463ce4884dfdee556c49037433a8483aeb637c561e7fd"
+        },
+        {
+          "resource": "repo://tests/command_matrix.rs",
+          "version": "repo-file-v1:sha256:b5aa7b6bcd279cd7a7e4712624118e28e4bbb871a71fa7dc7e7c890b18542493"
+        },
+        {
+          "resource": "repo://tests/streams.rs",
+          "version": "repo-file-v1:sha256:f99494c5b9504e07bbb136b2f84e1ec11db89b2093008b8f864076405a44d043"
+        },
+        {
+          "resource": "repo://tests/unsupported_surface.rs",
+          "version": "repo-file-v1:sha256:e0742069edfaa524545da602689d7dab52a14467440c01c0aef18a353f1fcfbe"
+        }
+      ]
+    },
+    {
+      "id": "claim_d0be5f3cd4bf4273ab47a81346102dd4",
+      "statement": "Unsupported cluster, module, RDB, replication and serialisation surfaces return explicit bounded errors or documented fallbacks rather than being treated as implemented capabilities.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/unsupported.rs",
+          "version": "repo-file-v1:sha256:4deabdb48ad44a2a04eb96986402ceec9706a0c7ce5ada06ad80d69a9edc03f4"
+        },
+        {
+          "resource": "repo://tests/unsupported_surface.rs",
+          "version": "repo-file-v1:sha256:e0742069edfaa524545da602689d7dab52a14467440c01c0aef18a353f1fcfbe"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T10:44:47.088Z"
+    "at": "2026-11-29T16:32:45.362Z"
   }
 }

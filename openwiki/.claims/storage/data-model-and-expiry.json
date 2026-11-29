@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f9314ffcdfbbf35a0e5c929e26eb1a27c38a7d8b2ce21ce1d5d6ba8ceb78553d",
+  "pageVersion": "sha256:e19252485c6e3b222fd2bce7bba13b9d5715c57066956da35a6cabc2d5959675",
   "claims": [
     {
       "id": "claim_9e947814835841fabe312fb961485738",
@@ -159,10 +159,72 @@
           "version": "repo-lines-v1:sha256:f82a486f232f9a576f1d5c77ddac04d0b02d6def2fa7d86d0144156c5e1189af:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiY2Y5OTMzZDFhYTRmNDlhM2JjNjMxNGQ4OGQyZjhjOTVmYTNmNjAwNTI1ZDY1NDU1MDIzZGQxYWY5NmMxZjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwOWQ5MTlmZTgzYzYxZTcyOWM5ZTMxNzcwMGZkZGIwZjBjNjY0YjEyMDk4NDI5M2Y1ZTRiZTFlNjVmYzVjYTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE1YjZjYWUzNmUzMGVjM2EzZjE5YTc1NTFmNjg1YjNjNjc2ZGZmMGRiZjk1NjViMDBkOGZlZTYyOTk5ZmNmMDAifQ"
         }
       ]
+    },
+    {
+      "id": "claim_1613ba64f1ae470b980a777971430305",
+      "statement": "Logical collection types use adaptive physical representations: lists promote from listpacks to quicklists, sets choose integer sets or compact packs before normal sets, and hashes and sorted sets promote from packs to table representations when configured count or element-size thresholds are exceeded; `CONFIG` exposes these thresholds and accepts legacy `*-ziplist-*` aliases.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/collection_config.rs#L20-L61",
+          "version": "repo-lines-v1:sha256:6183fe2ba1d99d70b646a6c3c0489ca243b50548d0bccbce545ded942086ae52:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiMDY2YmQ2ZWU2ZTIzY2IxYTBlYTI3YTQwYzBjZDA5ZGUwN2Q2OTQ1OWI4MTNhMzkyNzQ5ZTI4YjhlNWJiNmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5YjE5ODJlOGRkNzQ4MTE4MTQ2YjM5YTJkMDA2MmY0MDgxZTM0Nzc5Yjg2NzVjMjM0YzRmYjEyNGRjMzkzOTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI1MzJjMWJlNGViMmQ2MzdhYmQ3MmY0ZGRlN2Q3OTI1NWY5ODQ3MDhmOGM5OTAxOTZiZGU2M2IwOGM4MWY2N2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiODUwNTMwY2Q3OThlMWFiMGE1ZDU2MmM5ODk1NzBiOWRmOGU3OWZhNWFiYjRhYmJlZmM5YWE0ZjY2YWIwNTAifQ"
+        },
+        {
+          "resource": "repo://src/engine/collections.rs#L260-L280",
+          "version": "repo-lines-v1:sha256:af480a6e3b377f6e008d7f86581d4a2f6abaf265a0ac9efd68d47d4aef5354f7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyMjc5MjdkZGE2MGI0YjEyNjliYzc2NjkyNTU3OWE5M2Q2M2FjOTI0Y2NjZDBhODYzYmY3NDI4NWQ4YTRjNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxOGUzYzE5YTViZDViZGIwNjBmNzgwODA4ODVjYWY3OWYxYzdkMWZlNjViYzM1Yzc4ODA3ODg2ZTM4MDRkM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1YjYxOGQxMmUxYWEyN2NjODM3YjEwOWFlNTIyMGQ1NzRkODdlYmI5ZmYxMTU3ZTk4NWY1MjhmYTRhNmFjNWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM0YjgwNmRiYTk0NGY0N2NlYzhjODhmYmJlM2M5ZTgyOTlhNTg4NjEzOGJkZjY3ZGM0NGM5ZTJlNDYyYzFiY2QifQ"
+        },
+        {
+          "resource": "repo://src/engine/collections.rs#L350-L380",
+          "version": "repo-lines-v1:sha256:f8452ab1c6bcb1807ad367de6c5cfea7eeb625d1032e3d9f6de3328d5387b5d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxOGUzYzE5YTViZDViZGIwNjBmNzgwODA4ODVjYWY3OWYxYzdkMWZlNjViYzM1Yzc4ODA3ODg2ZTM4MDRkM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNzgwNTBjMTkwNjQwMzc0NTU2NzBjYjgwNDBiYzU1MDM4OTNiNGEzMmY5MTE1ZDYwNzVlN2E3NjZhNmFhMjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkMjEyMmUxMmIwNzczNGRmYTc2YjMyOTA4NTcwOWMxZDQ3ODY2OTJlYWI1Yjk1MDNlOWNlMDQ1OTk3ODYzYTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkMDM5N2QwOGUxMzUxY2YzYWNmZmM5Y2RmMzFhZTZkNjBmMmU1Yzk3Yjc5OTVmMjhmMWYzMWJkNDk5ZGY4YzEifQ"
+        },
+        {
+          "resource": "repo://src/engine/collections.rs#L465-L490",
+          "version": "repo-lines-v1:sha256:522063ffa215ad4095ccab126257158a5c5a7d3676702f547719f8587e0fa20b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjYzYwYWVmZTNmZGFiNjc5NGMzZWY2YTc0MDBjNzYzOTIyNmQ2OTI5Njc5Y2NhNDA1NWRlNjkzNmI4Nzk2ZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxOGUzYzE5YTViZDViZGIwNjBmNzgwODA4ODVjYWY3OWYxYzdkMWZlNjViYzM1Yzc4ODA3ODg2ZTM4MDRkM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhNDNmZTc1MmZhNDRjZWYwZjk4Y2Y5N2VjMDU4NDBmZTdlZmU0MDJmMWU5M2UwMWUyMTBlYjNmNjAzZmNlZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM0YjgwNmRiYTk0NGY0N2NlYzhjODhmYmJlM2M5ZTgyOTlhNTg4NjEzOGJkZjY3ZGM0NGM5ZTJlNDYyYzFiY2QifQ"
+        },
+        {
+          "resource": "repo://src/engine/data.rs#L8-L25",
+          "version": "repo-lines-v1:sha256:d05598cc8cf1b96fb843a32669f72ff8e4ad2df270c1882e0f42f123905911f5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwNDcwZTYxN2MzOTk5ZjUwNTg0ZTEwZmE4MTdjNjdhY2ZjYjRhOWYzZGZjNDQyZjFhZmE5YTRhMThiNDg1OTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmZWNlYjNmYzlkMzZjNjZkOGU3NjA0ODAxMmUyODI4NWIxZDA2MmUxNmFmZmEwMzNmZWY2NmIyMDAwMmJmZWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2ZDI4ZjEyYmQyNDY3MDA2YmRiNjk1YTA5ZDc1ZWU4ZWNhM2Q1OWQxN2NjNzdhYjYwYzQ5ODBjNWY4NTA2YWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljZGMwZmYzMDNhNWYyYTQ1NTk3Yzc3ODEzNjVjYjE4NWUwN2JhNDQyZTY5NWMyNjMwYWI3NGZmNTI5ZjBiMjYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_24482848b86e443ea92b77a8f3f73d6d",
+      "statement": "Keyspace notification flags distinguish keyspace (`K`) and key-event (`E`) channels, data-type classes, expired (`x`), evicted (`e`), key-miss (`m`) and new-key (`n`) events; the `A` alias excludes key-miss and new-key events, and lazy hash-field expiry is batched per affected key with a deletion event if the hash becomes empty.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/data.rs#L426-L458",
+          "version": "repo-lines-v1:sha256:24bea1aed581051c5d4ff88806fc227d03b8294379ec688047937c1597c14c54:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwZDYzYzRhMzNhOWZmMDVhOWNlMjQwYmM1YWFjMzk4YTE1MzkyMTNiYTYzZWRkMWRmOGI3MWZlOTY5ZjU4OWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxZTNhMzlhYTVkMGRhOWI0NmQ1NTNmYWY1ZDc0NzJlMzE3NWYzYzE5ZDBhYjZhMmRmYTY3NGMwYzcwZjRhZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiYjZkMzcwNjU3MjM0MjY0ZDBmYzI3MDc0ODdkYmM2MDNjNjQ1OTA2YjJkYjU2YTg1MzkzNzU5YmIxMjg0ZWMifQ"
+        },
+        {
+          "resource": "repo://src/engine/data.rs#L791-L842",
+          "version": "repo-lines-v1:sha256:4a783acde73e425743cfaecd6feb41d258fa5d7c8f63c0e1b2f9189b1c72964e:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzZGRiN2Q3YThiMTk4NjgyNWVlNDFiY2RhN2U0MGI1OGU1NjRiYTE2YmE0MDI0YTIyNDM5NGFhODc5N2ExZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlZjkxMzc0ZTVmYmNlNmIzNjhkODJmMjBhNzk0Zjc3ZjE4YWQ0OGIzNWJhZmFlZTIyY2UxZDNhMGNlODI2YTQifQ"
+        },
+        {
+          "resource": "repo://src/engine/notify.rs#L1-L75",
+          "version": "repo-lines-v1:sha256:4b50cb2ce1f07c7452fb1b8d18ba2d4169c8efd6c51f2917ef635d105835f036:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4Yjg0YTE1ODU2MTlhNWE4ZWQ5NGI3YWYzMDAzZDBiZDc2N2M4ZjIwYTVkZTBmOTllY2FlNTY5ODYzMjc0YjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyNzIwNDExYjVmNjNiYjhjZTU1MmEzOTgxZDE2YTM2YWZiYmY5YjA2YmZmODdlZGRhMWJjYzFiOTRjODU2NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyM2MyYWZhYjAxZDVhMzBiNWQxMWE0ZTE5MTVhNTA2YTRmYjA0NGUyMDAwYWZhZDIyMmEyNTI3YmMzMDk4ODAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_816dcd04f99c420b96db7fbfccca76a9",
+      "statement": "The optional resident-memory bound is separate from counted payload admission: startup validates the cgroup limit and resident-set baseline, derives `bound - headroom - baseline`, caps the configured payload limit at that value, and fails closed when the bound is invalid or the baseline is unreadable; headroom is not a hard RSS cap.",
+      "evidence": [
+        {
+          "resource": "repo://src/memory_bound.rs#L2-L18",
+          "version": "repo-lines-v1:sha256:905082e860899fee2f5e64fd0e4bd7ce23c5bceb3c6eeddea45b7dfda7f2b662:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwNjU3MzdlMDcxZjlmYmNkZjU0YjhhZDM4ZTY2ZTRiNmYxZjlmYTFjMDFlZDZhZjlkOTY2NGQyMjJhOTY0MDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5NDY4ZmFlODBhZTkxZjVmNGQ1NTc5NTk1NjkyMzk4ZTMwNjcwODc4MTIzOTAyYzgxYWRlMDBkZDk5ZjEwZTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoxLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI0NTI0NzA2MGE0YzUyMDkxYmE5ODc0ODM1YTQ0MDUzYWUxMDE5ZGE5MmRhY2MzYjI5YjFmMjFmYzM5YzY5MmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkNGJiNzY5NjUzY2IyOGQwOGUyYjk5NjMzY2ZjZTZlMWJkODQ4MmY0NGI2NmM1NGJiNzBlNjNlODAzZGNjMzMifQ"
+        },
+        {
+          "resource": "repo://src/memory_bound.rs#L55-L112",
+          "version": "repo-lines-v1:sha256:1e21d3be96cda98ec95814d9819a15b7b6ba439d1923117ac5668d3dc5797ec1:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1MGJhNTYwM2U3MTdlNTcwNzA5NjhlNzFkOWQyNDZiYmMyOWRhMjFmNmQwZGZhNzQ0MDM1NWJmODI4YjkxNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjZjdlNGFmODViYjkxMjRlNzUzMGMyMTg0Yjk1ZDcwOGJiMTkyMTgxOWExYjIyYTRiMGM4MDY4OGUxNGJmOGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlZTg0NTUwODc1OTBmOGNkMjQwZTQzNTI5YmZiMTg1NjE3ZjdiMGMwNTAwM2YwMWVkYThlZGIxZmM2ZWYwMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3MjYyZTg4MmE3OWMxZmNhZThhODY1OWQ4NDlhZTVkMTYzY2M2OWQ5YzE4ODRkOTIxMWY4MDc1MzI3ZDI1NGUifQ"
+        },
+        {
+          "resource": "repo://tests/memory_bound.rs#L238-L268",
+          "version": "repo-lines-v1:sha256:50db200cd59cdb98267e61eeff4912e5cf33796d221f68ce26362866f76f475d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiYzJhMWMyOTkwM2MzMDUxMDA3ZWZkZDVlNTFlMzZhOGJlY2I0Njk2ZjE1NTM2NTFiNjhkNjczYjM1NTcyZjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZTQyMDhjZDZmZmI4YzRhMzU0N2IyZjU0YWRhMTk5NzhjM2YzNjVlNzhmOTUwMmVmNTE0NWNkZDJhYTg1NDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5NDFmNmQxZmViOTgxZjQzOTMxNGVjODBkODljODg1ZWIxYTZhZjBjNDA2ZjY2MGQ5NTU1ZWMzMzgzZTA0NDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhNzk4ZWM2MjA3MzkwYWYxMzYzYjBhY2MxODhiNzczZTVkMzU3YTk5ZmViM2ZhNDY5MmU1YmE1ODM1MzZlNWEifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T10:44:47.088Z"
+    "at": "2026-11-29T16:32:45.362Z"
   }
 }
