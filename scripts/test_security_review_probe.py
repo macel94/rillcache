@@ -53,3 +53,85 @@ class ProbeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StubClient:
+    """Drive a probe case without a socket, so the documented expectations are pinned.
+
+    Each stub instance consumes events in order; a ConnectionError event models the
+    server closing the connection.
+    """
+
+    events: list = []
+    connections: list = []
+
+    def __init__(self, addr: str) -> None:
+        self.__class__.connections.append(self)
+
+    def _next(self):
+        event = self.__class__.events.pop(0)
+        if isinstance(event, Exception):
+            raise event
+        return event
+
+    def call(self, *args):
+        return self._next()
+
+    def send_raw(self, payload: bytes) -> None:
+        pass
+
+    def read(self):
+        return self._next()
+
+    def close(self) -> None:
+        pass
+
+
+class ProbeCaseTests(unittest.TestCase):
+    def stub(self, events):
+        stub = type("Stub", (StubClient,), {"events": list(events), "connections": []})
+        original = probe.Client
+        probe.Client = stub
+        self.addCleanup(setattr, probe, "Client", original)
+        return stub
+
+    ERR = b"-ERR replication unsupported\r\n"
+
+    def test_no_op_promotion_is_accepted_and_state_is_checked(self):
+        stub = self.stub([
+            b"+OK\r\n",  # AUTH
+            self.ERR, self.ERR, self.ERR, self.ERR,   # EVAL, MODULE, CLUSTER, REPLICAOF host
+            b"+OK\r\n", b"+OK\r\n",                # REPLICAOF/SLAVEOF NO ONE
+            b"*3\r\n$6\r\nmaster\r\n:0\r\n:0\r\n",  # ROLE
+        ])
+        self.assertEqual(probe.p14("127.0.0.1:1"), "")
+        self.assertEqual(len(stub.connections), 1)
+
+    def test_a_successful_host_form_is_a_finding(self):
+        self.stub([b"+OK\r\n", self.ERR, self.ERR, self.ERR, b"+OK\r\n"])
+        self.assertIn("unexpectedly succeeded", probe.p14("127.0.0.1:1"))
+
+    def test_no_op_that_changes_the_role_is_a_finding(self):
+        self.stub([
+            b"+OK\r\n", self.ERR, self.ERR, self.ERR, self.ERR,
+            b"+OK\r\n", b"+OK\r\n", b"*3\r\n$5\r\nslave\r\n",
+        ])
+        self.assertIn("changed the role", probe.p14("127.0.0.1:1"))
+
+    def test_closed_connection_after_a_limit_is_a_valid_refusal(self):
+        stub = self.stub([
+            b"+OK\r\n",            # AUTH
+            b"+PONG\r\n",          # byte-fragmented PING
+            ConnectionError("closed"),  # over-limit inline request closes the socket
+            b"+OK\r\n",            # fresh connection: AUTH
+            b"+PONG\r\n",          # fresh connection: PING
+        ])
+        self.assertEqual(probe.p08("127.0.0.1:1"), "")
+        self.assertEqual(len(stub.connections), 2)
+
+    def test_unhealthy_server_after_the_limit_is_a_finding(self):
+        self.stub([
+            b"+OK\r\n", b"+PONG\r\n", ConnectionError("closed"),
+            b"+OK\r\n", b"-ERR nope\r\n",
+        ])
+        self.assertIn("unhealthy", probe.p08("127.0.0.1:1"))
