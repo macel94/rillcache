@@ -18,6 +18,8 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use rillcache::protocol::encode_request;
+use rustls::pki_types::CertificateDer;
+use rustls::pki_types::pem::PemObject;
 use rustls::{ClientConfig, ClientConnection, RootCertStore, StreamOwned};
 
 const DEADLINE_MS: &str = "300";
@@ -192,7 +194,7 @@ impl Write for Connection {
 fn roots() -> RootCertStore {
     let mut store = RootCertStore::empty();
     let file = std::fs::File::open(fixture("ca.crt")).unwrap();
-    for cert in rustls_pemfile::certs(&mut std::io::BufReader::new(file)) {
+    for cert in CertificateDer::pem_reader_iter(std::io::BufReader::new(file)) {
         store.add(cert.unwrap()).unwrap();
     }
     store

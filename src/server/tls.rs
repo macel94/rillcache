@@ -4,13 +4,14 @@
 //! PEM files; clients speak ordinary RESP over the TLS stream. ALPN is left
 //! empty because Redis clients do not use HTTP/2 or HTTP/3.
 
+use rustls::pki_types::pem::{Error as PemError, PemObject};
 use rustls::pki_types::{CertificateDer, CertificateRevocationListDer, PrivateKeyDer};
 use rustls::server::{ClientHello, ResolvesServerCert, WebPkiClientVerifier};
 use rustls::sign::CertifiedKey;
 use rustls::{RootCertStore, ServerConfig, ServerConnection, StreamOwned};
 use std::collections::{BTreeMap, HashMap};
 use std::fs::File;
-use std::io::{self, BufReader, Read, Write};
+use std::io::{self, Read, Write};
 use std::net::{Shutdown, TcpStream};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -730,7 +731,14 @@ fn der_value_end(bytes: &[u8], start: usize, depth: usize) -> Option<usize> {
 
 fn read_certs(path: &Path) -> io::Result<Vec<CertificateDer<'static>>> {
     let bytes = read_bounded_tls_file(path, "certificate")?;
-    rustls_pemfile::certs(&mut BufReader::new(std::io::Cursor::new(bytes))).collect()
+    CertificateDer::pem_slice_iter(&bytes)
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|error| {
+            invalid(format!(
+                "cannot parse TLS certificate file {}: {error}",
+                path.display()
+            ))
+        })
 }
 
 fn read_crls(path: &Path) -> io::Result<Vec<CertificateRevocationListDer<'static>>> {
@@ -757,14 +765,16 @@ fn read_crls(path: &Path) -> io::Result<Vec<CertificateRevocationListDer<'static
 
 fn read_private_key(path: &Path) -> io::Result<PrivateKeyDer<'static>> {
     let bytes = read_bounded_tls_file(path, "key")?;
-    rustls_pemfile::private_key(&mut BufReader::new(std::io::Cursor::new(bytes)))?.ok_or_else(
-        || {
-            invalid(format!(
-                "TLS key file {} contains no private key",
-                path.display()
-            ))
-        },
-    )
+    PrivateKeyDer::from_pem_slice(&bytes).map_err(|error| match error {
+        PemError::NoItemsFound => invalid(format!(
+            "TLS key file {} contains no private key",
+            path.display()
+        )),
+        other => invalid(format!(
+            "cannot parse TLS key file {}: {other}",
+            path.display()
+        )),
+    })
 }
 
 fn read_reload_token(path: &Path) -> io::Result<Vec<u8>> {

@@ -15,7 +15,9 @@ mod unix {
     use std::thread;
     use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
+    use rustls::pki_types::CertificateDer;
     use rustls::pki_types::ServerName;
+    use rustls::pki_types::pem::PemObject;
     use rustls::{ClientConfig, ClientConnection, RootCertStore, StreamOwned};
 
     struct ServerProcess {
@@ -144,8 +146,8 @@ mod unix {
         tcp.set_write_timeout(Some(Duration::from_secs(10)))
             .unwrap();
         let mut roots = RootCertStore::empty();
-        let mut reader = BufReader::new(std::fs::File::open(fixture("ca.crt")).unwrap());
-        for certificate in rustls_pemfile::certs(&mut reader) {
+        let reader = BufReader::new(std::fs::File::open(fixture("ca.crt")).unwrap());
+        for certificate in CertificateDer::pem_reader_iter(reader) {
             roots.add(certificate.unwrap()).unwrap();
         }
         let provider = Arc::new(rustls::crypto::ring::default_provider());

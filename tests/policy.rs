@@ -19,7 +19,6 @@ const ALLOWED: &[&str] = &[
     "rillcache",
     "ring",
     "rustls",
-    "rustls-pemfile",
     "rustls-pki-types",
     "rustls-webpki",
     "shlex",
