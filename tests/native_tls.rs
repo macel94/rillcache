@@ -132,7 +132,7 @@ fn client_config_with_ocsp_capture(
         .dangerous()
         .with_custom_certificate_verifier(verifier);
     let config = if with_client_cert {
-        let mut cert_reader =
+        let cert_reader =
             std::io::BufReader::new(std::fs::File::open(fixture("client.crt")).unwrap());
         let certs = CertificateDer::pem_reader_iter(cert_reader)
             .collect::<Result<Vec<_>, _>>()
@@ -159,7 +159,7 @@ fn client_config(with_client_cert: bool, tls12: bool) -> Arc<ClientConfig> {
         .unwrap()
         .with_root_certificates(roots());
     let config = if with_client_cert {
-        let mut cert_reader =
+        let cert_reader =
             std::io::BufReader::new(std::fs::File::open(fixture("client.crt")).unwrap());
         let certs = CertificateDer::pem_reader_iter(cert_reader)
             .collect::<Result<Vec<_>, _>>()
