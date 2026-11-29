@@ -67,9 +67,11 @@ throughput the policy retains on the same host and workload. Accepted on
 | `always` | at least 3% of AOF-off and no acknowledged-write loss | 3.4% (loss owned by the crash drills) |
 
 The earlier 90%/75%/40% proposal is **rejected by the measurements** and is not
-claimed. The ~100 µs/op CPU gap beyond the append syscall is tracked in #750;
-recovering it or implementing the concurrent/ordered design can raise these
-floors in a later, separately measured change.
+claimed. The ~100 µs/op CPU gap beyond the append syscall was removed in #762
+(#750, closed), which runs journaled commands on the socket owner instead of a
+thread handoff. The same harness measured **0.624/0.623/0.043** on `8a46a8e5`
+(run 46241485728), so the floors above remain valid regression guards rather than
+a ceiling; raising them is a separate, separately measured decision.
 
 ## Inline journal execution (2026-11-29)
 
@@ -139,11 +141,41 @@ same workload as the earlier run: 20,000 `set` requests, 8 clients, 3 runs.
 Raw records: [`benchmark-reports/durability-2026-11-29-hosted.json`](benchmark-reports/durability-2026-11-29-hosted.json).
 
 The collection-delta fix does not move these numbers, as expected: the measured
-`set` path already journalled a small `DEL`+`SET` delta, so the remaining cost is
-the per-command append/write (and fsync for `always`) inside the synchronous owner
-turn. The contention conclusion is unchanged — ~86 % of AOF-off throughput is lost
-for `no`/`everysec` and ~97 % for `always` — and R6 still needs an accepted SLO or
-the turn-level group-commit design described on the issue.
+`set` path already journalled a small `DEL`+`SET` delta, so at that point the cost
+was the per-command append/write (and fsync for `always`) inside the synchronous
+owner turn. **This paragraph is historical:** R6 was subsequently closed by #751
+with the owner-accepted contention floors (`no`/`everysec` >= 10 %, `always` >= 3 %),
+and #762 then removed the cross-thread handoff, lifting `no`/`everysec` to 0.624/
+0.623 of AOF-off in the post-fix table at the end of this page. Turn-level group
+commit remains optional future capacity work, not an open decision.
+
+## Re-measured after the handoff fix (2026-11-29, post-#762)
+
+`#762` removed the cross-thread submit-and-wait that made every journaled mutation
+pay roughly 100 µs of extra CPU (`#750`, closed). The harness re-run on the exact
+merged head **`8a46a8e5`** (run **46241485728**, 20,000 x 64 B `set`, 8 clients,
+3 runs, same shared runner class) measures:
+
+| Policy | Throughput median req/s | vs AOF-off | batch p99 median us | PING p99 during rewrite ms |
+| --- | ---: | ---: | ---: | ---: |
+| AOF off (baseline) | 224061.08 | 1.000 | 49.362 | 0.512 |
+| `no` | 139745.35 | **0.624** | 75.217 | 0.518 |
+| `everysec` | 139501.68 | **0.623** | 75.100 | 0.532 |
+| `always` | 9686.58 | **0.043** | 972.167 | 0.514 |
+
+Raw records: [`benchmark-reports/durability-2026-11-29-post762.json`](benchmark-reports/durability-2026-11-29-post762.json).
+
+Compared with the pre-fix table above (0.138 / 0.137 / 0.034), `no` and `everysec`
+retain about **4.5x** more of the AOF-off throughput on the same runner class, and
+batch p99 for `no` falls from 317 µs to 75 µs. `always` remains fsync-bound
+(0.043; one fsync per reply by definition). Rewrite-window `PING` p99 stays around
+0.5 ms, far inside the accepted 1 s start-pause bound.
+
+Consequences for the record: R6's accepted regression floors (`no`/`everysec`
+>= 10 %, `always` >= 3 %) are comfortably exceeded by the shipped design, so the
+floors no longer describe a marginal result. Turn-level group commit remains an
+optional future capacity improvement for `always`, not a release blocker and no
+longer a decision anyone must make to close readiness.
 
 ## Evidence retention
 

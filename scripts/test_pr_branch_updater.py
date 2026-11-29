@@ -42,6 +42,8 @@ class FakeAPI:
         self.update_results = {}
         self.update_error = None
         self.update_errors = {}
+        # mergeable_state reported when update-branch races with a conflict.
+        self.mergeable_state = None
         self.dispatch_error = None
         self.approve_error = None
         # (workflow, ref) -> blob sha override; default means branch matches main.
@@ -78,7 +80,11 @@ class FakeAPI:
             return {"status": "pending", "details": {"uuid": "test-request"}}
         if path.startswith(f"repos/{mod.REPO}/pulls/"):
             number = int(path.rsplit("/", 1)[1])
-            return self.prs[number]
+            pr = dict(self.prs[number])
+            if self.mergeable_state is not None:
+                pr["mergeable_state"] = self.mergeable_state
+                pr["mergeable"] = False if self.mergeable_state == "dirty" else None
+            return pr
         if "/contents/.github/workflows/" in path:
             tail = path.split("/contents/", 1)[1]
             file, _, query = tail.partition("?")
@@ -247,6 +253,18 @@ class UpdaterTests(unittest.TestCase):
         self.api.update_result = "pending"
         self.assertEqual(self.updater.process(pull())["status"], "update_pending")
         self.assertFalse(any(c[0] == "POST" for c in self.api.calls))
+
+    def test_conflicted_pr_is_an_expected_blocked_outcome(self):
+        self.api.update_error = mod.ApiError(422, "merge conflict between base and head")
+        self.api.mergeable_state = "dirty"
+        result = self.updater.process(pull())
+        self.assertEqual(result["status"], "conflict")
+        self.assertFalse(any(call[0] == "POST" for call in self.api.calls))
+
+    def test_unresolved_mergeability_still_fails_closed(self):
+        self.api.update_error = mod.ApiError(422, "merge conflict between base and head")
+        self.api.mergeable_state = "unknown"
+        self.assertEqual(self.updater.process(pull())["status"], "conflict_or_race")
 
     def test_base_advance_during_update_is_not_accepted(self):
         original = self.api.call
