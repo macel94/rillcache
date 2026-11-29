@@ -6,6 +6,10 @@ tags: [compatibility, unsupported, production-readiness, redis, boundaries]
 sources:
   - id: openwiki-source-4fa3524567a5716d4731b072
     resource: repo://ci/slo-v1.json
+  - id: openwiki-source-f0f3eb987050f57075387e68
+    resource: repo://docs/acceptance/findings.tsv
+  - id: openwiki-source-2ebd60ec7fcf22573068e5c5
+    resource: repo://docs/acceptance/signoffs.tsv
   - id: openwiki-source-1e8733fb319d9fc0ba9c1e2f
     resource: repo://docs/ci-benchmark-review.md
   - id: openwiki-source-13b88bc68a8f7d3107a6a226
@@ -32,6 +36,8 @@ sources:
     resource: repo://docs/unsupported.md
   - id: openwiki-source-3989644b876c3ddd6e4b127e
     resource: repo://docs/upstream-ci.md
+  - id: openwiki-source-fe3b2704e0fc84c0566a1b10
+    resource: repo://scripts/check_acceptance.py
   - id: openwiki-source-48c84a451bc541a1bb256a33
     resource: repo://src/engine/discovery/mod.rs
   - id: openwiki-source-f9ac37fcb58515328264e06d
@@ -66,8 +72,8 @@ sources:
     resource: repo://tests/unsupported_surface.rs
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T16:32:45.362Z
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T16:32:45.362Z" }
+    at: 2026-11-29T17:13:29.106Z
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T17:13:29.106Z" }
 ---
 
 # Compatibility and production gaps
@@ -234,12 +240,29 @@ delegates durability to the operating system or orderly shutdown.
 
 ## Release acceptance and remaining gaps
 
-`docs/release-acceptance.md` requires a signed row for `profile`, `security`,
-`performance`, `recovery` and `release` before a stable tag. Security requires an
-independent reviewer; an unassigned or withheld row never counts as acceptance.
-The current registry records security as unassigned and performance and recovery
-as withheld. Therefore passing tests and benchmarks do not constitute release
-acceptance.
+The release contract requires one acceptance row for each of `profile`,
+`security`, `performance`, `recovery` and `release` before a stable tag. A row is
+for an exact full 40-character candidate SHA and names its scope, reviewer and
+reviewer kind, evidence path, review scope, findings, date and state. `security`
+may be signed only by an independent reviewer; a signed row must point to existing
+evidence, use an ISO date, state what was reviewed and reference only closed
+findings. The checker permits `unassigned` and `withheld` in ordinary validation,
+but `--require-all` and exact-candidate release validation reject either state.
+Its `--outstanding` and `--request` reports are read-only descriptions of the
+remaining signatures, not acceptance (`docs/release-acceptance.md#L8-L25`,
+`docs/release-acceptance.md#L37-L91`, `scripts/check_acceptance.py#L21-L42`,
+`scripts/check_acceptance.py#L132-L184`). Detailed contributor and CI mechanics
+belong on [testing and delivery](../development/testing-and-delivery.md).
+
+For the current candidate `b27da3441219514a2e9badb777be3dfbcd0904dd`, the registry
+has signed `profile` and `release` rows, while `security`, `performance` and
+`recovery` are `unassigned`; findings `F-001`, `F-002` and `F-003` are still open.
+The signed profile evidence is `docs/compatibility.md`, the signed release
+evidence is `docs/production-readiness-gaps.md`, and the three outstanding rows
+point to `docs/security-review-v0.1.0.md`, `docs/benchmark-reports.md` and
+`docs/persistence.md` respectively (`docs/acceptance/signoffs.tsv#L1-L7`,
+`docs/acceptance/findings.tsv#L1-L4`). Thus passing tests, benchmarks or a
+partially signed registry do not constitute release acceptance.
 
 The canonical readiness checklist still marks the broad gates as partial: no
 replication, failover or cluster availability; no deployment-wide rate limiter;
@@ -248,7 +271,8 @@ no process-wide RSS/allocator and network-memory accounting; narrow workload and
 tail-latency evidence; incomplete runtime/configuration-file compatibility; and
 no stable support or migration policy. Multi-owner execution is opt-in and must
 not be read as proof that the default single-owner path scales linearly. The
-explicit status remains **NOT PRODUCTION READY**.
+explicit status remains **NOT PRODUCTION READY** (`docs/production-readiness-gaps.md#L1-L16`,
+`docs/production-readiness-gaps.md#L61-L80`).
 
 ## How to verify a change
 
