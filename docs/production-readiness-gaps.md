@@ -943,7 +943,14 @@ by a reviewed decision recorded here, no production or drop-in claim is valid.
   truncated, indefinite-length or has trailing bytes. Rejection fails the TLS
   generation, so a stale or unusable staple is never served and the previous good
   generation keeps running (same fail-closed shape as an invalid SNI key).
-  Sixteen unit tests in that module cover every accepted and rejected case.
+  Freshness is also enforced at certificate selection: a configured staple whose
+  window has passed rejects the new TLS handshake even if it was fresh at load,
+  without downgrading to an unstapled certificate or another SNI identity, and
+  without disconnecting established sessions; `--tls-require-ocsp` makes a missing
+  staple path fatal for the default or any configured SNI identity, while an
+  identity with no required staple stays supported. Seventeen unit tests in that
+  module cover every accepted and rejected case, plus a deterministic
+  handshake-time resolution test in `tests/native_tls.rs`.
   Documented limit, stated in `docs/tls.md`: OCSP signature/responder
   verification and `certID` binding (issuer name/key hash and serial) require an
   X.509 subject/public-key parser outside the reviewed dependency set, and RFC
