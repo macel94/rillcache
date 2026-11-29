@@ -127,6 +127,31 @@ fn shipped_examples_do_not_imply_unsupported_ha_or_persistence_guarantees() {
 }
 
 #[test]
+fn systemd_runbook_uses_a_least_privilege_authenticated_probe() {
+    let runbook = read("docs/containers.md");
+    let lower = runbook.to_lowercase();
+    for required in [
+        "--healthcheck-user probe",
+        "--healthcheck-password-file /etc/rillcache/probe-password",
+        "--healthcheck-aof-write-probe /var/lib/rillcache",
+        "user probe on",
+        "-@all +ping +info|persistence",
+        "local filesystem",
+    ] {
+        assert!(
+            lower.contains(&required.to_lowercase()),
+            "systemd runbook must use the least-privilege authenticated probe ({required})"
+        );
+    }
+    assert!(
+        !runbook.contains(
+            "rillcache --healthcheck 127.0.0.1:6379 --healthcheck-require-aof\n   --healthcheck-aof-write-probe"
+        ),
+        "the runbook must not document the unauthenticated journal probe"
+    );
+}
+
+#[test]
 fn unit_has_no_second_instance_escape_hatch() {
     let unit = read("deploy/systemd/rillcache.service");
     assert_eq!(
