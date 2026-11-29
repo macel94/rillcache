@@ -57,8 +57,11 @@
         "Probe clients require an explicit CA bundle and verify chain plus DNS/IP identity before AUTH",
         "One invalid SNI key rejects the whole configuration generation"
       ],
-      "evidence": ["docs/tls.md", "tests/native_tls.rs"],
-      "residual_risk": "Certificate status (OCSP/CRL) checking and terminator anti-bypass attestation are absent (F-04 / S5).",
+      "evidence": [
+        "docs/tls.md",
+        "tests/native_tls.rs"
+      ],
+      "residual_risk": "Native staple status/freshness validation and mTLS CRL checking are implemented and tested; the terminator anti-bypass attestation remains absent (F-04 / S5), as does certID binding, which needs an X.509 subject/public-key parser outside the reviewed dependency set.",
       "status": "open"
     },
     {
@@ -217,12 +220,23 @@
     {
       "id": "F-04",
       "threat": "T3",
-      "title": "No certificate status validation or terminator anti-bypass attestation",
+      "title": "Terminator anti-bypass attestation is absent (native staple status/freshness validation is implemented)",
       "severity": "medium",
       "status": "open",
       "owner": "readiness S5",
       "tracking": "S5 certificate status and anti-bypass",
-      "detail": "TLS 1.3 with chain and identity verification is enforced, but OCSP/CRL status and a terminator attestation that cannot be bypassed are absent."
+      "detail": "Native server-certificate staples are validated for status, type, revocation/unknown status, future dates and freshness (src/server/ocsp.rs, tests/native_tls.rs), and mTLS client chains are checked against a configured CRL (revoked/unknown/expired fail closed). What remains open is the independently operated terminator contract: an external reviewer must attest that a terminator validates and refreshes OCSP, fails closed when status is missing or stale, and prevents backend bypass.",
+      "controls": [
+        "Native staple validation: responseStatus successful(0), id-pkix-ocsp-basic, every SingleResponse good, producedAt/thisUpdate not future beyond 300 s skew, non-expired nextUpdate required",
+        "Invalid staple fails the TLS generation and keeps the previous good identity",
+        "mTLS CRL checking fails closed for revoked, unknown or expired status"
+      ],
+      "evidence": [
+        "src/server/ocsp.rs",
+        "src/server/tls.rs",
+        "tests/native_tls.rs",
+        "docs/tls.md"
+      ]
     },
     {
       "id": "F-05",
@@ -232,8 +246,14 @@
       "status": "closed",
       "owner": "security area",
       "detail": "Forged or edited audit records fail verification, and rotation keeps old keys verifiable without weakening new records.",
-      "closure_evidence": ["docs/security.md", "tests/audit_hmac.rs"],
-      "retest_evidence": ["tests/audit_keyring.rs", "tests/audit_syslog.rs"]
+      "closure_evidence": [
+        "docs/security.md",
+        "tests/audit_hmac.rs"
+      ],
+      "retest_evidence": [
+        "tests/audit_keyring.rs",
+        "tests/audit_syslog.rs"
+      ]
     },
     {
       "id": "F-06",
@@ -253,8 +273,12 @@
       "status": "closed",
       "owner": "protocol area",
       "detail": "Inline requests are parsed with the same finite frame bound, and seeded random-inline properties assert no desynchronization or unbounded growth.",
-      "closure_evidence": ["tests/protocol_fuzz.rs"],
-      "retest_evidence": ["tests/boundaries.rs"]
+      "closure_evidence": [
+        "tests/protocol_fuzz.rs"
+      ],
+      "retest_evidence": [
+        "tests/boundaries.rs"
+      ]
     },
     {
       "id": "F-08",
@@ -264,8 +288,13 @@
       "status": "closed",
       "owner": "compatibility area",
       "detail": "Unsupported commands return explicit errors from a documented list rather than partial behavior, so no unsandboxed execution path exists.",
-      "closure_evidence": ["docs/unsupported.md"],
-      "retest_evidence": ["tests/error_dialect.rs", "docs/production-profile.md"]
+      "closure_evidence": [
+        "docs/unsupported.md"
+      ],
+      "retest_evidence": [
+        "tests/error_dialect.rs",
+        "docs/production-profile.md"
+      ]
     }
   ],
   "signoffs": [
@@ -280,7 +309,10 @@
         "scope document",
         "tracked findings and retest evidence"
       ],
-      "evidence": ["docs/security/threat-model.md", "docs/security/independent-review.md"]
+      "evidence": [
+        "docs/security/threat-model.md",
+        "docs/security/independent-review.md"
+      ]
     },
     {
       "id": "SO-2",

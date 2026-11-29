@@ -58,8 +58,12 @@ operator responsibilities.
 **Explicitly not claimed.** `maxmemory`-style payload budgets are not an RSS
 enforcement mechanism (F-02), the default user has no password unless configured
 (F-01), slow-client kill policy is absent (F-03) and certificate status checking
-is absent (F-04). The reviewer must treat these as known-open, not as findings
-the project disputes.
+remains open for the independently operated terminator contract (F-04): native
+staple status/freshness validation and mTLS CRL checking are implemented and
+tested (`src/server/ocsp.rs`, `tests/native_tls.rs`), while certID binding is
+explicitly out of scope because it needs an X.509 subject/public-key parser
+outside the reviewed dependency set. The reviewer must treat these as known-open,
+not as findings the project disputes.
 
 ## Review method and penetration-test cases
 
@@ -106,7 +110,7 @@ a written risk note.
 | F-01 implicit no-password default with unbounded unauthenticated sessions | T1 | high | open | R5 |
 | F-02 no enforced RSS/cgroup bound, OOM behavior untested | T6 | high | open | O1 |
 | F-03 no configurable slow-client threshold or kill policy | T5 | medium | open | O6 / S9 |
-| F-04 no certificate status validation or terminator anti-bypass attestation | T3 | medium | open | S5 |
+| F-04 terminator anti-bypass attestation absent (native staple status/freshness validation implemented) | T3 | medium | open | `src/server/ocsp.rs`, `tests/native_tls.rs`, S5 |
 | F-05 audit records HMAC-framed with keyring rotation | T8 | low | closed | `tests/audit_hmac.rs`, `tests/audit_keyring.rs`, `tests/audit_syslog.rs` |
 | F-06 CRC-only detection without HMAC; archive encryption at rest excluded | T7 | medium | risk-accepted | [persistence.md](../persistence.md) |
 | F-07 inline requests bounded by the same frame contract | T4 | low | closed | `tests/protocol_fuzz.rs`, `tests/boundaries.rs` |
