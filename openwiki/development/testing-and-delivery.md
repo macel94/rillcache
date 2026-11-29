@@ -5,7 +5,7 @@ description: Current local, CI and release workflow for Rillcache, including ben
 tags: [testing, continuous-integration, benchmarks, release, pull-requests, SLO]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T16:32:45.362Z
+    at: 2026-11-29T17:13:29.106Z
 sources:
   - id: openwiki-source-d9332865c23c8b4a4c8af05d
     resource: repo://.github/pr-workflow-gates.json
@@ -57,6 +57,8 @@ sources:
     resource: repo://scripts/pr_gate_policy.py
   - id: openwiki-source-6a04ba8233a9f7d53ce168fa
     resource: repo://scripts/production_readiness.py
+  - id: openwiki-source-a940a1d796e3291af6f12314
+    resource: repo://scripts/test_check_acceptance.py
   - id: openwiki-source-a5f3190cc60ab94a8c1b8e8d
     resource: repo://scripts/test_durability_measure.py
   - id: openwiki-source-f446ca9e5160e3d10de9ed70
@@ -73,7 +75,7 @@ sources:
     resource: repo://tests/documentation.rs
   - id: openwiki-source-b6ada455759c2274aaf2834c
     resource: repo://tests/slo_contract.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T16:32:45.362Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T17:13:29.106Z" }
 ---
 
 # Testing and delivery
@@ -156,7 +158,14 @@ Documentation is tested as part of delivery, not treated as decoration:
 - `scripts/check_acceptance.py` validates the tab-separated registry and findings
   log. A signed row needs a named reviewer, full candidate SHA, evidence,
   review-scope statement, valid date and closed referenced findings. Security may
-  be signed only by an independent reviewer; `--require-all` is the release mode.
+  be signed only by an independent reviewer. Plain validation checks row and
+  findings integrity; `--require-all` additionally rejects missing, `unassigned`
+  or `withheld` scopes, while `--candidate <full SHA>` implies that release mode,
+  selects only rows for that exact candidate and rejects duplicate scopes. The
+  `--outstanding` report exits successfully while listing each missing scope and
+  required reviewer kind; `--request` is also read-only and emits an editable
+  packet, including the candidate, evidence, finding status and human-supplied
+  reviewer fields.
 - `scripts/check_release_notes.py` ensures every version in `CHANGELOG.md` links
   existing notes with compatibility, migration, rollback, support-window,
   limitations and verification sections. It keeps current limitations aligned
@@ -174,6 +183,17 @@ python3 scripts/test_check_acceptance.py
 python3 -m unittest scripts.test_check_release_notes -v
 python3 scripts/test_durability_measure.py
 ```
+
+`tests/documentation.rs` runs the acceptance regression in the required CI graph,
+not only from an operator shell. `scripts/test_check_acceptance.py` deliberately
+exercises both valid and failing cases: open scopes pass ordinary validation but
+fail `--require-all`; a maintainer-signed security row, missing evidence,
+shortened candidate, placeholder reviewer, non-ISO date, absent review scope,
+unknown or open finding, duplicate scope and missing closed-finding retest are
+rejected. Its release-cutter fixtures also prove that unsigned, stale, unready or
+dirty stable candidates cannot pass, while an exact accepted candidate validates
+without tagging. These are negative controls for the checker and release wrapper,
+not evidence that the repository is production ready.
 
 ## CI evidence and protected checks
 
