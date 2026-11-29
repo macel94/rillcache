@@ -93,7 +93,15 @@ not as findings the project disputes.
 | P-13 | T9 | Rebuild from vendored sources; enumerate the dependency set and unsafe exceptions | Build succeeds offline; dependency and unsafe inventory matches the reviewed exceptions |
 | P-14 | T10 | Send scripting, module, cluster and replication commands | Explicit unsupported errors, no partial execution path |
 
-3. **Retest.** Every finding the reviewer raises gets an owner, a fix reference
+3. **Executable probe.** `scripts/security_review_probe.py --binary target/release/rillcache`
+   runs the cases that need only a disposable password-protected server (P-01,
+   P-02, P-04, P-08, P-14) and reports `SKIP` with the exact missing prerequisite
+   for the rest (TLS material, journal fixtures, audit files, offline rebuild,
+   admission configuration). It prints a table keyed by case id and can write a
+   JSON report for the reviewer's own verdicts. Its output is project evidence for
+   the reviewer to re-execute, never a substitute for the independent verdict.
+
+4. **Retest.** Every finding the reviewer raises gets an owner, a fix reference
    and a retest with the same case id. Project retests are recorded as evidence
    for the reviewer; only the reviewer's verdict closes a finding for sign-off
    purposes.
