@@ -685,6 +685,15 @@ Replay is sequential and single-threaded. After replay, the file is positioned f
 new appends. Shutdown/reopen is the only supported way to pick up external edits;
 do not edit a live file.
 
+For an existing list or hash whose exact prior version is already in the journal,
+a successful single-key `LPUSH`, `RPUSH`, `LTRIM`, or `HSET` with no key or field
+expiry can append the command rather than the entire collection. A missing or
+uncertain prior version, expiry, a command that also evicts another key, or an
+unreplayable frame falls back to final-state encoding. The records use existing
+RESP commands and the existing integrity framing; rewrite still publishes a
+final-state snapshot. This bounds the append amplification of those operations,
+not total journal size or rewrite duration under continuous writes.
+
 ## Streams limitation
 
 Stream entries, last IDs, consumer-group cursors, **consumer objects and their

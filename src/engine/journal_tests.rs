@@ -303,6 +303,135 @@ fn clock_rollback_after_restart_can_resurrect_a_persisted_expiry() {
 }
 
 #[test]
+fn collection_write_deltas_bound_growth_and_restore_exact_state() {
+    let path = aof_path("collection-delta-growth");
+    let store = open(&path, FsyncPolicy::No);
+    let value = vec![b'v'; 64];
+    let mut list = vec![b"RPUSH".as_slice(), b"list"];
+    list.extend(std::iter::repeat_n(value.as_slice(), 64));
+    assert_eq!(run(&store, &list), b":64\r\n");
+    let fields: Vec<_> = (0_u8..64).map(|i| [i, 0xff]).collect();
+    let mut hash = vec![b"HSET".as_slice(), b"hash"];
+    for field in &fields {
+        hash.extend([field.as_slice(), value.as_slice()]);
+    }
+    assert_eq!(run(&store, &hash), b":64\r\n");
+    let length = || std::fs::metadata(&path).unwrap().len();
+    let measure = |snapshot: bool| {
+        let dirty = |key: &'static [u8]| {
+            if snapshot {
+                // Exercise the same workload with the existing final-state path.
+                store.call(move |owner| {
+                    owner
+                        .data
+                        .borrow_mut()
+                        .entries
+                        .get_mut(key)
+                        .unwrap()
+                        .journaled_version = 0;
+                });
+            }
+        };
+        let start = length();
+        for i in 0..128_u8 {
+            let value = [i; 64];
+            dirty(b"list");
+            assert_eq!(run(&store, &[b"LPUSH", b"list", &value]), b":65\r\n");
+            dirty(b"list");
+            assert_eq!(run(&store, &[b"LTRIM", b"list", b"0", b"63"]), b"+OK\r\n");
+            dirty(b"hash");
+            assert_eq!(
+                run(&store, &[b"HSET", b"hash", &fields[0], &value]),
+                b":0\r\n"
+            );
+        }
+        length() - start
+    };
+    let snapshot_bytes = measure(true);
+    let delta_bytes = measure(false);
+    eprintln!("384 mutations: snapshots={snapshot_bytes} B, deltas={delta_bytes} B");
+    assert!(delta_bytes < 128 * 1024);
+    assert!(delta_bytes * 10 < snapshot_bytes);
+    assert_eq!(run(&store, &[b"LLEN", b"list"]), b":64\r\n");
+    assert_eq!(run(&store, &[b"HLEN", b"hash"]), b":64\r\n");
+    let list = run(&store, &[b"LRANGE", b"list", b"0", b"-1"]);
+    let field = run(&store, &[b"HGET", b"hash", &fields[0]]);
+    drop(store);
+    let reopened = open(&path, FsyncPolicy::No);
+    assert_eq!(run(&reopened, &[b"LRANGE", b"list", b"0", b"-1"]), list);
+    assert_eq!(run(&reopened, &[b"HGET", b"hash", &fields[0]]), field);
+    assert_eq!(
+        run(&reopened, &[b"HGET", b"hash", &fields[63]]),
+        run(&reopened, &[b"HGET", b"hash", &fields[62]])
+    );
+    assert_eq!(run(&reopened, &[b"LTRIM", b"list", b"9", b"8"]), b"+OK\r\n");
+    drop(reopened);
+    let reopened = open(&path, FsyncPolicy::No);
+    assert_eq!(run(&reopened, &[b"LLEN", b"list"]), b":0\r\n");
+    drop(reopened);
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn collection_deltas_fall_back_after_unjournaled_field_expiry_and_keep_key_ttl() {
+    use crate::engine::Clock;
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicI64, Ordering};
+
+    struct TestClock(AtomicI64);
+    impl Clock for TestClock {
+        fn now_ms(&self) -> i64 {
+            self.0.load(Ordering::SeqCst)
+        }
+    }
+
+    let path = aof_path("collection-delta-expiry");
+    let start = 1_700_000_000_000_i64;
+    let clock = Arc::new(TestClock(AtomicI64::new(start)));
+    let store = Store::with_clock_and_journal(&path, FsyncPolicy::No, clock.clone()).unwrap();
+    assert_eq!(
+        run(
+            &store,
+            &[b"HSET", b"hash", b"due", b"old", b"keep", b"value"]
+        ),
+        b":2\r\n"
+    );
+    assert_eq!(
+        run(
+            &store,
+            &[b"HPEXPIRE", b"hash", b"100", b"FIELDS", b"1", b"due"]
+        ),
+        b"*1\r\n:1\r\n"
+    );
+    assert_eq!(run(&store, &[b"LPUSH", b"list", b"old"]), b":1\r\n");
+    assert_eq!(run(&store, &[b"PEXPIRE", b"list", b"1000"]), b":1\r\n");
+    clock.0.store(start + 200, Ordering::SeqCst);
+    // WATCH observes field expiry without going through the journal append path.
+    assert!(store.watch_snapshot(&[b"hash"]).is_some());
+    assert_eq!(run(&store, &[b"HSET", b"hash", b"keep", b"new"]), b":0\r\n");
+    assert_eq!(run(&store, &[b"RPUSH", b"list", b"new"]), b":2\r\n");
+    drop(store);
+
+    // Replay after rolling the clock back would resurrect the observed field if
+    // the HSET had been appended as a delta. The list keeps its deadline.
+    clock.0.store(start + 50, Ordering::SeqCst);
+    let reopened = Store::with_clock_and_journal(&path, FsyncPolicy::No, clock.clone()).unwrap();
+    assert_eq!(run(&reopened, &[b"HGET", b"hash", b"due"]), b"$-1\r\n");
+    assert_eq!(
+        run(&reopened, &[b"HGET", b"hash", b"keep"]),
+        b"$3\r\nnew\r\n"
+    );
+    assert_eq!(run(&reopened, &[b"PTTL", b"list"]), b":950\r\n");
+    assert_eq!(run(&reopened, &[b"LLEN", b"list"]), b":2\r\n");
+    drop(reopened);
+    clock.0.store(start + 2000, Ordering::SeqCst);
+    let expired = Store::with_clock_and_journal(&path, FsyncPolicy::No, clock).unwrap();
+    assert_eq!(run(&expired, &[b"LLEN", b"list"]), b":0\r\n");
+    drop(expired);
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
 fn rewrite_reconciles_an_expiry_observed_after_the_snapshot() {
     use crate::engine::Clock;
     use std::sync::Arc;
@@ -1796,6 +1925,39 @@ fn eviction_is_journaled_and_replays_to_the_same_survivors() {
     assert_eq!(run(&store, &[b"DBSIZE"]), b":2\r\n");
     assert_eq!(run(&store, &[b"GET", b"c"]), b"$1\r\nv\r\n");
     let _ = std::fs::remove_file(&path);
+}
+
+#[test]
+fn collection_delta_does_not_drop_evictions() {
+    let path = aof_path("collection-delta-eviction");
+    let reopen = || {
+        Store::with_auth_and_journal(
+            12,
+            Auth::default(),
+            &path,
+            FsyncPolicy::No,
+            Limits::default(),
+            None,
+        )
+        .unwrap()
+    };
+    let store = reopen();
+    store.set_eviction_policy(crate::engine::EvictionPolicy::AllKeysLru);
+    assert_eq!(run(&store, &[b"SET", b"a", b"12345"]), b"+OK\r\n");
+    assert_eq!(run(&store, &[b"LPUSH", b"list", b"v"]), b":1\r\n");
+    assert_eq!(run(&store, &[b"LPUSH", b"list", b"more"]), b":2\r\n");
+    assert_eq!(store.stats().evicted_keys, 1);
+    drop(store);
+    // Replay without an eviction policy must still recover the actual victim
+    // and the target value without crossing the original logical budget.
+    let store = reopen();
+    assert_eq!(run(&store, &[b"EXISTS", b"a"]), b":0\r\n");
+    assert_eq!(
+        run(&store, &[b"LRANGE", b"list", b"0", b"-1"]),
+        b"*2\r\n$4\r\nmore\r\n$1\r\nv\r\n"
+    );
+    drop(store);
+    std::fs::remove_file(path).unwrap();
 }
 
 #[test]

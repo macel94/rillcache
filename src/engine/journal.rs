@@ -1676,24 +1676,42 @@ impl Drop for Journal {
     }
 }
 
+pub(super) struct JournalMarks {
+    sequence: u64,
+    flush_sequence: u64,
+    collection_delta_reply: Option<u8>,
+}
+
 impl ShardExecutor {
-    pub(super) fn journal_marks(&self) -> Option<(u64, u64)> {
+    pub(super) fn journal_marks(&self, arguments: &[&[u8]]) -> Option<JournalMarks> {
         self.refresh_data_config();
         if self.journal.is_none() && !self.notifications_enabled() {
             return None;
         }
         let data = self.data.try_borrow().ok()?;
-        Some((data.journal_seq(), data.flush_seq()))
+        Some(JournalMarks {
+            sequence: data.journal_seq(),
+            flush_sequence: data.flush_seq(),
+            collection_delta_reply: self
+                .journal
+                .as_ref()
+                .and_then(|_| collection_delta_reply(&data, arguments)),
+        })
     }
 
     pub(super) fn commit_journal(
         &self,
-        marks: Option<(u64, u64)>,
+        marks: Option<JournalMarks>,
         arguments: &[&[u8]],
         output: &mut Vec<u8>,
         start: usize,
     ) {
-        let Some((sequence, flush_sequence)) = marks else {
+        let Some(JournalMarks {
+            sequence,
+            flush_sequence,
+            collection_delta_reply,
+        }) = marks
+        else {
             return;
         };
         let journaled = self.journal.is_some();
@@ -1701,7 +1719,7 @@ impl ShardExecutor {
         if !journaled && !notified {
             return;
         }
-        let (records, events, lifecycle) = {
+        let (records, events, lifecycle, keys) = {
             let Ok(mut data) = self.data.try_borrow_mut() else {
                 if journaled {
                     output.truncate(start);
@@ -1721,7 +1739,7 @@ impl ShardExecutor {
                 } else {
                     Lifecycle::default()
                 };
-                (Vec::new(), Vec::new(), lifecycle)
+                (Vec::new(), Vec::new(), lifecycle, keys)
             } else {
                 let now = self.clock.now_ms().max(0);
                 let keys = if full && journaled {
@@ -1758,23 +1776,28 @@ impl ShardExecutor {
                         .max_frame_bytes
                         .saturating_sub(4096)
                         .clamp(1024, CHUNK_BUDGET);
-                    // A plain stream append journals only the new entry. Rewriting
-                    // the whole key (DEL + every entry) for each XADD makes the
-                    // journal grow with the square of the stream length; replay is
-                    // command-based, so an explicit-ID XADD restores the same state.
-                    match xadd_delta(&data, arguments, &keys, now) {
-                        Some(delta) => records.extend_from_slice(&delta),
-                        None => {
-                            for key in &keys {
-                                encode_key(&data, key, now, budget, &mut records);
-                            }
+                    let compact = !full
+                        && (encode_collection_delta(
+                            arguments,
+                            &keys,
+                            output.get(start).copied(),
+                            collection_delta_reply,
+                            self.journal_limits,
+                            &mut records,
+                        ) || xadd_delta(&data, arguments, &keys, now).is_some_and(|delta| {
+                            records.extend_from_slice(&delta);
+                            true
+                        }));
+                    if !compact {
+                        for key in &keys {
+                            encode_key(&data, key, now, budget, &mut records);
                         }
                     }
                     records
                 } else {
                     Vec::new()
                 };
-                (records, events, lifecycle)
+                (records, events, lifecycle, keys)
             }
         };
         if journaled && !records.is_empty() {
@@ -1793,6 +1816,23 @@ impl ShardExecutor {
                     format_args!("-ERR append-only write failed: {error}\r\n"),
                 );
                 return;
+            }
+            // Mark only versions actually appended. Expiry or a write outside
+            // this journal capture changes the version and invalidates the mark.
+            if let Ok(mut data) = self.data.try_borrow_mut() {
+                for key in keys {
+                    let version = data.version(&key).unwrap_or(0);
+                    if let Some(entry) = data.entries.get_mut(&key)
+                        && entry.expires.is_none()
+                        && entry.field_ttl.is_empty()
+                        && entry
+                            .collection
+                            .as_ref()
+                            .is_some_and(|c| c.is_list() || c.is_hash())
+                    {
+                        entry.journaled_version = version;
+                    }
+                }
             }
         }
         self.publish_lifecycle(lifecycle);
@@ -2204,6 +2244,62 @@ impl ShardExecutor {
         };
         journal.sync_all()
     }
+}
+
+/// Replay may observe a different clock, so only an already journaled, unchanged
+/// key with neither key nor field expiry can be the base for a collection delta.
+fn collection_delta_reply(data: &Data, args: &[&[u8]]) -> Option<u8> {
+    let (op, key) = (*args.first()?, *args.get(1)?);
+    let hash = op.eq_ignore_ascii_case(b"HSET");
+    let trim = op.eq_ignore_ascii_case(b"LTRIM");
+    if !(hash || trim || op.eq_ignore_ascii_case(b"LPUSH") || op.eq_ignore_ascii_case(b"RPUSH")) {
+        return None;
+    }
+    let entry = data.entries.get(key)?;
+    let collection = entry.collection.as_ref()?;
+    if entry.expires.is_some()
+        || !entry.field_ttl.is_empty()
+        || entry.journaled_version == 0
+        || data.version(key) != Some(entry.journaled_version)
+    {
+        return None;
+    }
+    if hash && collection.is_hash() && args.len() >= 4 && args.len().is_multiple_of(2) {
+        Some(b':')
+    } else if trim && collection.is_list() && args.len() == 4 {
+        Some(b'+')
+    } else if !hash && !trim && collection.is_list() && args.len() >= 3 {
+        Some(b':')
+    } else {
+        None
+    }
+}
+
+/// Eviction and other side effects on different keys still require final states.
+/// The canonical encoding may be larger than an equivalent inline request.
+fn encode_collection_delta(
+    args: &[&[u8]],
+    keys: &[Vec<u8>],
+    reply: Option<u8>,
+    expected: Option<u8>,
+    limits: Limits,
+    records: &mut Vec<u8>,
+) -> bool {
+    if expected.is_none()
+        || reply != expected
+        || keys.len() != 1
+        || args.get(1).copied() != Some(keys[0].as_slice())
+        || args.iter().any(|arg| arg.len() > limits.max_bulk_bytes)
+    {
+        return false;
+    }
+    debug_assert!(records.is_empty());
+    encode_request(args, records);
+    if !matches!(dispatch_request(records, limits, |_| ()), Ok(Some(((), _)))) {
+        records.clear();
+        return false;
+    }
+    true
 }
 
 /// Journal record for an append-only `XADD`, or `None` when the generic

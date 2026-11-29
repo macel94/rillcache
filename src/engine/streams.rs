@@ -1908,7 +1908,7 @@ impl ShardExecutor {
     }
 
     fn blocking_xreadgroup_in_turn(&self, options: &XReadGroupOptions<'_>) -> XReadGroupOutcome {
-        let marks = self.journal_marks();
+        let marks = self.journal_marks(&[]);
         let outcome = self.xreadgroup_multi(options);
         if let XReadGroupOutcome::Ready { delivered, .. } = &outcome
             && !delivered.is_empty()
