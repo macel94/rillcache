@@ -70,7 +70,10 @@ jobs:
           retention-days: 30
   compare:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # The cohort runs `make check`, thread-mode benchmarks, competitor builds and
+    # three `make compare` cohorts; 20 minutes cancelled dispatched run 46262784222
+    # at 20m18s. Keep the weekly evidence run able to finish.
+    timeout-minutes: 35
     outputs:
       artifact-id: ${{ steps.evidence.outputs.artifact-id }}
       benchmark-attempt: ${{ steps.identity.outputs.attempt }}
