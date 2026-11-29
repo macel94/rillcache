@@ -352,6 +352,8 @@ pub(crate) struct Entry {
     pub expires: Option<i64>,
     pub field_ttl: BTreeMap<Vec<u8>, i64>,
     pub last_access: u64,
+    /// Per-key WATCH version last encoded in the active journal; zero means unknown.
+    pub(super) journaled_version: u64,
 }
 
 impl PartialEq for Entry {
@@ -1116,6 +1118,7 @@ impl Data {
                     expires,
                     field_ttl: Default::default(),
                     last_access: access,
+                    journaled_version: 0,
                 },
             );
             self.record_new_key(key);
@@ -1176,6 +1179,7 @@ impl Data {
                     expires: None,
                     field_ttl: Default::default(),
                     last_access: access,
+                    journaled_version: 0,
                 },
             );
             self.record_new_key(key);
@@ -1193,6 +1197,7 @@ impl Data {
         self.remove(key);
         self.access_seq = self.access_seq.wrapping_add(1);
         entry.last_access = self.access_seq;
+        entry.journaled_version = 0;
         if let Some(at) = entry.expires {
             self.expiring_keys = self.expiring_keys.saturating_add(1);
             self.ttl_deadline_sum = self.ttl_deadline_sum.saturating_add(i128::from(at));
@@ -1249,6 +1254,7 @@ impl Data {
                     expires,
                     field_ttl: Default::default(),
                     last_access: access,
+                    journaled_version: 0,
                 },
             );
             self.record_new_key(key);
@@ -1298,6 +1304,7 @@ impl Data {
                     expires,
                     field_ttl: Default::default(),
                     last_access: access,
+                    journaled_version: 0,
                 },
             );
             self.record_new_key(key);
