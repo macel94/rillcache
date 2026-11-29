@@ -238,8 +238,13 @@ fn production_acceptance_registry_is_machine_checked() {
     let doc = std::fs::read_to_string(manifest.join("docs/release-acceptance.md"))
         .expect("acceptance process documentation");
     assert!(
-        doc.contains("independent reviewer only"),
-        "security scope must stay independent"
+        doc.lines().any(|line| line.starts_with("| `security` |")
+            && line.ends_with("maintainer or independent reviewer |")),
+        "security scope must name both human review routes"
+    );
+    assert!(
+        doc.contains("Maintainer acceptance is not independent review"),
+        "maintainer acceptance must not claim independence"
     );
 }
 
