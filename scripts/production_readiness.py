@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Check readiness documentation and report blockers; never authorize a release."""
+"""Check readiness documentation and report blockers; never authorize a release.
+
+``--check`` also refuses a checked item whose backticked evidence path does not
+exist, so a rename or a bad citation cannot leave the canonical index citing a
+file no reader can open.
+"""
 
 from __future__ import annotations
 
@@ -20,6 +25,11 @@ ITEM = re.compile(r"- \[([ x])\] \*\*([A-Z][1-9][0-9]*)\. (.+?)\*\* \[(P[012])\]
 # parses as prose and silently removes the gap from the inventory.
 GLUED = re.compile(r"(?<!\n)\S- \[[ x]\] \*\*([A-Z][1-9][0-9]*)\.")
 STATUS = re.compile(r"\*\*Status: (NOT PRODUCTION READY|PRODUCTION READY)\.\*\*")
+# Evidence citations in a checked item are only useful if the file can be opened.
+# A merge or a rename can leave a plausible-looking path behind that no reader can
+# follow, which is how C13 pointed at a test file that never existed.
+EVIDENCE = re.compile(r"`((?:docs|scripts|ci|tests|src|\.github)/[^`\s]+)`")
+PLACEHOLDER = set("<>{}$*")
 
 
 @dataclass(frozen=True)
@@ -83,8 +93,45 @@ def is_blocker(gap: Gap) -> bool:
     return gap.open and gap.priority in {"P0", "P1"}
 
 
+def evidence_citations(source: str) -> list[tuple[str, str]]:
+    """Return (gap id, path) for every backticked evidence path in a closed item."""
+    citations: list[tuple[str, str]] = []
+    current: str | None = None
+    closed = False
+    for line in source.splitlines():
+        item = ITEM.match(line)
+        if item:
+            closed = item.group(1) == "x"
+            current = item.group(2) if closed else None
+            continue
+        if line.startswith("## ") or (line.startswith("- [") and not item):
+            current = None
+            continue
+        if current is None:
+            continue
+        for cited in EVIDENCE.findall(line):
+            if PLACEHOLDER & set(cited):
+                continue
+            # Items name a specific test as `path::test`, so only the file is checked.
+            citations.append((current, cited.split("::", 1)[0]))
+    return citations
+
+
+def missing_evidence(root: Path, source: str) -> list[tuple[str, str]]:
+    missing = []
+    for gap, path in evidence_citations(source):
+        if not (root / path).exists():
+            missing.append((gap, path))
+    return missing
+
+
 def inspect(root: Path) -> tuple[str, list[Gap]]:
-    status, gaps = inventory((root / CHECKLIST).read_text(encoding="utf-8"))
+    source = (root / CHECKLIST).read_text(encoding="utf-8")
+    status, gaps = inventory(source)
+    missing = missing_evidence(root, source)
+    if missing:
+        listed = ", ".join(f"{gap} -> {path}" for gap, path in missing)
+        raise ValueError(f"checked items cite evidence that does not exist: {listed}")
     for entry in ENTRY_POINTS:
         target = CHECKLIST.relative_to(entry.parent).as_posix()
         text = (root / entry).read_text(encoding="utf-8")
@@ -95,7 +142,7 @@ def inspect(root: Path) -> tuple[str, list[Gap]]:
 
 def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="check document integrity only")
+    parser.add_argument("--check", action="store_true", help="check document integrity and that checked items cite existing evidence")
     parser.add_argument("--json", action="store_true", help="write the blocker inventory as JSON")
     args = parser.parse_args(argv)
     try:
