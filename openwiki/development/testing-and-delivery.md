@@ -5,7 +5,7 @@ description: Current local, CI and release workflow for Rillcache, including ben
 tags: [testing, continuous-integration, benchmarks, release, pull-requests, SLO]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T17:13:29.106Z
+    at: 2026-11-29T19:01:08.758Z
 sources:
   - id: openwiki-source-d9332865c23c8b4a4c8af05d
     resource: repo://.github/pr-workflow-gates.json
@@ -37,8 +37,12 @@ sources:
     resource: repo://docs/pr-quality-gate.md
   - id: openwiki-source-5f1fe7e7f1592897b27425c0
     resource: repo://docs/release-acceptance.md
+  - id: openwiki-source-28994278bc6f0164d51a0632
+    resource: repo://docs/release-licensing.md
   - id: openwiki-source-0459bddad56312b433da4cce
     resource: repo://docs/release-lifecycle.md
+  - id: openwiki-source-2e29c46aa9900102b40d2a9f
+    resource: repo://docs/security/independent-review.md
   - id: openwiki-source-3989644b876c3ddd6e4b127e
     resource: repo://docs/upstream-ci.md
   - id: openwiki-source-012f2c78e3b1446dfc35803f
@@ -57,12 +61,16 @@ sources:
     resource: repo://scripts/pr_gate_policy.py
   - id: openwiki-source-6a04ba8233a9f7d53ce168fa
     resource: repo://scripts/production_readiness.py
+  - id: openwiki-source-f26413961a085fc9c6a23b4e
+    resource: repo://scripts/security_review_probe.py
   - id: openwiki-source-a940a1d796e3291af6f12314
     resource: repo://scripts/test_check_acceptance.py
   - id: openwiki-source-a5f3190cc60ab94a8c1b8e8d
     resource: repo://scripts/test_durability_measure.py
   - id: openwiki-source-f446ca9e5160e3d10de9ed70
     resource: repo://scripts/test_production_readiness.py
+  - id: openwiki-source-fbea6da3c7a1f443806e4955
+    resource: repo://scripts/test_security_review_probe.py
   - id: openwiki-source-3a0937e3f368e5294a954a52
     resource: repo://scripts/update-pr-branches.py
   - id: openwiki-source-b55a21a31ede1b56cd31a6a6
@@ -73,9 +81,11 @@ sources:
     resource: repo://tests/config_schema.rs
   - id: openwiki-source-6379d286f608c9f7e3ff7e87
     resource: repo://tests/documentation.rs
+  - id: openwiki-source-dd0f2e18f85f0b69b20826c3
+    resource: repo://tests/security_gate.rs
   - id: openwiki-source-b6ada455759c2274aaf2834c
     resource: repo://tests/slo_contract.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T17:13:29.106Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:01:08.758Z" }
 ---
 
 # Testing and delivery
@@ -195,6 +205,40 @@ dirty stable candidates cannot pass, while an exact accepted candidate validates
 without tagging. These are negative controls for the checker and release wrapper,
 not evidence that the repository is production ready.
 
+## Security-review probes and boundaries
+
+The independent-review charter is a hand-off contract, not an in-repository
+security approval. It defines the threat-model scope and fourteen penetration
+cases across authentication, authorisation, TLS/SNI, parsing, slow readers,
+memory, journal integrity, audit custody, supply chain and excluded features.
+The project records its own known limits and requires the reviewer to record a
+candidate-specific verdict, findings, retest evidence and signature; the security
+row remains **independent reviewer only**. A green project test, CI status, merge
+approval or maintainer comment cannot create that signature.
+
+`scripts/security_review_probe.py --binary target/release/rillcache` is the
+reproducible evidence generator for the reviewer. It runs eleven disposable-server
+cases (including extra admission, ACL, TLS/SNI and journal configurations), reports
+three cases as `SKIP` with their missing prerequisites, prints a case-keyed table
+and can write JSON with `--json`; an absent binary fails closed. Its output is
+explicitly project evidence for re-execution, never the independent verdict.
+Use `--dry-run` to inspect the complete runnable/skipped plan, and run the offline
+controls with:
+
+```sh
+python3 scripts/test_security_review_probe.py
+python3 scripts/security_review_probe.py --dry-run
+python3 scripts/security_review_probe.py --binary target/release/rillcache
+```
+
+`tests/security_gate.rs` is a separate regression tripwire: for default, one- and
+four-worker servers it checks that scripting, replication/failover, cluster and
+module commands fail explicitly and leave existing state untouched. It protects
+the excluded-feature boundary; it is not a penetration test and does not replace
+independent review. Treat readiness and compatibility boundaries as scoped
+limitations rather than production claims; see
+[compatibility and production gaps](../boundaries/compatibility-and-production-gaps.md).
+
 ## CI evidence and protected checks
 
 The required CI workflow runs storage-fault, isolated restore and upgrade/rollback
@@ -276,6 +320,13 @@ A release note must state the compatibility profile, migration and rollback
 position, support window and accepted limitations. The release cutter's structural
 checks do not verify a person's identity and cannot replace independent security
 review.
+
+Release evidence also includes distribution obligations, not just a tag. The
+published licensing record states BSD 3-Clause package metadata, requires `LICENSE`
+and `container/notices/` to travel with source and binary distributions, and
+records the reviewed vendored/runtime notices. It is a review record rather than
+legal advice: adding or upgrading a dependency requires repeating that inventory,
+and the experimental container remains explicitly not production ready.
 
 ## Protected branch updates
 
