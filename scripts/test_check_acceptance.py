@@ -223,6 +223,21 @@ def main() -> int:
     assert run(exact, candidate="a" * 40) == ["no registry row for scope(s): profile, security, performance, recovery, release"]
     assert any("duplicate scope" in problem for problem in run(exact + exact, candidate=CANDIDATE))
     stable_cutter_controls()
+    # The sign-off packet lists every unsigned scope with a ready-to-edit row.
+    module = load_checker()
+    packet = "\n".join(
+        module.request(str(ROOT / "docs/acceptance/signoffs.tsv"),
+                       str(ROOT / "docs/acceptance/findings.tsv"))
+    )
+    for scope in ("security", "performance", "recovery"):
+        assert f"## {scope} (" in packet, packet
+        assert f"\t{scope}\t<reviewer>\t" in packet, packet
+    assert "reviewer kind\tindependent reviewer only" in packet
+    assert "candidate note" in packet
+    for scope in ("profile", "release"):
+        assert f"## {scope} " not in packet, "signed scopes must not be requested"
+    print("PASS sign-off packet covers every unsigned scope")
+
     print("all acceptance-registry controls passed")
     return 0
 

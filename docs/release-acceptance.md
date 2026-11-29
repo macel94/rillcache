@@ -84,6 +84,14 @@ acceptance is still missing - the scope, its state and the exact reviewer kind
 that must sign it - and exits 0. That report is the record of the residual
 external dependency; it does not claim acceptance.
 
+`scripts/check_acceptance.py --request` turns that report into a sign-off packet:
+for each unsigned scope it prints the candidate (with a note to replace a
+historical SHA with the exact release candidate), the required reviewer kind, the
+evidence path the scope points at, the referenced findings and their status, and a
+ready-to-edit TSV row whose placeholders are exactly the fields only a human can
+supply (reviewer, kind, review-scope statement, date). It is read-only and still
+rejects a signed row that skips evidence, a review scope or closed findings.
+
 Run it directly, or through `make acceptance-check` when a release is prepared.
 For stable publication, the release cutter checks the supplied sign-off sidecar
 with `--candidate <full SHA>` and the committed findings log. That mode requires
