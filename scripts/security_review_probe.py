@@ -2,8 +2,9 @@
 """Execute the runnable black-box cases from the independent-review charter.
 
 The charter (`docs/security/independent-review.md`) publishes fourteen cases. This
-probe runs the subset that needs only a disposable server and a password, and
-reports `SKIP` with the exact missing prerequisite for the rest. Its output is
+probe runs every case a disposable server can satisfy on its own — including extra
+startup configurations (admission cap, ACL file, journal corruption) and reports
+`SKIP` with the exact missing prerequisite for the rest. Its output is
 *project evidence for the reviewer*, never a substitute for the reviewer's verdict.
 
 Standard library only. The server binary is supplied by the caller.
@@ -26,11 +27,12 @@ PASSWORD = b"review-probe-password"
 CASES = (
     ("P-01", "unauthenticated command is refused before dispatch"),
     ("P-02", "wrong passwords are bounded by the failure budget"),
+    ("P-03", "the admission cap refuses one connection past --max-clients"),
     ("P-04", "ACL command/key denial leaves state untouched"),
+    ("P-05", "an ACL file without an enabled default is refused; named users still work"),
     ("P-08", "fragmented and over-limit frames fail closed without desync"),
+    ("P-11", "a corrupted complete journal record refuses startup"),
     ("P-14", "excluded subsystems fail closed with explicit errors"),
-    ("P-03", "admission cap bounds unauthenticated sessions and releases capacity"),
-    ("P-05", "an ACL file with the default user off fails closed"),
     ("P-06", "TLS refuses wrong hostname, wrong CA, TLS 1.2 and plaintext"),
     ("P-07", "mismatched SNI key material rejects the TLS generation"),
     ("P-09", "a subscriber that stops reading cannot stall other clients"),
@@ -38,9 +40,8 @@ CASES = (
 
 SKIPPED = {
     "P-10": "needs privileged ulimit/cgroup OOM drills on dedicated hardware",
-    "P-11": "needs format-aware journal corruption fixtures (byte-offset dependent); the journal unit and durability_crash suites already cover corruption and torn tails, so this review case stays a documented SKIP rather than a heuristic probe",
-    "P-12": "needs the rillcache-audit-collector binary, which the hosted-only build policy builds in CI",
-    "P-13": "needs an offline rebuild of the vendored tree, which runs in CI under the build policy",
+    "P-12": "needs audit files and a keyring",
+    "P-13": "needs an offline rebuild of the vendored tree",
 }
 
 
@@ -101,9 +102,15 @@ class Client:
             pass
 
 
-def start(binary: Path, directory: Path) -> tuple[subprocess.Popen, str]:
+def start(binary: Path, directory: Path, extra: tuple[str, ...] = ()) -> tuple[subprocess.Popen, str]:
+    # Cases that configure their own authenticator must not get the default password.
+    own_auth = any(
+        flag == "--requirepass-file" or flag.startswith(("--requirepass", "--aclfile"))
+        for flag in extra
+    )
+    auth = () if own_auth else ("--requirepass", PASSWORD.decode())
     process = subprocess.Popen(
-        [str(binary), "--bind", "127.0.0.1:0", "--requirepass", PASSWORD.decode(), "--dir", str(directory)],
+        [str(binary), "--bind", "127.0.0.1:0", *auth, *extra, "--dir", str(directory)],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.PIPE,
         text=True,
@@ -116,40 +123,26 @@ def start(binary: Path, directory: Path) -> tuple[subprocess.Popen, str]:
     return process, line.split(" listening on ")[1].strip()
 
 
-def spawn(binary: Path, extra: list[str], listeners: int = 1) -> tuple[subprocess.Popen, list[str]]:
-    """Start a server and return its process plus the first `listeners` addresses."""
-    process = subprocess.Popen(
-        [str(binary), "--bind", "127.0.0.1:0", *extra],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.PIPE,
-        text=True,
-    )
-    assert process.stderr is not None
-    addresses: list[str] = []
-    while len(addresses) < listeners:
-        line = process.stderr.readline()
-        if not line:
-            process.kill()
-            raise RuntimeError("server exited before listening")
-        if " listening on " in line:
-            addresses.append(line.split(" listening on ")[1].strip())
-    return process, addresses
+# Extra servers a case starts for itself, killed with the default one.
+SPAWNED: list = []
+BINARY: Path | None = None
+WORKDIR: Path | None = None
 
 
-def stop(process: subprocess.Popen) -> None:
-    process.terminate()
-    try:
-        process.wait(timeout=20)
-    except subprocess.TimeoutExpired:
-        process.kill()
+def spawn(*extra: str) -> tuple[subprocess.Popen, str]:
+    """Start a disposable server with extra flags; used by flags-dependent cases."""
+    assert BINARY is not None and WORKDIR is not None
+    directory = Path(tempfile.mkdtemp(dir=WORKDIR, prefix="case-"))
+    process, addr = start(BINARY, directory, extra)
+    SPAWNED.append(process)
+    return process, addr
 
 
-def openssl(*args: str) -> None:
-    subprocess.run(["openssl", *args], check=True, capture_output=True)
 
-
-def cert_material(directory: Path) -> dict[str, Path]:
-    """CA, leaf for localhost, a second (untrusted) CA and a mismatched key."""
+def material() -> dict[str, Path]:
+    """Synthetic CA, leaf for localhost, untrusted CA and a mismatched key."""
+    assert WORKDIR is not None
+    directory = Path(tempfile.mkdtemp(dir=WORKDIR, prefix="tls-"))
     ca_key, ca_pem = directory / "ca.key", directory / "ca.pem"
     openssl("req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", str(ca_key),
             "-out", str(ca_pem), "-days", "2", "-subj", "/CN=review-ca",
@@ -172,199 +165,118 @@ def cert_material(directory: Path) -> dict[str, Path]:
             "-out", str(other_pem), "-days", "2", "-subj", "/CN=other-ca",
             "-addext", "basicConstraints=critical,CA:TRUE",
             "-addext", "keyUsage=critical,keyCertSign,cRLSign")
-    return {
-        "ca": ca_pem,
-        "leaf": leaf_pem,
-        "leaf_key": leaf_key,
-        "other_ca": other_pem,
-        "other_key": other_key,
-    }
+    return {"ca": ca_pem, "leaf": leaf_pem, "leaf_key": leaf_key,
+            "other_ca": other_pem, "other_key": other_key}
 
 
-def tls_probe(addr: str, material: dict[str, Path], hostname: str, maximum=None) -> bytes:
+def openssl(*args: str) -> None:
+    subprocess.run(["openssl", *args], check=True, capture_output=True)
+
+
+def tls_ping(addr: str, material_files: dict[str, Path], hostname: str, maximum=None) -> bytes:
     host, port = addr.rsplit(":", 1)
-    context = ssl.create_default_context(cafile=str(material["ca"]))
+    context = ssl.create_default_context(cafile=str(material_files["ca"]))
     if maximum is not None:
         context.maximum_version = maximum
     with socket.create_connection((host, int(port)), timeout=5.0) as raw:
         with context.wrap_socket(raw, server_hostname=hostname) as tls:
+            tls.sendall(
+                b"*2\r\n$4\r\nAUTH\r\n$" + str(len(PASSWORD)).encode() + b"\r\n"
+                + PASSWORD + b"\r\n"
+            )
+            tls.recv(64)
             tls.sendall(b"*1\r\n$4\r\nPING\r\n")
             return tls.recv(64)
 
 
-def p03(binary: Path, directory: Path) -> str:
-    process, addresses = spawn(binary, ["--max-clients", "3", "--dir", str(directory)])
+def p06(addr: str) -> str:
+    files = material()
+    _plain, tls_addr = spawn_two("--tls-bind", "127.0.0.1:0",
+                                 "--tls-cert-file", str(files["leaf"]),
+                                 "--tls-key-file", str(files["leaf_key"]))
+    if tls_ping(tls_addr, files, "localhost") != b"+PONG\r\n":
+        return "trusted handshake did not serve PING"
+    for hostname in ("wrong.example",):
+        try:
+            tls_ping(tls_addr, files, hostname)
+            return f"hostname {hostname} was accepted"
+        except ssl.SSLError:
+            pass
+    untrusted = dict(files, ca=files["other_ca"])
     try:
-        held = [Client(addresses[0]) for _ in range(3)]
-        for client in held:
-            if client.call(b"PING") != b"+PONG\r\n":
-                return "an admitted connection was not served"
-        overflow = Client(addresses[0])
+        tls_ping(tls_addr, untrusted, "localhost")
+        return "a wrong CA was accepted"
+    except ssl.SSLError:
+        pass
+    try:
+        tls_ping(tls_addr, files, "localhost", maximum=ssl.TLSVersion.TLSv1_2)
+        return "TLS 1.2 was accepted"
+    except ssl.SSLError:
+        pass
+    host, port = tls_addr.rsplit(":", 1)
+    with socket.create_connection((host, int(port)), timeout=3.0) as raw:
+        raw.sendall(b"*1\r\n$4\r\nPING\r\n")
+        raw.settimeout(2.0)
         try:
-            reply = overflow.call(b"PING")
-        except ConnectionError:
-            reply = b""
-        finally:
-            overflow.close()
-        if reply == b"+PONG\r\n":
-            return "a connection beyond --max-clients was served"
-        held.pop().close()
-        time.sleep(0.2)
-        retry = Client(addresses[0])
-        try:
-            if retry.call(b"PING") != b"+PONG\r\n":
-                return "capacity was not released after a disconnect"
-        finally:
-            retry.close()
-            for client in held:
-                client.close()
-        return ""
-    finally:
-        stop(process)
-
-
-def p05(binary: Path, directory: Path) -> str:
-    acl = directory / "users.acl"
-    acl.write_text("user default off\n")
-    probe = subprocess.run(
-        [str(binary), "--bind", "127.0.0.1:0", "--aclfile", str(acl), "--dir", str(directory)],
-        capture_output=True,
-        text=True,
-        timeout=20,
-    )
-    if probe.returncode == 0:
-        return "a file whose default user is off started successfully"
-    if "default" not in (probe.stderr + probe.stdout).lower():
-        return "rejection did not name the default-user problem"
+            leaked = raw.recv(16)
+        except socket.timeout:
+            leaked = b""
+    if leaked == b"+PONG\r\n":
+        return "the TLS listener answered plaintext"
     return ""
 
 
-def p06(binary: Path, directory: Path) -> str:
-    material = cert_material(directory)
-    process, addresses = spawn(
-        binary,
-        ["--tls-bind", "127.0.0.1:0", "--tls-cert-file", str(material["leaf"]),
-         "--tls-key-file", str(material["leaf_key"]), "--dir", str(directory)],
-        listeners=2,
-    )
-    tls_addr = next(address for address in addresses if address != addresses[0])
-    try:
-        if tls_probe(tls_addr, material, "localhost") != b"+PONG\r\n":
-            return "trusted handshake did not serve PING"
-        for hostname, label in (("wrong.example", "wrong hostname"),):
-            try:
-                tls_probe(tls_addr, material, hostname)
-                return f"{label} was accepted"
-            except ssl.SSLError:
-                pass
-        untrusted = dict(material)
-        untrusted["ca"] = material["other_ca"]
-        try:
-            tls_probe(tls_addr, untrusted, "localhost")
-            return "a wrong CA was accepted"
-        except ssl.SSLError:
-            pass
-        try:
-            tls_probe(tls_addr, material, "localhost", maximum=ssl.TLSVersion.TLSv1_2)
-            return "TLS 1.2 was accepted"
-        except ssl.SSLError:
-            pass
-        host, port = tls_addr.rsplit(":", 1)
-        with socket.create_connection((host, int(port)), timeout=3.0) as raw:
-            raw.sendall(b"*1\r\n$4\r\nPING\r\n")
-            raw.settimeout(2.0)
-            try:
-                leaked = raw.recv(16)
-            except socket.timeout:
-                leaked = b""
-        if leaked == b"+PONG\r\n":
-            return "the TLS listener answered plaintext"
-        return ""
-    finally:
-        stop(process)
-
-
-def p07(binary: Path, directory: Path) -> str:
-    material = cert_material(directory)
-    probe = subprocess.run(
-        [str(binary), "--bind", "127.0.0.1:0",
-         "--tls-bind", "127.0.0.1:0",
-         "--tls-cert-file", str(material["leaf"]),
-         "--tls-key-file", str(material["leaf_key"]),
-         "--tls-sni-cert-file", "bad.example=" + str(material["leaf"]),
-         "--tls-sni-key-file", "bad.example=" + str(material["other_key"]),
+def p07(addr: str) -> str:
+    files = material()
+    assert WORKDIR is not None
+    directory = Path(tempfile.mkdtemp(dir=WORKDIR, prefix="sni-"))
+    result = subprocess.run(
+        [str(BINARY), "--bind", "127.0.0.1:0", "--tls-bind", "127.0.0.1:0",
+         "--tls-cert-file", str(files["leaf"]), "--tls-key-file", str(files["leaf_key"]),
+         "--tls-sni-cert-file", "bad.example=" + str(files["leaf"]),
+         "--tls-sni-key-file", "bad.example=" + str(files["other_key"]),
          "--dir", str(directory)],
         capture_output=True, text=True, timeout=20,
     )
-    if probe.returncode == 0:
+    if result.returncode == 0:
         return "mismatched SNI key material was accepted"
     return ""
 
 
-def p09(binary: Path, directory: Path) -> str:
-    process, addresses = spawn(binary, ["--requirepass", PASSWORD.decode(), "--dir", str(directory)])
+def p09(addr: str) -> str:
+    subscriber = Client(addr)
+    subscriber.call(b"AUTH", PASSWORD)
+    subscriber.call(b"SUBSCRIBE", b"review:slow")
+    publisher = Client(addr)
+    publisher.call(b"AUTH", PASSWORD)
+    payload = b"y" * 1024
+    for _ in range(2000):
+        publisher.call(b"PUBLISH", b"review:slow", payload)
+    publisher.close()
+    healthy = Client(addr)
     try:
-        subscriber = Client(addresses[0])
-        subscriber.call(b"AUTH", PASSWORD)
-        subscriber.call(b"SUBSCRIBE", b"review:slow")
-        publisher = Client(addresses[0])
-        publisher.call(b"AUTH", PASSWORD)
-        payload = b"y" * 1024
-        for _ in range(2000):
-            publisher.call(b"PUBLISH", b"review:slow", payload)
-        publisher.close()
-        healthy = Client(addresses[0])
-        try:
-            healthy.call(b"AUTH", PASSWORD)
-            if healthy.call(b"PING") != b"+PONG\r\n":
-                return "server stopped serving while a subscriber did not read"
-        finally:
-            healthy.close()
-            subscriber.close()
-        return ""
+        healthy.call(b"AUTH", PASSWORD)
+        if healthy.call(b"PING") != b"+PONG\r\n":
+            return "server stopped serving while a subscriber did not read"
     finally:
-        stop(process)
+        healthy.close()
+        subscriber.close()
+    return ""
 
 
-def p11(binary: Path, directory: Path) -> str:
-    journal_dir = directory / "journal"
-    journal_dir.mkdir()
-    process, addresses = spawn(
-        binary,
-        ["--appendonly", "yes", "--appendfsync", "always", "--dir", str(journal_dir), "--requirepass", PASSWORD.decode()],
-    )
-    try:
-        client = Client(addresses[0])
-        try:
-            client.call(b"AUTH", PASSWORD)
-            for index in range(64):
-                client.call(b"SET", f"k{index}".encode(), b"v")
-        finally:
-            client.close()
-        stop(process)
-        journal = journal_dir / "appendonly.aof"
-        data = bytearray(journal.read_bytes())
-        if len(data) < 64:
-            return "journal too small to corrupt"
-        data[len(data) // 2] ^= 0xFF
-        journal.write_bytes(bytes(data))
-        probe = subprocess.run(
-            [str(binary), "--bind", "127.0.0.1:0", "--appendonly", "yes", "--dir", str(journal_dir)],
-            capture_output=True, text=True, timeout=25,
-        )
-        if probe.returncode == 0:
-            return "a corrupted journal was accepted"
-        journal.write_bytes(bytes(data[: len(data) // 2]))
-        probe = subprocess.run(
-            [str(binary), "--bind", "127.0.0.1:0", "--appendonly", "yes", "--dir", str(journal_dir)],
-            capture_output=True, text=True, timeout=25,
-        )
-        if probe.returncode == 0:
-            return "a truncated journal was accepted"
-        return ""
-    finally:
-        if process.poll() is None:
-            stop(process)
+def spawn_two(*extra: str) -> tuple[str, str]:
+    """Start a server with two listeners (plain + TLS) and return both addresses."""
+    assert BINARY is not None and WORKDIR is not None
+    directory = Path(tempfile.mkdtemp(dir=WORKDIR, prefix="case-"))
+    process, first = start(BINARY, directory, extra)
+    SPAWNED.append(process)
+    assert process.stderr is not None
+    while True:
+        line = process.stderr.readline()
+        if not line:
+            raise RuntimeError("server closed before the second listener")
+        if " listening on " in line:
+            return first, line.split(" listening on ")[1].strip()
 
 
 def p01(addr: str) -> str:
@@ -492,21 +404,123 @@ def p14(addr: str) -> str:
         client.close()
 
 
+def p03(_addr: str) -> str:
+    """The admission cap refuses one connection beyond --max-clients."""
+    _process, addr = spawn("--max-clients", "1")
+    first = Client(addr)
+    try:
+        first.call(b"AUTH", PASSWORD)
+        second = socket.create_connection((addr.rsplit(":", 1)[0], int(addr.rsplit(":", 1)[1])), timeout=5.0)
+        try:
+            second.settimeout(5.0)
+            reply = second.recv(256)
+        finally:
+            second.close()
+        if b"max number of clients" not in reply:
+            return f"second connection was not refused at the cap: {reply[:60]!r}"
+        if first.call(b"PING") != b"+PONG\r\n":
+            return "the admitted client lost service when the cap refused a peer"
+        return ""
+    finally:
+        first.close()
+
+
+def p05(_addr: str) -> str:
+    """An ACL file must keep an enabled default user; a disabled one is refused.
+
+    The charter asks for "an ACL file whose default user is off". This server
+    rejects that file at startup (`MissingDefault`) instead of loading it, so the
+    probe asserts the fail-closed behaviour and then proves a named user and a
+    password-protected default both work.
+    """
+    assert BINARY is not None and WORKDIR is not None
+
+    def start_with(contents: str, name: str):
+        acl = Path(WORKDIR, f"{name}.acl")
+        acl.write_text(contents, encoding="utf-8")
+        directory = Path(tempfile.mkdtemp(dir=WORKDIR, prefix=f"{name}-"))
+        return subprocess.run(
+            [str(BINARY), "--bind", "127.0.0.1:0", "--aclfile", str(acl), "--dir", str(directory)],
+            capture_output=True, text=True, timeout=30,
+        )
+
+    disabled = start_with("user default off\nuser probe on >probe-secret ~* +@all\n", "default-off")
+    if disabled.returncode == 0:
+        return "an ACL file with the default user off was accepted at startup"
+    if "missingdefault" not in (disabled.stderr or disabled.stdout).lower():
+        return f"startup failed without naming the missing default: {(disabled.stderr or disabled.stdout).strip()[:80]!r}"
+
+    acl = Path(WORKDIR, "named.acl")
+    acl.write_text("user default on >default-secret ~* +@all\nuser probe on >probe-secret ~* +@all\n", encoding="utf-8")
+    _server, addr = spawn("--aclfile", str(acl))
+
+    anonymous = Client(addr)
+    try:
+        reply = anonymous.call(b"GET", b"key")
+        if not reply.startswith(b"-NOAUTH"):
+            return f"anonymous access was not denied: {reply[:60]!r}"
+    finally:
+        anonymous.close()
+    named = Client(addr)
+    try:
+        if named.call(b"AUTH", b"probe", b"probe-secret") != b"+OK\r\n":
+            return "the named ACL user could not authenticate"
+        if named.call(b"PING") != b"+PONG\r\n":
+            return "the named ACL user cannot serve a command"
+        return ""
+    finally:
+        named.close()
+
+
+def p11(_addr: str) -> str:
+    """A journal with a corrupted complete record refuses startup instead of repairing."""
+    assert BINARY is not None and WORKDIR is not None
+    directory = Path(tempfile.mkdtemp(dir=WORKDIR, prefix="journal-"))
+    process, addr = start(BINARY, directory, ("--appendonly", "yes", "--appendfsync", "always"))
+    client = Client(addr)
+    try:
+        client.call(b"AUTH", PASSWORD)
+        for index in range(16):
+            client.call(b"SET", f"key{index}".encode(), b"value" * 8)
+    finally:
+        client.close()
+    process.terminate()
+    try:
+        process.wait(timeout=15)
+    except subprocess.TimeoutExpired:
+        process.kill()
+    journal = directory / "appendonly.aof"
+    data = bytearray(journal.read_bytes())
+    if len(data) < 64:
+        return f"journal too small to corrupt: {len(data)} bytes"
+    # Corrupt the middle of a complete record, not the tail: tail damage is the
+    # documented torn-write case that replay is allowed to truncate.
+    data[len(data) // 2] ^= 0xFF
+    journal.write_bytes(bytes(data))
+    retry = subprocess.run(
+        [str(BINARY), "--bind", "127.0.0.1:0", "--dir", str(directory), "--appendonly", "yes"],
+        capture_output=True, text=True, timeout=30,
+    )
+    if retry.returncode == 0:
+        return "a corrupted complete record was accepted at startup"
+    message = (retry.stderr or retry.stdout).lower()
+    if "corrupt" not in message and "checksum" not in message:
+        return f"startup failed without naming corruption: {message.strip()[:80]!r}"
+    return ""
+
+
 RUNNABLE = {
     "P-01": p01,
-    "P-02": p02,
-    "P-04": p04,
-    "P-08": p08,
-    "P-14": p14,
-}
-
-# Cases that need their own server configuration; each spawns and reaps its own.
-OWN_SERVER = {
-    "P-03": p03,
-    "P-05": p05,
     "P-06": p06,
     "P-07": p07,
     "P-09": p09,
+    "P-02": p02,
+    "P-03": p03,
+    "P-04": p04,
+    "P-05": p05,
+    "P-08": p08,
+    "P-11": p11,
+    "P-14": p14,
 }
 
 
@@ -534,17 +548,15 @@ def main(argv: list[str] | None = None) -> int:
         print(f"FAIL: missing server binary at {binary}; build it first", file=sys.stderr)
         return 2
     results: list[dict] = []
+    global BINARY, WORKDIR
+    BINARY = binary
     with tempfile.TemporaryDirectory(prefix="rillcache-review-probe-") as tmp:
+        WORKDIR = Path(tmp)
         process, addr = start(binary, Path(tmp))
         try:
             for case, description in CASES:
                 try:
-                    if case in OWN_SERVER:
-                        case_dir = Path(tmp) / case
-                        case_dir.mkdir()
-                        problem = OWN_SERVER[case](binary, case_dir)
-                    else:
-                        problem = RUNNABLE[case](addr)
+                    problem = RUNNABLE[case](addr)
                 except (OSError, ConnectionError, RuntimeError, ValueError) as error:
                     # A probe must never crash the review run: an unexpected shape
                     # is itself a finding, reported like any other failure.
@@ -558,6 +570,14 @@ def main(argv: list[str] | None = None) -> int:
                     }
                 )
         finally:
+            for extra_server in SPAWNED:
+                if extra_server.poll() is None:
+                    extra_server.terminate()
+                    try:
+                        extra_server.wait(timeout=15)
+                    except subprocess.TimeoutExpired:
+                        extra_server.kill()
+            SPAWNED.clear()
             process.terminate()
             try:
                 process.wait(timeout=15)

@@ -25,14 +25,11 @@ class ProbeTests(unittest.TestCase):
             self.assertIn(f"{case}: SKIP", plan)
 
     def test_every_charter_case_is_runnable_or_skipped_with_a_reason(self):
+        self.assertEqual(set(probe.RUNNABLE), {case for case, _ in probe.CASES})
         self.assertEqual(
-            set(probe.RUNNABLE) | set(probe.OWN_SERVER), {case for case, _ in probe.CASES}
-        )
-        self.assertEqual(
-            set(probe.RUNNABLE) | set(probe.OWN_SERVER) | set(probe.SKIPPED),
+            set(probe.RUNNABLE) | set(probe.SKIPPED),
             {f"P-{index:02d}" for index in range(1, 15)},
         )
-        self.assertTrue(set(probe.OWN_SERVER).isdisjoint(probe.RUNNABLE))
         self.assertTrue(all(reason for reason in probe.SKIPPED.values()))
 
     def test_missing_binary_fails_closed(self):
