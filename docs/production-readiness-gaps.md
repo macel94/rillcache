@@ -1459,7 +1459,11 @@ by a reviewed decision recorded here, no production or drop-in claim is valid.
   **Measured (2026-11-28, hosted shared runner, run 46135095874 on `127253a9`), still open on the SLO clause.**
   Matched 20,000-request `set` runs, 8 clients, AOF-off baseline plus each policy:
   baseline 214430.36 req/s; `no` 32272.06 (0.151 of baseline); `everysec` 31440.09
-  (0.147); `always` 7509.57 (0.035). Client-observed `PING` p99 during the rewrite
+  (0.147); `always` 7509.57 (0.035). Re-measured after the list/hash
+  journal-delta fix (#743) on `main` head `6b0728f9` (run 46210862895): baseline
+  220896.77, `no` 0.138, `everysec` 0.137, `always` 0.034 — unchanged, because the
+  `set` path already journalled a small delta; the remaining cost is the
+  per-command append/write (and fsync) inside the synchronous owner turn. Client-observed `PING` p99 during the rewrite
   is 0.50-0.58 ms, far inside the one explicitly accepted bound in
   `docs/persistence-performance.md` (rewrite start pause <= 1 s) but at 20,000 keys
   rather than the million-key ceiling. Raw records:
