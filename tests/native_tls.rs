@@ -9,7 +9,8 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use rillcache::{Config, Server, ServerHandle};
 use rustls::client::WebPkiServerVerifier;
 use rustls::client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier};
-use rustls::pki_types::{CertificateDer, ServerName, UnixTime};
+use rustls::pki_types::pem::PemObject;
+use rustls::pki_types::{CertificateDer, PrivateKeyDer, ServerName, UnixTime};
 use rustls::{
     ClientConfig, ClientConnection, DigitallySignedStruct, Error, RootCertStore, SignatureScheme,
     StreamOwned,
@@ -58,7 +59,7 @@ fn start_with_timeouts(
 fn roots() -> RootCertStore {
     let mut store = RootCertStore::empty();
     let file = std::fs::File::open(fixture("ca.crt")).unwrap();
-    for cert in rustls_pemfile::certs(&mut std::io::BufReader::new(file)) {
+    for cert in CertificateDer::pem_reader_iter(file) {
         store.add(cert.unwrap()).unwrap();
     }
     store
@@ -133,14 +134,12 @@ fn client_config_with_ocsp_capture(
     let config = if with_client_cert {
         let mut cert_reader =
             std::io::BufReader::new(std::fs::File::open(fixture("client.crt")).unwrap());
-        let certs = rustls_pemfile::certs(&mut cert_reader)
+        let certs = CertificateDer::pem_reader_iter(cert_reader)
             .collect::<Result<Vec<_>, _>>()
             .unwrap();
-        let mut key_reader =
+        let key_reader =
             std::io::BufReader::new(std::fs::File::open(fixture("client.key")).unwrap());
-        let key = rustls_pemfile::private_key(&mut key_reader)
-            .unwrap()
-            .unwrap();
+        let key = PrivateKeyDer::from_pem_reader(key_reader).unwrap();
         builder.with_client_auth_cert(certs, key).unwrap()
     } else {
         builder.with_no_client_auth()
@@ -162,14 +161,12 @@ fn client_config(with_client_cert: bool, tls12: bool) -> Arc<ClientConfig> {
     let config = if with_client_cert {
         let mut cert_reader =
             std::io::BufReader::new(std::fs::File::open(fixture("client.crt")).unwrap());
-        let certs = rustls_pemfile::certs(&mut cert_reader)
+        let certs = CertificateDer::pem_reader_iter(cert_reader)
             .collect::<Result<Vec<_>, _>>()
             .unwrap();
-        let mut key_reader =
+        let key_reader =
             std::io::BufReader::new(std::fs::File::open(fixture("client.key")).unwrap());
-        let key = rustls_pemfile::private_key(&mut key_reader)
-            .unwrap()
-            .unwrap();
+        let key = PrivateKeyDer::from_pem_reader(key_reader).unwrap();
         builder.with_client_auth_cert(certs, key).unwrap()
     } else {
         builder.with_no_client_auth()
