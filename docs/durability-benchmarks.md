@@ -67,9 +67,11 @@ throughput the policy retains on the same host and workload. Accepted on
 | `always` | at least 3% of AOF-off and no acknowledged-write loss | 3.4% (loss owned by the crash drills) |
 
 The earlier 90%/75%/40% proposal is **rejected by the measurements** and is not
-claimed. The ~100 µs/op CPU gap beyond the append syscall is tracked in #750;
-recovering it or implementing the concurrent/ordered design can raise these
-floors in a later, separately measured change.
+claimed. The ~100 µs/op CPU gap beyond the append syscall was removed in #762
+(#750, closed), which runs journaled commands on the socket owner instead of a
+thread handoff. The same harness measured **0.624/0.623/0.043** on `8a46a8e5`
+(run 46241485728), so the floors above remain valid regression guards rather than
+a ceiling; raising them is a separate, separately measured decision.
 
 ## Inline journal execution (2026-11-29)
 
