@@ -139,11 +139,13 @@ same workload as the earlier run: 20,000 `set` requests, 8 clients, 3 runs.
 Raw records: [`benchmark-reports/durability-2026-11-29-hosted.json`](benchmark-reports/durability-2026-11-29-hosted.json).
 
 The collection-delta fix does not move these numbers, as expected: the measured
-`set` path already journalled a small `DEL`+`SET` delta, so the remaining cost is
-the per-command append/write (and fsync for `always`) inside the synchronous owner
-turn. The contention conclusion is unchanged — ~86 % of AOF-off throughput is lost
-for `no`/`everysec` and ~97 % for `always` — and R6 still needs an accepted SLO or
-the turn-level group-commit design described on the issue.
+`set` path already journalled a small `DEL`+`SET` delta, so at that point the cost
+was the per-command append/write (and fsync for `always`) inside the synchronous
+owner turn. **This paragraph is historical:** R6 was subsequently closed by #751
+with the owner-accepted contention floors (`no`/`everysec` >= 10 %, `always` >= 3 %),
+and #762 then removed the cross-thread handoff, lifting `no`/`everysec` to 0.624/
+0.623 of AOF-off in the post-fix table at the end of this page. Turn-level group
+commit remains optional future capacity work, not an open decision.
 
 ## Re-measured after the handoff fix (2026-11-29, post-#762)
 
