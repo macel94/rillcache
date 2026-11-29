@@ -310,6 +310,10 @@ trusted publisher has `packages: write`, using the short-lived `GITHUB_TOKEN`;
 no repository secret or personal token is required. Actions and the builder image
 are pinned. Registry permissions do not grant source-repository write access.
 
+The first protected publication that exercised this path end-to-end, including
+both anonymous attestation checks and alias promotion, is recorded in
+[the container publication evidence](acceptance/container-publication-e8672bb8.md).
+
 Tags: `sha-<full source SHA>` plus architecture-specific source tags; `latest`
 only for the current main head; `v<version>` only when the tag matches Cargo's
 real package version. Reruns cannot promote an old source to `latest`. Mutable

@@ -17,6 +17,7 @@ project's front page.
 | Find every remaining production blocker | [Production readiness gaps](production-readiness-gaps.md) |
 | Check a release candidate before promotion | [Production acceptance runbook](production-readiness/acceptance-runbook.md) |
 | Verify container package visibility before publishing | [Package visibility record](acceptance/package-visibility.md) |
+| Verify the first protected container publication | [Publication evidence](acceptance/container-publication-e8672bb8.md) |
 | Handle a disk, memory, credential or journal incident | [Incident runbook](incident-runbook.md) |
 | Compare durability modes under one matched workload | [Durability performance profile](persistence-performance.md) |
 | Check crash recovery across kill points, framings and filesystems | [Recovery matrix](recovery-matrix.md) |

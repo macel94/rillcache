@@ -66,7 +66,7 @@ by a reviewed decision recorded here, no production or drop-in claim is valid.
 | Observability and operations | Partial | Payload-only memory reporting, no RSS/allocator accounting, no metrics/log/SLO contract |
 | Resource safety and scalability | Partial | One-owner default, opt-in multi-owner is slower in its own measurements, no RSS bound |
 | Performance evidence | Evidence gap | Narrow shared-CI microbenchmarks, no realistic workload, controlled hardware or absolute SLOs |
-| Distribution, release and legal | Partial | No project license, stable support policy, image signing/SBOM or migration policy |
+| Distribution, release and legal | Partial | Independent build reproducibility (L8) |
 | Verification and documentation | Partial | Differential corpus completeness (V2), independent human validation (V3), property/model suites (V4) |
 
 ---
@@ -1626,18 +1626,21 @@ by a reviewed decision recorded here, no production or drop-in claim is valid.
   Remaining limit stated in those files: `0.1.0` is not tagged yet, so no support
   window is in force until the release owner runs the script with `--publish`.
 
-- [ ] **L3. Image signing, SBOM and provenance are missing.** [P1]
-  **Partial, awaiting protected review and first release evidence:** the container
-  workflow now scans each exact tested platform image into an SPDX SBOM, publishes
-  signed SBOM attestations for both platform digests and SLSA provenance for the
-  multi-platform index, then verifies them from a fresh read-only job after an
-  anonymous pull. Mutable aliases are promoted only after signing and must resolve
-  to the tested digest only after a fresh read-only consumer verifies the
-  attestations and anonymously pulls/runs the image. `SECURITY.md` documents
-  private reporting and best-effort
-  triage/disclosure; GitHub private vulnerability reporting is enabled. No main
-  run has yet exercised this changed workflow, and no vulnerability scan, license
-  review, supported release policy, or independent security sign-off is claimed.
+- [x] **L3. Image signing, SBOM and provenance are missing.** [P1]
+  **Complete (2026-11-29) with a protected publication and anonymous verification.**
+  Protected post-merge run [46203092150](https://github.com/macel94/rillcache/actions/runs/46203092150)
+  on candidate `e8672bb8e14fcd4abc0cbab9b0edd0c58dc48fd3` published
+  `ghcr.io/macel94/rillcache@sha256:500b4a65f986661417294c061eefa0e9297e1e36bdf0fb600b94d2bc0e35d7f0`
+  with children `sha256:60ebbcb0…` (amd64) and `sha256:f22d0d0d…` (arm64).
+  Both `public-pull` jobs used an empty Docker credential configuration to pull
+  the exact index, verify signed SLSA provenance and both SPDX 2.3 SBOM
+  attestations from registry bundles, and smoke-run the image; `promote` then
+  resolved `latest` back to the index digest. The evidence record is
+  [container-publication-e8672bb8.md](acceptance/container-publication-e8672bb8.md).
+  `SECURITY.md` documents private reporting/triage/disclosure and GitHub private
+  vulnerability reporting is enabled. Remaining disposition is recorded: the SBOM
+  is inventory, not a vulnerability scan or license approval, and the independent
+  security sign-off stays under `S1`/`V3`; no production acceptance is claimed.
   **Closes when:** a protected post-merge publication run records the exact index
   and child digests, the anonymous consumer verifies provenance and both SBOM
   attestations, the vulnerability-response route is confirmed, and any required
