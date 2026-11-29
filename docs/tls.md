@@ -35,6 +35,7 @@ remains `unsafe_code = "forbid"`.
 | `--tls-cert-file PATH` | PEM server certificate followed by intermediates |
 | `--tls-key-file PATH` | Unencrypted PEM private key |
 | `--tls-ocsp-file PATH` | Optional DER OCSP response stapled with the default identity |
+| `--tls-require-ocsp[=yes\|no]` | Require a provisioned OCSP response for the default and every SNI identity; CLI flag defaults to `yes` when present, setting defaults to off |
 | `--tls-client-ca-file PATH` | Optional client CA; enables required mTLS |
 | `--tls-client-crl-file PATH` | Optional DER CRL; requires the client CA and rejects revoked, unknown or expired client status |
 | `--tls-client-cert-user SHA256=USER` | Repeatable startup-only SHA-256 leaf-certificate fingerprint to ACL username mapping; requires the client CA |
@@ -235,7 +236,8 @@ verify stderr reports rejection, the old fingerprint remains served, and an
 existing connection still exchanges RESP. Restore a valid pair, advance the token
 again, and verify recovery. The automated `tls_reload_trigger_rotates_new_handshakes_and_keeps_last_valid_config_on_failure` and client-CRL handshake tests cover the repeatable parts; this drill is not a production certification.
 
-- OCSP stapling can attach operator-provisioned opaque bytes to a server identity. rustls 0.23.46 does not validate their signature, certificate status, certificate identity or freshness for this server's acceptance policy. Revocation of the server certificate therefore depends on clients validating OCSP (which this server cannot enforce) or an independently operated TLS terminator that validates/staples current responses and fails closed. The native CRL option applies only to client certificates during mTLS; it does not revoke the server's own certificate.
+- At certificate selection, a configured staple outside its validated clock window rejects the new TLS handshake, even if it was fresh at load time. There is no downgrade to an unstapled certificate or another SNI identity. A failed reload retains the previous generation, but it cannot keep serving an expired staple. Established sessions are not disconnected. Use `--tls-require-ocsp` (startup file: `tls-require-ocsp yes`) to reject missing staple configuration for the default or any SNI identity. Without that option an identity configured without a staple remains supported.
+- This freshness policy does **not** authenticate the responder, verify `certID` against the served certificate, or fetch a replacement. Server-certificate revocation still depends on clients verifying OCSP or a reviewed external terminator that validates and refreshes status and prevents bypass. Native CRLs apply only to client certificates during mTLS.
 - There is no ALPN or PROXY protocol.
 - TLS connections use the per-client blocking worker path. The fixed
   worker-pool setting continues to govern plaintext connections; TLS connections

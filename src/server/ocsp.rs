@@ -39,8 +39,20 @@ const TAG_CERT_STATUS_UNKNOWN: u8 = 0x82;
 /// `id-pkix-ocsp-basic`: 1.3.6.1.5.5.7.48.1.1.
 const OID_OCSP_BASIC: &[u8] = &[0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x30, 0x01, 0x01];
 
-/// Validate a stapled OCSP response against the current clock.
-pub(crate) fn validate_staple(bytes: &[u8], now_unix: u64) -> Result<(), String> {
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct StapleWindow {
+    pub(super) usable_from: u64,
+    pub(super) expires_at: u64,
+}
+
+impl StapleWindow {
+    pub(super) fn contains(self, now: u64) -> bool {
+        self.usable_from <= now && now < self.expires_at
+    }
+}
+
+/// Validate a staple once and return the intersection of its usable time windows.
+pub(super) fn validate_staple(bytes: &[u8], now_unix: u64) -> Result<StapleWindow, String> {
     let mut outer = Reader::new(bytes, "OCSPResponse");
     let response = outer
         .value(TAG_SEQUENCE)
@@ -83,7 +95,7 @@ pub(crate) fn validate_staple(bytes: &[u8], now_unix: u64) -> Result<(), String>
     validate_basic_response(basic, now_unix)
 }
 
-fn validate_basic_response(bytes: &[u8], now_unix: u64) -> Result<(), String> {
+fn validate_basic_response(bytes: &[u8], now_unix: u64) -> Result<StapleWindow, String> {
     let mut outer = Reader::new(bytes, "BasicOCSPResponse");
     let content = outer
         .value(TAG_SEQUENCE)
@@ -108,7 +120,7 @@ fn validate_basic_response(bytes: &[u8], now_unix: u64) -> Result<(), String> {
     validate_response_data(tbs, now_unix)
 }
 
-fn validate_response_data(content: &[u8], now_unix: u64) -> Result<(), String> {
+fn validate_response_data(content: &[u8], now_unix: u64) -> Result<StapleWindow, String> {
     let mut fields = Reader::new(content, "ResponseData");
     if fields.peek() == Some(TAG_CONTEXT_0) {
         let version = fields
@@ -149,6 +161,10 @@ fn validate_response_data(content: &[u8], now_unix: u64) -> Result<(), String> {
 
     let mut list = Reader::new(responses, "responses");
     let mut seen = 0usize;
+    let mut window = StapleWindow {
+        usable_from: produced_at.saturating_sub(CLOCK_SKEW_SECONDS),
+        expires_at: u64::MAX,
+    };
     while !list.is_empty() {
         seen += 1;
         if seen > MAX_SINGLE_RESPONSES {
@@ -159,17 +175,19 @@ fn validate_response_data(content: &[u8], now_unix: u64) -> Result<(), String> {
         let entry = list
             .value(TAG_SEQUENCE)
             .ok_or_else(|| "SingleResponse is not a DER SEQUENCE".to_string())?;
-        validate_single_response(entry, now_unix)?;
+        let entry = validate_single_response(entry, now_unix)?;
+        window.usable_from = window.usable_from.max(entry.usable_from);
+        window.expires_at = window.expires_at.min(entry.expires_at);
     }
     if seen == 0 {
         return Err("OCSP response carries no SingleResponse entry".to_string());
     }
     // Trailing responseExtensions are permitted, so only the required fields are
     // consumed; nothing after `responses` is interpreted.
-    Ok(())
+    Ok(window)
 }
 
-fn validate_single_response(bytes: &[u8], now_unix: u64) -> Result<(), String> {
+fn validate_single_response(bytes: &[u8], now_unix: u64) -> Result<StapleWindow, String> {
     let mut fields = Reader::new(bytes, "SingleResponse");
     // CertID: identifier and its contents are checked by the client (see module docs).
     fields
@@ -229,7 +247,10 @@ fn validate_single_response(bytes: &[u8], now_unix: u64) -> Result<(), String> {
         return Err("OCSP nextUpdate is not after thisUpdate".to_string());
     }
     // SingleResponse extensions, if any, are not needed for the enforced policy.
-    Ok(())
+    Ok(StapleWindow {
+        usable_from: this_update.saturating_sub(CLOCK_SKEW_SECONDS),
+        expires_at: next_update,
+    })
 }
 
 /// Minimal DER reader: bounded lengths, no indefinite form, no high tag numbers.
@@ -462,7 +483,7 @@ mod tests {
     #[test]
     fn fresh_good_staple_is_accepted() {
         let bytes = response(&[single(0x80, FRESH, Some(NEXT))], FRESH);
-        assert_eq!(validate_staple(&bytes, NOW), Ok(()));
+        assert!(validate_staple(&bytes, NOW).unwrap().contains(NOW));
     }
 
     #[test]
@@ -474,7 +495,25 @@ mod tests {
             ],
             FRESH,
         );
-        assert_eq!(validate_staple(&bytes, NOW), Ok(()));
+        assert!(validate_staple(&bytes, NOW).unwrap().contains(NOW));
+    }
+
+    #[test]
+    fn window_uses_earliest_expiry_and_latest_lower_bound() {
+        let later_this = "270115075959Z";
+        let earlier_next = "270115080001Z";
+        let bytes = response(
+            &[
+                single(0x80, FRESH, Some(NEXT)),
+                single(0x80, later_this, Some(earlier_next)),
+            ],
+            FRESH,
+        );
+        let window = validate_staple(&bytes, NOW).unwrap();
+        assert!(window.contains(NOW));
+        assert!(!window.contains(NOW + 1));
+        assert!(window.contains(NOW - 301));
+        assert!(!window.contains(NOW - 302));
     }
 
     #[test]

@@ -290,6 +290,8 @@ pub struct Config {
     pub tls_key_file: Option<PathBuf>,
     /// Optional DER-encoded OCSP response stapled with the default server identity.
     pub tls_ocsp_file: Option<PathBuf>,
+    /// Require a configured OCSP staple for the default and every SNI identity.
+    pub tls_require_ocsp: bool,
     /// Optional client CA. Setting it requires client certificates.
     pub tls_client_ca_file: Option<PathBuf>,
     /// Optional DER CRL bundle; requires a client CA and rejects unknown/expired status.
@@ -372,6 +374,7 @@ impl std::fmt::Debug for Config {
             .field("tls_cert_file", &self.tls_cert_file)
             .field("tls_key_file", &self.tls_key_file)
             .field("tls_ocsp_file", &self.tls_ocsp_file)
+            .field("tls_require_ocsp", &self.tls_require_ocsp)
             .field("tls_client_ca_file", &self.tls_client_ca_file)
             .field("tls_client_crl_file", &self.tls_client_crl_file)
             .field("tls_client_cert_users", &self.tls_client_cert_users)
@@ -432,6 +435,7 @@ impl Default for Config {
             tls_cert_file: None,
             tls_key_file: None,
             tls_ocsp_file: None,
+            tls_require_ocsp: false,
             tls_client_ca_file: None,
             tls_client_crl_file: None,
             tls_client_cert_users: BTreeMap::new(),
@@ -463,6 +467,19 @@ impl Config {
     /// This does not bind sockets or check whether server resources can be opened.
     pub fn validate(&self) -> io::Result<()> {
         self.resolve_memory_bound()?;
+        if self.tls_require_ocsp
+            && (self.tls_bind_addr.is_none()
+                || self.tls_ocsp_file.is_none()
+                || self
+                    .tls_sni_certificates
+                    .iter()
+                    .any(|identity| identity.ocsp_file.is_none()))
+        {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "tls-require-ocsp requires a TLS listener and an OCSP file for the default and every SNI identity",
+            ));
+        }
         if self
             .worker_threads
             .is_some_and(|count| !(1..=64).contains(&count))

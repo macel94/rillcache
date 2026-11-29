@@ -333,6 +333,15 @@ fn ocsp_staples_follow_the_selected_default_or_sni_identity_and_absence_is_compa
         ..Config::default()
     };
     config.idle_timeout = Duration::from_secs(30);
+    config.tls_require_ocsp = true;
+    let mut no_default = config.clone();
+    no_default.tls_ocsp_file = None;
+    assert!(no_default.validate().is_err());
+    let mut no_sni = config.clone();
+    no_sni.tls_sni_certificates[1].ocsp_file = None;
+    assert!(no_sni.validate().is_err());
+    no_sni.tls_require_ocsp = false;
+    assert!(no_sni.validate().is_ok());
     for workers in [None, Some(1), Some(4)] {
         let mut mode_config = config.clone();
         mode_config.worker_threads = workers;

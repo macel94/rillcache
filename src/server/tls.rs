@@ -19,18 +19,62 @@ use std::sync::{Arc, Mutex, RwLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 #[derive(Debug)]
+struct StapledIdentity {
+    key: Arc<CertifiedKey>,
+    freshness: Option<super::ocsp::StapleWindow>,
+}
+
+impl StapledIdentity {
+    fn load(mut key: CertifiedKey, path: Option<&Path>) -> io::Result<Self> {
+        let freshness = if let Some(path) = path {
+            let (bytes, window) = read_ocsp_response(path)?;
+            key.ocsp = Some(bytes);
+            Some(window)
+        } else {
+            None
+        };
+        Ok(Self {
+            key: Arc::new(key),
+            freshness,
+        })
+    }
+
+    fn resolve_at(&self, unix_seconds: impl FnOnce() -> Option<u64>) -> Option<Arc<CertifiedKey>> {
+        if let Some(window) = self.freshness
+            && !unix_seconds().is_some_and(|now| window.contains(now))
+        {
+            return None;
+        }
+        Some(Arc::clone(&self.key))
+    }
+}
+
+#[derive(Debug)]
 struct SniResolver {
-    default: Arc<CertifiedKey>,
-    identities: HashMap<String, Arc<CertifiedKey>>,
+    default: StapledIdentity,
+    identities: HashMap<String, StapledIdentity>,
+}
+
+impl SniResolver {
+    fn resolve_name(
+        &self,
+        name: Option<&str>,
+        unix_seconds: impl FnOnce() -> Option<u64>,
+    ) -> Option<Arc<CertifiedKey>> {
+        let identity = match name {
+            None => &self.default,
+            Some(_) if self.identities.is_empty() => &self.default,
+            Some(name) => self.identities.get(&name.to_ascii_lowercase())?,
+        };
+        identity.resolve_at(unix_seconds)
+    }
 }
 
 impl ResolvesServerCert for SniResolver {
     fn resolve(&self, client_hello: ClientHello<'_>) -> Option<Arc<CertifiedKey>> {
-        match client_hello.server_name() {
-            None => Some(Arc::clone(&self.default)),
-            Some(_) if self.identities.is_empty() => Some(Arc::clone(&self.default)),
-            Some(name) => self.identities.get(&name.to_ascii_lowercase()).cloned(),
-        }
+        // rustls 0.23 selects the certificate before checking resumption. An
+        // expired identity therefore rejects new full and resumed handshakes.
+        self.resolve_name(client_hello.server_name(), || unix_now().ok())
     }
 }
 
@@ -129,10 +173,9 @@ impl TlsAcceptor {
         }
         let key = read_private_key(key_file)?;
         let provider = Arc::new(rustls::crypto::ring::default_provider());
-        let mut default_key = CertifiedKey::from_der(certs, key, &provider)
+        let default_key = CertifiedKey::from_der(certs, key, &provider)
             .map_err(|error| invalid(format!("TLS certificate/key: {error}")))?;
-        default_key.ocsp = ocsp_file.map(read_ocsp_response).transpose()?;
-        let default_key = Arc::new(default_key);
+        let default_key = StapledIdentity::load(default_key, ocsp_file)?;
         let mut identities = HashMap::new();
         for identity in sni_certificates {
             let certs = read_certs(&identity.cert_file)?;
@@ -143,21 +186,15 @@ impl TlsAcceptor {
                 )));
             }
             let key = read_private_key(&identity.key_file)?;
-            let mut certified_key =
-                CertifiedKey::from_der(certs, key, &provider).map_err(|error| {
-                    invalid(format!(
-                        "TLS certificate/key for SNI name {}: {error}",
-                        identity.server_name
-                    ))
-                })?;
-            certified_key.ocsp = identity
-                .ocsp_file
-                .as_deref()
-                .map(read_ocsp_response)
-                .transpose()?;
+            let certified_key = CertifiedKey::from_der(certs, key, &provider).map_err(|error| {
+                invalid(format!(
+                    "TLS certificate/key for SNI name {}: {error}",
+                    identity.server_name
+                ))
+            })?;
             identities.insert(
                 identity.server_name.to_ascii_lowercase(),
-                Arc::new(certified_key),
+                StapledIdentity::load(certified_key, identity.ocsp_file.as_deref())?,
             );
         }
         let builder = ServerConfig::builder_with_provider(provider)
@@ -649,7 +686,14 @@ fn read_bounded_tls_file(path: &Path, description: &str) -> io::Result<Vec<u8>> 
     Ok(bytes)
 }
 
-fn read_ocsp_response(path: &Path) -> io::Result<Vec<u8>> {
+fn unix_now() -> io::Result<u64> {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_secs())
+        .map_err(|error| invalid(format!("system clock before the Unix epoch: {error}")))
+}
+
+fn read_ocsp_response(path: &Path) -> io::Result<(Vec<u8>, super::ocsp::StapleWindow)> {
     let bytes = read_bounded_tls_file(path, "OCSP response")?;
     if !valid_der_sequence(&bytes) {
         return Err(invalid(format!(
@@ -657,17 +701,13 @@ fn read_ocsp_response(path: &Path) -> io::Result<Vec<u8>> {
             path.display()
         )));
     }
-    let now = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|elapsed| elapsed.as_secs())
-        .map_err(|error| invalid(format!("system clock before the Unix epoch: {error}")))?;
-    crate::server::ocsp::validate_staple(&bytes, now).map_err(|reason| {
+    let freshness = super::ocsp::validate_staple(&bytes, unix_now()?).map_err(|reason| {
         invalid(format!(
             "TLS OCSP response {} is not usable: {reason}",
             path.display()
         ))
     })?;
-    Ok(bytes)
+    Ok((bytes, freshness))
 }
 
 // Validate complete DER TLV framing before the semantic OCSP checks in
@@ -808,6 +848,63 @@ mod tests {
     use super::*;
     use std::net::TcpListener;
     use std::thread;
+
+    #[test]
+    fn selected_staple_is_rechecked_for_each_handshake() {
+        fn identity(freshness: Option<super::super::ocsp::StapleWindow>) -> StapledIdentity {
+            let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/tls");
+            let key = CertifiedKey::from_der(
+                read_certs(&dir.join("server.crt")).unwrap(),
+                read_private_key(&dir.join("server.key")).unwrap(),
+                &rustls::crypto::ring::default_provider(),
+            )
+            .unwrap();
+            StapledIdentity {
+                key: Arc::new(key),
+                freshness,
+            }
+        }
+        let resolver = SniResolver {
+            default: identity(Some(super::super::ocsp::StapleWindow {
+                usable_from: 5,
+                expires_at: 20,
+            })),
+            identities: HashMap::from([
+                (
+                    "fresh.test".into(),
+                    identity(Some(super::super::ocsp::StapleWindow {
+                        usable_from: 10,
+                        expires_at: 30,
+                    })),
+                ),
+                ("optional.test".into(), identity(None)),
+            ]),
+        };
+        assert!(resolver.resolve_name(None, || Some(19)).is_some());
+        assert!(resolver.resolve_name(None, || Some(20)).is_none());
+        assert!(resolver.resolve_name(None, || Some(4)).is_none());
+        assert!(resolver.resolve_name(None, || None).is_none());
+        assert!(
+            resolver
+                .resolve_name(Some("FRESH.test"), || Some(20))
+                .is_some()
+        );
+        assert!(
+            resolver
+                .resolve_name(Some("fresh.test"), || Some(30))
+                .is_none()
+        );
+        assert!(
+            resolver
+                .resolve_name(Some("unknown.test"), || Some(19))
+                .is_none()
+        );
+        assert!(
+            resolver
+                .resolve_name(Some("optional.test"), || panic!("no clock needed"))
+                .is_some()
+        );
+    }
 
     #[test]
     fn reload_tokens_are_bounded_nonempty_visible_ascii() {
