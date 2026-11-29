@@ -468,3 +468,38 @@ fn differential_corpus_coverage_is_machine_checked() {
         String::from_utf8_lossy(&unit.stderr)
     );
 }
+
+/// L8: a clean rebuild must reproduce the release binary, and the release path
+/// must gate publishing on that comparison instead of asserting it.
+#[test]
+fn release_binary_reproducibility_is_checked_before_publishing() {
+    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let release = std::fs::read_to_string(manifest.join("scripts/cut-release.sh"))
+        .expect("release gate script");
+    assert!(
+        release.contains("reproducible_build.py") && release.contains("--self-check"),
+        "cut-release.sh must verify a clean rebuild before publishing"
+    );
+
+    let docs = std::fs::read_to_string(manifest.join("docs/build-reproducibility.md"))
+        .expect("build reproducibility documentation");
+    for phrase in ["--remap-path-prefix", "1.100.0", "Container image digests"] {
+        assert!(
+            docs.contains(phrase),
+            "docs/build-reproducibility.md must state {phrase}"
+        );
+    }
+
+    let unit = Command::new("python3")
+        .args(["-m", "unittest", "test_reproducible_build"])
+        .current_dir(manifest.join("scripts"))
+        .env("PYTHONDONTWRITEBYTECODE", "1")
+        .output()
+        .expect("Python 3 is required by the reproducible-build regression tests");
+    assert!(
+        unit.status.success(),
+        "reproducible-build regression tests failed:\n{}\n{}",
+        String::from_utf8_lossy(&unit.stdout),
+        String::from_utf8_lossy(&unit.stderr)
+    );
+}
