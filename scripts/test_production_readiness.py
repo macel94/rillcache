@@ -134,9 +134,16 @@ class EvidenceCitationTests(unittest.TestCase):
         citations = evidence_citations("- [x] **A1. Example.** [P1]\n  `tests/present.rs::a_test`\n")
         self.assertIn(("A1", "tests/present.rs"), citations)
 
-    def test_inspect_refuses_unopenable_evidence(self):
+    def test_check_alone_tolerates_a_partial_tree(self):
+        # Release fixtures reuse the canonical checklist inside a partial tree; the
+        # structural check must keep working there. Evidence is opt-in.
+        status, gaps = inspect(self.root)
+        self.assertEqual(status, "NOT PRODUCTION READY")
+        self.assertTrue(gaps)
+
+    def test_check_evidence_refuses_unopenable_evidence(self):
         with self.assertRaises(ValueError) as error:
-            inspect(self.root)
+            inspect(self.root, evidence=True)
         self.assertIn("V2 -> tests/missing.rs", str(error.exception))
 
     def test_placeholders_are_not_treated_as_paths(self):

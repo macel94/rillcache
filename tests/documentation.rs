@@ -65,7 +65,11 @@ fn readme_ping_set_get_example_works_without_configuration() {
 fn canonical_readiness_inventory_and_links_are_checked_in_ci() {
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
     let check = Command::new("python3")
-        .args(["scripts/production_readiness.py", "--check"])
+        .args([
+            "scripts/production_readiness.py",
+            "--check",
+            "--check-evidence",
+        ])
         .current_dir(manifest)
         .env("PYTHONDONTWRITEBYTECODE", "1")
         .output()

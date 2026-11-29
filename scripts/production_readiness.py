@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Check readiness documentation and report blockers; never authorize a release.
 
-``--check`` also refuses a checked item whose backticked evidence path does not
-exist, so a rename or a bad citation cannot leave the canonical index citing a
-file no reader can open.
+``--check-evidence`` (used alongside ``--check`` in CI) also refuses a checked item
+whose backticked evidence path does not exist, so a rename or a bad citation cannot
+leave the canonical index citing a file no reader can open. It is separate because
+release fixtures reuse the real checklist inside a partial tree.
 """
 
 from __future__ import annotations
@@ -125,13 +126,14 @@ def missing_evidence(root: Path, source: str) -> list[tuple[str, str]]:
     return missing
 
 
-def inspect(root: Path) -> tuple[str, list[Gap]]:
+def inspect(root: Path, evidence: bool = False) -> tuple[str, list[Gap]]:
     source = (root / CHECKLIST).read_text(encoding="utf-8")
     status, gaps = inventory(source)
-    missing = missing_evidence(root, source)
-    if missing:
-        listed = ", ".join(f"{gap} -> {path}" for gap, path in missing)
-        raise ValueError(f"checked items cite evidence that does not exist: {listed}")
+    if evidence:
+        missing = missing_evidence(root, source)
+        if missing:
+            listed = ", ".join(f"{gap} -> {path}" for gap, path in missing)
+            raise ValueError(f"checked items cite evidence that does not exist: {listed}")
     for entry in ENTRY_POINTS:
         target = CHECKLIST.relative_to(entry.parent).as_posix()
         text = (root / entry).read_text(encoding="utf-8")
@@ -142,11 +144,13 @@ def inspect(root: Path) -> tuple[str, list[Gap]]:
 
 def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="check document integrity and that checked items cite existing evidence")
+    parser.add_argument("--check", action="store_true", help="check document integrity only")
+    parser.add_argument("--check-evidence", action="store_true",
+                        help="also require every path cited by a checked item to exist")
     parser.add_argument("--json", action="store_true", help="write the blocker inventory as JSON")
     args = parser.parse_args(argv)
     try:
-        status, gaps = inspect(root)
+        status, gaps = inspect(root, evidence=args.check_evidence)
     except (OSError, ValueError) as error:
         print(f"readiness documentation invalid: {error}", file=sys.stderr)
         return 2
