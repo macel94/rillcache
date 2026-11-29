@@ -769,6 +769,37 @@ is an offline verified rewrite followed by a new anchor. The full contract,
 custody and threat model are in [persistence](persistence.md#rollback-and-truncation-anchor)
 and [key management](persistence.md#encryption-at-rest-and-key-management).
 
+## Operator provisioning contract
+
+The startup configuration and the journal volume are operator-owned permission
+boundaries. The server's `--secure-secret-files` preflight checks the named
+secret paths (password/ACL/TLS/key files); it does not validate the primary
+`--config` file, and it never repairs an existing data volume.
+
+- Keep the startup config file and its containing directory owner-only (config
+  file `0600`, directory `0700`); prefer a separately permission-checked
+  credential file over inline secrets or command-line passwords.
+- Keep the journal/data directory owner-only (`0700`). New journals and the
+  ownership lock are created `0600`, but existing journal files, restored
+  volumes and staging directories must be checked before use; file creation
+  mode is not a validation or repair of existing contents.
+- Restore/staging must be a separate owner-only directory, never the live data
+  directory. Validate it before pointing the service at it.
+
+Run the read-only operator preflight on the real paths before starting:
+
+```sh
+python3 scripts/check_owner_only_paths.py \
+  --config /etc/rillcache/rillcache.conf \
+  --data-dir /var/lib/rillcache \
+  --staging /var/lib/rillcache-restore
+```
+
+The preflight rejects symlinks, group/other permissions on the config, data,
+journal, lock or staging paths, and a staging directory aliased to the live
+data directory. It does not read file contents, repair modes, validate TLS
+material or replace `rillcache --check-config --secure-secret-files`.
+
 ## Security contract
 
 Authentication and ACL files, TLS 1.3, audit logs and the existing denial
