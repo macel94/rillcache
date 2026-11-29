@@ -95,9 +95,18 @@ exact candidate commit:
 5. The release notes state the support window, the compatibility profile and any
    accepted limitation (for example: standalone only, no replication).
 
-Passing the merge gate is not release acceptance; the release notes must name the
-evidence that backs each claim, and items that only have merge-gate evidence say
-so explicitly.
+Passing the merge gate is not release acceptance. For `1.0.0` and later stable
+versions, the cutter additionally requires a clean candidate and a canonical
+`PRODUCTION READY` checklist with no open P0 or P1 items. Pass the actual
+reviewers' `--acceptance-registry /path/to/signoffs.tsv` from outside the frozen
+candidate checkout. Each of the five scopes must be signed for that checkout's
+full commit SHA; older or duplicate rows do not count. Referenced findings are
+checked against the candidate's committed findings log. The sidecar avoids
+having to commit the candidate's own SHA into itself. Keep it with the retained
+release evidence. This is structural validation, not verification of a person's
+identity or a substitute for the independent human security review. The cutter
+checks that the frozen candidate is still `origin/main` before publishing a
+stable tag. The experimental `0.x` path still records its open limitations.
 
 ## Release notes contents
 
@@ -113,9 +122,10 @@ Every release publishes, under `docs/releases/vMAJOR.MINOR.PATCH.md`:
 
 ## Current state
 
-`0.1.0` has not been tagged yet: the release action is reserved for the release
-owner and is gated on the checks above. Until that tag exists, the project remains
-**NOT PRODUCTION READY** and no support window is in force.
+[`v0.1.0`](https://github.com/macel94/rillcache/releases/tag/v0.1.0) is the
+experimental release, not a production approval. The canonical checklist still
+states **NOT PRODUCTION READY**. The release owner may publish `1.0.0` only after
+the candidate and its actual acceptance evidence satisfy the stable gates above.
 
 ## Evidence
 

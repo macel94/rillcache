@@ -103,7 +103,7 @@ fn canonical_readiness_inventory_and_links_are_checked_in_ci() {
 /// V5: the canonical not-ready status and the required entry-point links must be
 /// visible from the public entry points, not only from the checklist itself.
 #[test]
-fn public_entry_points_link_the_canonical_checklist_and_keep_the_not_ready_status() {
+fn public_entry_points_link_the_canonical_checklist_with_an_explicit_status() {
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
     let checklist = std::fs::read_to_string(manifest.join("docs/production-readiness-gaps.md"))
         .expect("canonical checklist");
@@ -112,8 +112,11 @@ fn public_entry_points_link_the_canonical_checklist_and_keep_the_not_ready_statu
         "canonical checklist heading changed"
     );
     assert!(
-        checklist.contains("**Status: NOT PRODUCTION READY.**"),
-        "the canonical file must keep the explicit not-ready status"
+        checklist.lines().any(|line| matches!(
+            line,
+            "**Status: NOT PRODUCTION READY.**" | "**Status: PRODUCTION READY.**"
+        )),
+        "the canonical file must state readiness explicitly (the inventory checks its validity)"
     );
     for entry in ["README.md", "docs/README.md"] {
         let text = std::fs::read_to_string(manifest.join(entry)).expect("entry point");
@@ -179,14 +182,17 @@ fn release_lifecycle_contract_is_published_and_enforced() {
             open_p0.push(id.to_string());
         }
     }
-    assert!(
-        !open_p0.is_empty(),
-        "expected open P0 items while the project is not production ready"
-    );
-    for id in &open_p0 {
+    if env!("CARGO_PKG_VERSION_MAJOR") == "0" {
+        for id in &open_p0 {
+            assert!(
+                notes.contains(&format!("`{id}`")),
+                "open P0 item {id} is not accepted in the experimental release notes"
+            );
+        }
+    } else {
         assert!(
-            notes.contains(&format!("`{id}`")),
-            "open P0 item {id} is not accepted in the release notes"
+            open_p0.is_empty(),
+            "a stable release must have no open P0 gaps"
         );
     }
 }
