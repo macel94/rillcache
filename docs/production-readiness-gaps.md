@@ -1953,7 +1953,9 @@ by a reviewed decision recorded here, no production or drop-in claim is valid.
   `canonical_readiness_inventory_and_links_are_checked_in_ci`, which executes
   `scripts/production_readiness.py --check` (canonical heading, one valid status
   line, gap-id uniqueness/order and section placement, priority consistency, the
-  no-ready-with-blockers rule, and the direct `README.md`/`docs/README.md` links)
+  no-ready-with-blockers rule, and the direct `README.md`/`docs/README.md` links;
+  `--check-evidence` additionally requires every backticked evidence path cited by a
+  checked item to exist, with `path::test` validated as its file)
   together with the `scripts/test_production_readiness.py` regression suite
   (missing entry links, malformed/duplicate/incomplete inventory, ready-status
   contradiction, blocker/followup separation, no implied release evidence). Both
