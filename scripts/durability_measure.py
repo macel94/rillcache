@@ -190,6 +190,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--timeout", type=float, default=600.0)
     parser.add_argument("--json", default=None, help="write the records to this path")
     parser.add_argument("--dry-run", action="store_true", help="print the plan and exit")
+    parser.add_argument(
+        "--check-floors",
+        action="store_true",
+        help="fail when a measured contention ratio is below the floors in ci/slo-v1.json",
+    )
+    parser.add_argument(
+        "--floors",
+        default="ci/slo-v1.json",
+        help="machine-checked contract holding durability_floors.aof_off_contention_min",
+    )
     args = parser.parse_args(argv)
 
     binary = Path(args.binary)
@@ -213,6 +223,23 @@ def main(argv: list[str] | None = None) -> int:
         records.append(measure_policy(binary, bench, policy, args))
         print(f"measured {policy}", file=sys.stderr)
     print(summary(records), end="")
+    if args.check_floors:
+        floors = json.loads(Path(args.floors).read_text())["durability_floors"][
+            "aof_off_contention_min"
+        ]
+        violations = []
+        for record in records:
+            if record["policy"] == BASELINE:
+                continue
+            ratio = float(record.get("contention_ratio_vs_baseline", "-"))
+            floor = float(floors[record["policy"]])
+            if ratio < floor:
+                violations.append(f"{record['policy']} {ratio:.3f} < floor {floor:.3f}")
+        if violations:
+            for violation in violations:
+                print(f"FAIL: durability floor violated: {violation}", file=sys.stderr)
+            return 1
+        print("durability floors satisfied", file=sys.stderr)
     if args.json:
         Path(args.json).parent.mkdir(parents=True, exist_ok=True)
         Path(args.json).write_text(json.dumps({"policies": records}, indent=2) + "\n")

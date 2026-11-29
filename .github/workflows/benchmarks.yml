@@ -96,6 +96,7 @@ jobs:
             --binary target/release/rillcache \
             --bench target/release/rillcache-bench \
             --requests 20000 --clients 8 --pipeline 1 --runs 3 \
+            --check-floors --floors ci/slo-v1.json \
             --json target/benchmarks/durability.json \
             | tee target/benchmarks/durability.md
       - name: Build reference servers once and record their identities

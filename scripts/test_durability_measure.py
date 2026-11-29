@@ -62,5 +62,17 @@ class DurabilityMeasureTests(unittest.TestCase):
         self.assertLessEqual(at(99), samples[-1])
 
 
+class FloorTests(unittest.TestCase):
+    def test_contract_declares_the_accepted_floors(self):
+        import json
+        from pathlib import Path
+
+        contract = json.loads(
+            (Path(__file__).resolve().parent.parent / "ci" / "slo-v1.json").read_text()
+        )
+        floors = contract["durability_floors"]["aof_off_contention_min"]
+        self.assertEqual({"no": 0.10, "everysec": 0.10, "always": 0.03}, floors)
+
+
 if __name__ == "__main__":
     unittest.main()
