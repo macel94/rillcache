@@ -10,5 +10,14 @@
     "restart_seconds_max": 2,
     "rss_bytes_max": 268435456
   },
-  "source": "docs/slo-and-capacity.md"
+  "source": "docs/slo-and-capacity.md",
+  "durability_floors": {
+    "source": "docs/durability-benchmarks.md (R6/D10 accepted contention floors)",
+    "note": "Regression floors as fractions of the matched AOF-off baseline, enforced by scripts/durability_measure.py --check-floors. Raising a floor is an owner acceptance decision (issue #779 proposes no/everysec >= 0.40 from the post-#762 measurement).",
+    "aof_off_contention_min": {
+      "no": 0.1,
+      "everysec": 0.1,
+      "always": 0.03
+    }
+  }
 }

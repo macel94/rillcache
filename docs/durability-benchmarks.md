@@ -57,7 +57,15 @@ and delta for every run; it does not silently pass a missing sample.
 
 The `baseline` row is the matched control for the exclusive transaction gate that
 persistence takes: `contention_ratio_vs_baseline` is the fraction of AOF-off
-throughput the policy retains on the same host and workload. Accepted on
+throughput the policy retains on the same host and workload.
+
+The floors are machine-checked, not prose: `ci/slo-v1.json` carries
+`durability_floors.aof_off_contention_min`, the scheduled cohort runs
+`scripts/durability_measure.py --check-floors`, and a measured ratio below a floor
+fails that job (`tests/slo_contract.rs` and `scripts/test_durability_measure.py`
+pin the declaration). Raising a floor is an owner acceptance decision; #779 proposes
+`no`/`everysec` >= 40 % from the post-#762 measurement, and applying it is a
+one-line change to that file plus a dated acceptance entry. Accepted on
 2026-11-29 as **regression floors**, not as a target or a capacity promise:
 
 | Policy | Accepted floor | Measured (run 46210862895, `6b0728f9`) |

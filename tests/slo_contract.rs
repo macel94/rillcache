@@ -25,6 +25,10 @@ fn stated_slos_and_capacity_plan_are_published_and_linked() {
         );
     }
     let slo = std::fs::read_to_string(manifest.join("ci/slo-v1.json")).expect("SLO file");
+    // The durability contention floors are part of the same machine-checked
+    // contract, so a regression guard cannot live only in prose (issue #779).
+    assert!(slo.contains("durability_floors"));
+    assert!(slo.contains("aof_off_contention_min"));
     for key in [
         "throughput_ops_per_second_min",
         "p50_ms_max",
