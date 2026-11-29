@@ -437,8 +437,21 @@ Operator runbook (the same sequence the drills exercise):
    `/etc/rillcache/users.acl` (mode `0600`, owner `rillcache`) containing an
    enabled least-privilege probe user, and write the same secret to the
    owner-only `/etc/rillcache/probe-password` (mode `0400`, owner `rillcache`);
-   create `/var/lib/rillcache` owned by `rillcache` with mode `0700`, then
-   `systemctl enable --now rillcache`.
+   create `/var/lib/rillcache` owned by `rillcache` with mode `0700`, and
+   create an isolated restore/staging directory owned by `rillcache` with mode
+   `0700`. If the deployment uses an optional `--config` startup file, install
+   it owner-only (mode `0600`) as well; the shipped unit uses explicit flags.
+   Before starting, run the read-only provisioning preflight (it rejects group/
+   other permissions and a staging directory aliased to live data):
+
+   ```sh
+   python3 scripts/check_owner_only_paths.py \
+     --config /etc/rillcache/rillcache.conf \
+     --data-dir /var/lib/rillcache \
+     --staging /var/lib/rillcache-restore
+   ```
+
+   Then `systemctl enable --now rillcache`.
 
    Minimal ACL line for the probe (replace the placeholder; keep the ACL file
    and password file owner-only):
