@@ -66,7 +66,7 @@ by a reviewed decision recorded here, no production or drop-in claim is valid.
 | Observability and operations | Partial | Payload-only memory reporting, no RSS/allocator accounting, no metrics/log/SLO contract |
 | Resource safety and scalability | Partial | One-owner default, opt-in multi-owner is slower in its own measurements, no RSS bound |
 | Performance evidence | Evidence gap | Narrow shared-CI microbenchmarks, no realistic workload, controlled hardware or absolute SLOs |
-| Distribution, release and legal | Partial | Independent build reproducibility (L8) |
+| Distribution, release and legal | Complete for the binary | Container image rebuilds are not claimed reproducible (documented limit in `docs/build-reproducibility.md`) |
 | Verification and documentation | Partial | Differential corpus completeness (V2), independent human validation (V3), property/model suites (V4) |
 
 ---
@@ -1746,11 +1746,25 @@ by a reviewed decision recorded here, no production or drop-in claim is valid.
   claimed: that `ghcr.io/macel94/rillcache` is public today, or that an older
   release is pullable.
 
-- [ ] **L8. Build reproducibility is asserted but not independently verified.** [P2]
+- [x] **L8. Build reproducibility is asserted but not independently verified.** [P2]
   Dependencies are vendored and pins exist, but there is no reproducible-build
   attestation or independent rebuild comparison for release binaries/images.
   **Closes when:** a clean rebuild reproduces the published digest or the
   difference is explained and accepted.
+  **Complete (2026-11-29): clean rebuilds are byte-identical, checked by
+  `scripts/reproducible_build.py`.** Two trees of commit `3980dac1` materialised
+  with `git archive` at different paths built to `cad1b1ec…` and `fb6d113f…`
+  without path remapping, and to the same
+  `c235d51c3761c92af9d6e052107b5a6ab6517db7d54459ecb5118dc254b0190d` with
+  `--remap-path-prefix=<tree>=/build --remap-path-prefix=<cargo-home>=/cargo`, so
+  the only observed difference was path-derived metadata and it is fully removed.
+  The script rebuilds two exported trees with the pinned toolchain and vendored
+  crates, scrubs operator flags that could mask a difference, and fails on any
+  mismatch; `--record`/`--verify-record` compare against a recorded digest and
+  `scripts/cut-release.sh --publish` gates the tag on `--self-check`. Method,
+  measured digests and inputs are in `docs/build-reproducibility.md`; the limits
+  are stated there too: container image digests and cross-host/cross-toolchain
+  identity are **not** claimed.
 
 ---
 

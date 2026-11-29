@@ -79,6 +79,10 @@ if (( publish == 1 )); then
     gate "package visibility is verified public for ${tag}" \
         python3 "$repo_root/scripts/check_package_visibility.py" \
         --require-public --version "$version" --root "$repo_root"
+    # L8: the binary must reproduce from a clean tree before it is published; the
+    # comparison is the evidence, so it runs here rather than being asserted.
+    gate "release binary reproduces from a clean rebuild" \
+        python3 "$repo_root/scripts/reproducible_build.py" --self-check
 fi
 
 if (( fail > 0 )); then
