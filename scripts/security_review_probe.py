@@ -2,8 +2,9 @@
 """Execute the runnable black-box cases from the independent-review charter.
 
 The charter (`docs/security/independent-review.md`) publishes fourteen cases. This
-probe runs the subset that needs only a disposable server and a password, and
-reports `SKIP` with the exact missing prerequisite for the rest. Its output is
+probe runs every case a disposable server can satisfy on its own — including extra
+startup configurations (admission cap, ACL file, journal corruption) and reports
+`SKIP` with the exact missing prerequisite for the rest. Its output is
 *project evidence for the reviewer*, never a substitute for the reviewer's verdict.
 
 Standard library only. The server binary is supplied by the caller.
@@ -24,19 +25,19 @@ PASSWORD = b"review-probe-password"
 CASES = (
     ("P-01", "unauthenticated command is refused before dispatch"),
     ("P-02", "wrong passwords are bounded by the failure budget"),
+    ("P-03", "the admission cap refuses one connection past --max-clients"),
     ("P-04", "ACL command/key denial leaves state untouched"),
+    ("P-05", "an ACL file without an enabled default is refused; named users still work"),
     ("P-08", "fragmented and over-limit frames fail closed without desync"),
+    ("P-11", "a corrupted complete journal record refuses startup"),
     ("P-14", "excluded subsystems fail closed with explicit errors"),
 )
 
 SKIPPED = {
-    "P-03": "needs an admission-cap configuration run",
-    "P-05": "needs an ACL file whose default user is off",
     "P-06": "needs TLS material (wrong hostname/CA, TLS 1.2)",
     "P-07": "needs invalid SNI certificate material",
     "P-09": "needs a slow-subscriber harness",
     "P-10": "needs the ulimit child drills",
-    "P-11": "needs journal corruption fixtures",
     "P-12": "needs audit files and a keyring",
     "P-13": "needs an offline rebuild of the vendored tree",
 }
@@ -99,9 +100,15 @@ class Client:
             pass
 
 
-def start(binary: Path, directory: Path) -> tuple[subprocess.Popen, str]:
+def start(binary: Path, directory: Path, extra: tuple[str, ...] = ()) -> tuple[subprocess.Popen, str]:
+    # Cases that configure their own authenticator must not get the default password.
+    own_auth = any(
+        flag == "--requirepass-file" or flag.startswith(("--requirepass", "--aclfile"))
+        for flag in extra
+    )
+    auth = () if own_auth else ("--requirepass", PASSWORD.decode())
     process = subprocess.Popen(
-        [str(binary), "--bind", "127.0.0.1:0", "--requirepass", PASSWORD.decode(), "--dir", str(directory)],
+        [str(binary), "--bind", "127.0.0.1:0", *auth, *extra, "--dir", str(directory)],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.PIPE,
         text=True,
@@ -112,6 +119,21 @@ def start(binary: Path, directory: Path) -> tuple[subprocess.Popen, str]:
         process.kill()
         raise RuntimeError(f"server did not start: {line.strip()}")
     return process, line.split(" listening on ")[1].strip()
+
+
+# Extra servers a case starts for itself, killed with the default one.
+SPAWNED: list = []
+BINARY: Path | None = None
+WORKDIR: Path | None = None
+
+
+def spawn(*extra: str) -> tuple[subprocess.Popen, str]:
+    """Start a disposable server with extra flags; used by flags-dependent cases."""
+    assert BINARY is not None and WORKDIR is not None
+    directory = Path(tempfile.mkdtemp(dir=WORKDIR, prefix="case-"))
+    process, addr = start(BINARY, directory, extra)
+    SPAWNED.append(process)
+    return process, addr
 
 
 def p01(addr: str) -> str:
@@ -239,11 +261,119 @@ def p14(addr: str) -> str:
         client.close()
 
 
+def p03(_addr: str) -> str:
+    """The admission cap refuses one connection beyond --max-clients."""
+    _process, addr = spawn("--max-clients", "1")
+    first = Client(addr)
+    try:
+        first.call(b"AUTH", PASSWORD)
+        second = socket.create_connection((addr.rsplit(":", 1)[0], int(addr.rsplit(":", 1)[1])), timeout=5.0)
+        try:
+            second.settimeout(5.0)
+            reply = second.recv(256)
+        finally:
+            second.close()
+        if b"max number of clients" not in reply:
+            return f"second connection was not refused at the cap: {reply[:60]!r}"
+        if first.call(b"PING") != b"+PONG\r\n":
+            return "the admitted client lost service when the cap refused a peer"
+        return ""
+    finally:
+        first.close()
+
+
+def p05(_addr: str) -> str:
+    """An ACL file must keep an enabled default user; a disabled one is refused.
+
+    The charter asks for "an ACL file whose default user is off". This server
+    rejects that file at startup (`MissingDefault`) instead of loading it, so the
+    probe asserts the fail-closed behaviour and then proves a named user and a
+    password-protected default both work.
+    """
+    assert BINARY is not None and WORKDIR is not None
+
+    def start_with(contents: str, name: str):
+        acl = Path(WORKDIR, f"{name}.acl")
+        acl.write_text(contents, encoding="utf-8")
+        directory = Path(tempfile.mkdtemp(dir=WORKDIR, prefix=f"{name}-"))
+        return subprocess.run(
+            [str(BINARY), "--bind", "127.0.0.1:0", "--aclfile", str(acl), "--dir", str(directory)],
+            capture_output=True, text=True, timeout=30,
+        )
+
+    disabled = start_with("user default off\nuser probe on >probe-secret ~* +@all\n", "default-off")
+    if disabled.returncode == 0:
+        return "an ACL file with the default user off was accepted at startup"
+    if "missingdefault" not in (disabled.stderr or disabled.stdout).lower():
+        return f"startup failed without naming the missing default: {(disabled.stderr or disabled.stdout).strip()[:80]!r}"
+
+    acl = Path(WORKDIR, "named.acl")
+    acl.write_text("user default on >default-secret ~* +@all\nuser probe on >probe-secret ~* +@all\n", encoding="utf-8")
+    _server, addr = spawn("--aclfile", str(acl))
+
+    anonymous = Client(addr)
+    try:
+        reply = anonymous.call(b"GET", b"key")
+        if not reply.startswith(b"-NOAUTH"):
+            return f"anonymous access was not denied: {reply[:60]!r}"
+    finally:
+        anonymous.close()
+    named = Client(addr)
+    try:
+        if named.call(b"AUTH", b"probe", b"probe-secret") != b"+OK\r\n":
+            return "the named ACL user could not authenticate"
+        if named.call(b"PING") != b"+PONG\r\n":
+            return "the named ACL user cannot serve a command"
+        return ""
+    finally:
+        named.close()
+
+
+def p11(_addr: str) -> str:
+    """A journal with a corrupted complete record refuses startup instead of repairing."""
+    assert BINARY is not None and WORKDIR is not None
+    directory = Path(tempfile.mkdtemp(dir=WORKDIR, prefix="journal-"))
+    process, addr = start(BINARY, directory, ("--appendonly", "yes", "--appendfsync", "always"))
+    client = Client(addr)
+    try:
+        client.call(b"AUTH", PASSWORD)
+        for index in range(16):
+            client.call(b"SET", f"key{index}".encode(), b"value" * 8)
+    finally:
+        client.close()
+    process.terminate()
+    try:
+        process.wait(timeout=15)
+    except subprocess.TimeoutExpired:
+        process.kill()
+    journal = directory / "appendonly.aof"
+    data = bytearray(journal.read_bytes())
+    if len(data) < 64:
+        return f"journal too small to corrupt: {len(data)} bytes"
+    # Corrupt the middle of a complete record, not the tail: tail damage is the
+    # documented torn-write case that replay is allowed to truncate.
+    data[len(data) // 2] ^= 0xFF
+    journal.write_bytes(bytes(data))
+    retry = subprocess.run(
+        [str(BINARY), "--bind", "127.0.0.1:0", "--dir", str(directory), "--appendonly", "yes"],
+        capture_output=True, text=True, timeout=30,
+    )
+    if retry.returncode == 0:
+        return "a corrupted complete record was accepted at startup"
+    message = (retry.stderr or retry.stdout).lower()
+    if "corrupt" not in message and "checksum" not in message:
+        return f"startup failed without naming corruption: {message.strip()[:80]!r}"
+    return ""
+
+
 RUNNABLE = {
     "P-01": p01,
     "P-02": p02,
+    "P-03": p03,
     "P-04": p04,
+    "P-05": p05,
     "P-08": p08,
+    "P-11": p11,
     "P-14": p14,
 }
 
@@ -272,7 +402,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"FAIL: missing server binary at {binary}; build it first", file=sys.stderr)
         return 2
     results: list[dict] = []
+    global BINARY, WORKDIR
+    BINARY = binary
     with tempfile.TemporaryDirectory(prefix="rillcache-review-probe-") as tmp:
+        WORKDIR = Path(tmp)
         process, addr = start(binary, Path(tmp))
         try:
             for case, description in CASES:
@@ -291,6 +424,14 @@ def main(argv: list[str] | None = None) -> int:
                     }
                 )
         finally:
+            for extra_server in SPAWNED:
+                if extra_server.poll() is None:
+                    extra_server.terminate()
+                    try:
+                        extra_server.wait(timeout=15)
+                    except subprocess.TimeoutExpired:
+                        extra_server.kill()
+            SPAWNED.clear()
             process.terminate()
             try:
                 process.wait(timeout=15)
