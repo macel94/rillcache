@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:66bc30356cdc5e271604ca0ee9b3843c0017ba966d836eb32b205e886756a9ad",
+  "pageVersion": "sha256:447270339bf4e629005d9517a94b10eaaba2bb4f4825ed43740285cc36515c60",
   "claims": [
     {
       "id": "claim_b5cd236f2d98497a8b975d385e0dfae8",
@@ -146,15 +146,19 @@
     },
     {
       "id": "claim_421e0c2777f74e43aa3b5c99d9838b27",
-      "statement": "Stream restart replay restores consumer objects and pending-entry owners, delivery counts, timestamps and last-activity when the keyspace tracks wall-clock time, including deleted or trimmed pending ids via placeholder XADD/XCLAIM/XDEL records; without tracked time the activity shortcut stores zero, and deleted or renamed consumer history is not retained.",
+      "statement": "Stream journal replay rebuilds consumer objects, pending-entry owners, delivery counts, timestamps and last-activity; deleted or trimmed pending ids are retained as bounded PEL tombstones, while activity remains limited when the keyspace has no tracked wall-clock activity and deleted or renamed consumer history is not retained.",
       "evidence": [
         {
           "resource": "repo://docs/persistence.md#L697-L727",
-          "version": "repo-lines-v1:sha256:651b8a60e35a96c7e5f699bd308148d284eaf5c619aff511e1f325f3039e9553:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3ZGEwMDI1MDlhYjRiNTYyMDc3NTlmMDYyYzdjMWE2OWIyMTgxMjAwOTA0Y2NlZjg1NTg3N2YwODNlYzJmODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxMzhlNGI1YzdmNDdlOWIwNDI0YjViOWM1MTE2OTkwNmU5YTA3NDhkNzVlYzgxYTU2ZDJhY2RkODRmNWVmODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmMWQ4MjMwYmYwOWE4NjllOGNkYjhiY2UwZTEwZjBlZWY4ZmZhNzNkZjNjNzI0ZjExMzA0ZWNlOTU5ZDExMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5ZjI5MjA3NmUxOWYzNmE0YjBkOGFmZTFiZmRjNDRhODVkMDdkMDJkZWMyMjY0OTBhN2M3NjNkMGNkYTQ1N2MifQ"
+          "version": "repo-lines-v1:sha256:651b8a60e35a96c7e5f699bd308148d284eaf5c619aff511e1f325f3039e9553:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3ZGEwMDI1MDlhYjRiNTYyMDc3NTlmMDYyYzdjMWE2OWIyMTgxMjAwOTA0Y2NlZjg1NTg3N2YwODNlYzJmODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxMzhlNGI1YzdmNDdlOWIwNDI0YjViOWM1MTE2OTkwNmU5YTA3NDhkNzVlYzgxYTU2ZDJhY2RkODRmNWVmODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1NTE5ZWEzMzhjYTlmYzgyY2I2MDQyNjQ3Y2M4OTY5NGYzOTMxYzFlOGE2ZDhlZWYyMzEwYTUwZjIzOTliMDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5ZjI5MjA3NmUxOWYzNmE0YjBkOGFmZTFiZmRjNDRhODVkMDdkMDJkZWMyMjY0OTBhN2M3NjNkMGNkYTQ1N2MifQ"
         },
         {
-          "resource": "repo://docs/production-readiness-gaps.md#L587-L606",
-          "version": "repo-lines-v1:sha256:afa314a2d1389853d8c5c9a4cca2d76b3170f1b87d40bbfe1b689de73f4d1184:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkMTgwNTI4Yjc3YmZhNWUwZDljYzM5NDdjZTJhNzcwZjk1ZGQ2MDU3NjI3NTNlYjk4NGM2MzU4ZGYwMDFhODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlMmIwMjcxOWVkMTYxYzNkOTRkMjgzNTlhZGU5NWVmYjQxNTJkMjVhMWU2MzNhMTUyZWMwODFhMzUxNjRkY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVhNGUwODgwMjc1MTViN2MwZDRkOTAxNmVjNWNiNGVlNzVlNzExNzhmMzNhYWIyMTA5MjNlYWQ5ZWM1NTY3NjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmM2Q0YzA0MjZkNzAwNjNhODU4OGYwYjI0MjM3MjY3Y2IxMDEzMWUxMmFjOTkyYmY2YzU5MWI1N2MxMGU0ZmMifQ"
+          "resource": "repo://tests/stream_claim.rs#L373-L425",
+          "version": "repo-lines-v1:sha256:51a65e8e54fcdd2e97c24351b581a16022498147a8e7114dc66f138a0397d93a:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzOTRhZTgzMTg3NDIzMGJjNDVlYjAzZGNiYzY0NzgzYTQ4NzE3MzNmOGNmZDBlYTA4NTAwZDZlYTQ2MzJkYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlY2Y5YmZkYTViNzA2MmU1MjFjMTUxNjMzZjRiZWJjMzM1NzM4MzQ4MWNiODc3MjQ5ODgzY2RhZjlkZmI3Y2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmOWFkNDYzYmU3MWM1ZjQyMDk0NmFmYmYwN2QwZmU5ZjVmMTFkYTgyZjFlOTQ5MDNjYzMzOTVkOGMxYTBiMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhNTQwM2ZkODVlZjRkM2Q1MmI0NzFhNDlkMmI3ZjZmZmZkNDVmNDFlNjAzZDA4Mzc5YWI0ODBmZWRlMWZkNDcifQ"
+        },
+        {
+          "resource": "repo://tests/stream_pel_tombstones.rs#L204-L328",
+          "version": "repo-lines-v1:sha256:7c4db67bbada5517a3534575a3920003eb1ee23cbaf7a50fb4ebfa5a5c3e200f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiYjVjYWE1YTJkODIyYWMwNGMzNzI5YTgyMTIwODFmNGMzNDE1NzJjN2UyNjM5MTRjYjUzYmI4NmVhOWI1N2E1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODE5NWQxZjYzMTU2YzY3Yzk1ZmFlOGJjZDNkMzI3OWZhMWZkNmNmZGNhZDIxZTBkNWI1N2U1NDRmMWJhZDZmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3ZjlhZDQ2M2JlNzFjNWY0MjA5NDZhZmJmMDdkMGZlOWY1ZjExZGE4MmYxZTk0OTAzY2MzMzk1ZDhjMWEwYjM4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4Y2JhMjViYzE2YWZlMjE1NGQ2MzNlM2JhOTkyOWMwNTcwMjRhZmNiMDY0YTg1Yzc4ZmRkYzI0OTRkNTJlMDhjIn0"
         }
       ]
     },
@@ -277,10 +281,64 @@
           "version": "repo-lines-v1:sha256:b3b67d60001ad9f7640910024cb36687f0bd61511512ce0113e9e1cbd8b60b69:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwNjU3MzdlMDcxZjlmYmNkZjU0YjhhZDM4ZTY2ZTRiNmYxZjlmYTFjMDFlZDZhZjlkOTY2NGQyMjJhOTY0MDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5ZTlhMjYzMTZhMTFhOTczNzRlMDhiZjAyYWI4YjRjOTdkNGM1ZDVlYjk3MWIzN2UyMTIxMDVmOGE2ZmI4YzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1NDE0NjZlODY3MTdlNjJiOGEzNjIyMDY0MzMwYzVhNGQ0ZDQzNmJmYjg1YmNmMTVjZTNhYWMxNmQ2OGMwMzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwZjdhOTdlOGIxYWQyODA2NzBmODRmMDc2NTczMjI3OWNhOGUwOWFiMjk4ODU5Y2U4MzFmZjE1MzdkNGExMTcifQ"
         }
       ]
+    },
+    {
+      "id": "claim_0b9d5c7aee2d436cb0ab9ce228576830",
+      "statement": "The compatibility matrix pins Redis 8.10.2 and Valkey 9.1.2 for upstream evidence, redis-py 5.2.1, node-redis 6.4.0 and go-redis v9.14.0 for language-client cases, and a narrow RESP2 loopback load model of 16 clients at pipeline 1 and 16; Dragonfly 2.0.2, Garnet 2.2.5 and dotnet 10.0.14 are daily comparisons rather than gates.",
+      "evidence": [
+        {
+          "resource": "repo://docs/compatibility-matrix.md#L14-L27",
+          "version": "repo-lines-v1:sha256:33d5c33b187aa5cce11ce0c08caabe0fe71704d32d175090edb1d11ff1ef64b2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzMjUzM2YxOWZkZGUyNWViYWJjMmFmZjMyNTFiZTFhZmY1OGM5ZDgwOGUwZjE0MTljY2ExZDNmZDNjYjNiZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2YzUxZmMzZDBmMDY0MWY0OGY3YWQ1ZmJlYzc2MTliNzc5N2UxMzNjNjFhOGQ4N2Y2NGUyMjFlNzJhMzhiY2MifQ"
+        },
+        {
+          "resource": "repo://docs/compatibility-matrix.md#L30-L43",
+          "version": "repo-lines-v1:sha256:ce6bf7e7f96c0a1b7d2f96f483d5ac5fa1a7eae09c0e98241232d9222ec91fad:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmNzMwNDU3ZTYzY2M0ODc3ZDFmNWRhMWEyMzk0ZDJjZWU3MzA1NWEzYTA3NGJjNDAwOTZmNjYwMTIxYzQ1NWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNmMzAxNWE2YTNkYjQxZGNjNzFkMDlkMTM1Zjk3MzM5NjU0ZjJiNDBjMWM2MjYzYzg1NDdhZGY3NTA1MTU2ZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0NmFhMjM1Y2RmNjdlYjJmZTQ1NjQ3Yjk5ZjNhZThiODQwMTViNWQzMDIwNGEzYTU2MGExMjRlOGE3MGEzZDUifQ"
+        },
+        {
+          "resource": "repo://docs/compatibility-matrix.md#L47-L63",
+          "version": "repo-lines-v1:sha256:7b82f4d3cb844a2e1fb379ace1c734598419d23d808bebbaa0d069cca8ef98b5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlODA5NDBkNzkyMTNkZDliN2M0MDY1NjY5NzRiZjkxMTk1Y2ZhNzg4MzJjMzZiZmI4ZTY1MWZmMmE4ZGRhYjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhNThmZTRhZGVhZjhjNjM2YzY4ZjZmMThjMWIxZWYwOWZhOWNmZmFmYTg1ZTQwODFmNTMxZjg2MjI2NmFjODciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0NmFhMjM1Y2RmNjdlYjJmZTQ1NjQ3Yjk5ZjNhZThiODQwMTViNWQzMDIwNGEzYTU2MGExMjRlOGE3MGEzZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1OGQ1NmI0MGFjNjlkMjQ2NzdjNDNhYmI3NjQxOWZhNTFhMGI3NzEyOTJkNjI5YmRjMTljMjFhM2Y3MjVlMTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cb289d8ca68d4825ae963b5c85d1d40b",
+      "statement": "The optional redis-cli interoperability test covers RESP2 and RESP3 negotiation, basic strings, connection-local client metadata, authentication and ACL-user selection, but skips when redis-cli is unavailable unless RILLCACHE_REQUIRE_REDIS_CLI=1 is set; the focused reference tests are ignored unless a disposable reference server is supplied.",
+      "evidence": [
+        {
+          "resource": "repo://tests/redis_cli_interop.rs#L5-L20",
+          "version": "repo-lines-v1:sha256:caaa1cc202eb8f9a2175e95cc3c9b000ab518261b4b98ac605a5ba4ba4cef42d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzMmE3MDQ0OTNlMGNjZjk3NzM0NjRkODA1ODZkYTM0MDAxMmFmZGQ2ZDczM2ZjZmI4ZDllYTAxZjU0MjQ1OWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0MTY4ZTY0Zjc0ODgyYThkYmNlNGE3M2VhYzY4NzBhNDk5MThiMTVlYjAwYjFjMzM5OTY4MzMzNWNhZTA2YzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmM2VjOWU3OTMzMjZiZjhhZGYwMDI4MWRhYzc1N2RjOTA4OGQ3N2M5NTBmZDUzMjY5ZjgwMTk2ODhhOTcyODAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1MmQyNmRlOTE4NWQxYjg5YjMxZDMwNTU5MGY3YjJhMTA2ZjE3MWVkNTI0ZWQzOWI2ZTQzOTZiYmEyYjY3NjYifQ"
+        },
+        {
+          "resource": "repo://tests/redis_cli_interop.rs#L74-L161",
+          "version": "repo-lines-v1:sha256:1d8893aa9c9aa8d414af1dce7b923e7b93a2bdb9f1690e9b1cf0250e5e07cc69:eyJzZWxlY3RlZExpbmVDb3VudCI6ODgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZDExY2FmNDNlOTdlZjM2OWU2YmVlZDFhMjY4YmQwNTgzOGYyOWI5ZGQyNTRiZjY5YmE2NDg4NDE0NzIzNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxMGQ5YzEyMjZjNDhhODVjMjE3MGNkMjc2ZDY4NjI3NTQyMWQ0OThlOGY5NGViYmVhZDE2YjdkZmRjOWZiMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlZTQwZGYyNDQxYTZkZTFiNWY1MDBhNDY1NTFkYWViMzEyOGEzYjc2OGY4YmMyZmUxZWU3ZDhjNDc5NmVlNjAifQ"
+        },
+        {
+          "resource": "repo://tests/reference.rs#L34-L58",
+          "version": "repo-lines-v1:sha256:d5a69add7eedb89325a70e7e151ff591c5320b6fd7817241ba8c79f718676f5d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxYzZiYmNjN2MwZDg2NjNjNmFhOGViNDgzMTNjNzlmMjBmYmIyMGFmN2QwMDc3N2UyZDY2ZWI2MWQ4N2Y0ZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3NWY2MDkwNjk0MTEwMzM1NTU0MGRhY2NmYWYzNDZhYjYyZTk3YjZiNzlhMDY4MmM0ZGNhODQ4NWNlZDlhNWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQzZjliZTJlMDMyYzVmMDE0YjYzNzg1NTMwYjUzZWU2YmEyNDQ0NTcxYmZhYTczZmZhOGU0M2M1NmZlNzJhMmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4737c3f95f10419a938877f797fb7101",
+      "statement": "The independent security review has a published scope, threat model, penetration cases and findings registry, but no reviewer is appointed and the independent signature remains outstanding; project tests and audits are explicitly evidence for re-execution, not a substitute for independent validation.",
+      "evidence": [
+        {
+          "resource": "repo://docs/security/independent-review.md#L1-L31",
+          "version": "repo-lines-v1:sha256:1386656a6698864aeeadf702fe90135c64cece885b24bb0d20bc33f7156dab2f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyNjVjYmZkZjRjZjRhN2RmOTViMmZjNTUzNmQ2MDU3OWU3ZTA0ZjQ5Y2Y1MmRkYmFhYzVhOGE2MTU4MDAwYTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2MDljMzAxOTExMDM0N2VmYmRlMGE1MWYwMmY2NmYzODcwYzNhNWU5OTVmNDk4MjJjZmJlYzdmZDkxNTZlZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY3ZjM4NDZkYjg0ZTkxNDI2NzdlNjhmNjc0NjlkYTliNzg0MWU2YmI2Y2I0Zjg3ZjE0YWEyNDU5YWZhYzg4MDEifQ"
+        },
+        {
+          "resource": "repo://docs/security/independent-review.md#L102-L144",
+          "version": "repo-lines-v1:sha256:825367f3d45bbc22c1b0aac0a97c3918043206327e1809783cea2f3d5c8e9222:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzOWE5OTYzYmI0OTcyNzcwYWNkOWQ2NzRlM2E5OTIwOTQzMGYzYzY4MWEzOGIyMmUyY2I1YmM5NzI4OGMwMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2N2RkMTlhOGZmZGJjMGIyOGZhODkyNThmZjFlODEzODQ3ZjE1YTk2YzBkZGZmZGE4OTJmMmM0ODNkYzYwM2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxNDY4YmFlYmZhY2ZjYjVlNTYyZWM3MzIwNzMyYzVlYTViODljYWIwY2EzZDQzMmE5ZDllZDI5NWNmMTdmMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/security_gate.rs#L1-L12",
+          "version": "repo-lines-v1:sha256:89c61aa270eeec9543999436b4248f2eef5bb5d38bef9ba12d3f9a2a7581eb41:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmY2M1MjIwODMxZDlmMzIzMjUyMjg4OGQ4OWZjMzFiMmU3MzBlODFkOWU1M2UyZTBkZmRiZWRlZjBlMzIxYjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlM2I4ZjdmOWE1ZWExMmJhY2QxZjUyM2E1MmFlODQzYmM5YjU5YzkzNDE4ZjZiOGJkZWYwNzBmNGFlNWVlOTQifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T13:56:47.521Z"
+    "at": "2026-11-29T16:32:45.362Z"
   }
 }

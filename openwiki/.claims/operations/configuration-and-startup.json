@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a5578ec640faf959a97431deebe8323125f7ff16ed0f2a66d1521e7824526d74",
+  "pageVersion": "sha256:d14b6e3b2d7676525e6d1ce1d8fa08680fd058516051975243d9451442446c40",
   "claims": [
     {
       "id": "claim_9750a9bdf3634aa7a3c993d8ffb91330",
@@ -243,10 +243,64 @@
           "version": "repo-lines-v1:sha256:77d6900fe5ee753cfff5308b956f20c1a5b01770a389c83013054e35a27062f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4ZGVkZDQzZWU5NTU0MDQ4MmEzZDE0YTIyODlkYmMxN2ZkNDQyOGNkOTY2ZGYxMWNhNmMzMWY5N2JmNjZjOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkOThlNDI5MTZkNjBlNTRmNTY1NGQzZmE0ODgwNTVhMDc2M2JlODhlMDY2M2JhNWUyMDlhZGEyMjNlOTYyOTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyMzZkN2FiMWNlZDgwODE3NTc5N2E0MmQwMjliM2NiNGE3MDliZDc4YjEyNWFkMzFiY2NlMWNmYjMyMjdiNWYifQ"
         }
       ]
+    },
+    {
+      "id": "claim_97fa50370c9049a292e9e35bf1db38e3",
+      "statement": "When --secure-secret-files is enabled, Unix startup validation requires configured secret sources to be regular owner-only files and requires a command-line requirepass of at least 16 bytes; the check runs before a listener binds.",
+      "evidence": [
+        {
+          "resource": "repo://src/server.rs#L638-L696",
+          "version": "repo-lines-v1:sha256:3e402b0e87c736a276a81a5f2d00599d13492ee9c651241c9783d881f82074f9:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhYTZjM2ExMjYyYzNkNmZhM2VhNDliZjk2YzkxMzQ5NGIxMTM2MTU0YmZhMWU1NWE1YjA4NjBiMmIzNDk1MTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljNTA0ZjU5YmJmN2ExZGYyOGUyZmNmNGI1Y2NjNzM4N2RlNjVkYjRjOGNkMWU5MDJmZWVmNDJkZDBhODM4ZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0YzVlZWFjYThiZjlhOWZjMjdkNjgxYjdmMzEwMDNmYmIxZDJmMmYxOTFkZjNhYjc4NDYwMDg2MWVlY2I4NzUifQ"
+        },
+        {
+          "resource": "repo://src/server.rs#L698-L740",
+          "version": "repo-lines-v1:sha256:5b580e103c5cecc35e6ec30cce393d672dc7bbb9a90172738c53670c9926c4c2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwMTk5N2QwNGI2YjFmMzAzYjAxOWE1ZTkwZjMyZDJhNDI4MzM4ODg3ZDczNzFlYjNlODIzZTZhN2EwODUwZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiYWVhNWNmNTk2ZWFiMzg1MDU4MDljMmM0NWM3MDVlMzc2MWFhYzMxMmNiMjJlZWQ0ODk3ODhiODYwMDJmZGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlOGIxY2I3NDFmNzg4ZTllMWE3ZGNhYWE3M2M3NmY5NTRiZjhiMjYxNWZmOTYxZTdiYTdmM2M5OTEyMzJmM2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIzMzdjZDAwYTJkNzg0NWFhMTk0NWU0MjIzMTk4ZTBiMzg0NjY0OGZjZjBjYTkwZjViNGE5ZmM0NTYyMzI0YTcifQ"
+        },
+        {
+          "resource": "repo://tests/secret_sources.rs#L74-L126",
+          "version": "repo-lines-v1:sha256:a0769f4a51a412d50380e95cca1c7355dacb68a38754ab324e7802804ac67e58:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkZDI0NDU4MmI2ZmIwM2QyM2I4NDE1YWJlY2QzNDZiMGM5ZjQ2NmI2Zjc1MmIwNjgxODljZTdlOWEyZGMzNTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyYTE3YTk2ZGJmYTk0YzVlNGUwYThhNDQ4Y2FkYzY4NGFhMzBmYTFmOTJhMjQ5MWE1NDg4YmI5NGNiYmY1MDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4552ad73c32d44de8005a01e0747320e",
+      "statement": "The bounded configuration-file parser accepts one directive and one value per line with comments, quoting and underscore-to-hyphen normalisation, but rejects unknown directives, multi-value lines and unsupported Redis directives instead of ignoring them.",
+      "evidence": [
+        {
+          "resource": "repo://src/config_file.rs#L1-L8",
+          "version": "repo-lines-v1:sha256:6e1f9d1432f45e5da1445db2dd9ac24f1b39580c6fbbec1719e83f47c0fcbb83:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWI4ZDYxMTMwOTU0NTFmYjRlZTU5ZWQ5ZWIwZTg5YmIzZTE4M2JlNWMxZGEyMWZjNjU5OGNkNmZhYjg3MTg4NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWZlOGE4ZWZiYTE0YTMxMjFkOGQ0ZWM1NjlhNmZhNjJhNDU5YTE3Mzc3ZTVhN2ZhMzlhYzhmNmI1OTZlMGYwMCJ9"
+        },
+        {
+          "resource": "repo://src/config_file.rs#L105-L158",
+          "version": "repo-lines-v1:sha256:00cc0e5a98f17a7f71c08bb68242279a0fc72ab6433b83eadccb1af75bc2663f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwMzUwYzI0Mzg1ZDlkZWRjNWMxN2U2ZWRiNWI4NzA2NjhhZDc3NjNjZTJkN2Y4ZDA2NzJiZjEzMGQzZjc4OTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNmQ4YmY0MGM2NTQwMzE0ZDljOWFjMDVlODhkMmQ2MjNjOGMzN2JmZTU3ZGMxYzE4ZGVmZThmZWU1MzFjMzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3NTA1ZTZmNTk2ZjM3OTFiZWI5ZjI2ZjRhNTM3MjQxMTc0MmRiZjcyNDczYTk0MzNlZmM4OWNhNzExOWVhMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEwMTM0OWI0NzAyM2FlYTIyZDY0ZDhkNjBmYjFiZjhiNGU2YzZiMGUzMmY1YzJhNjFjNzg2NjNiNGIwMTJiODkifQ"
+        },
+        {
+          "resource": "repo://src/config_file.rs#L180-L260",
+          "version": "repo-lines-v1:sha256:3d4c02f4384eef34fbf3f80a4ab2aca19456bace11ffae6446b571ee837a82ef:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzZTJjN2UyMWI1N2ViZTk1MWUzNmFiNmU0YzEzNzYwNDkyZTljNTQwZDE1ZGYyZWY1ZGIyMGYzOGJjNzBjMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzNTI2MWY0NjZlM2IxZmZlM2Q3Y2IwYjY1ZWY4MjhkZmE0YjM1ZjNhOGY4M2NmMTg5YzkwM2M2Yjc3ODZlNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA2Yjk3OTk1ZGMwY2NhNjQ3NDJjNDBhMTk2YzRiYTg4OTY0NjZkNzNkZGZmZjhmMjE1ODlhM2UzZWU1MjM1ZTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_36a3c6eff7584ccc9eed711ec0d26f20",
+      "statement": "The healthcheck is a bounded RESP2 application probe that can authenticate, use TLS, require journal status, verify logical payload headroom and perform a local one-byte journal write-sync-remove test.",
+      "evidence": [
+        {
+          "resource": "repo://src/healthcheck.rs#L131-L231",
+          "version": "repo-lines-v1:sha256:27f2a12f3bee8949aaa6d7928e4dc25bebe816f36ad21ce9adba532960ce7e7a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0MTc3NjgyMTcxMTc0ZDEyYWVjMDk0Njc2MmI4M2IzZGY5NDU4NzBjMzRmZmE0YmVkYzYxODMzZDBjMDRmNDRhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmYjQ4MzUyZWQ5NmE0YmRkNDY4OTczMjU2MzM0MzA0OTg1ZmQwYTMzYmI3Y2NjZDQ3NmJkYWE2NjcyODlmNjA5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmMTllZDFiYjJlYzg4ZjQwODkyZTEyZGU3ZmM0NDRkMjM2NTI5NTk1MjQyZjRkY2I1MzdlYmZlZGM0OThlOTQ2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyMWNlZmY5N2YyMjkxZDVhNGQxYWQ2YmQ4NmFkZWU0Y2RmMWFiMDk3MzQ5MzdjMTNjNjkyNmQwZjQ4YWMzYjIxIn0"
+        },
+        {
+          "resource": "repo://src/healthcheck.rs#L245-L288",
+          "version": "repo-lines-v1:sha256:6dd04d0df158300b34848b58bdf5cfe470e7c50627fdb66f8e2d3394ed1cf955:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzN2MzYmQ4ODI3NWQyYTAyNjZjOTRhOTM0ZTY2MzBmODBhZDRkNWY1Mzg3ZWU1NGE1MjlkM2Y4ZTEyMjUwYWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzMTVhOTA0MjRhYzk2YjU1ZTliOTI5NWYxZGQzNDkwZjZjMmQwNDMxMTNiNmRiNmQyYjRiNmE5YzdhZTJlOGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1ZGZhNTVhN2UwMTk2MzQwMjdhM2UyYzkyNjU3YjgzNzM3OWI2YTFjZjdjZWM1MDAwMzM2NTkwOTU2MTRlM2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxNWZiZDRlOGY2NWIyMTBiZDVhYjQ4YjYyNGQyNmM2MjUyNTFiZTJmYjg1NjQ3NDUxZTQyZDgyMWJlYzcwZWUifQ"
+        },
+        {
+          "resource": "repo://src/main.rs#L70-L104",
+          "version": "repo-lines-v1:sha256:77d6900fe5ee753cfff5308b956f20c1a5b01770a389c83013054e35a27062f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4ZGVkZDQzZWU5NTU0MDQ4MmEzZDE0YTIyODlkYmMxN2ZkNDQyOGNkOTY2ZGYxMWNhNmMzMWY5N2JmNjZjOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkOThlNDI5MTZkNjBlNTRmNTY1NGQzZmE0ODgwNTVhMDc2M2JlODhlMDY2M2JhNWUyMDlhZGEyMjNlOTYyOTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyMzZkN2FiMWNlZDgwODE3NTc5N2E0MmQwMjliM2NiNGE3MDliZDc4YjEyNWFkMzFiY2NlMWNmYjMyMjdiNWYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T13:56:47.521Z"
+    "at": "2026-11-29T16:32:45.362Z"
   }
 }

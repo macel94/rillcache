@@ -5,10 +5,12 @@ description: Current local, CI and release workflow for Rillcache, including ben
 tags: [testing, continuous-integration, benchmarks, release, pull-requests, SLO]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T13:56:47.521Z
+    at: 2026-11-29T16:32:45.362Z
 sources:
   - id: openwiki-source-d9332865c23c8b4a4c8af05d
     resource: repo://.github/pr-workflow-gates.json
+  - id: openwiki-source-a1df48dc3e1e0da5b9487e78
+    resource: repo://.github/workflows/benchmarks.yml
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
   - id: openwiki-source-380a394a4ec8e02da4e26a7a
@@ -17,6 +19,8 @@ sources:
     resource: repo://.github/workflows/pr-branch-updater.yml
   - id: openwiki-source-bb116eaf4dabfeff99afa5ff
     resource: repo://.github/workflows/pr-multicpu-quality.yml
+  - id: openwiki-source-8d7f403260329864df4ebf64
+    resource: repo://.github/workflows/pr-quality.yml
   - id: openwiki-source-b07692311eca9c3589d68fcb
     resource: repo://.github/workflows/upstream-compatibility.yml
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
@@ -51,8 +55,12 @@ sources:
     resource: repo://scripts/durability_measure.py
   - id: openwiki-source-09a820a7145b3cd5f8ae5126
     resource: repo://scripts/pr_gate_policy.py
+  - id: openwiki-source-6a04ba8233a9f7d53ce168fa
+    resource: repo://scripts/production_readiness.py
   - id: openwiki-source-a5f3190cc60ab94a8c1b8e8d
     resource: repo://scripts/test_durability_measure.py
+  - id: openwiki-source-f446ca9e5160e3d10de9ed70
+    resource: repo://scripts/test_production_readiness.py
   - id: openwiki-source-3a0937e3f368e5294a954a52
     resource: repo://scripts/update-pr-branches.py
   - id: openwiki-source-b55a21a31ede1b56cd31a6a6
@@ -65,7 +73,7 @@ sources:
     resource: repo://tests/documentation.rs
   - id: openwiki-source-b6ada455759c2274aaf2834c
     resource: repo://tests/slo_contract.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T13:56:47.521Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T16:32:45.362Z" }
 ---
 
 # Testing and delivery
@@ -140,6 +148,11 @@ Documentation is tested as part of delivery, not treated as decoration:
 - `tests/documentation.rs` runs onboarding, readiness, release-lifecycle and
   acceptance checks and verifies the public entry points link the canonical
   readiness inventory.
+- `scripts/production_readiness.py --check --check-evidence` is the executable
+  integrity check for the nine-area readiness inventory: it validates the status,
+  item ordering, entry-point links and cited evidence paths. Its report separates
+  open P0/P1 blockers from follow-ups and explicitly does **not** authorise a
+  release; `scripts/test_production_readiness.py` tests the checker itself.
 - `scripts/check_acceptance.py` validates the tab-separated registry and findings
   log. A signed row needs a named reviewer, full candidate SHA, evidence,
   review-scope statement, valid date and closed referenced findings. Security may
@@ -149,11 +162,14 @@ Documentation is tested as part of delivery, not treated as decoration:
   limitations and verification sections. It keeps current limitations aligned
   with the readiness checklist and requires the upgrade and restore drills.
 - `tests/slo_contract.rs` checks that the published SLO page and machine-readable
-  contract remain linked, including the durability floors.
+  contract remain linked, including the durability floors and controlled-host
+  runner.
 
 Run the focused controls directly when editing these contracts:
 
 ```sh
+python3 scripts/production_readiness.py --check --check-evidence
+python3 scripts/test_production_readiness.py
 python3 scripts/test_check_acceptance.py
 python3 -m unittest scripts.test_check_release_notes -v
 python3 scripts/test_durability_measure.py
@@ -185,20 +201,23 @@ check identities before treating a protected result as evidence.
 ## Benchmark and SLO evidence gates
 
 The PR benchmark gates are comparative tests with explicit limits, not universal
-performance claims. The Valkey gate measures fixed workloads and profiles and
-requires every Rillcache median to be strictly higher than its pinned Valkey
-control. The independent four-CPU workflow uses unchanged `valkey-benchmark`, equal
+performance claims. The Valkey gate measures 20 fixed workload/profile conditions
+and requires every Rillcache median to be strictly higher than its pinned Valkey
+control. It freezes the PR base and head, checks candidate behaviour before timing,
+uses the protected base harness and preserves raw evidence even when the gate
+fails. The independent four-CPU workflow uses unchanged `valkey-benchmark`, equal
 CPU budgets, fixed clients, keys, values, warmups, samples and alternating runs;
 missing, duplicate, mismatched or corrupt evidence fails closed. A bootstrap
 interval containing parity is inconclusive, while a resolved loss fails. Its
 Dragonfly comparison is diagnostic and does not decide the required Valkey result.
 
-The weekly `benchmarks.yml` workflow refreshes comparative evidence and can run an
-optional manual mixed-workload soak. It is not a pull-request gate. Do not select a
-favourable sample, omit a losing workload or rerun an unchanged failed candidate
-until it passes. Preserve the source revision, environment, raw evidence and failed
-cohorts for review; fixed shared-runner workloads do not cover persistence, TLS,
-eviction, large values, mixed TTLs or long-running failure modes.
+The weekly `benchmarks.yml` workflow refreshes comparative evidence, measures the
+journal durability floors and can run an optional manual mixed-workload soak. It is
+not a pull-request gate. Do not select a favourable sample, omit a losing workload
+or rerun an unchanged failed candidate until it passes. Preserve the source
+revision, environment, raw evidence and failed cohorts for review; fixed
+shared-runner workloads do not cover persistence, TLS, eviction, large values,
+mixed TTLs or long-running failure modes.
 
 `ci/slo-v1.json` is the machine-readable contract for a dedicated single-tenant
 host: minimum 800 operations/second, p50 at most 5 ms, p99 at most 150 ms, zero

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ace5bd0107370887b355c5960af48372a2f11342109e9246e54ca2e6ca992bbb",
+  "pageVersion": "sha256:1d1420d71d9a3b8b49fc6e590aac3da11184ef4ad6786428fe0785718e443fe8",
   "claims": [
     {
       "id": "claim_781d8e19dfb64a53a737bd52b8852132",
@@ -147,10 +147,110 @@
           "version": "repo-lines-v1:sha256:d4c56c5e280306dbfee99bea3efa3d2868b48c833139130e08be4994ab5f3c11:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjYTliMWUwMTVmNThlOTU3OThkMDg5N2MxNmUzY2YyYjdlZTgzNDY4ZTE3ZDcyY2I3MGM0ZTc4YTMzNjM1YzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlNWU1NzJjY2VkMjM3OGQ4YjJjOTBhMjJlNGQ5N2NkNzc1N2E5OGE5MDJjNjMxMTcwZGU5N2I1MmFiYjllYzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3NDU2MmNlZDE5YzM0OTkyZjM2MDA5MzQ4OGNkNDIyMTZhM2RhNGRiMDgyNjQ5YzEyZDBkY2IxN2Y5OWY3ZTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY5YjZiOTBmZjk5NjUzMGRjN2NiM2EzYzIyYTQzYTczOWU1YjhjNGM5MGRiN2E2OTJiZDk4MGIxNjI4Y2IzODIifQ"
         }
       ]
+    },
+    {
+      "id": "claim_0a858ff8ea0b448ba425ec95b883ec06",
+      "statement": "Accepted clients are bounded by max_clients and receive connection-local state plus an admission permit; the permit is released when the client closes, while readiness tokens are checked against the live connection so recycled slots cannot service stale events.",
+      "evidence": [
+        {
+          "resource": "repo://src/server/pool.rs#L560-L635",
+          "version": "repo-lines-v1:sha256:68db762ce8e6b6d273ca340ffe183c041efa4220e77bf3d3286b58f88dcfa8e1:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkOTc3NWIxZjYyNzdmNGQ1YzgxNmIwMGIwMmJkNWM3NWRlODFmNGM2YWIyNmUxY2Q3ZWQ5ZjJiODllMTliY2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2ZmQ2ZWY0MzZhMmRiMmVhNGZhOGJhMjY1NjJhNDJhN2JiMjYzZjYyNGQzNzViOGVkOWJlNzM5MGY1ZDEwMmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkZmU1MzFhOWUzYWVlNTZlZGQxZTMzMjljOWM5MGEyMWU3ZjI0N2Q2NWZjZjZiNzQ0YWJiN2ZlZDkxYmE0MTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2NmFmZjM3NmRiOTBlN2MxOTA3M2M1MWY1MjAwNjdmZjZmYjIyNDhmYjA0MmYyYjBmN2RmYWIzYjg1ZTA2NGYifQ"
+        },
+        {
+          "resource": "repo://src/server/reactor.rs#L145-L214",
+          "version": "repo-lines-v1:sha256:07236dddf0389c67ac7fcf626e5b1cbc4faa2c04d62e1347a51152262dc3c8b6:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1MGQ2YjNkNmIzMDI3ZjQ0YmU0M2ZhMmRiNWQ3ODlmNGQ1NjM4ZTc4NzkxOGUxZGUxMmU3YTI0NjFkMTM1NjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlZWZkZjlhZTZmMDhiMDMyYTAyOGI3MDlmYzljNjRhYWQ2YzI3ODAxNGE4NTAyZDM5NzhlZGUxY2UyMTMzZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0MjY0OTc1NzQwODQwYWFiMjBlOGExZjFjZTg5NTM3OWM3MTEwOWE2ZTE2ZGZlMGIwMTU4YWUxMTMxZjJhZTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI2N2YyZGY0NGM2OThkNmZhMzU5NGE1OTcwYjI1ZmQzNTM0ZDk4MTFkMGIzZWI2YjJkMmNkOGEyMTMxMzQzNjYifQ"
+        },
+        {
+          "resource": "repo://src/server/reactor.rs#L55-L116",
+          "version": "repo-lines-v1:sha256:95af6026dee3b651b12ec02d700c2f24f5338de3bf1bb3e99493b5b4b35f5331:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxNmU5NjJlNmUxM2VhOWE5MTA2NjM4ZDIwMzM2ZTA4YzRmNWE0ZGU0NWJjMjQ3ZmU3MmJiOWEyZDQwZjVlYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyNjRkMjIwNjc4Yjc5MmYzODE0ZmNhNmI3MmFjY2QxZDk1YmIwMmM3NDAzMjdjZjMxOGY2MGE0ZWJjMTM3NGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2ZGVhMmViNzY1NzhlZGY2Yzc0NDIxY2ZhNzdiY2M2YmE4Zjk3OGRiZjQzZTM5ZmNhYjg1ZDhmMmYzZGU2ZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhNWQ5OGJjMjNjMGZkM2ExOGMzNGRiOGEzMTYxMWI3NmJiOWRmNGRkMzk4YWM0ZjYyMjBmOWY4N2ZhY2MwYTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_19c475e86a2a44fcb27d4ffb7c8e4def",
+      "statement": "Frame assembly uses a monotonic deadline that starts on the first incomplete observation, is not extended by later fragments, and is cleared by a completed frame; write-stall timeout is independent of idle timeout.",
+      "evidence": [
+        {
+          "resource": "repo://src/frame_deadline.rs#L8-L42",
+          "version": "repo-lines-v1:sha256:a73135f793088090bf2816adf62a4b4fc6b4f3df26ab04c5e8939b652eb74b96:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyYjhkZGNkOWMwNjkyZmEwZTQwOTU5MTIxYzhhODZjNGI4ZDdjMmU1NmQwYjRlODQ0MzgzYzY1NzRlNDYxYzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkMzRhOWRmNzc5Yjk1NjZiMDRhZDJiOWU2Y2RkZTNiMWQ1ZTZjMWE4YzhiOTdhYjdjMjhhN2IxM2EzM2JkNmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc3YTE1YzFjNjVkMDYwNTYxMDljNGI4Y2M2Y2ZmY2VmYWY4OTVhMzc0MDFhNjQxYmFiNGY2YTViMWIxZDYxNDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmMGQ3NTk1MGRmMGZmOWEzZWU5NjYzOWRjYzhmZjVlYWVkYjQwZDY4MmJlYTkyNjIyYjUyMGRkODg3ZDkzZTkifQ"
+        },
+        {
+          "resource": "repo://src/server/pool.rs#L72-L106",
+          "version": "repo-lines-v1:sha256:0209f19379699fc0d8b9ebea83a706ff902c73d27ec3b17ef71091097cf49776:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwZmE4ZGUxOTg5OWI4NjcyYWQzMzEzNDcyN2IwNTBkNDlkN2ZlZmZlOTliNDQ1NDI0NTU0MmViMTE5MWE2YjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1N2QwN2ZlYWVlZWU5MzE3NWE4OGNhMTZiNzdmNDljZTFlMGY2YjZjYTczNWNjNTAyYTU3YjkwNjU1Njc2N2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxMzQyOTU3NjA1ZmFlMjFkYzYzOWQ3ZDhmYjhjN2E5MjRmYWZhNmZlZjFkZjQ2OWZmMmUzNjZiNTg5NjQ0ZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0NzAzMjlmMDUzZWU4YWY1MjJiNzZhMGE3YTg1NWM3NjRiOTg1NWZlNmQ0YTJhYjIwN2E4ZjkyZTc5YzliMmUifQ"
+        },
+        {
+          "resource": "repo://tests/frame_assembly_deadline.rs#L44-L104",
+          "version": "repo-lines-v1:sha256:cb255e1a4a50481af5d5d8371ba698df696d8a08dc9cbfb7cabec287c5c4a1ab:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5YjE5ODE3ODQ4OTJjODNkZjk5ZjRlYjk3YjllN2VjYjljMDZiYTViMTE5OWM2ZmRiYTVjNmRmNjc3MzRkNWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0ZGI4MDBjYjlhYjQ5YTBmODhhYTczNTNhOWQyM2Y2ZGE0ZjMyYmYxYjQzM2I5MzM2MTk0N2Y0ZTk1MDNmZWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlZjJkYTIzZmRjYzRmN2I5NjQzODZkN2FmODdmZTlkNWUxM2M2MTllM2JmNjIxMWU0Njg5MGEyNWNlZGNhMDMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ad53dfb009634472a9b32af62984e99c",
+      "statement": "The Store bridge copies external arguments inside serial admission, sends bounded owner requests, reports owner failure as an internal store error and shutdown request, and joins the owner thread when dropped rather than detaching it.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/bridge.rs#L350-L425",
+          "version": "repo-lines-v1:sha256:054007c4be6b2e8c39dc79a10e7d2cfc39f64c24486dce03bc2d37a357b5269c:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiYzBlMDBmYjgwMzljMmRjYWQ0NjIzZTVmZTcyZDdkM2U5ZWVhMWJkMzk5NmYzYjMzZThmNDc5M2EyYTZlYjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4NDI0ZTMzM2Q5NWFkNmQyMDgyMTI5NDY3MjljNjU4OWM1ZDhjZGMxYjViNzkxZjU1NDM1Mzc0MzcwMjhjMjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwYmJiZmYxMjQ0ZjM5ZDU2ZmUzNWQzZjRkNjJiNTQzOGMxYWZiNjI0ZmY1Mzc0NmQzMjE3MjJmY2ZkZTU5NGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZlMDcyMzNlOTg5ZjQwYmM4ODFiYjIzOWJjZTJhMjQ5ZWY1ZWNiZGNiYjk0NmU4N2RkMWI5YTFiOGU1MGIyNmMifQ"
+        },
+        {
+          "resource": "repo://src/engine/bridge.rs#L85-L106",
+          "version": "repo-lines-v1:sha256:36080be41a8f200519c84192e55ccd34447c066c125d2e0ef3687b6051388755:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhNjI5NGZjZDYxZDIxZmU3Njk2OWRlODc1OTdmZTYwYWI5NTI4MTY2NmU0MjI1OGQ1MTBkZDk2ZGQxODY2MTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmNDk2Y2ZhYTZmNGZjOGE4MjVjZDY5MzM0MDYyNWYyYjUzYWI0MDdlNzg1MmUwMzFhYzBjNDMzNDYxMDZhYjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5YjA5NzM0ZGRjYjM2NDBjNDAwZTQ4MjExNmFmNjBmN2FmMmJhMzQ3ZDhjNTQxMDY0ZTc4MzczNzI3MzQxOTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4NTVmMzYzZjk5MmM2MDE4ZGUxOGY0NzAxNzUyYzhiZmI2YWY3NjVlYzYxOWUxMDE5ZjdiM2UxZjlhNjM2NWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7b28e2c3158d4438ad840720a1abd33a",
+      "statement": "Journal append is committed before lifecycle and keyspace notifications are published; failed append or journal access truncates the command reply and publishes no captured notifications, while startup replay completes before the serving owner is installed.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/bridge.rs#L205-L245",
+          "version": "repo-lines-v1:sha256:260ac248982498dd9186cfe87c946219fa900f79f324043bf9881b7212ddc379:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4MmE0NzFlZTUzZGQ2YTU4NjBmYjAzMmU5ODgyNDFhYmQ5ZTVkNWY2MDAxNWNmYjI2OGNmMTliNmJmNGY4MWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4Mzg1ZWY4Y2IwNzlmOWZjOTNmNDBiMzU2ODM3NGI2NmQ1Y2RkOWQ4YTVhN2RjZjE1MmQ1YTBhM2FkOWFiMTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiODU5ZDNlMjdmOGVmYjkzMmRjODkyYjdmN2NiZjQwNzJmYzc1Njk4MjVlMmZmMGM0M2FmOTE1Njc3ODJmZjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkYTdkNzhhNGQwYmZjNWU2MTRkYjIwZjk4NTMxOGNjZTU4ZGRhODZmMzJlMTI5ZDZmODI4YzRlOTE2NDdmN2QifQ"
+        },
+        {
+          "resource": "repo://src/engine/journal.rs#L1741-L1838",
+          "version": "repo-lines-v1:sha256:121619791a0f857dc67d172f34042dd99309de815922a32cd3f234065a800a77:eyJzZWxlY3RlZExpbmVDb3VudCI6OTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4ZjMwODEwZjg3NTdiZGU0MTkyYmFhNmQ3OGVkYjkzNWZhYTNlMGYwZTk3NDU0MDFjNzUyNjUwMGJmYmI4MmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4MjU3ZDZiMWE2YjJlNzNlZGRmYjZmODY3NTY5NzEzYjIxYTYwODY0YWEzNWVkMTMwOGI4ZjIxOWZiNmFlY2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUzMzE1YTJlNjJlYjUwMDVjNmIxN2ZmZDhkNDAzZmRiNGZmNTllMDY2Mjc5ZGI1N2NiOWY4MzRmYmM5ZTM0YmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVmZTM3OTZiOTM2YjA3MDA5NTNiODQ2ODM3ZmVhMWQ4ZGFkMzllNjNlOTU1ODlmZDE5YzE2NmZjMmE3YWE1OWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a2e0b6c85bf54cf7990d93fa726207af",
+      "statement": "In socket-worker mode, workers execute only safe connection-local PING, ECHO and QUIT commands under clear security, observer and session-state gates; the first data or stateful command migrates the client to the owner reactor.",
+      "evidence": [
+        {
+          "resource": "repo://src/server/reactor.rs#L300-L344",
+          "version": "repo-lines-v1:sha256:441ce28c553d9cb85cca8604a6ee8e7681dd32684cbdd14ddf3a6b2286e7c964:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwNWUyZTNhYjM3NWE1OTdjYTU1NDQ3ZWI1ZDNiN2ZjNGZkN2JiNzIwNDE4NmUyOTA2ZTJiMjVhOGQxYTE5YjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjMTBkODc1YTIxNTU4NmI1OThjMzU0NjY2NzUzNzQ2Y2U5YzM3NmM2ZjFhYzY0NzVkYTY0N2Q2MTYwNjI5ZjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5ZDhhNTZjZmFjZTY0YWVmNDE2M2Q4MWM5ZGE3YTc5MmQ4Zjg2MTUwZjZhMDNiOTY5MDQwN2E5ZjYwYzU2MjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2MDViMTg5YjZiNmMwZDZmZTcxMTAwYjBkYjhmMThkZDI1NjY4MzExNTk3ZjZjYWU4ZjYwNTAyY2UzZTQ3NTIifQ"
+        },
+        {
+          "resource": "repo://src/server/reactor.rs#L750-L802",
+          "version": "repo-lines-v1:sha256:51124caed8df006169614626b44a58170a6757a6da5cd4a5b3428fa02219e9c3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmNDJlZGZkNjg3YzYxMTg2MThjMzFhZjE0MDI3NmFjZDMxZjFlYWVjN2VmMTY4YjNhZjgwYTRiM2YwMjBmNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyZjc4MDk0MDI3NjI1NmQ0MzM0ZmM4OTA5M2JkNzU5MTg0MzY3MzE1YTNhYjc2MGRjM2MxYTMzNTE3NDQ3YmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNjYzE1NGFhZjQ0ZjkwYzkzMzNkMDI2ZjNkOWE4NGNlZjBmNjM4ZTA1MTZkMWFkYThjMTU3NTM1M2I1YTBjMjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2ZGE0ZjkzYTExZTcwYzQ5YzU5MWI4MjM5ZGExNDNmNzkxMmM0MGQ0OWQwNjM0NDQyYTNkN2Y5ZmQzOGQ1OGUifQ"
+        },
+        {
+          "resource": "repo://src/session/mod.rs#L153-L188",
+          "version": "repo-lines-v1:sha256:5c3c9cb8642f38db26bfc7477b280f84694dfb04436c29a5c52143fb679d3cb4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5YjE5ODJlOGRkNzQ4MTE4MTQ2YjM5YTJkMDA2MmY0MDgxZTM0Nzc5Yjg2NzVjMjM0YzRmYjEyNGRjMzkzOTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3YzdmNTYzZjBmZjhkMTQxZDQxZTcwOTZmODA4ODU1YTg5M2Y0YjQ0MDNiNGQwNTE3ZWRmMzVmOTczZDFhMmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwOGZmZjAxZjE1NzQ3OTU4NjY5Mjg3N2I4MGFhN2EzZDc2NmI2NTQwZGUzOWEzN2UwNmI4NmNiNTA3ODY4ZTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4NjlhMGMwYWM2YzRlNzg0MzQxYTcwNmUxZGE2NmM1OWIxNDMzZTk4ZjEwODg1OTJkOWY5ZTk1NzdlZGY5OTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_837477b001fb47c0806e9202e72d25a9",
+      "statement": "Shutdown stops accepting new clients, shuts down client reads, allows a bounded drain interval for pending replies, and then forcibly closes remaining connections; EOF with an incomplete frame closes as an unexpected-end protocol error.",
+      "evidence": [
+        {
+          "resource": "repo://src/server/pool.rs#L150-L177",
+          "version": "repo-lines-v1:sha256:63b69e0babd9ca05607f61fe76ab13d38cf3a99c7232cc3e5ddac2a0f22a7bef:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlM2M1N2RjMDM5ZGE4ODE0ZWE1YjZiOTEyNmY0YmM4NzRjNDU1NzY1MWZjMzk0YTI2MGU4ZDVhNDQzYzllNjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxZTU1NzM0YTU3Yzc0MzU1OGY0ODUyYWE2ZTgwOTdmMDdlYmY3YmMxMTc1M2M2ZDU0OTEzNDRjMDYxZjc1YWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1OGQ3MzdjM2QwNThhMTE0NGEzMDZiOGY3YzA2NTM1Njc5MDhlODU1MzdmNjI0ZTdiNzNiZDVmYWVlYmY2NWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxZDU3OTBhOTNkM2NjMDBiMTVhNThjY2I2YWY5ZGZiNzY2ZGM1YTRiNDg0NDkwMmMzMDE0OGE5N2M0NzFjZGUifQ"
+        },
+        {
+          "resource": "repo://src/server/pool.rs#L335-L370",
+          "version": "repo-lines-v1:sha256:74428ebbd4a84cae3019852cc1b8f30769f582538c616218b64c0e28d13cf181:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4NzVhZTE0OTFhMzU0NWUxYzkzZWExM2VhNThjNTEwYWJhOThjMWNmZTk0YmFhYzBlZjJjOTllY2FmODNkYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzNjk2YzVkNThiNGM0ZTcxZDBjNGE0MmVhY2Y5YjhmNTg2NzUwMzUzYmFiNzUwMTRkNTkwNThhYTFiY2QzZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiNzEzNTgxZTAwMDRhZDBjYjliZDIzNDU5Y2IzNzdkYjhlZWI1ZWFiYWIzZmNjYWMwNTNiZGVjZjgzMGQ4MDQifQ"
+        },
+        {
+          "resource": "repo://src/server/reactor.rs#L430-L494",
+          "version": "repo-lines-v1:sha256:a8dd369a768bdde1134827ad2fc8754add4d01c0142dbd3c094af38208de504f:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwNmM0YjY2MzU2ZWVmNWUzOWE0NTVhNzkxMDliN2Y1ZjU1MmQyNmMzODdiYWMxODMzNTc4MDE0ZTdkMDkyYzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2MTRhNTg4ZGQ1YmE5NWE4MGJhY2I2NzQ4NWJiODQ1YzZlZjY2N2VmZjc4NThiY2MxYzkyNzU1Nzc4OGVlNWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU3OGMyYTBlODlmNmE0ZWYxMzc4YmVhMjM4MmQzZmMwMjU2YzNhNjI1ZWRkMDlhNzZkNjI3MDkyNWZjNTUxNGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiODhiM2M5OGZmNDllNjk2M2QxMzVhNjNjYWIwMGU1NDVlM2Q2Nzc1MTcwMzk5N2MzZDI3MWE5NGZmMTk2YjQifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T10:44:47.088Z"
+    "at": "2026-11-29T16:32:45.362Z"
   }
 }

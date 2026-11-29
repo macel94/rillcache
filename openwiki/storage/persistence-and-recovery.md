@@ -5,7 +5,7 @@ description: How the append-only journal captures mutations, acknowledges fsync 
 tags: [persistence, journal, aof, recovery, fsync, rewrite, checksum, hmac, backup]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T13:56:47.521Z
+    at: 2026-11-29T16:32:45.362Z
 sources:
   - id: openwiki-source-22a3c0b93000f81a593a9bcb
     resource: repo://docs/durability-benchmarks.md
@@ -33,7 +33,9 @@ sources:
     resource: repo://tests/durability_faults.rs
   - id: openwiki-source-2fff72c1c0d14bf29553fcc9
     resource: repo://tests/recovery_matrix_contract.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T13:56:47.521Z" }
+  - id: openwiki-source-ffeb9f2d8f9cde98f744eef4
+    resource: repo://tests/xadd_journal_delta.rs
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T16:32:45.362Z" }
 ---
 
 # Persistence and recovery
@@ -81,10 +83,13 @@ filesystems are unsupported.
 
 The file is a plain sequence of RESP2 command arrays, not Redis multipart AOF.
 For changed keys the journal normally emits `DEL` followed by a deterministic
-rebuild using `SET`, `RPUSH`, `SADD`, `HSET`, `ZADD` and `XADD`. It records
-absolute `PEXPIREAT`/`HPEXPIREAT` deadlines, stream IDs, group cursors, consumer
-objects and PEL ownership/delivery metadata. Namespaced `ECHO` records restore
-consumer activity timestamps without changing ordinary data semantics.
+rebuild using `SET`, `RPUSH`, `SADD`, `HSET`, `ZADD` and `XADD`. A plain `XADD`
+uses a journal delta for the appended entry rather than re-encoding the whole
+stream, while other state-changing stream operations can still require a full
+rebuild. The journal records absolute `PEXPIREAT`/`HPEXPIREAT` deadlines, stream
+IDs, group cursors, consumer objects and PEL ownership/delivery metadata.
+Namespaced `ECHO` records restore consumer activity timestamps without changing
+ordinary data semantics.
 
 ```mermaid
 sequenceDiagram
@@ -260,8 +265,8 @@ rewrite. The post-#762 hosted cohort measured contention ratios of 0.624, 0.623
 and 0.043 respectively, with `always` batch p99 972.167 µs; accepted regression
 floors are 0.40, 0.40 and 0.03. These are regression floors for that workload and
 host, not capacity promises or absolute SLOs. Stream-heavy journal cost is not
-covered by those measurements because an `XADD` can serialise a full stream
-snapshot per entry.
+covered by those measurements; plain `XADD` uses a linear per-entry delta, but
+other stream mutations may still require a full stream snapshot.
 
 For collection and key-expiry semantics, see [data model and expiry](data-model-and-expiry.md).
 For startup configuration, see [configuration and startup](../operations/configuration-and-startup.md).

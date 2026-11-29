@@ -5,7 +5,7 @@ description: Reference for the bounded INFO, command and latency accounting, slo
 tags: [observability, metrics, introspection, healthcheck, operations]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T13:56:47.521Z
+    at: 2026-11-29T16:32:45.362Z
 sources:
   - id: openwiki-source-4fa3524567a5716d4731b072
     resource: repo://ci/slo-v1.json
@@ -15,8 +15,16 @@ sources:
     resource: repo://docs/observability.md
   - id: openwiki-source-87b43b9ea0e6d6fda3d9563a
     resource: repo://docs/slo-and-capacity.md
+  - id: openwiki-source-72728abb32f3fcdc6deb8320
+    resource: repo://src/bin/rillcache-audit-collector.rs
   - id: openwiki-source-ccfe8cc4504f25c304787a46
     resource: repo://src/engine.rs
+  - id: openwiki-source-dcedc59bb75342f3fd4dfb6b
+    resource: repo://src/engine/acl_log.rs
+  - id: openwiki-source-422879bcd26a517422fa714b
+    resource: repo://src/engine/audit_syslog.rs
+  - id: openwiki-source-eb3011597a053fe1616e8f54
+    resource: repo://src/engine/audit.rs
   - id: openwiki-source-48c84a451bc541a1bb256a33
     resource: repo://src/engine/discovery/mod.rs
   - id: openwiki-source-ec63893b3c530e2d112f1b96
@@ -41,7 +49,7 @@ sources:
     resource: repo://tests/persistence_info.rs
   - id: openwiki-source-b6ada455759c2274aaf2834c
     resource: repo://tests/slo_contract.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T13:56:47.521Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T16:32:45.362Z" }
 ---
 
 # Observability and health
@@ -121,10 +129,12 @@ INFO commandstats
 
 It lists only commands with recorded network dispatches in Redis-shaped lines
 such as `cmdstat_set:calls=...,usec=...,usec_per_call=...,rejected_calls=...,failed_calls=...`.
-`calls` counts session dispatches; constituents queued by `MULTI` are not counted
-separately and `EXEC` counts once. Dispatch timing excludes blocking wait, while
-`failed_calls` counts top-level error replies and `rejected_calls` counts the
-`NOAUTH`/`NOPERM` subset. Unknown commands are not tracked and subcommands use
+`calls` counts recorded top-level network dispatches: `MULTI` and its queued
+constituents are not recorded as executed command statistics, while `EXEC` counts
+once for the batch. The separate overall dispatch counter still counts the
+queueing commands. Dispatch timing excludes blocking wait, while `failed_calls`
+counts top-level error replies and `rejected_calls` counts the `NOAUTH`/`NOPERM`
+subset. Unknown commands are not tracked and subcommands use
 their top-level name. Enabling after being disabled starts an empty table;
 disabling leaves values readable until reset or re-enable.
 
@@ -186,12 +196,33 @@ enabled it reports current size (when available), write and last-rewrite status,
 start/finish timestamps. Disabled AOF deliberately omits AOF size and rewrite
 fields. RDB, fork, backlog and background-I/O fields are absent.
 
+## Audit collector integration
+
+ACL denials can be retained in the bounded in-memory `ACL LOG`, written as
+newline-delimited redacted records to the configured append-only audit file, and
+sent best-effort to the optional UDP syslog sink. `INFO stats` exposes separate
+`audit_log_write_failures` and `audit_syslog_write_failures` counters; a sink
+failure does not make the denied command succeed or turn the audit path into a
+transactional command log. Audit records contain bounded reason/context tokens
+and hexadecimal username/object fields, never the key or value. An optional
+per-line HMAC authenticates the record body; it does not provide transport
+confidentiality.
+
+The `rillcache-audit-collector` accepts bounded UDP datagrams, optionally checks
+one active HMAC key or a keyring (up to eight keys), appends to a mode-0600 output
+file and keeps one rotated generation. It can reject oversized, invalid or
+wrong-key datagrams and reports accepted/rejected counts on exit. UDP can lose,
+duplicate or reorder datagrams, so the local audit file remains the authoritative
+configured evidence path; bind the collector to loopback or a private network.
+The collector is an integration boundary, not a replacement for durable metrics
+or a complete audit trail.
+
 Journal rewrite is owned cooperatively by the command-serving engine: it advances
 in bounded slices between commands rather than using a background fork. The
 status therefore describes journal ownership and rewrite progress, not a claim
 that persistence latency is measured or that a rewrite is independent of command
-work. AOF write failures are surfaced through the status and the audit failure
-counters where applicable.
+work. AOF write failures are surfaced through the persistence status; they are
+not conflated with audit-sink failures.
 
 ## Healthcheck and readiness
 

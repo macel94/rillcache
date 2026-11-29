@@ -1,185 +1,247 @@
 ---
 type: architecture
 title: Request lifecycle
-description: Trace a Rillcache command from bounded socket input through RESP framing, session admission and authorisation, local or deferred execution, effect commit, reply conversion and ordered socket flushing.
+description: Trace a Rillcache command from bounded socket input through RESP framing, session admission and authorisation, owner execution, journalling, reply adaptation and ordered socket flushing.
 tags: [request-path, resp, dispatch, journal, session, replies]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T10:44:47.088Z
+    at: 2026-11-29T16:32:45.362Z
 sources:
   - id: openwiki-source-ccfe8cc4504f25c304787a46
     resource: repo://src/engine.rs
+  - id: openwiki-source-39b0609b5d3153459fb6d632
+    resource: repo://src/engine/bridge.rs
   - id: openwiki-source-350cb0ce838ab0c30fe785a9
     resource: repo://src/engine/journal.rs
+  - id: openwiki-source-0f462242e3ff3eed32ba938e
+    resource: repo://src/frame_deadline.rs
   - id: openwiki-source-b138603b71267515f1605cc6
     resource: repo://src/protocol.rs
   - id: openwiki-source-879290b4e204edae388f4406
     resource: repo://src/server/multi.rs
   - id: openwiki-source-826a4ccc1ae5223deb619db9
     resource: repo://src/server/pool.rs
+  - id: openwiki-source-c2ebcdb8436eca5e8dd3652a
+    resource: repo://src/server/reactor.rs
   - id: openwiki-source-24a66ac673c5f61cbcd03906
     resource: repo://src/session/dispatch.rs
   - id: openwiki-source-bf6cda76234f60dd7eecaa7f
     resource: repo://src/session/mod.rs
   - id: openwiki-source-cf4980b5015623603aeae602
     resource: repo://src/session/reply.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T10:44:47.088Z" }
+  - id: openwiki-source-b02c1992776a5de81c5a8eb9
+    resource: repo://tests/frame_assembly_deadline.rs
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T16:32:45.362Z" }
 ---
 
 # Request lifecycle
 
-A command crosses bounded framing, per-connection policy, owner execution, effect
-commit and transport writeback. The separation is important: socket code never
-holds an owner data borrow, while the session retains ordering and connection-local
-state.
+A connection is admitted by the listener, represented by a stateful `Session`, and
+then progressed through bounded receive, frame parsing, policy checks, execution,
+reply conversion and bounded writeback. The socket loop never retains a `Data`
+borrow: data belongs to an owner executor, while connection state and reply order
+remain with the session. The main implementation boundaries are
+[`protocol.rs`](../../src/protocol.rs), [`pool.rs`](../../src/server/pool.rs),
+[`reactor.rs`](../../src/server/reactor.rs), [`dispatch.rs`](../../src/session/dispatch.rs)
+and [`bridge.rs`](../../src/engine/bridge.rs).
 
-## End-to-end path
+## End-to-end sequence
 
 ```mermaid
 sequenceDiagram
-    participant Socket as Socket loop
+    participant Listener as Listener
+    participant Reactor as Socket reactor
     participant Parser as RESP parser
     participant Session as Session
-    participant Owner as Owner executor
-    participant Journal as Journal and notifications
-    Socket->>Parser: bounded buffered bytes
-    alt incomplete frame
-        Parser-->>Socket: no request yet
-        Socket->>Socket: retain input and read more
-    else malformed or oversized frame
-        Parser-->>Socket: protocol error
-        Socket->>Socket: queue error and close after flush
-    else complete command
-        Parser->>Session: borrowed RESP arguments
-        Session->>Session: budget, auth, ACL, subscriber and MULTI gates
-        alt local connection command
-            Session-->>Socket: local reply and action
-        else eligible deferred data command
-            Session->>Owner: ordered owner batch
-            Owner-->>Session: owner reply in pipeline slot
-        else synchronous data command
-            Session->>Owner: one owner turn
-            Owner->>Owner: mutate data
-            opt journal or notifications enabled
-                Owner->>Journal: capture, append and publish after append
-                Journal-->>Owner: commit or error
+    participant Owner as Data owner
+    participant Journal as Journal and notifier
+    Listener->>Reactor: accept TCP connection
+    Reactor->>Reactor: enforce max_clients and create Session
+    loop bounded polling
+        Reactor->>Reactor: read up to available frame room
+        Reactor->>Parser: buffered input
+        alt incomplete frame
+            Parser-->>Reactor: no request
+            Reactor->>Reactor: retain bytes and arm frame deadline
+        else invalid or oversized frame
+            Parser-->>Reactor: ProtocolError
+            Reactor->>Reactor: queue protocol error and close after flush
+        else complete request
+            Parser->>Session: borrowed RESP arguments
+            Session->>Session: budget, auth, ACL, subscriber and MULTI gates
+            alt connection-local command
+                Session-->>Reactor: reply and Action
+            else deferred ordinary data command
+                Session->>Owner: bounded owner batch
+                Owner-->>Session: reply for original pipeline slot
+            else synchronous data command
+                Session->>Owner: one owner turn
+                Owner->>Owner: execute and mutate Data
+                opt journal or notifications enabled
+                    Owner->>Journal: append captured records
+                    Journal-->>Owner: commit
+                    Owner->>Journal: publish lifecycle and keyspace effects
+                end
+                Owner-->>Session: RESP2 reply and Action
             end
-            Owner-->>Session: RESP2 reply and action
+            Session->>Session: RESP3 conversion and observation epilogue
+            Session-->>Reactor: ordered output bytes
         end
-        Session->>Session: RESP3 conversion and accounting
-        Session-->>Socket: output buffer
-        Socket->>Socket: bounded flush
+        Reactor->>Reactor: flush bounded output chunk
     end
 ```
 
-*The sequence shows normal, deferred and failure exits from one parsed request.*
+*The sequence shows the normal, deferred and failure paths for one connection.*
 
-## 1. Receive and frame
+## 1. Acceptance, buffering and framing
 
-The pool reads into a connection buffer with room capped by `Limits.max_frame_bytes`
-and uses a bounded output chunk. If the input buffer is full, it queues a protocol
-error and closes; partial writes leave output in place, so a slow reader applies
-backpressure rather than causing unbounded queueing. A poll pass processes at most
-64 commands and stops when the output quantum is reached.
+The listener sets non-blocking mode and `TCP_NODELAY`, records the connection, and
+rejects it at `max_clients` with an error before closing it. Accepted clients get a
+connection id, peer metadata, a bounded pub/sub queue and a permit which is released
+when the client is dropped. This is implemented in both the pooled and readiness
+reactors; the latter also uses generation-checked tokens so a recycled slot cannot
+service an old readiness event ([`reactor.rs`](../../src/server/reactor.rs)).
 
-`dispatch_request` accepts RESP arrays of bulk strings and Redis inline commands.
-RESP argument payloads borrow slices of the input buffer; inline tokens own decoded
-bytes only while the callback runs. Advertised lengths are checked before payload
-use, and `Ok(None)` means that more bytes are needed. The callback is invoked once
-only for a complete valid frame. Null bulk arguments, empty arrays, invalid CRLF,
-oversized bulk or frame lengths and too many arguments are distinct protocol
-errors.
+`Client::receive` reads only into the remaining `Limits.max_frame_bytes` room. A full
+input buffer queues a protocol error and marks the connection closing. Output is
+written in chunks of at most 64 KiB; a partial write retains the unsent suffix and a
+`WouldBlock` arms the write-stall timer ([`pool.rs`](../../src/server/pool.rs)).
 
-The defaults are a 2 MiB frame, a 1 MiB bulk string and an argument cap calculated
-from the frame (`max_frame_bytes / 6`, clamped between 1,024 and 1 Mi). Thus the
-default argument cap is 349,525, not 1,024; custom limits can change all three
-values. The exact canonical `*1\r\n$4\r\nPING\r\n` frame takes a 14-byte fast path,
-while fragmented and non-canonical PING frames use the normal bounded parser.
+`dispatch_request` accepts RESP arrays of non-null bulk strings and Redis inline
+commands. RESP payloads borrow slices of the input buffer; inline tokens own decoded
+bytes only for the callback. `Ok(None)` means that more bytes are needed, and the
+callback is called exactly once only for a complete valid frame. Invalid CRLF,
+invalid lengths, empty arrays, null bulk arguments, excessive bulk/frame sizes and
+too many arguments produce distinct protocol errors. The default limits are a 2 MiB
+frame, a 1 MiB bulk string and `max_frame_bytes / 6` arguments clamped to 1,024 and
+1 Mi; therefore the default argument cap is 349,525. The exact canonical
+`*1\r\n$4\r\nPING\r\n` frame uses the 14-byte fast path; fragmented and non-canonical
+forms use the bounded parser ([`protocol.rs`](../../src/protocol.rs)).
 
-## 2. Session admission and policy
+An incomplete frame has a monotonic deadline which starts on the first incomplete
+observation and is not extended by subsequent fragments. Completing a frame clears
+it, and an already complete buffered request is processed before expiry checks. A
+write-stall deadline is separate from idle timeout, so a client that stops draining
+replies is closed even if it remains otherwise active. `frame_assembly_deadline.rs`
+checks trickled and silent partial frames, complete buffered requests and valid
+fragmented pipelines ([`frame_deadline.rs`](../../src/frame_deadline.rs),
+[`tests/frame_assembly_deadline.rs`](../../tests/frame_assembly_deadline.rs)).
 
-`Session` owns protocol mode, identity, authentication, `MULTI`/`WATCH`,
-subscriptions, monitor and blocking/pause state, reply suppression and the
-optional deferred command. `execute_on` also admits against command budgets before
-execution; AUTH, HELLO and QUIT remain handshake exceptions when a budget is
-exhausted.
+## 2. Session admission and authorisation
 
-For the common path, execution records the command and optional `MONITOR` event,
-handles `RESET`, then applies authentication and ACL checks (including key and
-channel permissions). RESP2 subscriber restrictions follow. `MULTI` queueing and
-connection-local commands such as `HELLO`, `CLIENT`, `AUTH`, `ACL`, `SELECT`, pub/sub,
-blocking operations and `SHUTDOWN` are handled before ordinary store dispatch.
-Denials are replies and audit/denial events; command, key, keyspace and channel
-denials dirty an active transaction.
+`Session` owns protocol mode, authenticated identity, `MULTI`/`WATCH`, subscriptions,
+monitoring, blocking and pause state, reply suppression, and any deferred command.
+`execute_on` records the command and monitor event, handles `RESET`, and applies
+command-budget admission before execution. `AUTH`, `HELLO` and `QUIT` remain
+handshake exceptions when a budget is exhausted. Authentication and ACL checks run
+before ordinary store routing, including command, key, keyspace and channel
+permissions. A denial is both a reply and an audit/denial event; command and
+key-related denials dirty an active transaction. RESP2 subscriber restrictions then
+allow only the subscriber command set, PING, QUIT and RESET ([`dispatch.rs`](../../src/session/dispatch.rs)).
 
-## 3. Synchronous and deferred execution
+Connection-local commands are handled without a data-owner turn: `RESET`,
+`MULTI`/`EXEC`/`WATCH`, `AUTH`, `HELLO`, `CLIENT`, `ACL`, `SELECT`, pub/sub,
+blocking operations, `WAITAOF` and `SHUTDOWN` all preserve their session semantics.
+Bare `PING` is additionally a hot path when the security and observer gates are
+clear. In a socket-worker topology, a worker may execute only plain `PING`, `ECHO`
+and `QUIT` under the same safe conditions; the first data or stateful command
+migrates the connection to the owner reactor ([`mod.rs`](../../src/session/mod.rs),
+[`reactor.rs`](../../src/server/reactor.rs)).
 
-Ordinary store commands use the `Execution` boundary, implemented by the shard
-executor and compatibility store. The owner refreshes configuration when its epoch
-changes and runs a command in one synchronous turn; no `Data` borrow survives into
-socket I/O.
+The dispatch contract is exercised by [`core_dispatch.rs`](../../tests/core_dispatch.rs):
+a command cannot read or mutate storage before authentication and ACL checks, RESP3
+null/binary replies remain correctly framed, transaction queueing is preserved, and
+RESP2 and RESP3 subscriber paths remain distinct.
 
-In multi-owner mode, `may_defer` admits only an ordinary command that the store can
-batch without changing session state or reply order. Transactions, subscriptions,
-monitoring, blocking, pause, latency collection and commandstats disable deferral;
-connection commands are explicitly synchronous. A deferred command produces no
-reply at admission: its command and start time enter an ordered owner batch, and
-its reply is appended in the original pipeline position. If a later command cannot
-join an existing batch, the router keeps it as a synchronous tail rather than
-letting it overtake the batch.
+## 3. Synchronous owner execution and deferral
 
-`PING`, `GET`, `SET` and `ECHO` have session-side fast handling where permitted;
-other data commands go through family routing. The owner is the safe extension
-boundary for command implementations because it preserves mutation, journalling
-and notification ordering.
+The `Execution` boundary separates the session from storage. `ShardExecutor` keeps
+`Data` on its owner thread and executes a command in one turn. The compatibility
+`Store` copies arguments inside serial admission, sends one bounded request to its
+owner mailbox, waits for the result, and reports an internal store error plus
+shutdown if the owner fails. The owner thread is joined on drop; it is not detached
+([`bridge.rs`](../../src/engine/bridge.rs)).
 
-## 4. Effects and journal commit
+In the multi-owner router, `may_defer` admits only ordinary work which the store can
+batch without changing session state, observer accounting, or reply order. The
+following stay synchronous: transactions, subscriptions, monitoring, blocking and
+pause state, latency and commandstats collection, reply modes other than `On`, and
+connection-local commands. Deferral itself produces no reply at admission. The
+router copies the command and start time into a bounded owner batch; completion is
+put back into the original pipeline slot. If a synchronous command follows a batch,
+it is held as a tail rather than overtaking deferred work. A full admission leaves
+input unconsumed so retry cannot duplicate or skip a request
+([`router.rs`](../../src/engine/router.rs), [`dispatch.rs`](../../src/session/dispatch.rs)).
 
-When journalling or notifications are disabled, the executor skips effect capture.
-Otherwise it records journal and flush sequence marks before execution, then asks
-`Data` for changes since those marks. A flush produces a full `FLUSHALL` image;
-otherwise changed keys are encoded as canonical writes, with collection and stream
-deltas where applicable and bounded journal-record sizing.
+Deferred completion records its original start time for slowlog, converts the owner
+reply for the session's protocol, and appends it in order. This is why deferral is
+not merely a worker queue: it is an ordering contract between the router and the
+connection. `owner_work_contract.rs` verifies that owner work has no per-command
+deadline, cancellation or CPU quota and that small commands still operate across
+execution modes ([`tests/owner_work_contract.rs`](../../tests/owner_work_contract.rs)).
 
-Journal append happens before notifications are published. An append failure
-truncates the command's already-produced reply and replaces it with an append-only
-error; inability to borrow data or the journal is likewise surfaced as an internal
-journal error. Lifecycle and keyspace events are published only after a successful
-append (or after effect capture when no journal is configured). The journal stores
-write records; recovery replays those records through the normal command semantics.
+## 4. Effects, journal commit and notifications
 
-## 5. Reply conversion and accounting
+After command execution, the engine captures the changes made since the command's
+journal and flush marks. A full flush becomes a `FLUSHALL` image; otherwise changed
+keys are encoded as deterministic RESP commands, with collection and stream deltas
+where applicable and a bounded record budget. The append-only journal is therefore
+replayed through normal command semantics rather than a private binary format
+([`journal.rs`](../../src/engine/journal.rs)).
 
-The engine writes RESP2 bytes. The session converts the newly written reply only for
-RESP3 clients. Conversion parses RESP frame boundaries recursively: bulk payloads,
-arrays, simple strings, errors and integers are handled without searching inside
-payloads; null bulk and null arrays become RESP3 nulls. Hash-pair replies and
-`EXEC` replies have command-aware conversions. If internal output is malformed or
-has trailing bytes, conversion returns it unchanged rather than partially rewriting
-it.
+The commit order is significant:
 
-After a non-deferred command, the epilogue records commandstats and latency where
-enabled, records slowlog data (including queue time for deferred replies when they
-arrive), and records error statistics for error replies. `CLIENT REPLY OFF` and
-`SKIP` suppress the session's reply while preserving state transitions. `Action::Close`
-causes the transport to stop after pending output has been flushed; protocol errors,
-QUIT and requested shutdown therefore do not discard their final reply.
+1. execute and capture the command's reply, changed keys, lifecycle events and
+   keyspace notification events;
+2. append the journal records while holding the journal boundary;
+3. mark the successfully journaled versions;
+4. publish lifecycle and keyspace events only after append succeeds.
 
-## 6. Flushing and failure behaviour
-
-The pool flushes at most a bounded chunk per pass. It drains complete buffered input
-before reading again, but stops parsing when output is pending, so a slow client
-cannot make the output queue grow indefinitely. A partial write retains the
-unsent suffix. Frame assembly deadlines close connections stuck on incomplete input,
-and a write-stall deadline closes connections that stop draining replies.
-
-In the single-owner path, inline execution naturally preserves pipeline order. In
-multi-owner mode, complete frames are consumed into bounded batches, while a
-partial frame remains buffered. Deferred replies and any synchronous tail are
-recombined in their original order; a full deferred admission leaves input
-unconsumed for retry, avoiding duplication or skipped commands.
-
-See [network frontends and client handoff](network-frontends.md) for the transport
-handoff and [client protocol, sessions and discovery](../protocol/client-sessions-and-discovery.md)
-for negotiation. Durability and replay are covered by
+If the journal or its lock is unavailable, or append fails, the command reply is
+truncated and replaced with an internal or append-only error. Notifications are not
+published for a failed append. Journal ownership is exclusive to one local process;
+startup replay happens before the serving owner is installed, and an owner failure
+marks the service failed and requests shutdown ([`bridge.rs`](../../src/engine/bridge.rs),
+[`journal.rs`](../../src/engine/journal.rs)). Persistence and replay details belong in
 [persistence and recovery](../storage/persistence-and-recovery.md).
+
+## 5. Reply adaptation and accounting
+
+The engine emits RESP2. For RESP3 clients the session converts only the newly
+appended reply. Conversion parses RESP frame boundaries recursively, so CRLF-like
+bytes inside bulk payloads are not mistaken for framing; bulk strings, arrays,
+simple strings, errors and integers are handled, and null bulk/array values become
+RESP3 nulls. Hash-pair replies and `EXEC` replies use command-aware conversion. If
+internal output is malformed or has trailing bytes, conversion returns it unchanged
+rather than partially rewriting it ([`reply.rs`](../../src/session/reply.rs),
+[`dispatch.rs`](../../src/session/dispatch.rs)).
+
+The common epilogue accounts for commandstats, latency and errors, and records
+slowlog information after a reply exists. Deferred work is accounted for when its
+reply arrives, including queue/hop time. `CLIENT REPLY OFF` suppresses a reply while
+retaining state changes; `SKIP` suppresses the selected reply mode. `Action::Close`
+marks the connection for closure but the transport drains already queued bytes, so
+QUIT, SHUTDOWN and protocol errors do not lose their final response.
+
+## 6. Ordered flushing, backpressure and close
+
+Each pooled pass processes at most 64 requests and stops when the output quantum is
+reached. The readiness reactor runs bounded accept and service quanta, retains a
+runnable connection after `EINTR`, and does not depend on a second edge-triggered
+readiness event. It drains complete buffered input before reading again, but stops
+parsing while output is pending. A slow reader therefore applies backpressure rather
+than causing unbounded output growth ([`pool.rs`](../../src/server/pool.rs),
+[`reactor.rs`](../../src/server/reactor.rs)).
+
+On shutdown, listeners stop accepting, clients first shut down their read side and
+are given a drain interval, then are forcibly closed at the deadline. Normal close
+also unregisters the client and releases its admission permit. EOF with an incomplete
+frame is an unexpected-end protocol close; EOF after complete buffered commands is
+allowed to finish the buffered work. A completed command can outlive the frame
+assembly timeout, as the focused deadline tests demonstrate.
+
+See [network frontends and client handoff](network-frontends.md) for listener and
+handoff topology, [client protocol, sessions and discovery](../protocol/client-sessions-and-discovery.md)
+for negotiation, [ownership and sharding](ownership-and-sharding.md) for owner
+placement, and [persistence and recovery](../storage/persistence-and-recovery.md)
+for durable replay.
