@@ -1,16 +1,18 @@
 ---
 type: architecture
-title: Runtime architecture overview
-description: A map of Rillcache's binary, transport, session, engine, storage and persistence layers, including which thread owns each kind of state.
-tags: [architecture, runtime, threading, storage, persistence, overview]
+title: Runtime overview
+description: Explains how Rillcache starts, assigns work to reactors and storage owners, performs maintenance, and shuts down. Also covers the standalone audit collector and offline backup utility.
+tags: [architecture, runtime, threading, startup, shutdown, persistence]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-11T08:27:05.780Z
+    at: 2026-11-29T10:44:47.088Z
 sources:
   - id: openwiki-source-651d1fb6c9e49916a916ab51
     resource: repo://Cargo.toml
   - id: openwiki-source-0117ac68a72ed7ce495ae997
     resource: repo://docs/persistence.md
+  - id: openwiki-source-72728abb32f3fcdc6deb8320
+    resource: repo://src/bin/rillcache-audit-collector.rs
   - id: openwiki-source-06147ad000681154d8484755
     resource: repo://src/bin/rillcache-backup.rs
   - id: openwiki-source-ccfe8cc4504f25c304787a46
@@ -29,174 +31,190 @@ sources:
     resource: repo://src/main.rs
   - id: openwiki-source-dfa02c19f5d8e4215d36f9c0
     resource: repo://src/server.rs
-generated: { by: "opencode", at: "2026-11-11T08:27:05.780Z" }
+  - id: openwiki-source-c2ebcdb8436eca5e8dd3652a
+    resource: repo://src/server/reactor.rs
+  - id: openwiki-source-12d5c92ee034a09c91ccfbf2
+    resource: repo://tests/server_signal_shutdown.rs
+  - id: openwiki-source-67be2bd7d87f3d0c5f362413
+    resource: repo://tests/shutdown_deadline.rs
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T10:44:47.088Z" }
 ---
 
-# Runtime architecture overview
+# Runtime overview
 
-Rillcache is a single-process Redis-compatible cache server. The crate is split so
-that protocol framing, connection policy, data execution and persistence can be
-tested without starting a process, while the binary owns only argument parsing,
-startup and shutdown.
+Rillcache is a single-process Redis-compatible server. The library keeps protocol,
+session, engine and server construction testable without starting the main binary;
+the `rillcache` binary adds bounded option parsing, signal supervision and process
+lifecycle management.
 
-## Layers
+## Runtime at a glance
+
+```mermaid
+flowchart TD
+    CLI["rillcache CLI"] --> BIND["Server::bind"]
+    BIND --> LISTEN["Plain and optional TLS listeners"]
+    LISTEN --> REACTOR["Reactor or fixed worker pool"]
+    REACTOR --> OWNER["Local ShardExecutor or storage owner"]
+    OWNER --> DATA["Thread-confined Data"]
+    OWNER --> SERVICES["Shared ServerServices"]
+    SERVICES --> EFFECTS["Journal, notifications and observations"]
+    SIGNAL["SIGTERM or SIGINT"] --> SUPERVISOR["Signal supervisor"]
+    SUPERVISOR --> DRAIN["Stop admission and drain"]
+    DRAIN --> FLUSH["Flush journal and join workers"]
+```
+
+This diagram shows the normal process lifecycle; `rillcache-backup` and
+`rillcache-audit-collector` are separate processes described below.
+
+## Components and ownership
 
 | Layer | Main files | Responsibility |
 | --- | --- | --- |
-| Binary | `src/main.rs`, `src/healthcheck.rs`, `src/bin/rillcache-backup.rs` | Parse CLI options, validate them, bind, run or probe, and create, verify or restore an offline journal backup |
-| Transport | `src/server.rs`, `src/server/*` | Accept sockets, choose a scheduling policy, move connections, flush replies, join shutdown |
-| Protocol | `src/protocol.rs` | Bounded RESP2 and inline framing; binary-safe argument borrowing |
-| Session | `src/session/*` | Per-connection protocol, auth, ACL, transactions, blocking, pub/sub, client metadata |
-| Engine | `src/engine.rs`, `src/engine/dispatch/*` | Command-family routing, owner turns, observation, effects |
-| Data | `src/engine/data.rs`, `keyspace.rs`, `collections.rs`, `streams.rs`, `geo.rs`, `hll.rs` | Entries, collections, expiry, versions, accounting, eviction |
-| Effects | `src/engine/journal.rs`, `sha256.rs`, `notify.rs`, `slowlog.rs`, `latency.rs` | Journal capture, CRC32 and HMAC records, keyspace events, observation collectors |
-| Concurrency | `src/engine/shard.rs`, `partition.rs`, `mailbox.rs`, `owner_actor.rs`, `router.rs` | Routing, bounded mailboxes, reservations, multi-owner coordination |
-| Security | `src/engine/auth.rs`, `audit*.rs`, `src/server/tls.rs` | Passwords, ACLs, denial audit, TLS 1.3 |
+| Main binary | `src/main.rs` | Parse and validate options, start the server, supervise signals and report readiness |
+| Transport | `src/server.rs`, `src/server/*` | Accept sockets, select a scheduling policy, run reactors or workers, drain connections |
+| Protocol and session | `src/protocol.rs`, `src/session/*` | Bounded RESP framing and per-connection authentication, transactions, blocking and pub/sub state |
+| Engine | `src/engine.rs`, `src/engine/dispatch/*` | Execute an admitted command turn and publish its effects |
+| Data | `src/engine/data.rs`, `keyspace.rs`, `collections.rs`, `streams.rs` | Owner-local entries, expiry, versions, accounting and eviction |
+| Concurrency | `src/engine/shard.rs`, `partition.rs`, `mailbox.rs`, `owner_actor.rs`, `router.rs` | Local execution, bounded handoff, reservations and optional multi-owner routing |
+| Persistence and observation | `src/engine/journal.rs`, `sha256.rs`, `notify.rs`, `slowlog.rs`, `latency.rs` | Journal capture, integrity/authentication, keyspace events and collectors |
+| Security | `src/engine/auth.rs`, `audit*.rs`, `src/server/tls.rs` | Password/ACL authentication, denial audit and TLS 1.3 |
 
-The library exposes `engine`, `protocol`, `server` and `session` modules plus
-`Config`, `Server` and `ServerHandle`. The package also builds the separate
-`rillcache-backup` binary for offline journal archives. The package forbids unsafe
-code at every crate root and in `Cargo.toml`; only rustls, Mio, Tokio and
-`core_affinity` are approved dependency exceptions, with their required
-transitives vendored.
+The crate exposes `engine`, `protocol`, `server` and `session`, and re-exports
+`Config`, `Server`, `ServerHandle` and `TlsSniCertificate`. Application code is
+unsafe-free: `Cargo.toml` forbids unsafe code and pins the explicitly reviewed
+`rustls`, Mio, Tokio and `core_affinity` dependencies (with their required
+transitives).
 
-## Startup
+## Startup and server construction
 
-`main` parses a deliberately small option set. Values are validated before bind:
-ports must be usable, limits must be positive and bounded, `--threads` is 1–64,
-`--storage-owners` is 1–64, `--socket-workers` is 1–16, TLS requires a distinct
-listener with a certificate and key, and `requirepass` and `aclfile` are mutually
-exclusive. A password file is read, stripped of at most one line ending and bounded
-to 1024 bytes. Journal authentication requires `--appendonly yes`, and
-`--aof-hmac-migrate` also requires a key.
+`main` accepts a deliberately bounded option set, including plaintext and TLS
+addresses, client and frame limits, `--threads` in `1..=64`, `--storage-owners` in
+`1..=64`, and `--socket-workers` in `1..=16`. It validates those values before
+binding. TLS needs a distinct listener plus certificate and key; password and ACL
+file authentication are alternatives. Journal HMAC configuration is only accepted
+with append-only mode, and `--aof-hmac-migrate` also needs a key. A password file is
+bounded and has at most one trailing line ending removed.
 
-`Server::bind` then:
+`Server::bind` validates the complete configuration, resolves an optional memory
+bound, loads authentication, TLS client-certificate mappings, audit HMAC material
+and journal HMAC material, then constructs the store. Append-only mode opens and
+replays the journal under its ownership lock; otherwise the store is in memory. Bind
+then attaches audit sinks and runtime limits, binds the plaintext listener and
+optional TLS listener, and computes the immutable `SchedulingPolicy` from the
+configuration and available CPU capacity.
 
-1. validates the complete `Config`;
-2. loads authentication, audit HMAC and optional journal HMAC material;
-3. opens the journal under its local ownership lock, or creates the in-memory
-   store;
-4. attaches audit sinks and publishes runtime settings into `ServerServices`;
-5. binds the plaintext listener and, optionally, the TLS listener;
-6. chooses an immutable `SchedulingPolicy` from CPU capacity and the configured
-   concurrency options.
+The process prints the bound addresses to stderr after a signal supervisor is ready.
+`--check-config` validates without binding and `--healthcheck` is a separate
+read-only probe path. `Server::run_until` serves until protocol shutdown, an
+unrecoverable error or a caller-provided stop flag; an enabled journal is flushed
+on exit. `Server::spawn` is a managed, test-friendly alternative whose
+`ServerHandle` can stop and join the accept thread.
 
-`Server::run` blocks until shutdown. `Server::spawn` performs the same work on a
-managed thread and returns a `ServerHandle` whose drop shuts down and joins the
-accept thread. Tests use ephemeral ports and the managed handle rather than fixed
-pauses.
+## Reactors, owners and shared services
 
-The binary prints the version and addresses to stderr. It does not daemonise, write
-a PID file, parse `redis.conf` or install an OS signal handler. A protocol
-`SHUTDOWN` or a dropped `ServerHandle` is the managed shutdown path; a container
-supervisor that sends `SIGTERM` is not the same thing as a graceful drain, which is
-one of the recorded production gaps.
+`Data` is never shared across threads. Each `Entry` can contain a string,
+collection or stream, with payload length, access counter, absolute key expiry and
+field TTLs. `Data` also owns the sorted expiry index, bounded `WATCH` versions and
+bounded mutation/rewrite history. The entry is alive while `now <= expires`.
 
-## State ownership
+`ServerServices` is the shared control plane, not a shared data store. It contains
+authentication and ACL state, client and pub/sub registries, monitors, counters,
+audit and observation collectors, journal configuration, memory credits and
+configuration/notification epochs. Hot checks use atomics; colder maps use separate
+`RwLock`/`Mutex` values, so the design is not claiming that the entire control plane
+is lock-free.
 
-There are two broad kinds of state:
+The ordinary single-owner path installs a `ShardExecutor` on the socket reactor or
+fixed worker, so commands execute locally without a channel. ACL-file, audit,
+journal and other cold-service requirements use the bounded compatibility bridge:
+one external owner constructs and retains `Data`, runs complete owner turns and
+returns complete replies. Mixed TLS also ensures that this external owner outlives
+frontends. In opt-in multi-owner mode, a router assigns owner-local executors and
+uses bounded mailboxes and reservation fences for cross-owner operations; it does
+not turn the process into a cluster.
 
-- **Thread-confined data**: entries, expiry indexes, mutation versions, eviction
-  state and payload accounting live in `Data`, inside a `ShardExecutor`.
-- **Shared control plane**: authentication, ACL state, client registry, pub/sub,
-  monitors, counters, observation collectors and configuration live in
-  `ServerServices` behind atomics or `RwLock`/`Mutex`.
+```mermaid
+sequenceDiagram
+    participant R as Reactor or worker
+    participant X as Owner executor
+    participant D as Data
+    participant S as ServerServices
+    participant J as Journal
+    R->>X: admit complete command turn
+    X->>D: execute while owner-confined
+    X->>S: publish counters, notifications and observations
+    X->>J: append before successful reply when enabled
+    J-->>X: append result
+    X-->>R: complete reply or error
+```
 
-The default one-owner path installs `ShardExecutor` directly on the socket reactor
-or single fixed worker. Ordinary commands do not cross a channel. Journal, ACL-file,
-audit and mixed-TLS configurations instead use the bounded `Store` compatibility
-bridge: one owner thread constructs `Data`, executes complete owned requests and
-returns complete owned replies. `Data` never leaves that thread.
+The sequence shows the owner boundary and the persistence ordering for one command.
 
-`Data` stores an `Entry` per key. An entry may hold a string value, a collection, a
-stream, field TTLs, an absolute expiry deadline, a payload length and an access
-counter. The keyspace carries a sorted expiry index, bounded `WATCH` versions, a
-bounded mutation-event log and cooperative rewrite tracking. Expiry is absolute
-wall-clock milliseconds; an entry is alive while `now <= deadline`.
+## Maintenance and command flow
 
-`ServerServices` is deliberately not one lock. It uses an atomic `security_word`
-and `observer_word` for hot checks, sharded command counters to avoid a single
-cache line, an epoch for caches that must invalidate together, and separate locks
-for colder maps. The design removes the shared data lock from the default path; it
-does not claim the whole control plane is lock-free.
+The engine keeps `PING` at the top level, gives `GET`, `SET` and `ECHO` a small
+inlined path, and dispatches the remaining commands through strings, keyspace,
+collections, streams, pub/sub and administration families. `MULTI`/`EXEC`, blocking
+commands and pub/sub remain session concerns, while `EXEC` reuses the store
+ dispatcher.
 
-## Thread roles
+A turn can produce a reply and side effects: journal records, keyspace events,
+expiry/eviction events, slowlog entries, latency samples and command/error
+statistics. When persistence is enabled, the journal append is part of the turn;
+append failure changes an otherwise successful command into an error.
 
-| Configuration | Threads involved |
-| --- | --- |
-| Default Unix plaintext | One or more Mio reactors; the first owns `Data`, workers migrate data connections to it |
-| `--threads N` | Accept thread plus N fixed I/O lanes; one lane owns `Data`, others use the compatibility path |
-| `--io-mode tokio`, eligible plaintext | Runtime zero accepts and serves with local `Data`, plus one joined cold-service thread |
-| Tokio with TLS | Several current-thread network runtimes and one external compatibility owner; TLS has its own accept/client threads |
-| `--storage-owners N` | Router reactor plus N owner threads, each with a current-thread runtime and `LocalSet` |
-| Persistence, ACL file, audit or TLS | Shared external owner outlives all frontends and is joined after their workers |
+Reactors perform bounded maintenance on their tick. When enabled this includes
+journal sync, purging a bounded number of expired keys and attempting a due
+cooperative rewrite. They also enforce idle, incomplete-frame and write-stall
+deadlines. Shutdown first deregisters listeners and stops admission, then lets
+admitted replies drain; a drain deadline forces sockets closed. Owner failure is
+reported back through `ServerServices` and makes the server fail rather than
+continuing with an unsafe owner state.
 
-Every path has bounded admission and joined shutdown. The transport page explains
-the handoff details; the ownership page explains data routing and reservations.
+## Shutdown
 
-## Command execution
+On Unix, the main binary installs a Tokio-backed signal supervisor for `SIGTERM` and
+`SIGINT`. A signal sets the shared stop flag, causing reactors and TLS workers to
+stop accepting, drain admitted work and join. Successful shutdown flushes the
+journal and logs that workers joined. `--shutdown-deadline-ms` bounds the join
+window (1 to 600,000 ms); exhaustion logs `forced termination: shutdown deadline exceeded`
+and exits non-zero. The focused tests cover graceful signal draining and journal
+recovery, as well as bounded forced termination for Mio, Tokio and TLS transports:
+`tests/server_signal_shutdown.rs` and `tests/shutdown_deadline.rs`.
 
-The engine keeps only `PING` as a top-level fast path. `GET`, `SET` and `ECHO` call
-a small inlined strings entry, while every other command routes through a family
-module: strings, keyspace, collections, streams, pub/sub and administration. Each
-family returns an `Action`; a new command belongs in its family, not in a large
-central match.
+Protocol `SHUTDOWN` and a managed `ServerHandle` are additional in-process stop
+paths. They should not be confused with abruptly killing the process: only the
+supervised signal path provides the configured graceful drain and deadline.
 
-A command turn can produce more than a reply. It may queue journal events, keyspace
-notifications, expiry or eviction lifecycle events, slowlog entries, latency
-samples and command/error statistics. Journal and notification capture share the
-same bounded mutation-event log. If journaling is enabled, the write record is
-appended before the turn finishes; append failure replaces the success reply with
-an error.
+## Persistence and auxiliary binaries
 
-`MULTI`/`EXEC`, blocking commands and pub/sub are session concerns, but `EXEC`
-replays queued store commands through the same family dispatcher. That keeps
-transaction semantics aligned with ordinary commands without putting transaction
-state into the engine.
+The optional persistence layer is a private RESP journal. Transaction groups carry
+CRC32 checksums and may carry an HMAC-SHA256 chain; a local ownership lock prevents
+a second writer. Fsync policy defines the acknowledgement window: `always` syncs
+before the reply, `everysec` syncs during maintenance, and `no` leaves durability to
+the OS and orderly shutdown. Rewrites are cooperative bounded slices; there is no
+RDB writer, forked rewrite or background rewrite.
 
-## Persistence
+`rillcache-backup` is an offline utility with `create`, `verify`, `restore` and
+`anchor` actions. It locks a quiescent journal, writes a versioned archive containing
+the journal length and CRC32, validates archives by replay in a temporary path,
+refuses existing output, and publishes restores without overwriting an existing
+destination. An HMAC key is accepted for authenticated journals. It is not online
+backup or point-in-time recovery.
 
-The optional journal is a private sequence of RESP command arrays. Each new
-transaction is followed by a CRC32 checksum record; legacy journals remain readable
-and switch to a checksummed segment on the next append. Replay verifies checksum
-groups before executing anything, fails closed on complete corruption and truncates
-only a torn final group. An optional `--aof-hmac-key-file` adds an HMAC-SHA256 chain
-over every checksum group, with `--aof-hmac-migrate` as the one-time seal for an
-existing trusted journal. There is still no RDB writer, no multipart AOF
-compatibility and no background or forked rewrite; `BGREWRITEAOF` is a cooperative
-bounded-slice rewrite that swaps in a synced snapshot.
+`rillcache-audit-collector` is an independent bounded UDP sink for
+`--audit-syslog`. It accepts a bounded datagram size, appends to a bounded rotating
+file, optionally verifies an HMAC key or keyring, and can stop after a configured
+number of datagrams. UDP remains best-effort: delivery can be lost, duplicated or
+reordered, and sender identity and transport encryption are not authenticated.
 
-Startup claims `<journal>.lock` with the owner PID and kernel start time, so a
-second process pointed at the same journal fails rather than interleaving appends.
-The lock is advisory and local-filesystem only; shared or network filesystems remain
-unsupported.
+## Boundaries and related reading
 
-The separate `rillcache-backup` binary creates, verifies and restores a versioned,
-bounded-memory archive of a quiescent journal. It acquires the same ownership lock to
-reject a live server, stores the journal length and CRC32, validates the archive by
-replay before publishing, refuses to overwrite existing output and accepts the
-journal HMAC key. This is offline backup, not online backup or point-in-time
-recovery.
-
-The fsync policy controls the acknowledgement window: `always` syncs before the
-reply, `everysec` writes immediately and syncs on maintenance, and `no` leaves
-durability to the OS and orderly shutdown. This is a real recovery path, not a
-production durability contract; crash, ENOSPC and soak validation, point-in-time
-recovery and signal-driven drain evidence remain missing.
-
-## Design boundaries
-
-- No replication, failover, Sentinel, cluster bus, modules, Lua or multiple logical
-  databases.
-- No RDB import/export, no interoperable AOF and no shared-filesystem writer
-  coordination; the journal ownership lock is local and advisory.
-- Backup and restore are offline and quiescent, not online or point-in-time.
-- RESP3 is a bounded subset of the types this command set emits.
-- The default is one data owner. Multi-owner execution is opt-in and does not
-  provide cluster semantics.
-- Performance claims are scoped to the recorded benchmarks and gates; the
-  repository is explicitly not production ready.
-
-These boundaries are not omissions in this overview; they are part of the
-architecture. The checked list lives in
-[compatibility and production gaps](../boundaries/compatibility-and-production-gaps.md).
+There is no replication, failover, Sentinel, cluster bus, module system, Lua, RDB
+format or multiple logical databases. The journal lock is local and advisory, and
+backup/restore are quiescent operations. For socket handoff and frontend details see
+[network frontends](network-frontends.md); for owner routing see
+[ownership and sharding](ownership-and-sharding.md). Request-level sequencing is in
+[request lifecycle](request-lifecycle.md), while deployment knobs and health probes
+are in [configuration and startup](../operations/configuration-and-startup.md) and
+[observability and health](../operations/observability-and-health.md).

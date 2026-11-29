@@ -1,36 +1,36 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:429ce187bd8b2ef9bd336c4eeabaca84acfbafb779112e9a9a58a5b09f3049d8",
+  "pageVersion": "sha256:d5a2214b45ead23f249538579ffc8d55ce01e4adb9cd337441cc2b434baf86b2",
   "claims": [
     {
       "id": "claim_d25febe34a1045029495c9a922322cc7",
-      "statement": "The opt-in journal is a sequence of RESP2 commands that rebuilds each changed key with DEL plus final-state SET/RPUSH/SADD/HSET/ZADD/XADD, field/key absolute expiry, stream group metadata and consumer/PEL state, plus namespaced consumer last-activity records.",
+      "statement": "The opt-in journal is a RESP2 command stream that rebuilds each changed key with DEL plus deterministic final-state SET/RPUSH/SADD/HSET/ZADD/XADD records, absolute key and field expiry, stream IDs and group cursors, consumer and PEL metadata, and namespaced ECHO records for consumer activity.",
       "evidence": [
         {
-          "resource": "repo://docs/persistence.md#L72-L93",
-          "version": "repo-lines-v1:sha256:8fc36dd4f10578b4760e80a96452e2b419229ff619b092c286c914f638eb41fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxOTE2NjY1YWE4ZTJjNmYwZjMxOWI5NDJjOTBjMTc3MjcxN2EwOTBmZDM3YTY2ZTRhNDk0ZDE5MWVmZWQzNjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5NTJkODQ5MzI1YjlhZmQwZWVlYjBjOGU5NDBkNGE1YWJlNGEzNzZjMzQ0MDc3NWU1YzE5ODdhNGYxMzdlZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZlNWI1YmJmMmZmZmM4MTQ0ODk1ZjRjN2EzZDc5ZDlkMjM5NmRkMWRhOTAyY2M5OGIxNmI1ZmEzZDQwZTYyNGQifQ"
+          "resource": "repo://docs/persistence.md#L72-L106",
+          "version": "repo-lines-v1:sha256:a7212520e7e1185ef3114dc623d95dbc166c7b153e037f9ab6346747b82f30c1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4NDc5YzZjNzc2OGQzNzk1NTQ5MDYzNWMxYjcwOGIxZjUwMzliMDM4N2EyMWRkMmI4YmMzN2U3ZjlhZmZhM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNmIzYjc3ZGU2OWRlZGRmN2JlOTcyNjIzMzBiYTdkMDQwMjQ4ZmY5OWVlYTQ0OTNmZWNiMDhlNzYzMzc2ZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4OTE1NmY4YjVjM2NiY2E0MDkxNmE5M2VkZGIxMDc5YzcyNjYzMzY4MWU5NTU3MmQ3Nzk2NDY2NjQ5ZjE1MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhMGUyNzEyMzZiM2Q4Mjg5NWNhNDEwNDIwZmY2NWQxMDlhYzVhMmY1MTIxZjZmYzViOWIzMGJlNDNiMTVhOWUifQ"
         },
         {
           "resource": "repo://src/engine/journal.rs#L1-L29",
-          "version": "repo-lines-v1:sha256:b4be7df94585afcff2e26bf7ee1749909a1d9296645a80fe1c7cd1aae8a8cd1f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzMTIxMmUxMzE1ZjMxMzQxNTUxNDIxNmQyMTM3OWU0NDU1ZWIyYmEzZDQwMmQ3NjVmYTQwMTkxMDlkMDc3YWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzMjQ2NGI1OTdhMWJlODk4ZTEzZTQyNjJiMjZlZDQwMThhM2ZkZjJhNWJlODAyOTlhMWJlMzQyMDA3ZDkyNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3Y2YzNWVhNzQ1ODk1NDEwY2E1YmY1MTI5Yjk4YmU2YzY5NjI3ZmU2MDkyNzAwNDViMWJmZjVlNzI4ZmNkOGMifQ"
+          "version": "repo-lines-v1:sha256:5d583354ac6a1963ecf06115e8be630774a579ff0bce562da73acd5b2bb40521:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzMTIxMmUxMzE1ZjMxMzQxNTUxNDIxNmQyMTM3OWU0NDU1ZWIyYmEzZDQwMmQ3NjVmYTQwMTkxMDlkMDc3YWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwNGVhMDg1ZTA0NTcxZDgzNmU0NDhiYWE4ZjNmNWYzMDk4NmQ0NWQyZDY0NTI3ZjIwMmEyZWMwNmUzZDI1NjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjZDcxOGQzMjRiNDFmZmE1NWY4ZTIyMTJhZDM5YTZkMjk5MWMyMDY2MTk4YWVlZjkzMDMxOThmODMyOGFhMWMifQ"
         },
         {
-          "resource": "repo://src/engine/journal.rs#L1818-L1937",
-          "version": "repo-lines-v1:sha256:16c0a38d2ba1155f1a40a3a0cb8fabc736d729e03df45287f0f9a856f1a37827:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4OGFjM2RjYmE1M2M5ZTg4MzgyNjNjMmFjNjliY2JkNTIxMDQxODdjZjIyOWNjOWJlMWE1NjdhZDRkMWZiNzM3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1NTIyYzQyY2QxOWM2ZDAzZDgwOGM0NTI3MjA1NTI4MjViN2VhMWM1YjQ5MWIyMTg1MTFjYWM3NDE1Y2Y5ZDliIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxOWU3NjM1NWNmMTE5OTQ4MGMzZjk5ODM2YjE0ODZjODQxZDg5MWZhYWQ5MDRjNjA4ZTA5MzAyMmQzNzU3YWVlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlNGNmOWMyYzA4ZGUxOWVkNWZjMWM1OTI2OTU5YTYwZGU1ZWQ1Yjk3ZDQwY2FiNjg1NzRjNzllYjJlZTIyMGJjIn0"
-        },
-        {
-          "resource": "repo://src/engine/journal.rs#L2039-L2085",
-          "version": "repo-lines-v1:sha256:1a8d62f46eea537450fc6d0846530292dc74091553d6b5c1c24bbf6b640fc434:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1NDVkZmJlMzRjNGQ3YTZmNzc5ZWUwNjU2YTM3ZjU2Y2M2MDg0NjdiNzFmYjM1M2EzYTE5MzhlYjE0YzU4NTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3OGY0ZWZiNWIzMWI4NzkyMjE1ZjJhM2VmN2UzOGI1NTlhNmM4YzEzZGQ0YWE0Y2RhYTNkYmYzY2RhYzBhNDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlNGNhNTM3MGFlZjM4MmI3OWQxODg0Yjc3NzBhODJmY2ZkMzBiNzI0NjI3M2VmNzZhY2I5M2M3Njk3YWU1NTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYzNmNhYWFjZjhkZWYyZjk3ZDlkZjllNWFiNDUxNjkwYzRjYzQ4MGE4MTZjNGEzNjY3MDk1MjFmOGRjNzUyZDgifQ"
+          "resource": "repo://src/engine/journal.rs#L1731-L1797",
+          "version": "repo-lines-v1:sha256:dbda85efb5e7cb4d3a3b2baac6315e182475bd173bfcccf228511d3f11557951:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4ZmI5M2EwZTAxZjFjYTA0MzZiZmMwMjkxNjI2ZGNlOGU3NDYwYzhjODMyNTNiMDVjY2QzODU2NTZhZDQwYTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3YWM0OTA1ZTZkMGM4YTI1ZDUxYTk2OGNjYjVmZGUxZGY5ZjhkZDc4NTllY2ZkN2U1MWRlMjY2NTU5NGYxOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0OGMzNWJmZmZkYjhhMDliNGJmMGNmZWVjNjkwMTUzN2FkMTAwZDc4NjNjMWYyYzYzYmZhYjRiM2FjZWIyNWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjZmMzMTM3ODU2YjQ2MDdhMmZjYWVmYmMyZDRmNmQxNjI4MDM0ZDkyM2RkNjYxMGNmZGM2NGM0YmY4MTQyMmQifQ"
         }
       ]
     },
     {
       "id": "claim_7d8240907f154bcc9c344e450a057f2c",
-      "statement": "A journal commit captures keys changed since the command's sequence and appends their final state before returning; an append or fsync failure replaces the success reply with an append-only error and latches the journal as failed.",
+      "statement": "A journal commit collects keys changed since the command's sequence and appends their final state before the success reply; append or fsync failure replaces that reply with an append-only error and latches the journal so later writes fail.",
       "evidence": [
         {
-          "resource": "repo://src/engine/journal.rs#L1353-L1467",
-          "version": "repo-lines-v1:sha256:6476caff4c515e7fcf3b76de98ede72eb28fc84bdde6d545142b5c5df48a0ee0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2OWNkYTZjZDQ2ZmY2MWM2Njk1YTc0MWFhNmU5MGNkYmM3OGJkZDFjY2EwMDk2YzU4ZTAwNjBmNGY2ODYwNjUxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxOWU3NjM1NWNmMTE5OTQ4MGMzZjk5ODM2YjE0ODZjODQxZDg5MWZhYWQ5MDRjNjA4ZTA5MzAyMmQzNzU3YWVlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjODNhMGI1YTkwN2NkMDI3MzRkODc4YTU2YWIwZTA1N2IzM2ExNjI2NjE1OTlhYWU3YWUzYTE5MzZkMWNmYjIxIn0"
+          "resource": "repo://src/engine/journal.rs#L1340-L1430",
+          "version": "repo-lines-v1:sha256:1f1ad364aa55b10ca693ce9f0650aa1a0deff681ca2bb388dd41b4dbfb6b8726:eyJzZWxlY3RlZExpbmVDb3VudCI6OTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0YTA4M2YxNzk1ZTQzZjQ0MzNkZjA5YzQzOGQ3OGJmM2Q1ZWNjYjZmNzA0ZWUyYWIyOWQ0ZmRmZjQ4Y2Y3M2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllOTY2NmNiZDRkMTU0ZDNmZTk3ZmU4ZWQ2OWQzNzg0YzkwM2Y2MjhjNjY2Y2I1NjhiMTIzMjlmMzZkNGE5ZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1ZTM2NTg4M2Q1N2U5NTZkNWZiYzc2YjBmZTMzNjE1YWU5OGQ5M2I0MTBlMjc4ZDg3N2RjYjRlYTQyZDE4N2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4YTVlNjhjZmQ5ZDEyZGY4ZGI0YzM2YTdmY2QxZGEzNTFmODMwN2U2MjA2MDI5YTA4Y2MzYTZiYThmNDk4YmUifQ"
+        },
+        {
+          "resource": "repo://src/engine/journal.rs#L1728-L1810",
+          "version": "repo-lines-v1:sha256:9acb1b50a819153c2c6512b5bc371691d02b074b1148e18455e5e6dffdf1d12d:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkNDUwMDRmNWM2NzU3MzJlZDM0YWY3NDI0ODM3NDE3YTNiN2Y1NDIzYWYxZWNiNmVkZDc5NTE5YTZlNzFmM2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkNDUwMDRmNWM2NzU3MzJlZDM0YWY3NDI0ODM3NDE3YTNiN2Y1NDIzYWYxZWNiNmVkZDc5NTE5YTZlNzFmM2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY2MTkxMGQ0ZjRlMWJhMTA4MWY3OWZjNzljZDhmY2MwNjZmMWIzNzU0ODMxODhlYmZjZDI0OTMyZTg1NzcyOWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmNzM5N2YzOWRjZGViMjA3OTRjMGZiYmNjZDNmZjAzZjY1MmUwOTMzYjYwNjlhMjNkNDVhODZlODUwZTQyZDUifQ"
         }
       ]
     },
@@ -39,66 +39,70 @@
       "statement": "The three fsync policies are always (sync before reply), everysec (write immediately, maintenance sync about once per second) and no (OS-only until orderly shutdown), with runtime policy changes and a synchronous local WAITAOF flush.",
       "evidence": [
         {
-          "resource": "repo://src/engine/journal.rs#L1028-L1078",
+          "resource": "repo://src/engine/journal.rs#L1347-L1397",
           "version": "repo-lines-v1:sha256:c6c9d655a924a746958d3c41d55064e7276f59f19730e9f0b2bba6b6475b5135:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4NDQ5OTU3Zjg1NDE4MjhkYjk2ODYyNWRkYjBkNjc4MjNjNTgyODA2ZTk4MTc4ODBiZWUwZmU1YjllMmJmMWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkNTIzYjE1NTg4ZTc4MmQ5ZTU0NDk1ZTE3NWZjMDA5MjIxYzk2NzdkNWI4ZjJhMjIzOTBlYjIyMzlkNzAxMTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2MmVlNTdlNDFhOGMyMGFlMDE2NGRmMjYxNDM5ZGNjNDk5ZDM1MjA4MzQxNTE1MTZkMDQ3ZThkZWFlOGE0NjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0NTJhZTAyZDYyODc1Yzk1NjNiZTBmOWM4MjI2NjRjOWRkMjJhMWFhMWZjMDk4MjZkZmVjYWIyMTNjZWQzZmMifQ"
         },
         {
-          "resource": "repo://src/engine/journal.rs#L1778-L1815",
+          "resource": "repo://src/engine/journal.rs#L2209-L2246",
           "version": "repo-lines-v1:sha256:5eb199b7b78f51098e433b98402a364c5552fc3fdb4e63091ef368b7bfe7241f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlMmNhNWJjMGE5Mzg3MTk4Zjk1OTdhMDA2ZGY3MTVjZGJlYjIwNTU1MWRhYmM3YWRiYjRkNWZmNmVhMDY1MDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2MjI3OWZiYzYxYzg2NzkyNzQ1ZDY0ZmRhYTZmZTI0Mzk2NmE2MzkyOGUxMTAzMmVhY2I0MjBhNTYxMWVjNWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyNDAxN2U1Y2Y5MmEyNGFjNzAxY2FjZGIwZTJmYzBlMjAwMTg1YTk0Y2U5NDZmNDM5NDM1MzJjZGE3NmFhZWMifQ"
         },
         {
-          "resource": "repo://src/engine/journal.rs#L75-L93",
+          "resource": "repo://src/engine/journal.rs#L241-L259",
           "version": "repo-lines-v1:sha256:c7ccf79168b9b75b5844bf17b2883b3da567a5037d0a1004c99f989c457ac750:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwMTgzZGRmNDY5YmI4NmRkNGVhNWZmMmI1ZGM5NDgwMmE1YTFjN2EwYjI4MGZmNWEyYzY0MzM3NWQ0MDNjZWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0OGYxNmIwNDg0YmIyMzc5ZTkzYTRhNzMwNGIzZjZjZDJjZGEwNmNmNGZlZmQ5OGQ0M2ZhZjJjZmNlZjRjNTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4OGM4MDYwYmU4ZjI1MzA3YThkMTJhNmVjMDk2ZThlOGQ4ZjdkYjU4MDFhYzRmNDcyYjIyOTZhNmNhMGRhZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0MGU3MzkzNGQyYjg3YzhmYmJkMjlmMWQ0ZjY2Mjc4YWVkZTY2NGYzZTc2ZTUwNmRjZDMzMjU3MmUyNjdhZDIifQ"
         }
       ]
     },
     {
       "id": "claim_703d0fe2673e4a759a58bcacba28493f",
-      "statement": "Replay verifies checksum groups and the optional HMAC chain before listening, executes complete records, truncates only a torn final group, and fails startup with a byte offset on malformed RESP, checksum mismatch, bad authentication marker or a command that returns an error.",
+      "statement": "Before accepting clients, replay validates checksum framing and the optional HMAC chain, executes complete commands, truncates only a torn final group, and fails with a byte offset on malformed RESP, complete checksum mismatch, bad authentication marker or a replay command error.",
       "evidence": [
         {
           "resource": "repo://docs/persistence.md#L324-L342",
-          "version": "repo-lines-v1:sha256:050edfe84b9b733e3c4985e5a0b661616382ba4d219127211d674c0f7fb29887:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3OWNlMGVjMWJjYjIxMmQ0YWQzMTYzODA5YzJlZDM0ZGNkZjQ0Y2Y2MGJhMjZkYTZjZDAyYTU0YjIwZjU1NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkODJmYjc4MjVlM2Q5MzUzNTMxMmEwYWMxNjUzYjM1YjA4ZTNhMTE2YjUxMmFiZDhjYmUwMTk3NmM5NmEwZjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2ZDg4NGExZDE0ZWQ5NzU1NThmZjBhNjRlMmJmOGI1OWRkYWVhZGQxYWJmOGY3ZmJlZDljMDUxMjhkYTU5MmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhMDUxYzc1OGNiNmQ5NWJhYjBjMThjYmM3MmFjYmU4ZGJlNmU1NDNmOGY2NjYyNzMxYjNjMzI1MmIwZDUyOTIifQ"
+          "version": "repo-lines-v1:sha256:d4a76a16579f85daf9c7a99bc3f21974f89c9d23bba48a69715c0b4f7c442c71:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlNTEzZWM5NjQzNTc4Yjg2MDY4YmQ3MmVhYmM4MWMwM2RkMzc4NTA0NTBlZmMyODJhOGE2ZDQ2OTRmMTA0MzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmMGI4OGVhYmI0N2VkZWRiZWMyMmYyZmM5MzY3NTY5ODI4ZDY1MDM4ZDUwYzk3Mjk4N2IyMzVjMmI4YjhjOGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkYzEzOTQ1YTg4ZDA5YTkwYzlmYzYyNjM2NDY0NDViOTJmMTM0YjA0OTk4ZTlhOTc0YjU3ZWRhYjFjMTI4OTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1Zjk5NThkYWY3ZGFlZTNhM2NhOWVhMzI0MWU5ZTIyYzc5YzEzZTliZjkzYjc1ZmE2ZGZlZDY2YjQzNjE2OWYifQ"
         },
         {
-          "resource": "repo://src/engine/journal.rs#L588-L718",
-          "version": "repo-lines-v1:sha256:98c09b034fe8b54ce5ad63bb2a8d4d1cb965c496345cbb37e677d9bbf00283a6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhMWQxNmNlMDY2ZTExMTQyNDg2MzhhNzZkM2RlZjYxM2U0Mzc2MmY5ODVjMjI0NzI1OTY5MmVjMjU1NDhlM2Q0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJjNDdhZDYyNjgxNzM4YjYyZjU3NGNmOWMzMTdlY2ZiMTJiNGQwYzkyNDA5MDIwZTE4NGM1M2FlNzU0OWI0YjFlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlYjlhMDhiYzI5ZjZlYmViZTlhNWYwMTkwM2Q5ODQ1ZGJjYjU4NDJhNDU1ZjA3ZDVmNDAwMmRhYzMyYTVjNjA1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3ZjFiZTI3OWUzYWYzMjg2YmQxYzliMDRiZjdjZDcxZTc5MDZmNTZiNDM4ZjBhZjBlNDc5NjZlZGI4MWFiN2Y1In0"
+          "resource": "repo://src/engine/journal.rs#L1030-L1200",
+          "version": "repo-lines-v1:sha256:e40ca666cbba2a1d16e0a110e53fa9bb7ded19fe6ae4f7f05b80ce514de2a10d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ZDk5ZTdjNDk3MTNjMzM3NjY3NzEyOTFkYmNjYzM3NjRjNDk5NTdlOTdlNDY4MjdlNzgyMTM5YjNhYmY5OTQyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmMTE0ZjBiZTdjNWNjOTljYjY4MTc1NDUyNjllM2Y5NDc0YzI5ZTczNGEzYjE1OWQ4NGNiYzgzYzU1Mzg0OTM0IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkZDA0Y2VmM2IzZjFhYmFhODJmNDIwNTBlYzhiZWQ5MmM5ZWVjOWU4NmQ4ZTA2ZDg4OWYzYmU3OTExNzRhMmJjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlNDkzMGE2YTYzOTU5MDk1OTY2ODM1NzFiNjdhODNmYjZiZmI2YTczMmU2YWZiZDQ1OGE4NjU3ZjliYTliMGFkIn0"
         },
         {
-          "resource": "repo://src/engine/journal.rs#L728-L899",
-          "version": "repo-lines-v1:sha256:8bf1a688773b1fe6631d7ecb7bac810380fc2941d40813e7836ade94c495d3b5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkZDc1OTE2N2FhNzY2M2Q4ZTQ0MGNkZGNiZDgwNjRmNGJkYzQwZWNlYTI5NDNjZGYyMDE5NTNkMmRkMTE4N2ZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyYmVhYzU5NjQ0YWU2MDQ3YmZmM2Y0NzI3OWEwYTIxOTFjZjcxOWYyMDI4ZWQ1NzJlNmIzNzMyMzE4Mzg0MGY2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhYmUzZDcwMWVmZTI4ZjZhYjYwYWRkNWZjMmM0YjdhNjk2NWU5M2E2NjJkNGQxOWIxOTllZTFmYTgxODE3N2Q0In0"
+          "resource": "repo://src/engine/journal.rs#L1230-L1340",
+          "version": "repo-lines-v1:sha256:7aabe9382c9a4f01453434b296917f1127b2b38a2e724ad361b6a5e134f88590:eyJzZWxlY3RlZExpbmVDb3VudCI6MTExLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhNDZmMGVkZTY5NDQ3NmIwNWU3ODVmM2E4NmU3ZGQxNDc1MGEzNTBhMmIzMTYyZGUyYjVhM2FiMTQ3YThhYzYyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyNGEwODNmMTc5NWU0M2Y0NDMzZGYwOWM0MzhkNzhiZjNkNWVjY2I2ZjcwNGVlMmFiMjlkNGZkZmY0OGNmNzNiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1NDEwOTkxYmM4OTJiNjc5MjU5N2YwODFiZjVlYzE0NDIwYjgzOTY4ZWQ3N2YzNGQwM2JlMDQxMjc5MjRhZjE0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1ZGI2M2Y4YzZmMjI1ZmEyZjM2OGJlOGEyOTg5YmU4YjY1NWIwZDg3ZDdlNDhmNWFjNTI2MmI1ZjBiNWNjN2U3In0"
+        },
+        {
+          "resource": "repo://src/engine/journal.rs#L841-L971",
+          "version": "repo-lines-v1:sha256:7eb8cffe06148d084f6d09f59a72a187db930ca33c60bcd7c98e456802f2a973:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhMWQxNmNlMDY2ZTExMTQyNDg2MzhhNzZkM2RlZjYxM2U0Mzc2MmY5ODVjMjI0NzI1OTY5MmVjMjU1NDhlM2Q0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJjNDdhZDYyNjgxNzM4YjYyZjU3NGNmOWMzMTdlY2ZiMTJiNGQwYzkyNDA5MDIwZTE4NGM1M2FlNzU0OWI0YjFlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3MmE5ZjM3NjJjMTc2OGFhOGYzOTc2ZDEyMGViN2YyMGM5NjQ0OGZiZjUwMWIzN2U0MjE2YWY2NGM1N2MyOTc2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3ZjFiZTI3OWUzYWYzMjg2YmQxYzliMDRiZjdjZDcxZTc5MDZmNTZiNDM4ZjBhZjBlNDc5NjZlZGI4MWFiN2Y1In0"
         }
       ]
     },
     {
       "id": "claim_86f6d9fd312849eb9e9778b5e5fed05c",
-      "statement": "BGREWRITEAOF and automatic rewrite are cooperative snapshots: the command materialises the key list, the maintenance loop encodes bounded slices between commands, the snapshot is fsynced outside the gate, and a short commit appends the residual, fsyncs, renames and reopens the journal.",
+      "statement": "BGREWRITEAOF and automatic rewrite use a cooperative snapshot: live key names are materialised, bounded slices are encoded between commands, the temporary snapshot is synced outside the exclusive gate, and a short commit appends residual changes, syncs, renames and reopens the journal while failures retain the live journal.",
       "evidence": [
         {
           "resource": "repo://docs/persistence.md#L272-L322",
-          "version": "repo-lines-v1:sha256:fa5b716a923437382cf3848b0a6c00856e2cfc43b574f8b3427d921d34f4167c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4NmFhNzcwMTkwMzFmNWIwZTIwNTZhYmUyMmRjNmFmYTE4OWNjMjM0NjhiMDc2YWExYTE3Yjc5YmQ3ZjA2MzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiYThhOWJjYmNiOTdmNTkxMGQ3ZjgxN2FlMmRiMGY5M2E3ODg3ZDk2NzMzNTM0YzM2NWQ0Y2Y0YmI5NzFmNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5MTU0YTJiZTdjMWViNjA0NjdlYmM3ZDA4ZjhiODIyYTM0NGEzYjcwMzg1NWJhMGEyZTRhMjQyMDZhMTFmZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY3YjI5ZmFhMTM4MDAyZTNhNDczNjlmNWY1MzJlYTc3NGVhOTI4Y2QwOWU0MzJhOGRjMWNmM2U3OTkwMTQwOGQifQ"
+          "version": "repo-lines-v1:sha256:6c898fb41bea491f53a95316f3bd9762d24c2a9351e3d7918ad4e75ae517d462:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwN2NhNWY4OWUxNDlkODZmMDFjZDIwMTViODRkNDdhNzkwMjViZTI3NDFjZWFmNjU5MmM4YjRkN2Q0MzQ4Y2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2NzU4YjJlYWIyNDJkNmYzZTA3NGE1MmUwZmE3YjU5MWMzMWVmOGQxOGE1MTM2YmM1MGM4Y2Y1ZDBkZmZmZDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViMmUwNWQ1Zjg3N2E3NzYzMzcyZDBhNmU2YjdiYTIwNGNiNTVjZGUxMDBmNDAxMzQ2NTVjNzA5ZWFlYzllZDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiN2FjYjdiMjQyZGQxYjI2OTNiZDk0MGEzODA1MTIxZDk3MjcxOWVkMjY2MTRmM2ZmMjE3ZjVjYjhkODlkYjkifQ"
         },
         {
-          "resource": "repo://src/engine/journal.rs#L1549-L1627",
-          "version": "repo-lines-v1:sha256:7135ce3d399b43bd362b0229dca47855066b7be0f5aef6fc2593d81916c6c85d:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmMjQ2ZDhhOWYzNWEzMmRhOTVhZGY4OTFiZjEzYWM0ZDRlMjQ2OTM1Y2ZmMzNiZTI4YzYxMGM5ODk5M2IwNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3ZThhNTYzMzE2ZmUwMzNhZGIwMjNkZjNjMmFkYmVmMjFjYjRjOGM3OTVjNjBkMDBjNzVlM2VlMmVhYjYwNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0ZTYyZDM5OTUxMjMxNTU2ZWUxMzFjMzYyOTk5NDc1M2U5NmY0MmYzNThlNTEzNjE0YmM5MTM0YTQ3MDcwMDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY3ODM0ODg1YmVkNjZkMThhYzk5MTczM2MxOWRhYjNiMzYxYWU0OTY5MDljYzdiNWUxNWE3NGQzMWQ5YjZhZjMifQ"
+          "resource": "repo://src/engine/journal.rs#L1490-L1730",
+          "version": "repo-lines-v1:sha256:42fe75ae0e31570403da60b1a103f5aebc0a8dccf6160c81792cf07515a97ff0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhZDNhZDUzODhmM2ZhNmVhZjNjOGI2NjQzZTEzNjhjNjgyYjMwNTFmNTkyZjM2Nzg1ZWFmMzY1OGRmZGE4ZWFhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2YjZjMGNhZjNkM2VlODQ5ZDllNWNlNzAzNjY1ZmQ0ZDIyZjA1YWRkZWUxZGM3NjIzZTIzMDNmNTI5ZDQ3MzA5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhODA5MTM0NGQ1NjM4MjU4Y2EyMTYwYTMwNDYyMDM2M2U1Zjk1YzE2Y2FlYjlmMzliNTMzNTU0MmFiZjFiOTU0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlZWY5M2QxYjBlM2QwMzMxYjkxMjM4NWFhMzg2NGZiMTJiNTk1OTgxZWZlMzRkZDAwMmQwMjc4MTBjY2FkOTBlIn0"
         },
         {
-          "resource": "repo://src/engine/journal.rs#L1628-L1721",
-          "version": "repo-lines-v1:sha256:eab30e319a38e741f0c14d1c35e29072fd05df799a40df7564038f89e04cd48d:eyJzZWxlY3RlZExpbmVDb3VudCI6OTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2OTllZjJhMGQ3YmE2ZjdkZjdhYjk1YTE3OTdlNjQyNDQ5NjdkOWUxNDU5YTQxOGYwYWRjZTFhODgwOWY4ODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlOWE2NmVkYjViOGEwZGNiMWIxZDk2MGUwZGRlNzYzNmRjYzUwMTI1YWM3MGVkMjVjNDQ4MDRlZDJiNGI0MDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2YWNjNTQ0YWIwZGQyMzk3YmM2ZmU4MmUxMDI5Y2M0MDFkOWRhMjk3OWY4MzNlZmJjMjc5YjE2ZDM4OWYzMDgifQ"
+          "resource": "repo://src/engine/journal.rs#L1920-L1985",
+          "version": "repo-lines-v1:sha256:05a1472158463ecbb95caa0e45235052ae2d0a6eba670038b17866376e5d5ba6:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzMzk5MjViMmYyYTliNDg5MDA1MmNmZmFjZWE0N2RhODVmNTA1N2I0ZGM0YjIzZjM3MGJjYjI4YjRjMTI3MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmMTE4Y2FjMTY5OTg4YmMxMWEzYWFmMjYzZjMwZTA5NDNhYmEzMTdjZGM0YzE1NTJhMzEzMzc2MWJhNjE2NjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwMzVjM2NmYmNmMTg3YWIzNWI0YWM0MTBiOTk3OTFhOTc2NjE2MDc5YTdmZjgzZjZlMmExNzE4YjNjZTY3YzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJlYTUwNjFmMmZmMGYyNTI1ODBmNGUyNjBiNmY5MTQ5NGNkNWQyOGIwNmFiNzRjODc4ZTk4N2FkOTkwYWVlY2IifQ"
         }
       ]
     },
     {
       "id": "claim_652c5b7724264ffb8f28114e66c11c48",
-      "statement": "INFO persistence reports enabled state, size, latched write/rewrite status and the live rewrite-in-progress flag; RDB, fork, backlog and bio fields are omitted.",
+      "statement": "INFO persistence reports AOF enabled state, rewrite progress and counters, rewrite bytes/timestamps when available, current size, and latched write/rewrite status; RDB, fork, backlog and bio fields are omitted.",
       "evidence": [
         {
-          "resource": "repo://docs/persistence.md#L292-L297",
-          "version": "repo-lines-v1:sha256:fd05933b4bdee89289961da340b86e7e7430d17babced6d4809b7b690474aed9:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjI4OWZlZTMyNGUwZTc0ODEzNGM5M2RlMGJiNDUwZWM0OWEyY2VjNDdjOWI2OTQ3NTc2OTI0ZmRkZThlOWY0YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGIxZDI4ODMyNjJjN2UxYjMzNWU2NjM1YTJiZjY2NmZhMzg1YTJmM2I4ZTY2N2E0ODhmMzBmMTdiMDYwNjNkZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODYwY2Q3NmM1Mjg5YjczN2VlYWFiNWU2YzM4MjcxOGU5M2FiMWUzNzk4MmY0M2M1MzZhZGJjNjViNjQ3NDNlYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjA1YmIyM2ZkOGQ3MmJjNjEyMTNmYmQ1NjI1NTA1ZjUwMmVmMGVkOTZmMDE3OGViNzI2OGY4OTMzYjU5Y2VhZSJ9"
+          "resource": "repo://src/engine/discovery/mod.rs#L1250-L1290",
+          "version": "repo-lines-v1:sha256:8c162fcaca80084e6994046fb07edf2bc79621cc342430020d2972e06a099fc3:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4OGIyMzBkNWFkZDM5ZDlhNGZjZTllNWUzODZmZjRmM2MzOGZkOGJjM2VkMWMwODUxM2Y2ODcwYWE2NTg5MjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlODMyZjZmOTdjZTcyYTQ5Njg2ZjQ5N2Q5OWQ0NjM3OTE0YjAwOTdkYmEzYTE2YjZlZmQxNzRjOTgyYWE4MmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMyMjdmN2M4YzFjYzAwYzQ4ZjY1ZTg0M2M4YTQwYTJlYjVhNzU4ODQyMjg4NjQ0OGZiYjZjZDAzNWIzYzYzNWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmMjYzNzA3NzVlNTA2NmExMjFiNjIyYWZjZjc4YTgwMTgxNmZkZjQ1ZDBlMWQ2Mjc2YWQ3ZmJlYzMxNzg2YjMifQ"
         },
         {
-          "resource": "repo://src/engine/discovery/mod.rs#L1120-L1147",
-          "version": "repo-lines-v1:sha256:8b838e77792c1e1917793e25c08ec27250194b1132c0c48d86c7abf8c1ba9a3b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExMWFiM2M5ZWIxYzI4Yzk3MjUxNDJjNDRjMWM0ZGJhOTY1NDhlZWM2OWVlMzdjZGJmMjdlM2ZlZmFkYTMxMTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5NDVhMTEzYjlkNDU1YWExNDMzNmIzNjFlODQwMzRkYzQ3ZDUxNjA2ZTRhYzVjMzg4ZTRlMDllNDUwNWQ1NGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImExNDI2ZmY5ZGQyYjM5ODRiNWJlZjdmMzc3M2EwNDgzMjY0ODE3OTE1Yzk4NjZiNDMzZjI5M2ZkMWE3YzU4MmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFkNWJkMjJkZmM3YjdiZDQ3Yzk2ZDBlMTZiMzk4Yzc0YTNmNDIyYTdjNjg4YzJlY2I2ZTRkN2YzNjI3OGFkOTcifQ"
+          "resource": "repo://src/engine/journal.rs#L726-L759",
+          "version": "repo-lines-v1:sha256:e980db80ea5758d07d9c73bef60197e29f457ff7895db878c187b14c915a5c3f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmYTUxYTlkNTNhOGRjYWM5M2IzMGJkYzdkMzI4NTAzYjk3NDk5MGFlN2FiZGFlZDZlMDk2MWI3MGYzMDFlNzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlMzkzYzAyYTRkMWUyNWQzNTFiNDM2NTdjYTE1OTQ0YTFmZTg0NjZjOGM3M2VlMzc1MzIzZDFlOTlmZjE2NDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEyODZlNGQ5NzQ2NDk4MGQ4N2YxMGM3ZGQxZTA1YTg3OTgwY2ZkMDk3MWFjN2QxNzZkNTYwNGI4ZmZmMTI1NWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZlYTFmMTYzMWQ5NWZlYjczNmU3YzVkMmJiMzUwZDQwMGYxZmU5Y2FjZTAyNGU4ZThiY2QzMjUyODFmNDk1NjEifQ"
         }
       ]
     },
@@ -107,68 +111,112 @@
       "statement": "Stream entries, last IDs, group cursors, consumer objects, PEL owners, delivery counts, timestamps and last-activity are rebuilt on replay, including deleted-id tombstones; activity is tracked only when the keyspace has an expiry or field TTL, and deleted or renamed consumer history is not retained.",
       "evidence": [
         {
-          "resource": "repo://docs/persistence.md#L344-L374",
+          "resource": "repo://docs/persistence.md#L697-L727",
           "version": "repo-lines-v1:sha256:651b8a60e35a96c7e5f699bd308148d284eaf5c619aff511e1f325f3039e9553:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3ZGEwMDI1MDlhYjRiNTYyMDc3NTlmMDYyYzdjMWE2OWIyMTgxMjAwOTA0Y2NlZjg1NTg3N2YwODNlYzJmODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxMzhlNGI1YzdmNDdlOWIwNDI0YjViOWM1MTE2OTkwNmU5YTA3NDhkNzVlYzgxYTU2ZDJhY2RkODRmNWVmODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmMWQ4MjMwYmYwOWE4NjllOGNkYjhiY2UwZTEwZjBlZWY4ZmZhNzNkZjNjNzI0ZjExMzA0ZWNlOTU5ZDExMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5ZjI5MjA3NmUxOWYzNmE0YjBkOGFmZTFiZmRjNDRhODVkMDdkMDJkZWMyMjY0OTBhN2M3NjNkMGNkYTQ1N2MifQ"
         },
         {
-          "resource": "repo://src/engine/journal.rs#L1818-L1937",
+          "resource": "repo://src/engine/journal.rs#L2351-L2470",
           "version": "repo-lines-v1:sha256:16c0a38d2ba1155f1a40a3a0cb8fabc736d729e03df45287f0f9a856f1a37827:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4OGFjM2RjYmE1M2M5ZTg4MzgyNjNjMmFjNjliY2JkNTIxMDQxODdjZjIyOWNjOWJlMWE1NjdhZDRkMWZiNzM3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1NTIyYzQyY2QxOWM2ZDAzZDgwOGM0NTI3MjA1NTI4MjViN2VhMWM1YjQ5MWIyMTg1MTFjYWM3NDE1Y2Y5ZDliIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxOWU3NjM1NWNmMTE5OTQ4MGMzZjk5ODM2YjE0ODZjODQxZDg5MWZhYWQ5MDRjNjA4ZTA5MzAyMmQzNzU3YWVlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlNGNmOWMyYzA4ZGUxOWVkNWZjMWM1OTI2OTU5YTYwZGU1ZWQ1Yjk3ZDQwY2FiNjg1NzRjNzllYjJlZTIyMGJjIn0"
         },
         {
-          "resource": "repo://src/engine/journal.rs#L2039-L2085",
+          "resource": "repo://src/engine/journal.rs#L2579-L2625",
           "version": "repo-lines-v1:sha256:1a8d62f46eea537450fc6d0846530292dc74091553d6b5c1c24bbf6b640fc434:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1NDVkZmJlMzRjNGQ3YTZmNzc5ZWUwNjU2YTM3ZjU2Y2M2MDg0NjdiNzFmYjM1M2EzYTE5MzhlYjE0YzU4NTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3OGY0ZWZiNWIzMWI4NzkyMjE1ZjJhM2VmN2UzOGI1NTlhNmM4YzEzZGQ0YWE0Y2RhYTNkYmYzY2RhYzBhNDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlNGNhNTM3MGFlZjM4MmI3OWQxODg0Yjc3NzBhODJmY2ZkMzBiNzI0NjI3M2VmNzZhY2I5M2M3Njk3YWU1NTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYzNmNhYWFjZjhkZWYyZjk3ZDlkZjllNWFiNDUxNjkwYzRjYzQ4MGE4MTZjNGEzNjY3MDk1MjFmOGRjNzUyZDgifQ"
         }
       ]
     },
     {
       "id": "claim_4bfd20ae9ff741e0a3f97209921112a9",
-      "statement": "The journal has no RDB compatibility, encryption at rest, fork-based rewrite, shared-filesystem ownership, crash/ENOSPC corpus, online backup or point-in-time recovery, or portable signal-driven drain; CRC32 checksums, optional HMAC-SHA256 authentication, a local ownership lock, offline backup/restore and restored stream PEL and consumer-activity state are implemented.",
+      "statement": "The implementation provides CRC32 framing, optional HMAC-SHA256 authentication, local single-process ownership, authenticated external anchors, cooperative rather than fork-based rewrite, and quiescent offline backup/restore; it does not provide RDB compatibility, journal encryption, distributed filesystem ownership, replication, online backup, point-in-time recovery or key rotation/keyrings.",
       "evidence": [
         {
           "resource": "repo://docs/persistence.md#L376-L397",
-          "version": "repo-lines-v1:sha256:a1600364c9817e8712ddaf6a7600b0203e3d6890db4e6c3c169517f5d16a146d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwNTM3NmM2MTUyNWVlNjRiNjk1NzViMTIzNmQ4NTAxY2E2YjIwNzdkMzM0MWEzY2YwMWVjOTQ2YTk3YWY4ZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkZmUwNWE1MTdmYTUxMzM4MmU3YTlkNzEyOWJlNWYzN2EwODFlZGU0ZDA4MjY2ZDcwNDhmNmU3MGNkZjZkY2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU2ZDE1NzA3ZjY3MDllODRhM2JhNmRlNzNjNzhiY2MxNTk2NjQ2ZDU5ZDkxNzgwMzQ0Nzg5YWMwMzk3NDE2ZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4ZjYzNjc1ZTAxMDJlMDQyYzM0M2Q2NzgwNTlkZWRjNzMyNTg3M2IwMzEyNjkxZjE0NWY1MTIzNzFhMWVkNDYifQ"
+          "version": "repo-lines-v1:sha256:48db2e987a798ad4421192faa41bd1a68264187a3ac3d7a4b1397231ea1f88ba:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmYTcyNjRiMDcyYTQwOGZhNjk4ZDhiMzU2ZTY5ZjQ5N2JiYmU1NDNjNzQ4NWY5N2U3MGNiZTJkYmVjZGQ5OTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4M2UyZmI5ZWFkNmExYzMzNzNjODY4ZWViNjRjMTMxZmQzNzlkNDQ2N2EyMGY3OWYyMmRlYzgzODUxMzFkNTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhMWRkMDkwZTYzMTBlMzUwODFiYzRmM2U3OGZmN2I0YzM4MTFmZWIxMTAxNzI2NTNhNjJiMmRkOTcxOGEyMmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5MTc0NTU0YzZhZDJhOTU3MTZiNWE3ODMxNDhhODdhNzViYWQzZmNlNjlhYmI2OTEzZTM5N2JlZTUwZjA2YTUifQ"
         },
         {
-          "resource": "repo://docs/production-readiness-gaps.md#L226-L287",
-          "version": "repo-lines-v1:sha256:e2afc7b8912b3e92d29d18deef4d205f81e0a8715c1acdf029e2ec99f9bc3b91:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiYmM1NzJlYzRiM2QzZDI5OWI0NDgwZWM0NWE4YzBiYTM0ODQ3NTcyMjZkNTEzOGQwNzMxNWE5MTFkMzdhYzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyYWNjNTdlMjJhZDE1NGJhYmJiY2FlMjRjYWI2NTM2ZmVlZmI0MDIzNDFlMjVkYTUwMWRkNTE2NWI0Y2RjNTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyNzA2NTlmOTcxYzkyMjAyMmVlYTE1NTQwYjc1MzQ0ODYyZDFmMjg5YTI2OTJkNmY4MTM1ZmYyZjgwMGQ1OGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1YWU3OTQ0ZTUzNTE5ZjQ1NjVlOWJhMDA1YmFkNTJkZTNiNzFmMzIzZDMyNTg2MjU5NDgwODExNjBjYzU2NTYifQ"
+          "resource": "repo://src/bin/rillcache-backup.rs#L1-L23",
+          "version": "repo-lines-v1:sha256:4401e511421e95615d7e8e029e147350cd8c707676067abb6342e49cbedf0664:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1ZDZhYjhmMGQ5OTFmZDc1ZWQ4YWVmNzM5YjVlYjU5N2MzYjcyYTYwNDE2YmE1Mjc1ODg5Zjg1OTdjZWU5ZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhMDY5Y2IyYjA4Nzg2YTk0MWVhZWQyNWEwZWI1NjExMzg4N2IyYjFhMmEwMmI1MmIzNzYwZDIwMDUxZjEyNjgifQ"
         },
         {
-          "resource": "repo://docs/production-readiness-gaps.md#L289-L330",
-          "version": "repo-lines-v1:sha256:72226e44ac9f7ac1e9c70f8f025dcbe6e68b000e2ed093f4a070d3e6a7ad437c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkMTgwNTI4Yjc3YmZhNWUwZDljYzM5NDdjZTJhNzcwZjk1ZGQ2MDU3NjI3NTNlYjk4NGM2MzU4ZGYwMDFhODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVhNGUwODgwMjc1MTViN2MwZDRkOTAxNmVjNWNiNGVlNzVlNzExNzhmMzNhYWIyMTA5MjNlYWQ5ZWM1NTY3NjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3ZjU2OTEwZGIyYTU5ODMyZmUzZTRjODI0YWExODFjYTljYjZmMmI3YTY1NTZhODYyMDg5MWJhMTZlNzhkNzgifQ"
+          "resource": "repo://src/engine/journal.rs#L22-L45",
+          "version": "repo-lines-v1:sha256:1f7cf710597aa6fbbc19d5f6048724e8ea5e1656054206ce8f70c170fbc8ca5f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhNWFjNmZkOTFiOTQyYzkwZDhiOGRjZTY2YTE1YzE2NTcwMzc1MDhkOTBjYzAyYzFlOTRjOTJjMmE2YTJlZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlMzU3YmQ1NjBjZTljNDcwZWY3OGVjYjBhODg3NmM0ODBkYTUxYWFjYmZiNjQyMjNkMGUxMzk5MTc4N2Q0YmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxNDJhMDE4OWJiNDRlYjg0ZTI5MDUyZWJlMzAyYWQ4MTY5NTdjNGZjMDdjMjNjYmMzNjJlNTcyMmYxMzBhNGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2ZGVmNTViZGM0MjE1NzdhZTkwMzc5YzlmNzdjYzlhNzUzMTM1NmQzZDM1ZTMwNDA0ODhkMThlODc4M2I2NjEifQ"
+        },
+        {
+          "resource": "repo://src/engine/journal.rs#L47-L113",
+          "version": "repo-lines-v1:sha256:44995b0ac414e155859a376357a6fe31e762bab7b5c0b016a32b33e4e2edcf5e:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzMmM4YmE4ZjU4ODNkNzlhMDAzN2U5NjU4YzM1YWJmMGFiNGU2MDllY2VkODFiOWJjMzk1Yjk3NDYyMTc5NmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0YWY0NWVhMjdhNjc0Mzg0NzIwZjYxOTc0ZDI4MmI5MmRhY2ZiMDY3NTU4ZTNiOTVhZGE3YWYzYWQzOTNkYWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzZDFlYTMxMTU5YzEyYTc0OGU3Njg3MjcyYTYyMDk4NTAyMmEyMGY2OGJjMDliMjYwMjI3MzAxOGNjY2Q5MjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4Y2Y2MmUzYjA0YmUxNGZiYzlmYWIwOTMzNGFkNDI0YTY0MTI1NzY2ZDhjMTk2ZmVkNTg3OThlNzdiMzRmODAifQ"
         }
       ]
     },
     {
       "id": "claim_fe406c05fdf14307ac7aaaced4fef27c",
-      "statement": "Each new journal transaction is followed by a CRC32 checksum marker, and an optional HMAC-SHA256 chain authenticates transaction content and order; legacy journals remain readable and switch to checksums on the next append.",
+      "statement": "Each new transaction receives a CRC32 marker containing its byte length and digest; an optional HMAC-SHA256 chain authenticates transaction content and order, while legacy RESP-only journals remain readable and start a checksummed segment on the next append.",
       "evidence": [
         {
           "resource": "repo://docs/persistence.md#L147-L164",
-          "version": "repo-lines-v1:sha256:8c763d5bd77cf44e1e8182ce5de442aa6244df52bb491b751b58ce002f5aed04:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjYmRlNTllMTAxZWI1MThmYjEzNjM1NzQ1MDc2ODg5NWY5ZGQyOTcyNjZjOTc3Y2Y3ZTBhYjI0ZTM3MTBkODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2YzMzNWQ5ZGEwYWNjODMwYTViZGFmZGVlMWZlOGM2NWE3YmJkZjM0NTQwOTdjYzNhNmIyYzc5YWNkN2NhYjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjNDA2Mjg2NDE0NmY0N2FmYWRjODA2ZDllNmUwYjgwZTkwZDIzMDIwYjA3MDNiYzAxNjMxMTdkZGI2M2U2NTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUyYWUyYWYxNjY4ODJmZGU5MGQ4YWJiMDM3ZGE3YTVlZjkxYTZlZjBlMzA5MmJlZThmMDMyMmUzNGZjODQ0M2UifQ"
+          "version": "repo-lines-v1:sha256:54a045a9c06954bd58ce41d76be30692a0754afdbec7d6efd1c29ab483dd5968:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyYjc5ZTVhMWIwOTQ4MjA2YmU2ODdjYzlmOTRkMzhiYTYxZWJhNGQzNTcxNzU5Y2YyNjBmOWIzZWI4NmFjOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjYjJjZDMwOGVkZTJmMThlZGI1Yzg1ZmFhNjVlNmNmNDI3ZDFiZTc2ZjYzYTI4YjY1OGJhNGEwYjc1NTBiMjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxNzNiMjJjNDE1ODAxMTBjYzdiMzkzNThhOTkzMzUwOGMxMmNiZjRiMzc4ZGExZWRjN2M5YzM4NWRkNGI4M2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjNmQ0MGE3MDAzMzU1MjJkY2QyNGM3MmUzNDlhMWEwM2YzNGJlMzBjYmI2NGZlYTc5YTY4MjcxNjhiNDkzMmMifQ"
         },
         {
-          "resource": "repo://src/engine/journal.rs#L22-L29",
-          "version": "repo-lines-v1:sha256:2de9551e3c731d4ae937e8733903e73def2f84d74a7bede78096c5a71631d00a:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmE1YWM2ZmQ5MWI5NDJjOTBkOGI4ZGNlNjZhMTVjMTY1NzAzNzUwOGQ5MGNjMDJjMWU5NGM5MmMyYTZhMmVmZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTMyNDY0YjU5N2ExYmU4OThlMTNlNDI2MmIyNmVkNDAxOGEzZmRmMmE1YmU4MDI5OWExYmUzNDIwMDdkOTI3OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTE0MmEwMTg5YmI0NGViODRlMjkwNTJlYmUzMDJhZDgxNjk1N2M0ZmMwN2MyM2NiYzM2MmU1NzIyZjEzMGE0YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjdjZjM1ZWE3NDU4OTU0MTBjYTViZjUxMjliOThiZTZjNjk2MjdmZTYwOTI3MDA0NWIxYmZmNWU3MjhmY2Q4YyJ9"
+          "resource": "repo://src/engine/journal.rs#L1340-L1430",
+          "version": "repo-lines-v1:sha256:1f1ad364aa55b10ca693ce9f0650aa1a0deff681ca2bb388dd41b4dbfb6b8726:eyJzZWxlY3RlZExpbmVDb3VudCI6OTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0YTA4M2YxNzk1ZTQzZjQ0MzNkZjA5YzQzOGQ3OGJmM2Q1ZWNjYjZmNzA0ZWUyYWIyOWQ0ZmRmZjQ4Y2Y3M2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllOTY2NmNiZDRkMTU0ZDNmZTk3ZmU4ZWQ2OWQzNzg0YzkwM2Y2MjhjNjY2Y2I1NjhiMTIzMjlmMzZkNGE5ZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1ZTM2NTg4M2Q1N2U5NTZkNWZiYzc2YjBmZTMzNjE1YWU5OGQ5M2I0MTBlMjc4ZDg3N2RjYjRlYTQyZDE4N2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4YTVlNjhjZmQ5ZDEyZGY4ZGI0YzM2YTdmY2QxZGEzNTFmODMwN2U2MjA2MDI5YTA4Y2MzYTZiYThmNDk4YmUifQ"
+        },
+        {
+          "resource": "repo://src/engine/journal.rs#L288-L345",
+          "version": "repo-lines-v1:sha256:750608ab89f90237178c34633eb379b120ad4a47656c8bf5f407a2081006fa2e:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3YzQ5NTM3NzU1OWIxMTY0NWE5NjI5MGJkMWRhMDE4MDBiNDhiNTJjZGI3YThkMDRjNDEwMmNhZDFkNDAzN2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4NmFiZWRjY2FiOTYwZTBkMGQ1YzU5YWQ2ZTE5YzBiZTJkMTc5NzM2ZjA3OGQxODY5NWE0NGUzM2ZiYjllNDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5YzU1NGI4NjZhY2MzNjdiZDY2Mzc0YWI2NDc4MzJmMmQ2OGI5MmZlNTYwZTgxMGI2YjhiMTA3ZDA5YmNiZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwMTdmMzAxNTI1MzFiOGFmZjMxNWQ1YTBhNzJlYWMyYmU2NWQ1OWE1YTFjZGYyY2IzMWM5NmFjYzY4YmJhMTYifQ"
         }
       ]
     },
     {
       "id": "claim_e033ce41ffa44bf1905be5d9a5bb945b",
-      "statement": "The separate rillcache-backup binary creates, verifies and restores a versioned CRC32 archive of a quiescent journal, holds the ownership lock, validates by replay, refuses to overwrite and optionally verifies HMAC authentication.",
+      "statement": "The separate rillcache-backup binary creates, verifies, restores and anchors versioned CRC32 archives of quiescent journals, holds the ownership lock, validates by replay, refuses to overwrite existing destinations, and can validate authenticated journals with an HMAC key.",
       "evidence": [
         {
-          "resource": "repo://docs/persistence.md#L238-L270",
-          "version": "repo-lines-v1:sha256:4eb43710e652d85bee16ff8f4e254fc01327dfbb55d827bc5b4326035d8c94c3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiMTE3MzMyMWUzMDdmYmE2MmMxNjIzN2I2ZDczYTkxNzNmNTU2NGM2ZmY2ZTBjN2RkYTA2ZTFhOTI2YWJjODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiYzNjN2JjNzFkMDEzNzMyZTU1ZTViMmY0YjBjMmQxNmYxYjJmYTNkODE2ZGU1MDQzYzU0NDk5YjZmNzNiNGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiZGIwYjQyZWQ3MDhlNzIyNTM0YWE0YTEwOGJjMjY1ZDMyYzNhYWFjMDFjMjFkOWM5MDM4MjY2OGViZjE1YzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2MTc1YThmZGU4YTRjOWVmOGQ3MmY4ZDc4MDY3Njc3ZjExNThiZDBmYTg4ZGEwZGE3MThkNTk2ODM2MTZhMDQifQ"
+          "resource": "repo://src/bin/rillcache-backup.rs#L1-L23",
+          "version": "repo-lines-v1:sha256:4401e511421e95615d7e8e029e147350cd8c707676067abb6342e49cbedf0664:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1ZDZhYjhmMGQ5OTFmZDc1ZWQ4YWVmNzM5YjVlYjU5N2MzYjcyYTYwNDE2YmE1Mjc1ODg5Zjg1OTdjZWU5ZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhMDY5Y2IyYjA4Nzg2YTk0MWVhZWQyNWEwZWI1NjExMzg4N2IyYjFhMmEwMmI1MmIzNzYwZDIwMDUxZjEyNjgifQ"
         },
         {
-          "resource": "repo://src/bin/rillcache-backup.rs#L1-L23",
-          "version": "repo-lines-v1:sha256:e803ef5426fe9e55e78c0e90f474df67038e8dfc5c670e229bf6d8518e2ede20:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5ZjA2NGZkOTE5MGY0ZGJmOWExZDQxYmMyNGI2NWYwMjhkYTJhNDE3OWI3ODhhZWUyYTVjNTU1OWRkYWQxYTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1ODM5MTFhMzZmNGVlYmZlNmRjMjFhODM1ZDNjMDMzOWE0ZmVjZWI5MjU5Y2JmOWQ4ZWJhMDM4MDgxNDIxNWMifQ"
+          "resource": "repo://src/bin/rillcache-backup.rs#L285-L410",
+          "version": "repo-lines-v1:sha256:d0c21d6a0afed2688faadebf83a148b314588db60fa60d0b29bc83d36b8d5494:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxZjZkZTIxZWY2MWJiYjBiYTE4NjliMDAxYjJmOGQ2NDMyYTA3YmJlYTA3YzYyOWQ5NjIyMzdjOTkwOGU4YzExIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwYjdkNTQwNzZmZGMwYmNiZmU0MDg4Yzk3MGE5MmRjYTE2ODFjZGQ3Mjc4ZmRiNDNjZDEyM2U3OTk0Njc4NzgxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0NzE2Mjc1Y2I5YTU4ZTExYjQyMGIwZGEzMTY3MDNjZjhmZGMyNzNiOTcwMjQ0ODAxNWNkODZkNTMwZjdhYmNlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0ZDY5YzJkYjIyYzY1NGNlMGJlOTNlZTdlNWZiMzA1NTNiY2YwMjVhOTE5NGM5MDQ1NDNhYzNhMmFkNjBjMTBkIn0"
+        },
+        {
+          "resource": "repo://tests/aof_backup.rs#L1-L220",
+          "version": "repo-lines-v1:sha256:c77704d6426bdee600e7681c6a3a1699b7852b6ee050e1dc92f6ace447698449:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMWQ3ODQzMjYzYmI0YjYxNTAyYjdhZTlkOTJhYzdiMTIxYjhkNzBlNGYxNDIxYWZkNzE5YmZmYzVlODk4ZjU1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJhZDRkNDVkMTQ2YzNkNjA4MzUxNDcwZWU2MDFiOWYxYTMwNmQ4ZmZlZmVmZjI1NjczYWJiZmY1OWU4MDMyZmU4IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjODcyYzY1ZTU3OGI4ZmYxZWVkZmVkOGE5NWY4MDAzNjJmZGIwYjRlOWIwZjBmYjA5YTAwOTZiYjc4NGQzYTE1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_e383dbcc2bdb4c7d9dd3bbe506475dad",
+      "statement": "The real storage-fault tests exercise filesystem ENOSPC, kernel short writes, rewrite temporary-file exhaustion and unwritable-directory startup, while explicitly excluding power loss, device-level EIO, block-device rotation and filesystem corruption.",
+      "evidence": [
+        {
+          "resource": "repo://tests/durability_faults.rs#L2-L27",
+          "version": "repo-lines-v1:sha256:3a7bfd390e404dc6e20a5ea9a80f8aadf95a0a0f312426710b228171e5caabcf:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhMzljMzFhNmFmYjc0YWIxMjY5ZGE4ODM0YmE3ZjZmMjc2MDExZDNiOTc1MTQzMmNmYmJkMWY4YjYzNWU5NTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlZDcyMTRjZDQwYzg1OWU3YjczNGI0NGVhYmMzMTIwMDhiYTMxZmE3MmU1ODU5MDRlNWVjMmUzMjk4YWExZjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoxLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjYTg4MDk3ZmE0ZjQ0YWE1NzVmNTA5ZWQ1YzhlMjU1NTYwMjRlODkxMDY4ZmRjNTdjYjczNDBkOGFhNjZiMjQifQ"
+        },
+        {
+          "resource": "repo://tests/durability_faults.rs#L80-L120",
+          "version": "repo-lines-v1:sha256:63aa0dfa8cefb818ac7c5be4616b93eaabc686eb47a049ae79ea0bdc8645629f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0YTdjNDRhNzk4NDQ0NDQ3ZDM5OTEyMGQ3ZWRiYjUwZmY5YmU0ZDMxMWVkNDU0MmUyYTBlOWM1MzE2NDczOWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzODc1YzMyYjI0YzVmNmZjMjYwNGE4ZTU1ZmE5YjRhNTNjM2UyYzUwZTkxMmE1ZDBkNGY1MDM5Y2Q2MWFkMTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlODNjMmY0NjVjNjhiY2ZkOGU3NGFjZTY0ZDg2MDNiMmRmM2FkMTZjYTMwYTljNTNjNzFhOWIwNGQxODkwY2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwYzZlMTgwMTNjMDJmMzhhYTJmMTVhYWEyZjNhNWNjZGYzOWRiNTJlOTkxYmQxYzNjMmM3NzZmNjIyYmYwMDgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ef3e272806cb40c89b141c5151a573c8",
+      "statement": "The published crash matrix covers SIGKILL boundaries across host-directory and ext4-loop filesystems, CRC32 and HMAC framing, and always/everysec policies; its zero-loss result reflects replay with the kernel page cache and is not evidence of power-loss safety.",
+      "evidence": [
+        {
+          "resource": "repo://docs/recovery-matrix.md#L1-L18",
+          "version": "repo-lines-v1:sha256:7351300597c48e90aadcfb3d92edc4d2dd0b6a4dd9da3a8b01a7dd59c255a4af:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNzYyYzdjN2Q1OGJiNGYwZWQ4NjE5YjZhZjg3NWJlZTNmM2EzNTlhN2MxNGYwNjlmZmVhNjY0YWY4ZGJmMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1OGViYTAyYmY5MDU2ZGRhMTA5MWY2MWVhYTA2ODc1NzAyNjczMTllNDM5NGJmOGZlYjllODRkNWM0ODg2YjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2NjQzYmUxNTY3ZTU0ZTQyMDg2MDhhYmVkYTQyYjA5N2MwN2NhNjc1MTkzYmY5ZWVhYWFkYjc3OGMyOTBkMzQifQ"
+        },
+        {
+          "resource": "repo://docs/recovery-matrix.md#L43-L71",
+          "version": "repo-lines-v1:sha256:00f5b2264bdc31d6058349eda35ffe6eb63ef7d52f24d396c2cf6a56717f8b00:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlODNkYzBjMTU3YWM3NGEyNmVjOGVmYjY0MDg2ZjUxZmY1YzFlMDgwNjBiZjA5N2Y2ZjYyMTQ1MTMyYTExNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2M2NjM2RmYmViNWZjNzRkMGI5N2Q5OTFkZTdhNjEzZmYzZDE0NjBkYWY3YTJiMzVkMzllNWI4YmZmMTQ1YTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyZWIzMzNjM2I3NTFhZjcwNzFjZTY1NjgyYTY5ODA5MzZhNzU0YmVhOTY5ODQ1MjM5MmEwMWY1ZDc1MTM3M2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5MzFiYmZhZmNkMDUzN2UyZGRhODRmNDg2NzBkODY1YmI2ZmZkYTVjNDRhYThkYmFkMDlhZGI5NzJiMDI1MzEifQ"
+        },
+        {
+          "resource": "repo://tests/recovery_matrix_contract.rs#L8-L37",
+          "version": "repo-lines-v1:sha256:126ff44d9e972b86e837fce4a86098e6f4b6ee01ac3fea417df48c9da8746e9e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyY2Q0ZGI0OGEzNTBlOGYwYjQ3OTQ0YzQ2ZTNmZmRiYmExMzJkMjI5MGE5MWQ3MDEyYjU2ZWI0NmM4YWI0ZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4OTNiYjU3ZmQ2ZjY3NGU4OTViZjFmNTI2MmZmMWViN2Y4OWNmNzlkY2NmMDljOTU1YTNkN2JkMjc1NzFiYTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlOWVjODA5YjAwNDRhMTE2OTNjZmNjZDkyOTI5MTI3NDFlMTMzZjQyNDI4N2Q0ODI4MDM4OGRkMTdiOWQyNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1ZDNhOThhNmRkMzc4MmRkMDk1ODQxMjJhOTU4NzJhM2ExOTFmNDIzMzlmMDUwODlkYjAyZWNiN2Y3OGU2YzMifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-11T20:57:56.397Z"
+    "at": "2026-11-29T10:44:47.088Z"
   }
 }
