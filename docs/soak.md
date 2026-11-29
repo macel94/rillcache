@@ -60,6 +60,36 @@ rather than on the soak.
    triggers for the whole window.
 3. A 24-hour run is recommended practice and is not claimed as measured.
 
+## Landed-candidate result (2026-11-29)
+
+Run **46200730668** on the exact landed `main` head **`8e756a4a`** (scheduled
+benchmark runner, configuration above, 3,600 s):
+
+| Metric | Value |
+| --- | ---: |
+| Duration | 3600 s, 360 samples |
+| Operations | 13,275,100 |
+| Errors | **0** |
+| Journal first/peak/last | 3.2 MB / 1.48 GB / 1.48 GB (bounded) |
+| Free disk first/last | 93.3 GB / 91.8 GB (−1.48 GB) |
+| Journal bytes per operation | 111.6 (amplification not suspected) |
+| RSS first/peak/last | 7.3 / 7.7 / 7.7 MB (flat) |
+| Rewrites triggered | 60 |
+| Recovered keys | 64/64 |
+| Graceful stop | yes |
+
+Raw records: [`benchmark-reports/soak-2026-11-29-hosted.json`](benchmark-reports/soak-2026-11-29-hosted.json).
+
+Retained failure/recovery evidence from the same harness: three 60-minute runs
+before the throttle and collection bound hit `ENOSPC` on the shared runner
+(`ERR append-only write failed: No space left on device`, then `append-only file
+is in a failed state`), kept the process alive, shut down gracefully and
+recovered 64/64 acknowledged keys after restart (runs 46138383722, 46152369773,
+46165106185). The 92 GB-in-15-minutes journal growth those runs exposed is the
+list/hash journal-amplification defect tracked as #740; the supported soak
+configuration bounds it (`--collection-every 16`) and the limitation is recorded
+here rather than hidden.
+
 ## Evidence retention
 
 `target/soak/report.json` holds the per-sample RSS/CPU/client series plus the
