@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ba848642cb96102b97e0b7eff148ee029406b3e95fabd4086337614d045d01f9",
+  "pageVersion": "sha256:8a8daf00642d7d532abc5c74a5a5f5719e562cae76ee2f5d84db4e9713b062ea",
   "claims": [
     {
       "id": "claim_b5cd236f2d98497a8b975d385e0dfae8",
@@ -324,15 +324,15 @@
     },
     {
       "id": "claim_4737c3f95f10419a938877f797fb7101",
-      "statement": "The independent-review charter publishes a threat model, ten in-scope threat surfaces, fourteen penetration cases, findings and a candidate-bound sign-off requirement, but no reviewer is appointed and independent sign-off SO-2 remains outstanding. The current project-authored security_review_probe.py declares twelve runnable cases and two explicit skips (P-10 and P-13); main executes every runnable case, appends skipped cases with their prerequisite reasons, and emits a case-keyed table or JSON report. Its tests pin that every charter case is runnable or skipped, the skip reasons, fail-closed missing-binary behaviour and the summary format. This remains repeatable project evidence for reviewer re-execution, never an independent review, third-party verdict or sign-off.",
+      "statement": "The independent-review charter publishes a threat model, ten in-scope threat surfaces and fourteen penetration cases, with F-01 through F-04 still open; no reviewer is appointed and independent sign-off SO-2 remains outstanding. The current project-authored security_review_probe.py declares twelve runnable cases and two explicit skips (P-10 privileged OOM drills and P-13 offline rebuild), main executes every runnable case, appends skipped cases with their prerequisite reasons, and emits case-keyed table or JSON results. Its tests pin that every charter case is runnable or skipped, the skip reasons, fail-closed missing-binary behaviour and the summary format. The probe is repeatable project evidence for reviewer re-execution, never an independent review, third-party verdict or sign-off; P-12 does not cover audit-key rotation or the external collector named by the charter.",
       "evidence": [
         {
           "resource": "repo://docs/security/independent-review.md#L1-L31",
           "version": "repo-lines-v1:sha256:1386656a6698864aeeadf702fe90135c64cece885b24bb0d20bc33f7156dab2f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyNjVjYmZkZjRjZjRhN2RmOTViMmZjNTUzNmQ2MDU3OWU3ZTA0ZjQ5Y2Y1MmRkYmFhYzVhOGE2MTU4MDAwYTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2MDljMzAxOTExMDM0N2VmYmRlMGE1MWYwMmY2NmYzODcwYzNhNWU5OTVmNDk4MjJjZmJlYzdmZDkxNTZlZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY3ZjM4NDZkYjg0ZTkxNDI2NzdlNjhmNjc0NjlkYTliNzg0MWU2YmI2Y2I0Zjg3ZjE0YWEyNDU5YWZhYzg4MDEifQ"
         },
         {
-          "resource": "repo://docs/security/independent-review.md#L102-L144",
-          "version": "repo-lines-v1:sha256:1bef828246cb613b2ac4a97fac8af3f719a829d93cd351f764f3349554028051:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0MjQyNWVhZWYzMDU0MDQ1NDQ2ZmJkMjMyNGEwYzNhYmU4ZDJiYzEzZjFjN2VmMmEzZGM0NDAwMDA2NWZlNjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwM2VlZDJmYWIxN2Q0NTM1YzNlOGM1MTVhYTVhNGE2MzhkNmFjYjk0MjI0YzliNGM5MDMzYTMzZTM3ZmM1ODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2ODZmNjE0MDZjMjY0NmY1ZWRmNWM3ZjkwYmI2NTAyNTgzYzQwNzM0MDI5ZmQxODA1NzA2MDRlMGMyYjRjY2YifQ"
+          "resource": "repo://docs/security/independent-review.md#L102-L153",
+          "version": "repo-lines-v1:sha256:5b2b6792a0b9ac447a8550b6a39f9ed83734151454b6512322f1d764085ed90e:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4ODYxNWFlMjhlMThkZmIxYmRhMGUxMTllZTIxYmQ4MjI1Mzg3NGQ0NzEzMDM5MTE1MDIxYzE2MzQzYjFmYjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmOTg5NGQ4NjlmMDM0NjFkMmFlOTVjOWZhMDdmNDRiMzg2M2E1NWVmNjg0ODJkN2Q3NzFmZTE5NGM5MDRiYjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiM2I1NjdjNzE0NjY5ZmM5NjEyZTlkODhlNzA3Mjg1ZTVhMTZkOTY0ZmUwNDUxOWU2ZTliNTRhNTE1M2FjY2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5MTNhZGEzOTM4ZDczYzFmM2FkODhjYjA5OWRmYzA0ODU1NjdjYjFjYzYwYTliNjNhNzQ5ZmRjNWMxMzIwZWYifQ"
         },
         {
           "resource": "repo://scripts/security_review_probe.py#L1-L44",
@@ -540,7 +540,7 @@
     },
     {
       "id": "claim_483687c324cf4f238984fcc0b07237d8",
-      "statement": "The independent security review is a published charter with a defined threat scope and penetration cases, but no reviewer is appointed and SO-2 remains outstanding; project-authored tests and probes are evidence for the reviewer, not an independent verdict.",
+      "statement": "The independent security review is a published charter with ten threat surfaces and fourteen penetration cases, four explicit open findings (F-01 through F-04), no appointed reviewer and outstanding SO-2; project-authored tests and probes, including the twelve-case probe with two prerequisite skips, are evidence for the reviewer and not an independent verdict.",
       "evidence": [
         {
           "resource": "repo://docs/security/independent-review.md#L1-L31",
@@ -548,13 +548,21 @@
         },
         {
           "resource": "repo://docs/security/independent-review.md#L102-L153",
-          "version": "repo-lines-v1:sha256:b024c89a67eba318f810e223beb346dd8210050ea0ad2cc7bb25116d8111d522:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0MjQyNWVhZWYzMDU0MDQ1NDQ2ZmJkMjMyNGEwYzNhYmU4ZDJiYzEzZjFjN2VmMmEzZGM0NDAwMDA2NWZlNjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2N2RkMTlhOGZmZGJjMGIyOGZhODkyNThmZjFlODEzODQ3ZjE1YTk2YzBkZGZmZGE4OTJmMmM0ODNkYzYwM2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwM2VlZDJmYWIxN2Q0NTM1YzNlOGM1MTVhYTVhNGE2MzhkNmFjYjk0MjI0YzliNGM5MDMzYTMzZTM3ZmM1ODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:5b2b6792a0b9ac447a8550b6a39f9ed83734151454b6512322f1d764085ed90e:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4ODYxNWFlMjhlMThkZmIxYmRhMGUxMTllZTIxYmQ4MjI1Mzg3NGQ0NzEzMDM5MTE1MDIxYzE2MzQzYjFmYjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmOTg5NGQ4NjlmMDM0NjFkMmFlOTVjOWZhMDdmNDRiMzg2M2E1NWVmNjg0ODJkN2Q3NzFmZTE5NGM5MDRiYjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiM2I1NjdjNzE0NjY5ZmM5NjEyZTlkODhlNzA3Mjg1ZTVhMTZkOTY0ZmUwNDUxOWU2ZTliNTRhNTE1M2FjY2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5MTNhZGEzOTM4ZDczYzFmM2FkODhjYjA5OWRmYzA0ODU1NjdjYjFjYzYwYTliNjNhNzQ5ZmRjNWMxMzIwZWYifQ"
+        },
+        {
+          "resource": "repo://scripts/security_review_probe.py#L1-L44",
+          "version": "repo-lines-v1:sha256:a209ac342cc4dfba7a7fc8343710fc191c4dabfc7e8b4b5e9fc3f0019a61547d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ODJjYmRiNGM4YjA3NTE4YmY0ODZjNTg5OTBmYzM5MTc4M2FhMjBhOTE2YmZiMjdhZDIxMWViMWQ1YzM2NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwNzRjMWZhYzM4N2M1NzZkZmNiMWQxZWZhMDJlMDNlMTE1YTI5NWFhZjI5NDdjM2VkYjg2OTA4ZTMyMjUxZDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4Y2ZkODMxZTA5OWQzNjMxMWRiZjdmZWZhOTc5M2FkYWU0NGQzYjRkNDZjNGNmOWM4M2ZiZTY4Y2FmZTU1NDIifQ"
+        },
+        {
+          "resource": "repo://scripts/security_review_probe.py#L581-L644",
+          "version": "repo-lines-v1:sha256:d4659cbeaf72417b85debcf086b55a4a0850a476488c0fe867106ae03a70f266:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2MzcyNmIwNWQzODllYjA5NzM5NTBhMDk0OWMzZTA4YjA5YWNmZjRiNjg4NzExYzA1YzIyMjMyMDg0YjJjNGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFhMzk2ODQ1ODllMTU4MjMyYjAxN2M4YjA5ZDVhMjczMTZkMTI0ZjhmMjQ0OTRhMzYwYWFlMTMxOWIyMzliZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T20:24:47.149Z"
+    "at": "2026-11-29T21:28:50.340Z"
   }
 }
