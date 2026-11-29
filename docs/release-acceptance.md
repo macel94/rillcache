@@ -85,6 +85,10 @@ that must sign it - and exits 0. That report is the record of the residual
 external dependency; it does not claim acceptance.
 
 Run it directly, or through `make acceptance-check` when a release is prepared.
+For stable publication, the release cutter checks the supplied sign-off sidecar
+with `--candidate <full SHA>` and the committed findings log. That mode requires
+one accepted row per scope for the exact SHA and rejects duplicate rows; older
+records are history, not acceptance for a new candidate.
 
 ## Current state
 

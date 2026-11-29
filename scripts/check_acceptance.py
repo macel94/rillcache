@@ -55,6 +55,10 @@ FINDING_SEVERITIES = ("low", "medium", "high", "critical")
 FINDING_STATUSES = ("open", "closed")
 
 
+def _valid_candidate(value: str) -> bool:
+    return len(value) == 40 and all(c in "0123456789abcdef" for c in value)
+
+
 def _parse_date(value: str) -> bool:
     try:
         datetime.date.fromisoformat(value)
@@ -115,8 +119,13 @@ def findings_problems(findings_path: str, root: str) -> tuple[list[str], dict[st
     return problems, statuses
 
 
-def check(registry: str, root: str, require_all: bool, findings: str | None = None) -> list[str]:
+def check(registry: str, root: str, require_all: bool, findings: str | None = None,
+          expected_candidate: str | None = None) -> list[str]:
     problems: list[str] = []
+    if expected_candidate is not None:
+        if not _valid_candidate(expected_candidate):
+            return ["expected candidate must be a full lowercase 40-char SHA"]
+        require_all = True
     findings_path = findings or os.path.join(os.path.dirname(registry), "findings.tsv")
     finding_problems, findings_status = findings_problems(findings_path, root)
     problems.extend(finding_problems)
@@ -134,19 +143,23 @@ def check(registry: str, root: str, require_all: bool, findings: str | None = No
             problems.append(f"line {number}: expected {len(HEADER)} fields, got {len(fields)}")
             continue
         candidate, scope, reviewer, kind, evidence, review_scope, referenced, signed_at, state = fields
+        if expected_candidate is not None and candidate != expected_candidate:
+            continue
         if scope not in SCOPES:
             problems.append(f"line {number}: unknown scope {scope!r}")
         if kind not in KINDS:
             problems.append(f"line {number}: unknown reviewer_kind {kind!r}")
         if state not in STATES:
             problems.append(f"line {number}: unknown state {state!r}")
+        if expected_candidate is not None and scope in seen:
+            problems.append(f"line {number}: duplicate scope for expected candidate: {scope}")
         seen.setdefault(scope, state)
 
         if state != "signed":
             continue
-        if len(candidate) != 40 or any(c not in "0123456789abcdef" for c in candidate):
+        if not _valid_candidate(candidate):
             problems.append(f"line {number}: candidate must be a full lowercase 40-char SHA")
-        if not reviewer or reviewer.lower() in {"tbd", "none", "unassigned"}:
+        if reviewer.strip().lower() in {"", "-", "tbd", "none", "unassigned"}:
             problems.append(f"line {number}: signed row needs a named reviewer")
         if not review_scope.strip() or review_scope.strip() == "-":
             problems.append(f"line {number}: signed row needs a review_scope statement")
@@ -213,6 +226,7 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="also fail when a scope is unassigned or withheld (release gate)",
     )
+    parser.add_argument("--candidate", help="validate all required scopes for this exact candidate SHA")
     parser.add_argument(
         "--outstanding",
         action="store_true",
@@ -222,11 +236,13 @@ def main(argv: list[str] | None = None) -> int:
 
     registry = os.path.join(args.root, args.registry)
     if args.outstanding:
+        if args.candidate:
+            parser.error("--outstanding cannot be combined with --candidate")
         for line in outstanding(registry):
             print(line)
         return 0
     findings = os.path.join(args.root, args.findings) if args.findings else None
-    problems = check(registry, args.root, args.require_all, findings)
+    problems = check(registry, args.root, args.require_all, findings, args.candidate)
     for problem in problems:
         print(f"FAIL: {problem}")
     if problems:

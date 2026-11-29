@@ -13,6 +13,8 @@ from __future__ import annotations
 import importlib.util
 import os
 import pathlib
+import shutil
+import subprocess
 import sys
 import tempfile
 
@@ -41,7 +43,8 @@ FINDINGS = (
 DARROW = "-"
 
 
-def run(rows: str, require_all: bool = False, findings: str = FINDINGS) -> list[str]:
+def run(rows: str, require_all: bool = False, findings: str = FINDINGS,
+        candidate: str | None = None) -> list[str]:
     module = load_checker()
     directory = tempfile.mkdtemp()
     path = os.path.join(directory, "signoffs.tsv")
@@ -50,9 +53,8 @@ def run(rows: str, require_all: bool = False, findings: str = FINDINGS) -> list[
     with open(os.path.join(directory, "findings.tsv"), "w", encoding="utf-8") as handle:
         handle.write(FINDINGS_HEADER + findings)
     try:
-        return module.check(path, str(ROOT), require_all)
+        return module.check(path, str(ROOT), require_all, expected_candidate=candidate)
     finally:
-        import shutil
         shutil.rmtree(directory)
 
 
@@ -69,6 +71,68 @@ def case(name: str, rows: str, expected_problems: int, require_all: bool = False
         print(f"FAIL {name}: expected {expected_problems} problem(s), got {problems}")
         raise SystemExit(1)
     print(f"PASS {name} ({expected_problems} problem(s))")
+
+
+def signed_rows(candidate: str) -> str:
+    return "".join(
+        row(scope, "Synthetic reviewer", "independent" if scope == "security" else "maintainer",
+            "docs/production-readiness-gaps.md", "2026-11-29", "signed").replace(CANDIDATE, candidate)
+        for scope in ("profile", "performance", "recovery", "release", "security")
+    )
+
+
+def stable_cutter_controls() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        outside = pathlib.Path(directory)
+        root = outside / "candidate"
+        for folder in ("scripts", "docs/acceptance", "docs/releases"):
+            (root / folder).mkdir(parents=True)
+        for name in ("cut-release.sh", "production_readiness.py", "check_acceptance.py"):
+            shutil.copyfile(ROOT / "scripts" / name, root / "scripts" / name)
+        for path in ("README.md", "docs/README.md"):
+            shutil.copyfile(ROOT / path, root / path)
+        checklist = root / "docs/production-readiness-gaps.md"
+        source = (ROOT / "docs/production-readiness-gaps.md").read_text(encoding="utf-8")
+        checklist.write_text("\n".join(
+            line.replace("- [ ]", "- [x]", 1) if line.startswith("- [ ] **") else line
+            for line in source.replace("NOT PRODUCTION READY", "PRODUCTION READY", 1).splitlines()
+        ) + "\n", encoding="utf-8")
+        (root / "docs/acceptance/findings.tsv").write_text(FINDINGS_HEADER, encoding="utf-8")
+        (root / "Cargo.toml").write_text('[package]\nversion = "1.0.0"\n', encoding="utf-8")
+        (root / "CHANGELOG.md").write_text("# 1.0.0\n", encoding="utf-8")
+        (root / "docs/releases/v1.0.0.md").write_text(
+            "Synthetic fixture: support window, compatibility, rollback\n", encoding="utf-8")
+
+        def git(*args):
+            return subprocess.check_output(["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                                            "-c", "commit.gpgsign=false", *args], cwd=root, text=True).strip()
+
+        git("init", "-q")
+        git("add", ".")
+        git("commit", "-qm", "synthetic release candidate")
+        head = git("rev-parse", "HEAD")
+        registry = outside / "signoffs.tsv"
+
+        def cut(*extra):
+            return subprocess.run(["bash", str(root / "scripts/cut-release.sh"), "--version", "1.0.0", *extra],
+                                  cwd=outside, text=True, capture_output=True, timeout=10)
+
+        for rows in (signed_rows(CANDIDATE), signed_rows(head).replace("security\tSynthetic reviewer", "security\t-")):
+            registry.write_text(HEADER + rows, encoding="utf-8")
+            denied = cut("--acceptance-registry", str(registry))
+            assert denied.returncode == 1 and "FAIL  all required scopes signed" in denied.stdout, denied.stdout
+        registry.write_text(HEADER + signed_rows(head), encoding="utf-8")
+        assert cut().returncode == 1
+        approved = cut("--acceptance-registry", str(registry))
+        assert approved.returncode == 0 and "validation only" in approved.stdout, approved.stdout + approved.stderr
+        assert git("tag", "--list") == "", "validation must not tag"
+        unready = checklist.read_text(encoding="utf-8").replace(
+            "**Status: PRODUCTION READY.**", "**Status: NOT PRODUCTION READY.**", 1)
+        checklist.write_text(unready, encoding="utf-8")
+        denied = cut("--acceptance-registry", str(registry))
+        assert denied.returncode == 1 and "FAIL  production-ready checklist" in denied.stdout, denied.stdout
+        assert "FAIL  stable candidate checkout is clean" in denied.stdout, denied.stdout
+    print("PASS stable release refuses unsigned, stale, unready or dirty candidates; exact accepted fixture validates")
 
 
 def main() -> int:
@@ -154,6 +218,11 @@ def main() -> int:
         raise SystemExit(1)
     print("PASS closed finding with missing retest evidence (1 problem(s))")
 
+    exact = signed_rows(CANDIDATE)
+    assert run(exact, candidate=CANDIDATE) == []
+    assert run(exact, candidate="a" * 40) == ["no registry row for scope(s): profile, security, performance, recovery, release"]
+    assert any("duplicate scope" in problem for problem in run(exact + exact, candidate=CANDIDATE))
+    stable_cutter_controls()
     print("all acceptance-registry controls passed")
     return 0
 
