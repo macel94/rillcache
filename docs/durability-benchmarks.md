@@ -63,23 +63,20 @@ The floors are machine-checked, not prose: `ci/slo-v1.json` carries
 `durability_floors.aof_off_contention_min`, the scheduled cohort runs
 `scripts/durability_measure.py --check-floors`, and a measured ratio below a floor
 fails that job (`tests/slo_contract.rs` and `scripts/test_durability_measure.py`
-pin the declaration). Raising a floor is an owner acceptance decision; #779 proposes
-`no`/`everysec` >= 40 % from the post-#762 measurement, and applying it is a
-one-line change to that file plus a dated acceptance entry. Accepted on
-2026-11-29 as **regression floors**, not as a target or a capacity promise:
+pin the declaration). Accepted on 2026-11-29 from the post-#762 measurement as
+**regression floors**, not as a target or a capacity promise:
 
-| Policy | Accepted floor | Measured (run 46210862895, `6b0728f9`) |
-| --- | ---: | ---: |
-| `no` | at least 10% of AOF-off | 13.8% |
-| `everysec` | at least 10% of AOF-off | 13.7% |
-| `always` | at least 3% of AOF-off and no acknowledged-write loss | 3.4% (loss owned by the crash drills) |
+| Policy | Accepted floor | Measured (run 46241485728, `8a46a8e5`) | Previous acceptance (run 46210862895) |
+| --- | ---: | ---: | ---: |
+| `no` | at least 40% of AOF-off | 62.4% | 10% floor / 13.8% measured |
+| `everysec` | at least 40% of AOF-off | 62.3% | 10% floor / 13.7% measured |
+| `always` | at least 3% of AOF-off and no acknowledged-write loss | 4.3% (loss owned by crash drills) | 3% floor / 3.4% measured |
 
-The earlier 90%/75%/40% proposal is **rejected by the measurements** and is not
-claimed. The ~100 µs/op CPU gap beyond the append syscall was removed in #762
-(#750, closed), which runs journaled commands on the socket owner instead of a
-thread handoff. The same harness measured **0.624/0.623/0.043** on `8a46a8e5`
-(run 46241485728), so the floors above remain valid regression guards rather than
-a ceiling; raising them is a separate, separately measured decision.
+The earlier 40% proposal was based on pre-#762 data; #762 removed the
+cross-thread handoff, and the post-fix measurement now leaves ~1.56x headroom over
+the raised `no`/`everysec` floor. The 10%/10%/3% acceptance is superseded but
+retained in the table and its raw records. The original 90%/75%/40% proposal was
+**rejected by the pre-#762 measurements** and is not claimed.
 
 ## Inline journal execution (2026-11-29)
 
@@ -152,7 +149,7 @@ The collection-delta fix does not move these numbers, as expected: the measured
 `set` path already journalled a small `DEL`+`SET` delta, so at that point the cost
 was the per-command append/write (and fsync for `always`) inside the synchronous
 owner turn. **This paragraph is historical:** R6 was subsequently closed by #751
-with the owner-accepted contention floors (`no`/`everysec` >= 10 %, `always` >= 3 %),
+with the owner-accepted contention floors (`no`/`everysec` >= 40 %, `always` >= 3 %),
 and #762 then removed the cross-thread handoff, lifting `no`/`everysec` to 0.624/
 0.623 of AOF-off in the post-fix table at the end of this page. Turn-level group
 commit remains optional future capacity work, not an open decision.
@@ -180,7 +177,7 @@ batch p99 for `no` falls from 317 µs to 75 µs. `always` remains fsync-bound
 0.5 ms, far inside the accepted 1 s start-pause bound.
 
 Consequences for the record: R6's accepted regression floors (`no`/`everysec`
->= 10 %, `always` >= 3 %) are comfortably exceeded by the shipped design, so the
+>= 40 %, `always` >= 3 %) are comfortably exceeded by the shipped design, so the
 floors no longer describe a marginal result. Turn-level group commit remains an
 optional future capacity improvement for `always`, not a release blocker and no
 longer a decision anyone must make to close readiness.

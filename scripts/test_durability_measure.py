@@ -71,7 +71,7 @@ class FloorTests(unittest.TestCase):
             (Path(__file__).resolve().parent.parent / "ci" / "slo-v1.json").read_text()
         )
         floors = contract["durability_floors"]["aof_off_contention_min"]
-        self.assertEqual({"no": 0.10, "everysec": 0.10, "always": 0.03}, floors)
+        self.assertEqual({"no": 0.40, "everysec": 0.40, "always": 0.03}, floors)
 
 
 if __name__ == "__main__":

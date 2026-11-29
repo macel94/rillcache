@@ -1448,7 +1448,7 @@ by a reviewed decision recorded here, no production or drop-in claim is valid.
   floors.** The durability harness measures an AOF-off baseline plus each policy
   on the same host and workload and records `contention_ratio_vs_baseline`.
   [durability-benchmarks.md](durability-benchmarks.md) accepts floors of `no`
-  >=10%, `everysec` >=10% and `always` >=3% of AOF-off throughput (with
+  >=40%, `everysec` >=40% and `always` >=3% of AOF-off throughput (with
   acknowledged-write integrity owned by the crash drills). The measured hosted
   runs are 0.151/0.147/0.035 on `127253a9`, 0.138/0.137/0.034 after the
   collection-delta fix on `6b0728f9`, and **0.624/0.623/0.043** on the exact merged
