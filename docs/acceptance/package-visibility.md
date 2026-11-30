@@ -30,7 +30,7 @@ action in the package settings. This record makes that step explicit and checked
 | Version | amd64 digest | arm64 digest | Visibility | Verified by | Verified at | Method |
 | --- | --- | --- | --- | --- | --- | --- |
 | 0.1.0 | - | - | unverified | - | - | Not verified: no anonymous digest-pinned pull has been recorded for this release yet, so the package may still be private. |
-| 1.0.0 | - | - | unverified | - | - | Published together with the 1.0.0 release; an anonymous digest-pinned pull for both platforms is recorded before the tag is cut. |
+| 1.0.0 | sha256:b7eae1eeeddb7f8f9753328ed6ae9cd3728ec491374ef762793b164465dbe553 | sha256:96b5914febd5641c41469700831f9c3190df2dd282900d8d5e5e0e492abdc1bc | public-verified | Francesco Belacca | 2026-11-30 | Anonymous registry-pull token request against ghcr.io, resolving `sha-03d32c2933242719b5401eb33265c68124fd55ef` to index `sha256:82223f8f90af8daf880fdbced0e5aa85c09417b9b3ad3b7d407b83ded5e3c70b` with per-platform manifests above; no credentials used. |
 
 An `unverified` row is honest, not a claim: it blocks the next `--publish` until a
 maintainer records the anonymous pull above.
