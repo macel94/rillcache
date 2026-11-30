@@ -1,3 +1,3 @@
 # Files
 
-- [Testing and delivery](testing-and-delivery.md) - How Rillcache turns focused Rust and native integration tests, scripts, acceptance checks, benchmark evidence, security review probes and protected pull requests into scoped change evidence.
+- [Testing and delivery](testing-and-delivery.md) - Repository-specific guidance for choosing local checks, protected CI evidence, upstream compatibility comparisons, advisory performance measurements and exact-candidate delivery sign-offs without overstating production readiness.
