@@ -183,6 +183,24 @@ class Rendering(unittest.TestCase):
         self.assertEqual(ac.exit_code(document), 3)
 
 
+class ValidationExpectations(unittest.TestCase):
+    def test_hash_rows_keep_the_seeded_cardinality(self):
+        case = ac.CASE_INDEX["collections/hash/hset"]
+        self.assertEqual(ac.expected_cardinality(case, writes=5000), case.cardinality)
+
+    def test_appending_rows_grow_by_every_successful_write(self):
+        for case_id in (
+            "collections/list/lpush",
+            "collections/set/sadd",
+            "collections/zset/zadd",
+            "collections/stream/xadd",
+        ):
+            case = ac.CASE_INDEX[case_id]
+            self.assertEqual(
+                ac.expected_cardinality(case, writes=321), case.cardinality + 321
+            )
+
+
 class ReplyParsing(unittest.TestCase):
     class FakeSocket:
         def __init__(self, payload: bytes):

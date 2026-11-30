@@ -519,14 +519,31 @@ def mixed_batch(next_slot: Callable[[], int]) -> list[list[str]]:
     return batch
 
 
-VERIFY: dict[str, tuple[str, int]] = {
-    "collections/hash/hset": ("HLEN", 128),
-    "collections/hash/hget": ("HLEN", 128),
-    "collections/list/lpush": ("LLEN", 128),
-    "collections/set/sadd": ("SCARD", 128),
-    "collections/zset/zadd": ("ZCARD", 128),
-    "collections/stream/xadd": ("XLEN", 128),
+# Write cases append one unique element per operation, so the final cardinality is
+# the seeded cardinality plus every successful write. HGET and HSET keep the seeded
+# cardinality because HGET writes nothing and HSET overwrites an existing field.
+CARDINALITY_PROBES: dict[str, str] = {
+    "collections/hash/hset": "HLEN",
+    "collections/hash/hget": "HLEN",
+    "collections/list/lpush": "LLEN",
+    "collections/set/sadd": "SCARD",
+    "collections/zset/zadd": "ZCARD",
+    "collections/stream/xadd": "XLEN",
 }
+
+APPENDS_EACH_OPERATION = {
+    "collections/list/lpush",
+    "collections/set/sadd",
+    "collections/zset/zadd",
+    "collections/stream/xadd",
+}
+
+
+def expected_cardinality(case: Case, writes: int) -> int:
+    """Return the cardinality an exact reply sequence must leave behind."""
+    if case.id in APPENDS_EACH_OPERATION:
+        return case.cardinality + writes
+    return case.cardinality
 
 VERIFY_KEYS = {
     "collections/hash/hset": "advisory:hash",
@@ -538,9 +555,10 @@ VERIFY_KEYS = {
 }
 
 
-def verify_state(session: Session, case: Case) -> None:
-    if case.id in VERIFY:
-        command, expected = VERIFY[case.id]
+def verify_state(session: Session, case: Case, writes: int = 0) -> None:
+    if case.id in CARDINALITY_PROBES:
+        command = CARDINALITY_PROBES[case.id]
+        expected = expected_cardinality(case, writes)
         actual = session.call(command, VERIFY_KEYS[case.id])
         if actual != expected:
             raise AssertionError(f"{command} returned {actual}, expected {expected}")
@@ -633,7 +651,7 @@ def measure_case(engine: Engine, case: Case, seconds: float) -> dict:
         for thread in threads:
             thread.join(timeout=30)
         elapsed = time.perf_counter() - start
-        verify_state(setup, case)
+        verify_state(setup, case, counters["ops"])
         memory = None
         try:
             info = setup.call("INFO", "memory")
