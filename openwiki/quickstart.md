@@ -5,12 +5,16 @@ description: A compact task-routing map for coding agents working on Rillcacheâ€
 tags: [quickstart, navigation, architecture, operations, security, delivery, compatibility]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T12:09:09.279Z
+    at: 2026-11-30T12:55:16.983Z
 sources:
+  - id: openwiki-source-d9332865c23c8b4a4c8af05d
+    resource: repo://.github/pr-workflow-gates.json
+  - id: openwiki-source-ceeb2198548d67ca9caf06a8
+    resource: repo://.github/workflows/advisory-comparisons.yml
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
-  - id: openwiki-source-f317ee207e1653d2033c81a4
-    resource: repo://CONTRIBUTING.md
+  - id: openwiki-source-62efa77c0072f1d3ed3db38f
+    resource: repo://docs/advisory-comparisons.md
   - id: openwiki-source-b043a13fb5b305282e0ccf86
     resource: repo://docs/client-sessions.md
   - id: openwiki-source-1453aa758a930efe85c45f2d
@@ -37,8 +41,12 @@ sources:
     resource: repo://ops/systemd/rillcache-pi-wake.timer
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
+  - id: openwiki-source-410d3fefc7798566d20de855
+    resource: repo://scripts/advisory_comparison.py
   - id: openwiki-source-45a125f1d540c62528d46538
     resource: repo://scripts/rillcache_pi_wake.py
+  - id: openwiki-source-3f918b9adab04b6e5aaff62e
+    resource: repo://scripts/test_advisory_comparison.py
   - id: openwiki-source-ccfe8cc4504f25c304787a46
     resource: repo://src/engine.rs
   - id: openwiki-source-b55a21a31ede1b56cd31a6a6
@@ -55,7 +63,7 @@ sources:
     resource: repo://tests/native_tls.rs
   - id: openwiki-source-46f55b5544267461612a33c1
     resource: repo://tests/report_workflow.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T12:09:09.279Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T12:55:16.983Z" }
 ---
 
 # Rillcache wiki quickstart
@@ -109,7 +117,8 @@ for transport-to-session flow.
 | Authentication, ACLs, certificates, CRLs, OCSP or audit | [Security and audit](operations/security-and-audit.md) | [Network frontends](architecture/network-frontends.md) |
 | Metrics, command statistics, latency, health or readiness | [Observability and health](operations/observability-and-health.md) | [Configuration and startup](operations/configuration-and-startup.md) |
 | Redis/Valkey expectations or deployment claims | [Compatibility and production gaps](boundaries/compatibility-and-production-gaps.md) | [Client sessions and discovery](protocol/client-sessions-and-discovery.md) |
-| Tests, benchmarks, release or acceptance | [Testing and delivery](development/testing-and-delivery.md) | [Compatibility and production gaps](boundaries/compatibility-and-production-gaps.md) |
+| Tests, protected CI, benchmarks, release or acceptance | [Testing and delivery](development/testing-and-delivery.md) | [Compatibility and production gaps](boundaries/compatibility-and-production-gaps.md) |
+| Advisory collection, mixed-traffic or deployment comparisons | [Testing and delivery](development/testing-and-delivery.md) | [`docs/advisory-comparisons.md`](../docs/advisory-comparisons.md) |
 
 The normal request path keeps connection-local policy separate from owner
 execution: `Session` owns protocol and session state, while local or deferred
@@ -169,6 +178,22 @@ Protected delivery requires the live workflow contexts, benchmark thresholds and
 policy checks; do not bypass gates, reuse historical passes or convert a CI pass,
 local image or benchmark into a production claim. See [testing and delivery](development/testing-and-delivery.md)
 and [repository controls](../AGENTS.md).
+
+### Advisory comparisons are a separate evidence lane
+
+Use `make advisory-test` for the offline harness checks, then `make advisory-compare`
+with pinned Redis and Valkey builds for matched `collections`, `mixed` or
+`deployment` cases. The harness records case setup, rotated-round medians, binary
+identity, runner details and refusal reasons; missing capabilities are
+`not-comparable`, while protocol/state errors or incomplete rounds invalidate the
+run. The hosted workflow is manual-only on a dedicated runner and uploads the
+report as an artifact. See [`docs/advisory-comparisons.md`](../docs/advisory-comparisons.md)
+and [testing and delivery](development/testing-and-delivery.md).
+
+These comparisons are **advisory only**: they are not PR gates, release acceptance,
+performance sign-offs or production evidence. Do not use an advisory result, a
+benchmark or a CI pass to claim deployment readiness or compatibility beyond the
+measured case.
 
 ## Readiness-loop maintenance
 
@@ -242,14 +267,21 @@ for the evidence map, not this quickstart.
 ## Grounded claims
 
 The navigation above is grounded in the current source and evidence at
-[`Makefile`](../Makefile#L25-L127), [`CONTRIBUTING.md`](../CONTRIBUTING.md#L31-L45),
+[`Makefile`](../Makefile#L25-L127), [`AGENTS.md`](../AGENTS.md#L1-L25),
+[`.github/pr-workflow-gates.json`](../.github/pr-workflow-gates.json#L2-L116),
+[`.github/workflows/advisory-comparisons.yml`](../.github/workflows/advisory-comparisons.yml#L1-L106),
+[`docs/advisory-comparisons.md`](../docs/advisory-comparisons.md#L1-L93),
+[`scripts/advisory_comparison.py`](../scripts/advisory_comparison.py#L1-L35),
+[`scripts/test_advisory_comparison.py`](../scripts/test_advisory_comparison.py#L1-L24),
+[`tests/documentation.rs`](../tests/documentation.rs#L1-L39),
+[`tests/report_workflow.rs`](../tests/report_workflow.rs#L1-L59),
+[`README.md`](../README.md#L39-L50), [`docs/README.md`](../docs/README.md#L63-L78),
 [`src/main.rs`](../src/main.rs#L31-L32), [`src/server.rs`](../src/server.rs#L191-L260),
 [`src/session/mod.rs`](../src/session/mod.rs#L1-L68), [`src/engine.rs`](../src/engine.rs#L1-L70),
 [`docs/readiness-loop-controller.md`](../docs/readiness-loop-controller.md#L3-L11),
 [`scripts/rillcache_pi_wake.py`](../scripts/rillcache_pi_wake.py#L102-L243),
 [`ops/systemd/rillcache-pi-wake.service`](../ops/systemd/rillcache-pi-wake.service#L1-L10),
 [`ops/systemd/rillcache-pi-wake.timer`](../ops/systemd/rillcache-pi-wake.timer#L1-L11),
-[`tests/report_workflow.rs`](../tests/report_workflow.rs#L1-L59),
 [`docs/production-readiness-gaps.md`](../docs/production-readiness-gaps.md#L62-L70),
 [`docs/production-readiness/acceptance-runbook.md`](../docs/production-readiness/acceptance-runbook.md#L2-L24),
 [`docs/release-acceptance.md`](../docs/release-acceptance.md#L7-L31),
