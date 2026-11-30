@@ -20,8 +20,8 @@ ACL GENPASS/DRYRUN and a bounded denial log; Redis DIGEST/DELEX
 and Valkey DELIFEQ; APPEND/STRLEN/GETRANGE/SETRANGE/SUBSTR; SETBIT/GETBIT/
 BITCOUNT/BITPOS/BITOP/BITFIELD/BITFIELD_RO; LCS (LEN/IDX/WITHMATCHLEN/
 MINMATCHLEN); lists, sets, hashes and sorted sets with
-creation, mutation, removal, bounded random selection, set algebra/store
-commands, LPOS/LMPOP list position/multi-pop, score/rank/lex ranges, range storage,
+creation, mutation, removal, bounded random selection, set algebra/store and
+cardinality commands (`SUNIONCARD`/`SDIFFCARD`), LPOS/LMPOP list position/multi-pop, score/rank/lex ranges, range storage,
 random members, sorted-set
 algebra/cardinality/multi-pop, blocking multi-pop, pops, bounded
 `BLPOP`/`BRPOP`, stream `XSETID` metadata control and consumer history reads
@@ -29,7 +29,7 @@ documented
 in [typed collections](../collections.md); geospatial sorted sets (`GEOADD`,
 `GEOPOS`, `GEODIST`, `GEOHASH`, `GEOSEARCH`, `GEOSEARCHSTORE`) documented in
 [geospatial limits](../geospatial.md); SCAN/HSCAN/SSCAN/ZSCAN bounded cursor
-iteration with MATCH/COUNT/TYPE/NOVALUES; PFADD/PFCOUNT/PFMERGE approximate
+iteration with MATCH/COUNT/TYPE/NOVALUES/NOSCORES; PFADD/PFCOUNT/PFMERGE approximate
 cardinality; PUBLISH/SPUBLISH, SUBSCRIBE/PSUBSCRIBE/SSUBSCRIBE,
 UNSUBSCRIBE/PUNSUBSCRIBE/SUNSUBSCRIBE and PUBSUB introspection.
 See [string semantics](../strings.md), [string ranges](../string-ranges.md),

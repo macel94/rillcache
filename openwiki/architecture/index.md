@@ -1,6 +1,6 @@
 # Files
 
-- [Network frontends and client handoff](network-frontends.md) - How Rillcache accepts sockets, schedules client I/O, moves data connections to the owner and selects the optional Tokio and TLS frontends.
-- [Ownership, mailboxes and sharding](ownership-and-sharding.md) - How Rillcache keeps mutable data on one thread, routes keys through virtual partitions and coordinates cross-owner commands, blocking waits and shutdown.
-- [Request lifecycle](request-lifecycle.md) - Trace a Rillcache command from buffered socket bytes through bounded RESP decoding, session policy, owner execution, journal capture and reply writeback.
-- [Runtime architecture overview](runtime-overview.md) - A map of Rillcache's binary, transport, session, engine, storage and persistence layers, including which thread owns each kind of state.
+- [Network frontends](network-frontends.md) - How Rillcache accepts plaintext RESP and native TLS connections, chooses Mio, Tokio or managed worker execution, hands connections between reactors, bounds I/O, reloads TLS generations and shuts transport down without changing ownership or failure boundaries.
+- [Ownership and sharding](ownership-and-sharding.md) - How Rillcache assigns mutable data to thread-confined owners, routes keys through immutable partitions, bounds mailbox admission, coordinates multi-key fences, and hands sockets back safely during shutdown.
+- [Request lifecycle](request-lifecycle.md) - Trace a command from accepted socket bytes through bounded framing, RESP parsing, session gates, owner execution, reply conversion, notifications and append-only persistence.
+- [Runtime overview](runtime-overview.md) - Explains how Rillcache materialises configuration, binds listeners, selects transport and ownership modes, supervises the process, and performs bounded shutdown.

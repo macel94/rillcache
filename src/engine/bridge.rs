@@ -149,6 +149,19 @@ impl Store {
         })
     }
 
+    /// Verified authenticated journal boundary and chain tag, if any.
+    ///
+    /// Read-only evidence for the offline rollback-anchor tool; it never mutates
+    /// the journal and returns `None` when the journal is unauthenticated or the
+    /// lock cannot be taken.
+    pub fn journal_auth_commitment(&self) -> Option<(u64, [u8; 32])> {
+        self.services
+            .journal
+            .as_ref()
+            .and_then(|journal| journal.lock().ok())
+            .and_then(|journal| journal.auth_commitment())
+    }
+
     #[cfg(test)]
     pub(crate) fn test_services(&self) -> Arc<ServerServices> {
         Arc::clone(&self.services)
@@ -253,16 +266,27 @@ impl Store {
             admission: std::sync::Mutex::new(()),
         };
         // Replay is a complete owner operation and finishes before construction
-        // returns. New requests cannot observe partially restored state.
-        store.call(|executor| {
+        // returns, so a corrupt, unauthenticated or rolled-back journal still
+        // refuses startup here. It runs on a temporary executor because the state
+        // it restores belongs to whichever executor serves later: replaying through
+        // the bridge would spawn the external owner first, and every command would
+        // then pay a cross-thread handoff instead of executing inline.
+        {
+            let mut executor = ShardExecutor::with_services(Arc::clone(&store.services));
             executor
                 .journal
                 .as_ref()
                 .expect("attached journal")
                 .lock()
                 .map_err(|_| std::io::Error::other("poisoned journal"))?
-                .replay(executor)
-        })?;
+                .replay(&executor)?;
+            *store
+                .services
+                .restored_data
+                .lock()
+                .map_err(|_| std::io::Error::other("poisoned restore slot"))? =
+                Some(executor.take_data());
+        }
         let filename = path
             .file_name()
             .and_then(|name| name.to_str())
@@ -290,8 +314,7 @@ impl Store {
     /// Install the executor on the calling socket worker, before any bridge
     /// request has started an external owner. No Data is moved between threads.
     pub(crate) fn install_local(&self) -> Option<(ShardExecutor, BridgeInbox)> {
-        if self.journal.is_some()
-            || self.auth.read().ok()?.aclfile().is_some()
+        if self.auth.read().ok()?.aclfile().is_some()
             || self.audit_log.lock().ok()?.is_some()
             || self.audit_syslog.lock().ok()?.is_some()
         {
@@ -446,8 +469,17 @@ impl Store {
     pub fn journal_sync(&self) -> std::io::Result<()> {
         self.call(ShardExecutor::journal_sync)
     }
+    /// Flush the journal without routing through the owner: the reactor may have
+    /// exited already, and the journal mutex is shared by construction. Shutdown
+    /// must not fail because the executor's inbox is gone.
     pub fn journal_flush(&self) -> std::io::Result<()> {
-        self.call(ShardExecutor::journal_flush)
+        let Some(journal) = self.journal.as_ref() else {
+            return Ok(());
+        };
+        let Ok(mut journal) = journal.lock() else {
+            return Err(std::io::Error::other("poisoned journal lock"));
+        };
+        journal.sync_all()
     }
     pub fn auto_rewrite_if_due(&self) -> bool {
         self.call(ShardExecutor::auto_rewrite_if_due)
@@ -1095,6 +1127,9 @@ impl Store {
     }
     pub fn blocked_clients(&self) -> usize {
         self.services.blocked_clients()
+    }
+    pub fn touch_client(&self, id: u64) {
+        self.services.touch_client(id)
     }
     pub fn client_snapshot(&self, id: u64) -> Option<ClientSnapshot> {
         self.services.client_snapshot(id)

@@ -43,9 +43,18 @@ Part of the [requirements and incremental delivery index](../requirements.md). R
 - **R147 (event-driven):** When set mutation or algebra commands run, the server
   shall treat members as binary values, suppress duplicates, count removals once,
   and make `SMOVE` and the `SINTERSTORE`/`SUNIONSTORE`/`SDIFFSTORE` replacements
-  atomic. Sources and existing destinations shall be unchanged on wrong type,
-  invalid options or admission failure; an empty store result shall delete the
-  destination and clear its TTL.
+  atomic. `SMOVE` shall check both existing keys for type errors even when the
+  source or member is absent; if the destination already contains the member,
+  it shall not mutate or notify the destination. `SUNIONCARD` and `SDIFFCARD`
+  shall count the corresponding union and difference without mutating keys,
+  accept a positive counted key list, and honor
+  non-negative `LIMIT` where zero means unbounded; Redis `SUNIONCARD APPROX` may
+  return an exact count, which is within the estimate contract. All source keys
+  shall be type-checked even when a limit can stop the count. `SRANDMEMBER` shall
+  reject the minimum signed 64-bit count as out of range before sampling or
+  allocating a reply. Sources and existing destinations shall be unchanged on
+  wrong type, invalid options or admission failure; an empty store result shall
+  delete the destination and clear its TTL.
 - **R148 (event-driven):** When sorted-set mutation or range commands run, the
   server shall preserve IEEE-754 score ordering (including `-inf`/`+inf`) with
   binary member tie-breaking, apply `NX`/`XX`/`GT`/`LT`/`CH`/`INCR`, exclusive
@@ -103,12 +112,13 @@ Part of the [requirements and incremental delivery index](../requirements.md). R
   respectively. Missing members shall return the command's null shape; wrong-type
   keys shall return WRONGTYPE; invalid units or coordinates shall fail before
   producing a result.
-- **R179 (event-driven):** When `GEOSEARCH` runs, it shall require exactly one of
-  FROMMEMBER/FROMLONLAT and exactly one of BYRADIUS/BYBOX, support ASC/DESC,
-  COUNT with optional ANY validation and WITHCOORD/WITHDIST/WITHHASH, resolve
-  FROMMEMBER against the live source, scan the bounded sorted set with the
-  documented haversine/rectangle checks, and return at most COUNT deterministic
-  results. A missing source shall return an empty array.
+- **R179 (event-driven):** When `GEOSEARCH` runs, it shall require exactly one
+  supported origin/shape form, support Valkey BYPOLYGON without an origin,
+  ASC/DESC, COUNT with optional ANY validation and WITHCOORD/WITHDIST/WITHHASH,
+  resolve FROMMEMBER against the live source, apply the documented geohash-cell
+  traversal and haversine/rectangle/polygon checks, and return at most COUNT
+  deterministic results. A missing source shall return an empty array; a missing
+  member shall use the selected vendor's pinned error wording.
 - **R180 (unwanted behavior):** When `GEOSEARCHSTORE` stores matches, it shall
   perform one atomic destination replacement, clear the destination TTL, support
   STOREDIST, delete the destination for an empty result and never partially write
@@ -116,8 +126,8 @@ Part of the [requirements and incremental delivery index](../requirements.md). R
   `GEOSEARCHSTORE` shall publish `zadd`/`geosearchstore`/`del` events, expose
   truthful `@geo` metadata and two ordered keys for the store command, and be
   covered by unit and all-mode wire tests. Legacy `GEORADIUS*` aliases are
-  delivered in S55; native neighbour indexes and RDB interchange shall remain
-  documented as unsupported.
+  delivered in S55; native sorted-set range indexes and RDB interchange shall
+  remain documented as unsupported.
 
 ## Sorted-set range and selection completion (S50)
 

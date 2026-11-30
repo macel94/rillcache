@@ -12,7 +12,12 @@
           "Tests and offline CI"
         ]
       },
-      "non_pr_jobs": {}
+      "non_pr_jobs": {},
+      "aux_jobs": {
+        "storage-faults": "dependency",
+        "restore-drill": "dependency",
+        "upgrade-rollback-drill": "dependency"
+      }
     },
     "pr-quality.yml": {
       "events": [
@@ -60,7 +65,8 @@
       },
       "non_pr_jobs": {
         "publish": "not-pull-request",
-        "public-pull": "needs-publish"
+        "public-pull": "needs-publish",
+        "promote": "needs-publish-and-public-pull"
       }
     },
     "upstream-compatibility.yml": {
@@ -82,7 +88,13 @@
         ]
       },
       "non_pr_jobs": {
-        "hash-diagnostic": "not-pull-request"
+        "redis-py-tls": "not-pull-request"
+      },
+      "aux_jobs": {
+        "command-matrix": "dependency",
+        "client-matrix": "dependency",
+        "replication-exclusion": "dependency",
+        "acl-matrix": "dependency"
       }
     },
     "pr-branch-updater.yml": {

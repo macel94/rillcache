@@ -2,10 +2,13 @@
 import copy
 import importlib.util
 import json
+import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
+import textwrap
 import unittest
 from unittest.mock import patch
 
@@ -48,6 +51,49 @@ class GatePolicyTests(unittest.TestCase):
         self.assertTrue(all(c["integration_id"] == 15368 for c in checks))
         self.assertIn({"context": "Valkey 4-CPU performance gate", "integration_id": 15368}, checks)
         self.assertEqual(6, sum(c["context"].startswith("Tcl ") for c in checks))
+
+    def test_dragonfly_recovery_is_pinned_and_fails_closed(self):
+        workflow = (ROOT / ".github/workflows/pr-multicpu-quality.yml").read_text()
+        step = workflow.split("      - name: Select the diagnostic Dragonfly merge harness\n", 1)[1]
+        run = textwrap.dedent(step.split("        run: |\n", 1)[1].split("      - name:", 1)[0])
+        broken_base = "be55a09aa39cc36064758c63b42ee392d52d3193"
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            base = root / "base/scripts/pr-dragonfly-performance.py"
+            repair = root / "diagnostic-repair/scripts/pr-dragonfly-performance.py"
+            recovered = base.with_name("pr-dragonfly-recovery.py")
+            for path in (base, repair):
+                path.parent.mkdir(parents=True)
+            repaired_source = (ROOT / "scripts/pr-dragonfly-performance.py").read_bytes()
+            # Reconstruct the old blob without needing history in shallow CI.
+            broken_source, count = re.subn(rb"\ndef gate_passed\(rows\):\n.*?\n\ndef summary", b"\ndef summary",
+                                           repaired_source, count=1, flags=re.S)
+            self.assertEqual(count, 1)
+            base.write_bytes(broken_source)
+            output = root / "output"
+
+            def select(sha):
+                output.write_text("")
+                return subprocess.run(["bash", "-e", "-c", run], cwd=root, capture_output=True,
+                                      env={**os.environ, "BASE_SOURCE": sha, "GITHUB_OUTPUT": str(output)})
+
+            # Normal bases do not read or require the candidate harness.
+            self.assertEqual(select("0" * 40).returncode, 0)
+            self.assertEqual(output.read_text(), "path=base/scripts/pr-dragonfly-performance.py\n")
+            self.assertGreater(select(broken_base).returncode, 0)
+            repair.write_bytes(repaired_source + b"\n# wrong pin\n")
+            self.assertGreater(select(broken_base).returncode, 0)
+            self.assertFalse(recovered.exists())
+            repair.write_bytes(repaired_source)
+            base.write_bytes(broken_source + b"\n# wrong base\n")
+            self.assertGreater(select(broken_base).returncode, 0)
+            self.assertFalse(recovered.exists())
+            base.write_bytes(broken_source)
+            selected = select(broken_base)
+            self.assertEqual(selected.returncode, 0, selected.stderr)
+            self.assertEqual(output.read_text(), "path=base/scripts/pr-dragonfly-recovery.py\n")
+            self.assertEqual(recovered.read_bytes(), repaired_source)
+            self.assertEqual(base.read_bytes(), broken_source)
 
     def test_live_rules_effective_branch_and_workflow_activation_all_must_match(self):
         api = FakeAPI()
@@ -174,6 +220,21 @@ class GatePolicyTests(unittest.TestCase):
             p.write_text(p.read_text().replace("github.event_name != 'pull_request'", "true"))
             with self.assertRaisesRegex(gate.PolicyError, "publication/writer"):
                 gate.audit_local(root)
+
+    def test_mutable_alias_promotion_requires_publish_and_public_read_only_check(self):
+        mutations = (
+            ("needs", lambda text: text.replace("needs: [publish, public-pull]", "needs: publish", 1)),
+            ("condition", lambda text: text.replace(
+                "  promote:\n    needs: [publish, public-pull]\n    if: github.event_name != 'pull_request'",
+                "  promote:\n    needs: [publish, public-pull]\n    if: true", 1)),
+        )
+        for label, mutate in mutations:
+            with tempfile.TemporaryDirectory() as name:
+                root = Path(name); self.fixture(root)
+                p = root / ".github/workflows/container.yml"
+                p.write_text(mutate(p.read_text()))
+                with self.subTest(label=label), self.assertRaisesRegex(gate.PolicyError, "post-verification promotion"):
+                    gate.audit_local(root)
 
     def test_api_adapter_is_bounded_get_only_and_does_not_echo_secrets(self):
         response = subprocess.CompletedProcess([], 0, '{"ok": true}', "")

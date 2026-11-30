@@ -1,0 +1,352 @@
+{
+  "schema": 1,
+  "review": {
+    "profile": "rillcache-standalone-0.1-draft",
+    "threat_model": "docs/security/threat-model.md",
+    "scope_document": "docs/security/independent-review.md",
+    "scope_defined": "2026-11-27",
+    "candidate_policy": "The reviewer records the exact candidate commit and must not reuse a prior sign-off for a changed head.",
+    "status": "scope-published-human-acceptance-pending",
+    "external_signature": "optional, not obtained: an independent reviewer may run the published scope against a recorded candidate and record their own name, date and signature reference in SO-2. Maintainer acceptance belongs in the release acceptance registry and must not be described as independent."
+  },
+  "threats": [
+    {
+      "id": "T1",
+      "surface": "client listener: authentication and session admission",
+      "description": "An unauthenticated or brute-forcing peer reaches command dispatch, guesses credentials or consumes unauthenticated session capacity.",
+      "controls": [
+        "--requirepass / --requirepass-file with a regular file and no group/other bits; inline secrets shorter than 16 bytes are refused",
+        "AUTH failure budget and per-source failure limiting",
+        "AUTH is required before any non-authentication command when a password or ACL file is configured"
+      ],
+      "evidence": [
+        "docs/security.md",
+        "tests/auth.rs",
+        "tests/auth_failure_budget.rs",
+        "tests/auth_source_limit.rs"
+      ],
+      "residual_risk": "An unconfigured process serves the implicit Redis no-password user, and unauthenticated-session admission is not capped (F-01 / R5).",
+      "status": "open"
+    },
+    {
+      "id": "T2",
+      "surface": "multi-user authorization: ACL users, keys, channels, categories",
+      "description": "An authenticated user escalates to commands, keys or channels outside its grant, or an operator misconfigures the default user.",
+      "controls": [
+        "Versioned allow/deny ACL matrix executed against both pinned references and the candidate",
+        "A file whose default user is off is rejected instead of silently permissive",
+        "ACL keyspace safety and category-selector audits"
+      ],
+      "evidence": [
+        "docs/security.md",
+        "ci/upstream/acl-v1.json",
+        "scripts/upstream/acl_matrix.py",
+        "tests/acl.rs",
+        "tests/acl_keyspace_safety.rs",
+        "tests/acl_category_selector_audit.rs"
+      ],
+      "residual_risk": "Not full Redis ACL semantics (S2) and no per-user command or memory quota (R5).",
+      "status": "open"
+    },
+    {
+      "id": "T3",
+      "surface": "transport: TLS listener, probe trust and SNI selection",
+      "description": "A network attacker downgrades, intercepts or impersonates the endpoint, or slips past certificate selection.",
+      "controls": [
+        "TLS 1.3 only via the reviewed rustls stack, no plaintext or insecure fallback",
+        "Probe clients require an explicit CA bundle and verify chain plus DNS/IP identity before AUTH",
+        "One invalid SNI key rejects the whole configuration generation"
+      ],
+      "evidence": [
+        "docs/tls.md",
+        "tests/native_tls.rs"
+      ],
+      "residual_risk": "Native staple status/freshness validation and mTLS CRL checking are implemented and tested; the terminator anti-bypass attestation remains absent (F-04 / S5), as does certID binding, which needs an X.509 subject/public-key parser outside the reviewed dependency set.",
+      "status": "open"
+    },
+    {
+      "id": "T4",
+      "surface": "protocol parsing: RESP frames, inline requests, pipelining",
+      "description": "A malformed or adversarial frame desynchronizes the parser, executes unintended commands or allocates unbounded buffers.",
+      "controls": [
+        "Finite bulk (8 MiB) and frame (16 MiB) bounds with explicit errors",
+        "Seeded fragmentation, random-byte and pipeline-consumption properties",
+        "Boundary and error-dialect tests over the same limits"
+      ],
+      "evidence": [
+        "tests/protocol_fuzz.rs",
+        "tests/boundaries.rs",
+        "docs/unsupported.md"
+      ],
+      "residual_risk": "No external fuzzing campaign and no sustained adversarial corpus in CI (V4).",
+      "status": "open"
+    },
+    {
+      "id": "T5",
+      "surface": "request service: slow readers, blocked clients, queue growth",
+      "description": "A client that stops reading, or a fan-out workload, grows output queues and starves other clients.",
+      "controls": [
+        "Bounded per-connection frames and a finite client count",
+        "Blocked-client accounting and CLIENT PAUSE interaction",
+        "Backpressure on output rather than unbounded buffering"
+      ],
+      "evidence": [
+        "tests/clients.rs",
+        "tests/blocked_clients.rs",
+        "tests/client_pause.rs"
+      ],
+      "residual_risk": "Slow-client shedding is enforced (configurable write-stall deadline, bounded subscriber queues with a drop counter, documented overload contract and tests), but there is no fairness guarantee or per-tenant queue reservation (F-03 / S9).",
+      "status": "open"
+    },
+    {
+      "id": "T6",
+      "surface": "host resources: process memory and kernel OOM",
+      "description": "Keyspace, indexes, buffers and fragmentation exceed the budget and the kernel OOM-kills the process.",
+      "controls": [
+        "Logical key/value payload budget with rejection and capacity reporting",
+        "RSS and cgroup v1/v2 current/limit observation with an explicit scope",
+        "Persistent WATCH-history byte cap"
+      ],
+      "evidence": [
+        "docs/eviction.md",
+        "tests/eviction.rs",
+        "tests/memory_stats.rs"
+      ],
+      "residual_risk": "A declared resident-memory bound with headroom is enforced through the payload-admission path, fails closed when the declaration cannot be honoured, and the allocation-failure/recovery behaviour is tested with real ulimit child processes; allocator-level accounting, a hard RSS cap and kernel OOM-killer behaviour on dedicated hardware remain unverified (F-02 / O1).",
+      "status": "open"
+    },
+    {
+      "id": "T7",
+      "surface": "persistence: journal frames, anchor file, offline archive",
+      "description": "An attacker or corruption event alters the journal, anchor or archive so recovery loads unauthenticated or truncated state.",
+      "controls": [
+        "Optional CRC32/HMAC framing validated on replay",
+        "Rollback anchor recorded outside the journal",
+        "Offline rillcache-backup archive with verification and no live-path dependency"
+      ],
+      "evidence": [
+        "docs/persistence.md",
+        "tests/durability_faults.rs",
+        "tests/aof_backup.rs",
+        "tests/aof_anchor.rs"
+      ],
+      "residual_risk": "HMAC is optional, and archive encryption at rest is an explicit exclusion (F-06).",
+      "status": "accepted"
+    },
+    {
+      "id": "T8",
+      "surface": "audit custody: audit log, keyring, syslog delivery",
+      "description": "An attacker edits or forges audit records, or credentials leak through logs.",
+      "controls": [
+        "HMAC-framed audit records with keyring rotation",
+        "Bounded redaction of credential-bearing diagnostics",
+        "Syslog delivery tests"
+      ],
+      "evidence": [
+        "tests/audit_hmac.rs",
+        "tests/audit_keyring.rs",
+        "tests/audit_syslog.rs",
+        "docs/security.md"
+      ],
+      "residual_risk": "Custody depends on the operator's external syslog storage; the process cannot prevent deletion by a host-level attacker.",
+      "status": "mitigated"
+    },
+    {
+      "id": "T9",
+      "surface": "build and dependency supply chain",
+      "description": "A compromised or unexpected dependency, toolchain or upstream archive injects code into the release.",
+      "controls": [
+        "Vendored, locked dependencies with pinned upstream archives re-validated on every use",
+        "No application-level unsafe Rust; only the reviewed rustls/Tokio/CPU-affinity exceptions and their required transitives",
+        "Pinned reference versions for every differential and benchmark comparison"
+      ],
+      "evidence": [
+        "Cargo.lock",
+        "docs/requirements.md",
+        "ci/upstream/pins.json"
+      ],
+      "residual_risk": "SPDX SBOMs, signed image digests, provenance attestations and a byte-identical clean-rebuild comparison exist (L3 / L8); what remains is independent third-party verification of those artifacts, not their absence.",
+      "status": "open"
+    },
+    {
+      "id": "T10",
+      "surface": "absent subsystems: scripting, modules, cluster, replication",
+      "description": "A partially present sandbox or topology surface gives the illusion of support and is trusted with credentials or data.",
+      "controls": [
+        "Absent commands return explicit unsupported errors rather than generic failures",
+        "The declared profile lists the exclusions, and the compile/test surface has no scripting or cluster path",
+        "Adding any such feature requires its own threat model before it is claimed secure"
+      ],
+      "evidence": [
+        "docs/unsupported.md",
+        "docs/production-profile.md",
+        "tests/error_dialect.rs"
+      ],
+      "residual_risk": "Any future addition must not inherit this model (S10).",
+      "status": "mitigated"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-01",
+      "threat": "T1",
+      "title": "Implicit no-password default user with unbounded unauthenticated sessions",
+      "severity": "high",
+      "status": "open",
+      "owner": "readiness R5",
+      "tracking": "R5 admission limits for unauthenticated sessions",
+      "detail": "Without --requirepass or an ACL file the process serves the implicit no-password user, and no cap isolates unauthenticated session capacity."
+    },
+    {
+      "id": "F-02",
+      "threat": "T6",
+      "title": "RSS bound is enforced through the payload budget; allocator accounting and kernel OOM behaviour remain unverified",
+      "severity": "high",
+      "status": "open",
+      "owner": "readiness O1",
+      "tracking": "O1 memory accounting and enforcement",
+      "detail": "Operators declare an RSS bound with --memory-bound-bytes and --memory-bound-headroom-bytes; startup fails closed when the pair is incomplete, the headroom cannot fit, or the bound exceeds a readable cgroup limit, and the derived payload budget (bound minus headroom minus baseline RSS) is enforced on the admission path, so a crossing write is refused before it is applied. INFO memory reports the bound source, headroom, baseline, cgroup limit and enforcement state. Residual risk: allocator-level accounting is excluded (it needs an allocator swap), enforcement is on the payload budget rather than a hard RSS cap, and kernel OOM-killer behaviour on dedicated hardware is a D-series drill.",
+      "controls": [
+        "Declared bound + headroom validated against the measured baseline and readable cgroup limit (fail closed)",
+        "Derived payload budget enforced on admission with the documented OOM error",
+        "INFO memory bound/scope/enforcement fields"
+      ],
+      "evidence": [
+        "src/memory_bound.rs",
+        "tests/memory_bound.rs",
+        "docs/production-profile.md"
+      ]
+    },
+    {
+      "id": "F-03",
+      "threat": "T5",
+      "title": "Slow-client shedding exists; no fair share or per-tenant queue reservation",
+      "severity": "medium",
+      "status": "open",
+      "owner": "readiness O6 / S9",
+      "tracking": "O6 slow-client and queue policy",
+      "detail": "A configurable write-stall deadline (--write-stall-timeout-ms), bounded subscriber queues with a drop counter and the overload-and-slow-client contract are enforced and tested. Residual risk: no fairness guarantee between clients and no per-tenant queue reservation, so one slow consumer can still use its bounded share of the connection and queue budget.",
+      "controls": [
+        "Configurable write-stall timeout closes stalled clients",
+        "Bounded per-subscriber queues drop and count rather than grow without limit",
+        "Overload policy documented with the client-visible outcome for each threshold"
+      ],
+      "evidence": [
+        "docs/overload-policy.md",
+        "tests/queue_policy.rs",
+        "tests/overload_policy.rs",
+        "tests/tls_write_stall.rs"
+      ]
+    },
+    {
+      "id": "F-04",
+      "threat": "T3",
+      "title": "Terminator anti-bypass attestation is absent (native staple status/freshness validation is implemented)",
+      "severity": "medium",
+      "status": "open",
+      "owner": "readiness S5",
+      "tracking": "S5 certificate status and anti-bypass",
+      "detail": "Native server-certificate staples are validated for status, type, revocation/unknown status, future dates and freshness (src/server/ocsp.rs, tests/native_tls.rs), and mTLS client chains are checked against a configured CRL (revoked/unknown/expired fail closed). The native path authenticates an immediate issuer's byName signature and single SHA-256 CertID before serving a staple. Human acceptance of the tested TLS scope remains under S5. An external terminator remains an alternative for unsupported responder formats and must validate and refresh status, fail closed on missing or stale status, and prevent backend bypass.",
+      "controls": [
+        "Native staple validation: responseStatus successful(0), id-pkix-ocsp-basic, every SingleResponse good, producedAt/thisUpdate not future beyond 300 s skew, non-expired nextUpdate required",
+        "Invalid staple fails the TLS generation and keeps the previous good identity",
+        "mTLS CRL checking fails closed for revoked, unknown or expired status"
+      ],
+      "evidence": [
+        "src/server/ocsp.rs",
+        "src/server/tls.rs",
+        "tests/native_tls.rs",
+        "docs/tls.md"
+      ]
+    },
+    {
+      "id": "F-05",
+      "threat": "T8",
+      "title": "Audit records are HMAC-framed and rotate through a keyring",
+      "severity": "low",
+      "status": "closed",
+      "owner": "security area",
+      "detail": "Forged or edited audit records fail verification, and rotation keeps old keys verifiable without weakening new records.",
+      "closure_evidence": [
+        "docs/security.md",
+        "tests/audit_hmac.rs"
+      ],
+      "retest_evidence": [
+        "tests/audit_keyring.rs",
+        "tests/audit_syslog.rs"
+      ]
+    },
+    {
+      "id": "F-06",
+      "threat": "T7",
+      "title": "Journal integrity without HMAC is CRC-detectable only; archive encryption at rest is excluded",
+      "severity": "medium",
+      "status": "risk-accepted",
+      "owner": "readiness D3",
+      "risk_note": "Accepted for the draft profile: HMAC framing is optional and documented, archives are created by the operator-controlled offline tool, and encryption at rest is an explicit exclusion rather than a silent gap. Revisit before any release claim.",
+      "detail": "A party able to rewrite journal bytes can produce a CRC-consistent but semantically altered history when HMAC framing is not enabled."
+    },
+    {
+      "id": "F-07",
+      "threat": "T4",
+      "title": "Inline (non-RESP) requests are accepted and must stay inside the frame contract",
+      "severity": "low",
+      "status": "closed",
+      "owner": "protocol area",
+      "detail": "Inline requests are parsed with the same finite frame bound, and seeded random-inline properties assert no desynchronization or unbounded growth.",
+      "closure_evidence": [
+        "tests/protocol_fuzz.rs"
+      ],
+      "retest_evidence": [
+        "tests/boundaries.rs"
+      ]
+    },
+    {
+      "id": "F-08",
+      "threat": "T10",
+      "title": "Absent scripting/module/cluster surfaces fail closed with explicit errors",
+      "severity": "low",
+      "status": "closed",
+      "owner": "compatibility area",
+      "detail": "Unsupported commands return explicit errors from a documented list rather than partial behavior, so no unsandboxed execution path exists.",
+      "closure_evidence": [
+        "docs/unsupported.md"
+      ],
+      "retest_evidence": [
+        "tests/error_dialect.rs",
+        "docs/production-profile.md"
+      ]
+    }
+  ],
+  "signoffs": [
+    {
+      "id": "SO-1",
+      "kind": "project",
+      "status": "signed",
+      "reviewer": "rillcache maintainers",
+      "date": "2026-11-27",
+      "scope": [
+        "threat model",
+        "scope document",
+        "tracked findings and retest evidence"
+      ],
+      "evidence": [
+        "docs/security/threat-model.md",
+        "docs/security/independent-review.md"
+      ]
+    },
+    {
+      "id": "SO-2",
+      "kind": "independent",
+      "status": "outstanding",
+      "reviewer": null,
+      "date": null,
+      "scope": [
+        "published scope in docs/security/independent-review.md",
+        "one recorded candidate commit",
+        "penetration test cases listed in the scope"
+      ],
+      "blocking_note": "No external review has been recorded. This note blocks a claim of independent review, not maintainer acceptance under the release policy."
+    }
+  ]
+}

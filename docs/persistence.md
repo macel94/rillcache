@@ -155,6 +155,40 @@ writes fail. The in-memory mutation may already be applied; a restart replays on
 complete, checksum-verified transactions. Disk-full, quota and permission errors
 are visible rather than silently converted into success.
 
+## Storage faults and acknowledgment
+
+`tests/durability_faults.rs` runs the real binary with its journal directory on
+a kernel-enforced, size-bounded tmpfs. Every failure in this section is produced
+by the filesystem, not by a fault-injection hook: `write(2)` returns `ENOSPC`, a
+large write is truncated by the kernel mid-record, and a rewrite temporary file
+runs out of space. The required `Tests and offline CI` graph includes the
+`Real storage-fault drill` job (`make test-storage-faults`), so a regression
+fails the protected check rather than an optional one.
+
+| Boundary | Fault | Proven contract |
+| --- | --- | --- |
+| `appendfsync always` append | real `ENOSPC` on the record write | the command replies `-ERR append-only write failed: No space left on device`; `INFO persistence` reports `aof_last_write_status:err`; later mutations are refused with a failed-state error; every previously acknowledged write is recovered after a `SIGKILL` restart and the unacknowledged mutation is absent |
+| append, large record | real short write (kernel truncates mid-record) | the multi-key write replies with the `ENOSPC` error; restart truncates the partial record to the last verified boundary, keeps the acknowledged prefix, drops both keys of the torn write, and accepts new writes |
+| `BGREWRITEAOF` | real `ENOSPC` while creating/writing the rewrite snapshot | `aof_last_bgrewrite_status:err`, the live journal is byte-identical and keeps serving reads, restart recovers every acknowledged write; a retry after freeing space compacts successfully |
+| startup | unwritable data directory (`EACCES`) | startup fails closed with a permission error instead of serving without durability |
+
+Loss-window bounds: with `appendfsync always`, an acknowledged reply is present
+after a crash at every boundary above — the harness asserts the recovered
+keyspace equals the acknowledged prefix exactly. With `everysec`, the crash
+drills in `tests/durability_crash.rs` assert the recovered keys are a contiguous
+prefix with no holes; the bound is one fsync interval, and an `ENOSPC` write
+failure is never acknowledged. A failed append does leave the mutation in memory
+for the current process (the reply is an error and the value is lost on restart);
+that applied-but-unacknowledged state is documented, not hidden, and the failed
+journal latches so later mutations cannot be mistaken for durable ones.
+
+The fault matrix covers write, short-write, rewrite and startup boundaries. It
+does **not** cover device-level `EIO`, power loss, block-device rotation or
+filesystem corruption: those need hardware, `dm-error`, or a reviewed FUSE
+harness, and no simulated error is presented as device testing. `fsync` failure
+shares the latching path with the write failures above but is not separately
+injected. Those gaps stay open in the canonical checklist.
+
 ## Transaction checksums
 
 Each newly written transaction is followed by a standard RESP `ECHO` checksum
@@ -172,8 +206,8 @@ database effect if the RESP journal is inspected or replayed by another
 Redis-compatible server.
 
 CRC32 detects accidental corruption, not a malicious editor that recomputes the
-checksum. Encryption at rest and key ownership/rotation remain open in production
-gap D3; optional record authentication is described next.
+checksum. Optional record authentication, the external rollback anchor and the
+encryption-at-rest/key-management contract are described in the next sections.
 
 ## Journal authentication
 
@@ -230,6 +264,93 @@ checksums but cannot detect keyed modification. `create` refuses a nonempty
 journal that has no anchor when a key is supplied; run the server once with
 `--aof-hmac-migrate` after stopping it, then stop the server and take the backup.
 
+## Rollback and truncation anchor
+
+The keyed chain proves that the transactions it covers were written by the key
+holder and were not edited or reordered. It cannot, by itself, distinguish a
+valid journal from an older complete journal that was copied back over it, or
+from a durable suffix that was removed before the next start. Detection needs
+state outside the journal, so the profile supports an explicit external anchor.
+
+1. Stop the server and verify the journal with the offline tool, which replays
+   the authenticated journal under the exclusive ownership lock:
+
+   ```text
+   rillcache-backup anchor --dir /data --filename appendonly.aof \
+     --aof-hmac-key-file /run/secrets/rillcache-aof.key --output /run/anchors/aof.anchor
+   ```
+
+   The tool refuses to overwrite an existing anchor, writes the new file with
+   owner-only permissions, and prints the verified byte length and chain tag.
+   The anchor commits to the exact authenticated boundary (verified length plus
+   the keyed chain tag at that boundary) and is itself MACed under the journal
+   key, so it cannot be minted or edited without that key.
+
+2. Pin the anchor outside the data volume: read-only operator storage, a
+   configuration management record, or an append-only/WORM bucket. Anyone who can
+   rewrite both the journal and the anchor defeats the protection, so treat the
+   anchor like a signed release artifact.
+
+3. Start the server with `--aof-anchor-file PATH` (requires
+   `--aof-hmac-key-file` and `--appendonly yes`). Startup verification scans the
+   authenticated chain as before and additionally requires:
+
+   - an authenticated boundary at exactly the anchored length; a shorter journal
+     (rollback, restored older copy, or removed durable suffix) fails closed;
+   - the chain tag at that boundary equals the anchored tag; a replaced or
+     rewritten journal fails closed;
+   - an empty journal with an anchor fails closed.
+
+   Growth beyond the anchored boundary is normal and allowed. A crash-torn tail
+   after the anchored boundary is still discarded to the last verified marker.
+
+The anchor is read-only server input: the server never rewrites it, so a clean
+shutdown cannot silently bless a rolled-back state. After an approved
+`BGREWRITEAOF` (which replaces the chain and therefore invalidates the old
+anchor), review the rewrite, remove the old anchor explicitly, and run
+`rillcache-backup anchor` again. Every documented rollback drill must supply the
+pinned anchor when it restarts the server.
+
+Limits: the anchor protects the authenticated prefix only, does not add
+timestamps or replay counters beyond the chain tag, and cannot detect a rollback
+that also replaces the pinned anchor. It is not encryption and does not hide
+journal content.
+
+## Encryption at rest and key management
+
+Application-level journal encryption is an **explicit exclusion** for this
+profile. The journal is plain RESP and stays readable by a Redis-compatible tool
+with the key material's cooperation; encryption at rest is delegated to the
+platform:
+
+- run the data directory on full-disk or volume encryption (LUKS/dm-crypt,
+  cloud volume encryption) whose key is held by the platform, not beside the
+  journal; a stolen disk or snapshot then contains ciphertext;
+- keep the directory and journal owner-only (`--secure-secret-files` enforces
+  this for configured secret files on Unix), and never place the journal, the
+  HMAC key and the rollback anchor in one archive or one bucket policy;
+- share or network filesystems remain unsupported: there is no distributed
+  lease, so a second writer could bypass single-process ownership.
+
+Key custody and rotation:
+
+- the HMAC key is an operator-managed 16..=1024-byte file loaded once at
+  startup, readable at most 1027 bytes, never reported by `CONFIG GET`/`INFO`
+  and never accepted from a process argument by the documented deployment;
+- custody belongs to a secret store or orchestrator that mounts the file
+  read-only for the service account; back it up separately from the journal and
+  never commit it;
+- the server has no keyring, live rotation or key-version negotiation. Rotation
+  is an offline procedure: stop the server, take a verified backup, start with
+  `BGREWRITEAOF` under the new key after the documented migration review, and
+  re-create the rollback anchor; keep the old key until the previous archives
+  and anchors are retired. Any rotation without the offline rewrite is refused
+  by the chain check rather than silently re-keying.
+
+These controls do not constitute an independent security review, a KMS
+integration, key revocation, or confidentiality against a host-level attacker;
+those remain open in the readiness checklist.
+
 ## Single-process ownership
 
 A journal is owned by exactly one process. Startup claims `<journal>.lock`
@@ -249,6 +370,80 @@ The lock does not coordinate writers on a shared/network filesystem; such a volu
 is unsupported and is explicitly excluded by the
 [standalone production profile](production-profile.md). Keep journals on local
 storage or guarantee single-process access externally.
+
+## Isolated restore drill, RPO/RTO and retention
+
+`scripts/restore_drill.py` is the repeatable D5 drill. `make restore-drill`
+builds the server and the offline tool, then runs it; the required `Tests and
+offline CI` graph depends on the `Isolated backup/restore drill` job, so a
+regression in the procedure fails a protected check. Artifacts retain
+`result.json` and `summary.md` for the exact tested head.
+
+The drill performs this sequence with the real binaries:
+
+1. start an isolated source instance (`appendonly yes`, `appendfsync always`) and
+   load a deterministic mixed dataset — binary strings, lists, hashes, sets,
+   sorted sets, streams with a consumer group, counters and absolute
+   `PEXPIREAT` deadlines;
+2. snapshot the source exactly: key set, per-key `TYPE`/value bytes,
+   `PEXPIRETIME`, `DBSIZE`-equivalent keyspace line and `MEMORY STATS`
+   (`keys.count`, `dataset.bytes`);
+3. attempt an **online** copy while the source serves and assert that `create`
+   is refused and publishes no archive (the exclusion below is enforced, not
+   only documented);
+4. stop the source cleanly, `create` a quiescent archive, `verify` it, then
+   `restore` it into a separate directory and confirm that only the restored
+   journal exists (no staging residue) and that the source journal is unchanged;
+5. start a second instance **from the restored journal** and compare the exact
+   state captured in step 2 — per-key absolute expirations must be identical,
+   so TTLs cannot silently reset or drift; `db0:keys`/`expires`/`subexpiry` and
+   the payload accounting must match exactly, while the clock-derived `avg_ttl`
+   aggregate is accepted only inside a bounded elapsed-time window;
+6. repeat for a second and third recovery point (mutations after the previous
+   archive) so archives represent distinct points in time;
+7. apply the retention rule (keep the newest `--retain` verified archives, delete
+   the rest), verify every retained archive, and restore each retained archive
+   into its own isolated instance and re-compare the state for that point.
+
+Measured bounds are recorded per run. On the drill job's host and the default
+2000-key dataset the components are tens to low hundreds of milliseconds
+(`create`, `verify`, `restore`, isolated startup, restore-to-serving); the
+artifact contains the exact numbers for the tested head and is the evidence — no
+fixed latency promise is implied. Capacity, disk speed and archive size scale
+them.
+
+**Recovery point objective (RPO).** The supported procedure is quiescent: stop
+the writer, then copy. An acknowledged write is in the journal before its reply
+(`appendfsync always`), so a quiescent copy loses **zero acknowledged writes**;
+the drill asserts exact equality of the restored state. There is no supported
+online copy and no point-in-time recovery: `create` refuses a live writer, the
+archive contains only the journal, and there is no history replay from which to
+choose an earlier instant. A deployment that needs a smaller window must
+schedule a freeze or accept the last archive it took.
+
+**Recovery time objective (RTO).** The measured restore path is
+`restore` + isolated startup + validation; validation is mandatory before
+traffic because it is what proves the data, TTLs and accounting survived. Treat
+the drill's measured restore-to-serving time for the archive size in use as the
+planning input, and re-run the drill on the deployment's own hardware and dataset
+size before setting an SLO.
+
+**Retention.** Default rule: keep the newest two verified archives per dataset
+and delete older ones; the drill proves that the pruned archive is gone, that
+every retained archive verifies, and that each retained archive still restores
+its own recovery point. Operators must copy retained archives (and the matching
+rollback anchors) to storage outside the data volume and its backup domain;
+`verify` before every restore, and never treat an unverified archive as a
+backup. There is no automatic scheduler, no online rotation and no archive
+integrity beyond CRC32 plus the authenticated-journal checks described above.
+
+**Explicit exclusion for online backup and PITR.** The production profile does
+not support online copies, incremental backups, replication-based snapshots or
+point-in-time recovery. The operational contract is: schedule a bounded freeze,
+stop the process cleanly, verify the archive, restore and validate in isolation
+before switching traffic, and retain verified archives per the rule above. The
+drill asserts the refusal of an online copy so the exclusion cannot silently
+regress into an unsafe partial feature.
 
 ## Import a bounded offline string journal
 
@@ -432,15 +627,28 @@ the rename leaves the previous journal intact; the temporary file is removed on 
 next start and never replayed. Killing the server mid-rewrite keeps every
 acknowledged write (covered by `tests/durability_crash.rs`).
 
-Measured on the development host with 20,000 keys of 64-byte values (2.5 MB
-journal): the old synchronous pass blocked command service for **130 ms**; the
-cooperative rewrite replies in **9–20 ms** (key-list materialisation), encodes
-**1.6–2.4 ms** per 512-key slice, commits in under 1 ms beyond its residual fsync,
-and completes the background pass for that dataset in roughly 4–5 s while clients
-are served between slices. Completion time and the start pause still scale with
-the keyspace: there is no fork, copy-on-write page sharing, or incremental
-generation beyond this. A write storm during the rewrite makes the reconciliation
-rounds longer; the slice size bounds each round, not the total.
+Measured on the development host with 64-byte values while a second client kept
+writing: the old synchronous pass blocked command service for **130 ms** at 20,000
+keys. Across runs, the cooperative rewrite replies in **3.9–5.6 ms** at 5,000
+keys and **25.3–32.2 ms** at 40,000 keys (key-list materialisation), keeps the
+worst concurrent command stall to **12–48 ms** and **64–130 ms** respectively on
+a shared host, encodes **1.6–2.4 ms** per 512-key slice, and completes while
+clients are served between slices. The same run
+reported `aof_rewrite_keys_done` reaching both snapshot totals and
+`aof_rewrite_bytes_written` growing to 708,000 and 5,738,000 bytes across the
+`snapshot`, `reconcile`, `sync` and `commit` phases.
+
+**Accepted start-pause SLO:** the start pause materialises one key name per live
+key, so it is linear in key count; the accepted bound is **at most 1 s start
+pause and at most 1 s worst concurrent command stall for keyspaces up to
+1,000,000 keys**, with larger keyspaces explicitly unmeasured.
+`tests/journal_rewrite_pause.rs` starts a journaling server, writes 5,000 and then
+40,000 keys, issues `BGREWRITEAOF`, keeps a second client writing during the
+snapshot and a third measuring `PING` latency, and fails when the start pause, the
+worst concurrent stall or either progress counter breaks that budget. Completion
+time still scales with the dataset: there is no fork, copy-on-write page sharing,
+or incremental generation beyond this. A write storm during the rewrite makes the
+reconciliation rounds longer; the slice size bounds each round, not the total.
 
 Automatic rewrite thresholds are configurable at runtime:
 
@@ -477,6 +685,15 @@ Replay is sequential and single-threaded. After replay, the file is positioned f
 new appends. Shutdown/reopen is the only supported way to pick up external edits;
 do not edit a live file.
 
+For an existing list or hash whose exact prior version is already in the journal,
+a successful single-key `LPUSH`, `RPUSH`, `LTRIM`, or `HSET` with no key or field
+expiry can append the command rather than the entire collection. A missing or
+uncertain prior version, expiry, a command that also evicts another key, or an
+unreplayable frame falls back to final-state encoding. The records use existing
+RESP commands and the existing integrity framing; rewrite still publishes a
+final-state snapshot. This bounds the append amplification of those operations,
+not total journal size or rewrite duration under continuous writes.
+
 ## Streams limitation
 
 Stream entries, last IDs, consumer-group cursors, **consumer objects and their
@@ -511,11 +728,15 @@ activity (for consumers that were deleted or renamed) is not retained.
 
 ## Deliberate gaps
 
-- No RDB import/export, manifest/multi-part AOF, encryption at rest, key rotation
-  or replication of the log. New RESP transactions have CRC32 checksums, and an
-  optional HMAC-SHA256 chain authenticates transaction content/order when a key is
-  configured. HMAC is not encryption, does not protect a whole-file replacement by
-  an attacker with the key, and is not an anti-rollback mechanism.
+- No RDB import/export, manifest/multi-part AOF, application-level encryption at
+  rest, live key rotation/keyring or replication of the log. New RESP transactions
+  have CRC32 checksums, an optional HMAC-SHA256 chain authenticates transaction
+  content/order when a key is configured, and an optional key-authenticated
+  external rollback anchor detects a whole-journal rollback or a removed durable
+  suffix. Encryption at rest is delegated to platform disk/volume encryption and
+  key rotation remains an offline rewrite procedure; HMAC and the anchor do not
+  provide confidentiality, and an attacker who can also replace the pinned anchor
+  defeats rollback detection.
   `BGREWRITEAOF` is cooperative and incremental, but it is not Redis's fork-based
   rewrite: the key list is materialised in memory and the
   rewrite runs on the owner thread between maintenance ticks.
@@ -524,7 +745,10 @@ activity (for consumers that were deleted or renamed) is not retained.
   [container delivery](containers.md).
 - No shared-filesystem coordination: ownership is a local advisory lock
   (`<journal>.lock`), not a distributed lease. Crash-consistency of append and
-  rewrite is covered by `tests/durability_crash.rs`.
+  rewrite is covered by `tests/durability_crash.rs`; real `ENOSPC`, short-write,
+  rewrite-fault and startup-permission boundaries are covered by
+  `tests/durability_faults.rs`. Device-level `EIO`, power loss, block rotation
+  and filesystem corruption are not covered.
 - `rillcache-backup` implements offline, quiescent AOF backup/verify/restore.
   There is no online backup, point-in-time recovery, retention policy or log
   rotation. Operators must size/rotate archives and test restores.

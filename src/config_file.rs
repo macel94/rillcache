@@ -29,6 +29,8 @@ const SUPPORTED: &[&str] = &[
     "storage-owners",
     "socket-workers",
     "max-data-bytes",
+    "memory-bound-bytes",
+    "memory-bound-headroom-bytes",
     "max-bulk-bytes",
     "max-frame-bytes",
     "idle-timeout-ms",
@@ -47,6 +49,7 @@ const SUPPORTED: &[&str] = &[
     "appendfsync",
     "aof-hmac-key-file",
     "aof-hmac-migrate",
+    "aof-anchor-file",
     "dir",
     "maxmemory-policy",
     "notify-keyspace-events",
@@ -55,6 +58,7 @@ const SUPPORTED: &[&str] = &[
     "tls-cert-file",
     "tls-key-file",
     "tls-ocsp-file",
+    "tls-require-ocsp",
     "tls-client-ca-file",
     "tls-client-crl-file",
     "tls-client-cert-user",
@@ -150,12 +154,12 @@ fn parse_text(text: &str) -> Result<Vec<String>, String> {
         }
         let value = parse_value(rest, line_number)?;
         match (directive, value.as_str()) {
-            ("secure-secret-files", "yes" | "no") => {
+            ("secure-secret-files" | "tls-require-ocsp", "yes" | "no") => {
                 arguments.push(format!("--{directive}={value}"));
             }
             ("aof-hmac-migrate", "yes") => arguments.push(format!("--{directive}")),
             ("aof-hmac-migrate", "no") => {}
-            ("secure-secret-files" | "aof-hmac-migrate", _) => {
+            ("secure-secret-files" | "tls-require-ocsp" | "aof-hmac-migrate", _) => {
                 return Err(format!(
                     "line {line_number}: '{directive}' requires yes or no"
                 ));
@@ -437,10 +441,19 @@ aof-hmac-migrate no
         );
         assert!(parse_text("aof-hmac-migrate true\n").is_err());
         assert_eq!(
+            parse_text("aof-anchor-file /run/anchors/aof.anchor\n").unwrap(),
+            vec!["--aof-anchor-file", "/run/anchors/aof.anchor"]
+        );
+        assert_eq!(
             parse_text("secure-secret-files yes\nsecure-secret-files=no\n").unwrap(),
             ["--secure-secret-files=yes", "--secure-secret-files=no"]
         );
         assert!(parse_text("secure-secret-files true\n").is_err());
+        assert_eq!(
+            parse_text("tls-require-ocsp yes\ntls-require-ocsp=no\n").unwrap(),
+            ["--tls-require-ocsp=yes", "--tls-require-ocsp=no"]
+        );
+        assert!(parse_text("tls-require-ocsp true\n").is_err());
     }
 
     #[test]

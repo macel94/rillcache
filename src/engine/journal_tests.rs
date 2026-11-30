@@ -303,6 +303,135 @@ fn clock_rollback_after_restart_can_resurrect_a_persisted_expiry() {
 }
 
 #[test]
+fn collection_write_deltas_bound_growth_and_restore_exact_state() {
+    let path = aof_path("collection-delta-growth");
+    let store = open(&path, FsyncPolicy::No);
+    let value = vec![b'v'; 64];
+    let mut list = vec![b"RPUSH".as_slice(), b"list"];
+    list.extend(std::iter::repeat_n(value.as_slice(), 64));
+    assert_eq!(run(&store, &list), b":64\r\n");
+    let fields: Vec<_> = (0_u8..64).map(|i| [i, 0xff]).collect();
+    let mut hash = vec![b"HSET".as_slice(), b"hash"];
+    for field in &fields {
+        hash.extend([field.as_slice(), value.as_slice()]);
+    }
+    assert_eq!(run(&store, &hash), b":64\r\n");
+    let length = || std::fs::metadata(&path).unwrap().len();
+    let measure = |snapshot: bool| {
+        let dirty = |key: &'static [u8]| {
+            if snapshot {
+                // Exercise the same workload with the existing final-state path.
+                store.call(move |owner| {
+                    owner
+                        .data
+                        .borrow_mut()
+                        .entries
+                        .get_mut(key)
+                        .unwrap()
+                        .journaled_version = 0;
+                });
+            }
+        };
+        let start = length();
+        for i in 0..128_u8 {
+            let value = [i; 64];
+            dirty(b"list");
+            assert_eq!(run(&store, &[b"LPUSH", b"list", &value]), b":65\r\n");
+            dirty(b"list");
+            assert_eq!(run(&store, &[b"LTRIM", b"list", b"0", b"63"]), b"+OK\r\n");
+            dirty(b"hash");
+            assert_eq!(
+                run(&store, &[b"HSET", b"hash", &fields[0], &value]),
+                b":0\r\n"
+            );
+        }
+        length() - start
+    };
+    let snapshot_bytes = measure(true);
+    let delta_bytes = measure(false);
+    eprintln!("384 mutations: snapshots={snapshot_bytes} B, deltas={delta_bytes} B");
+    assert!(delta_bytes < 128 * 1024);
+    assert!(delta_bytes * 10 < snapshot_bytes);
+    assert_eq!(run(&store, &[b"LLEN", b"list"]), b":64\r\n");
+    assert_eq!(run(&store, &[b"HLEN", b"hash"]), b":64\r\n");
+    let list = run(&store, &[b"LRANGE", b"list", b"0", b"-1"]);
+    let field = run(&store, &[b"HGET", b"hash", &fields[0]]);
+    drop(store);
+    let reopened = open(&path, FsyncPolicy::No);
+    assert_eq!(run(&reopened, &[b"LRANGE", b"list", b"0", b"-1"]), list);
+    assert_eq!(run(&reopened, &[b"HGET", b"hash", &fields[0]]), field);
+    assert_eq!(
+        run(&reopened, &[b"HGET", b"hash", &fields[63]]),
+        run(&reopened, &[b"HGET", b"hash", &fields[62]])
+    );
+    assert_eq!(run(&reopened, &[b"LTRIM", b"list", b"9", b"8"]), b"+OK\r\n");
+    drop(reopened);
+    let reopened = open(&path, FsyncPolicy::No);
+    assert_eq!(run(&reopened, &[b"LLEN", b"list"]), b":0\r\n");
+    drop(reopened);
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn collection_deltas_fall_back_after_unjournaled_field_expiry_and_keep_key_ttl() {
+    use crate::engine::Clock;
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicI64, Ordering};
+
+    struct TestClock(AtomicI64);
+    impl Clock for TestClock {
+        fn now_ms(&self) -> i64 {
+            self.0.load(Ordering::SeqCst)
+        }
+    }
+
+    let path = aof_path("collection-delta-expiry");
+    let start = 1_700_000_000_000_i64;
+    let clock = Arc::new(TestClock(AtomicI64::new(start)));
+    let store = Store::with_clock_and_journal(&path, FsyncPolicy::No, clock.clone()).unwrap();
+    assert_eq!(
+        run(
+            &store,
+            &[b"HSET", b"hash", b"due", b"old", b"keep", b"value"]
+        ),
+        b":2\r\n"
+    );
+    assert_eq!(
+        run(
+            &store,
+            &[b"HPEXPIRE", b"hash", b"100", b"FIELDS", b"1", b"due"]
+        ),
+        b"*1\r\n:1\r\n"
+    );
+    assert_eq!(run(&store, &[b"LPUSH", b"list", b"old"]), b":1\r\n");
+    assert_eq!(run(&store, &[b"PEXPIRE", b"list", b"1000"]), b":1\r\n");
+    clock.0.store(start + 200, Ordering::SeqCst);
+    // WATCH observes field expiry without going through the journal append path.
+    assert!(store.watch_snapshot(&[b"hash"]).is_some());
+    assert_eq!(run(&store, &[b"HSET", b"hash", b"keep", b"new"]), b":0\r\n");
+    assert_eq!(run(&store, &[b"RPUSH", b"list", b"new"]), b":2\r\n");
+    drop(store);
+
+    // Replay after rolling the clock back would resurrect the observed field if
+    // the HSET had been appended as a delta. The list keeps its deadline.
+    clock.0.store(start + 50, Ordering::SeqCst);
+    let reopened = Store::with_clock_and_journal(&path, FsyncPolicy::No, clock.clone()).unwrap();
+    assert_eq!(run(&reopened, &[b"HGET", b"hash", b"due"]), b"$-1\r\n");
+    assert_eq!(
+        run(&reopened, &[b"HGET", b"hash", b"keep"]),
+        b"$3\r\nnew\r\n"
+    );
+    assert_eq!(run(&reopened, &[b"PTTL", b"list"]), b":950\r\n");
+    assert_eq!(run(&reopened, &[b"LLEN", b"list"]), b":2\r\n");
+    drop(reopened);
+    clock.0.store(start + 2000, Ordering::SeqCst);
+    let expired = Store::with_clock_and_journal(&path, FsyncPolicy::No, clock).unwrap();
+    assert_eq!(run(&expired, &[b"LLEN", b"list"]), b":0\r\n");
+    drop(expired);
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
 fn rewrite_reconciles_an_expiry_observed_after_the_snapshot() {
     use crate::engine::Clock;
     use std::sync::Arc;
@@ -1799,6 +1928,39 @@ fn eviction_is_journaled_and_replays_to_the_same_survivors() {
 }
 
 #[test]
+fn collection_delta_does_not_drop_evictions() {
+    let path = aof_path("collection-delta-eviction");
+    let reopen = || {
+        Store::with_auth_and_journal(
+            12,
+            Auth::default(),
+            &path,
+            FsyncPolicy::No,
+            Limits::default(),
+            None,
+        )
+        .unwrap()
+    };
+    let store = reopen();
+    store.set_eviction_policy(crate::engine::EvictionPolicy::AllKeysLru);
+    assert_eq!(run(&store, &[b"SET", b"a", b"12345"]), b"+OK\r\n");
+    assert_eq!(run(&store, &[b"LPUSH", b"list", b"v"]), b":1\r\n");
+    assert_eq!(run(&store, &[b"LPUSH", b"list", b"more"]), b":2\r\n");
+    assert_eq!(store.stats().evicted_keys, 1);
+    drop(store);
+    // Replay without an eviction policy must still recover the actual victim
+    // and the target value without crossing the original logical budget.
+    let store = reopen();
+    assert_eq!(run(&store, &[b"EXISTS", b"a"]), b":0\r\n");
+    assert_eq!(
+        run(&store, &[b"LRANGE", b"list", b"0", b"-1"]),
+        b"*2\r\n$4\r\nmore\r\n$1\r\nv\r\n"
+    );
+    drop(store);
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
 fn a_partial_tail_is_truncated_but_mid_file_corruption_fails() {
     let path = aof_path("truncated");
     {
@@ -2842,4 +3004,172 @@ fn introspection_and_hash_ttl_misses_emit_keymiss() {
         receiver.try_recv().is_err(),
         "hits, absent fields and capability errors are not misses"
     );
+}
+
+fn open_with_anchor(
+    path: &std::path::Path,
+    key: &[u8],
+    anchor: &super::JournalAnchor,
+) -> std::io::Result<Store> {
+    Store::with_auth_and_journal(
+        16 * 1024 * 1024,
+        Auth::default(),
+        path,
+        FsyncPolicy::Always,
+        Limits::default(),
+        Some(JournalAuth::new(key.to_vec(), false)?.with_anchor(*anchor)),
+    )
+}
+
+fn commitment(path: &std::path::Path) -> (u64, [u8; 32]) {
+    let store = open_with_auth(path, AUTH_KEY, false).unwrap();
+    let commitment = store
+        .journal_auth_commitment()
+        .expect("authenticated journal commitment");
+    drop(store);
+    commitment
+}
+
+#[test]
+fn rollback_anchor_accepts_extension_and_rejects_truncation_or_rollback() {
+    let path = aof_path("anchor-rollback");
+    {
+        let store = open_with_auth(&path, AUTH_KEY, false).unwrap();
+        assert_eq!(run(&store, &[b"SET", b"one", b"1"]), b"+OK\r\n");
+        assert_eq!(run(&store, &[b"SET", b"two", b"2"]), b"+OK\r\n");
+    }
+    let older = std::fs::read(&path).unwrap();
+    let (early_len, early_tag) = commitment(&path);
+    assert!(early_len > 0);
+    let early_anchor = super::JournalAnchor::create(AUTH_KEY, early_len, early_tag);
+
+    // A journal that grows beyond the anchored boundary still verifies.
+    {
+        let store = open_with_auth(&path, AUTH_KEY, false).unwrap();
+        assert_eq!(run(&store, &[b"SET", b"three", b"3"]), b"+OK\r\n");
+    }
+    let (verified_len, tag) = commitment(&path);
+    let anchor = super::JournalAnchor::create(AUTH_KEY, verified_len, tag);
+    {
+        let store = open_with_anchor(&path, AUTH_KEY, &anchor).unwrap();
+        assert_eq!(run(&store, &[b"GET", b"three"]), b"$1\r\n3\r\n");
+    }
+    {
+        // The earlier bound still verifies against the longer journal.
+        let store = open_with_anchor(&path, AUTH_KEY, &early_anchor).unwrap();
+        assert_eq!(run(&store, &[b"GET", b"three"]), b"$1\r\n3\r\n");
+    }
+    // Replacing the journal with an older authenticated file is a rollback.
+    std::fs::write(&path, &older).unwrap();
+    let error = match open_with_anchor(&path, AUTH_KEY, &anchor) {
+        Ok(_) => panic!("rolled-back journal must fail closed"),
+        Err(error) => error,
+    };
+    assert!(
+        error
+            .to_string()
+            .contains("shorter than the rollback anchor"),
+        "unexpected error: {error}"
+    );
+
+    // A truncated durable suffix is detected by the same boundary check, even
+    // when the retained prefix is itself valid and authenticated.
+    let bytes = std::fs::read(&path).unwrap();
+    std::fs::write(&path, &bytes[..bytes.len() - 1]).unwrap();
+    assert!(open_with_anchor(&path, AUTH_KEY, &anchor).is_err());
+
+    // An empty journal is a rollback to nothing.
+    std::fs::write(&path, b"").unwrap();
+    let error = match open_with_anchor(&path, AUTH_KEY, &anchor) {
+        Ok(_) => panic!("empty journal must fail an anchored start"),
+        Err(error) => error,
+    };
+    assert!(
+        error.to_string().contains("refusing a rolled-back journal"),
+        "unexpected error: {error}"
+    );
+    let _ = std::fs::remove_file(&path);
+}
+
+#[test]
+fn rollback_anchor_authenticates_under_the_journal_key_and_stays_bounded() {
+    let path = aof_path("anchor-auth");
+    {
+        let store = open_with_auth(&path, AUTH_KEY, false).unwrap();
+        assert_eq!(run(&store, &[b"SET", b"k", b"v"]), b"+OK\r\n");
+    }
+    let (verified_len, tag) = commitment(&path);
+    let anchor = super::JournalAnchor::create(AUTH_KEY, verified_len, tag);
+
+    // A different key cannot authenticate the anchor, so a forged anchor needs
+    // the journal key as well as write access to the journal.
+    let forged = super::JournalAnchor::decode(b"fedcba9876543210", &anchor.encode())
+        .expect_err("foreign key must not verify the anchor");
+    assert!(
+        forged.to_string().contains("does not authenticate"),
+        "unexpected error: {forged}"
+    );
+
+    // A modified tag or length fails the MAC instead of permitting a rollback.
+    let encoded = String::from_utf8(anchor.encode()).unwrap();
+    let tampered = encoded.replacen("tag ", "tag f", 1);
+    assert!(super::JournalAnchor::decode(AUTH_KEY, tampered.as_bytes()).is_err());
+    let truncated = encoded.replacen("length ", "length 9", 1);
+    assert!(super::JournalAnchor::decode(AUTH_KEY, truncated.as_bytes()).is_err());
+
+    // Oversized, malformed and trailing-data anchors fail closed.
+    let oversized = vec![b'x'; super::AOF_ANCHOR_MAX_BYTES + 1];
+    assert!(super::JournalAnchor::decode(AUTH_KEY, &oversized).is_err());
+    assert!(super::JournalAnchor::decode(AUTH_KEY, b"not an anchor").is_err());
+    let mut trailing = anchor.encode();
+    trailing.extend_from_slice(b"extra\n");
+    assert!(super::JournalAnchor::decode(AUTH_KEY, &trailing).is_err());
+
+    // A file larger than the bound is rejected during the bounded read.
+    let anchor_path = aof_path("anchor-bound").with_extension("anchor");
+    std::fs::write(&anchor_path, oversized).unwrap();
+    assert!(super::JournalAnchor::load(AUTH_KEY, &anchor_path).is_err());
+    let _ = std::fs::remove_file(&anchor_path);
+    let _ = std::fs::remove_file(&path);
+}
+
+#[test]
+fn rollback_anchor_detects_a_rewritten_chain() {
+    let path = aof_path("anchor-rewrite");
+    {
+        let store = open_with_auth(&path, AUTH_KEY, false).unwrap();
+        assert_eq!(run(&store, &[b"SET", b"one", b"1"]), b"+OK\r\n");
+        assert_eq!(run(&store, &[b"SET", b"two", b"2"]), b"+OK\r\n");
+    }
+    let (verified_len, tag) = commitment(&path);
+    let anchor = super::JournalAnchor::create(AUTH_KEY, verified_len, tag);
+    {
+        // A completed rewrite replaces the file with a new anchor nonce, so the
+        // authenticated chain differs from the pinned commitment.
+        let mut journal = super::Journal::open(
+            &path,
+            FsyncPolicy::Always,
+            Limits::default(),
+            Some(JournalAuth::new(AUTH_KEY.to_vec(), false).unwrap()),
+        )
+        .unwrap();
+        journal.begin_rewrite().unwrap();
+        journal
+            .write_rewrite(b"*3\r\n$3\r\nSET\r\n$3\r\nkey\r\n$5\r\nvalue\r\n")
+            .unwrap();
+        journal.sync_rewrite().unwrap();
+        journal.commit_rewrite().unwrap();
+        drop(journal);
+    }
+    let error = match open_with_anchor(&path, AUTH_KEY, &anchor) {
+        Ok(_) => panic!("a rewritten chain must not satisfy the pinned anchor"),
+        Err(error) => error,
+    };
+    // A rewrite can be shorter or longer; either way the anchored boundary or
+    // its chain tag no longer matches, so the start must fail closed.
+    assert!(
+        error.to_string().contains("rollback anchor"),
+        "unexpected error: {error}"
+    );
+    let _ = std::fs::remove_file(&path);
 }

@@ -1,3 +1,3 @@
 # Files
 
-- [Testing and delivery](testing-and-delivery.md) - The local feedback loop, test pyramid, protected GitHub checks, benchmark gates and delivery rules Rillcache contributors must preserve.
+- [Testing and delivery](testing-and-delivery.md) - How Rillcache turns focused Rust and native integration tests, scripts, acceptance checks, benchmark evidence, security review probes and protected pull requests into scoped change evidence.

@@ -191,9 +191,12 @@ pub(super) fn key_arguments<'a>(name: &[u8], args: &'a [&'a [u8]]) -> Vec<&'a [u
         keys.extend_from_slice(&args[3..]);
         return keys;
     }
-    // SINTERCARD has a counted key list followed by optional LIMIT arguments.
-    // Its static `last_key` would otherwise include the LIMIT tokens as keys.
-    if name.eq_ignore_ascii_case(b"SINTERCARD") {
+    // Set cardinality commands have counted key lists followed by options.
+    // Their static `last_key` would otherwise include option tokens as keys.
+    if name.eq_ignore_ascii_case(b"SINTERCARD")
+        || name.eq_ignore_ascii_case(b"SUNIONCARD")
+        || name.eq_ignore_ascii_case(b"SDIFFCARD")
+    {
         let Some(count) = args
             .get(1)
             .and_then(|raw| std::str::from_utf8(raw).ok())
@@ -951,9 +954,9 @@ fn command_group(name: &str) -> Option<&'static str> {
         "blmove" | "blmpop" | "blpop" | "brpop" | "brpoplpush" | "lindex" | "linsert" | "llen"
         | "lmove" | "lpop" | "lpush" | "lpushx" | "lrange" | "lrem" | "lset" | "ltrim"
         | "lmpop" | "lpos" | "rpop" | "rpoplpush" | "rpush" | "rpushx" => "list",
-        "sadd" | "scard" | "sdiff" | "sdiffstore" | "sinter" | "sintercard" | "sinterstore"
-        | "sismember" | "smembers" | "smismember" | "smove" | "spop" | "srandmember" | "srem"
-        | "sscan" | "sunion" | "sunionstore" => "set",
+        "sadd" | "scard" | "sdiff" | "sdiffcard" | "sdiffstore" | "sinter" | "sintercard"
+        | "sinterstore" | "sismember" | "smembers" | "smismember" | "smove" | "spop"
+        | "srandmember" | "srem" | "sscan" | "sunion" | "sunioncard" | "sunionstore" => "set",
         "hdel" | "hexists" | "hget" | "hgetall" | "hgetdel" | "hgetex" | "hincrby"
         | "hincrbyfloat" | "hkeys" | "hlen" | "hmget" | "hmset" | "hrandfield" | "hscan"
         | "hset" | "hsetex" | "hsetnx" | "hstrlen" | "hvals" | "hexpire" | "hexpireat"
@@ -1157,6 +1160,17 @@ impl ShardExecutor {
                     eviction.name(),
                     self.notify_flags().as_string()
                 );
+                if let Some(bound) = self.services.memory_bound() {
+                    let cgroup_limit = bound.cgroup_limit_bytes.map_or(-1, |value| value as i64);
+                    let _ = writeln!(
+                        text,
+                        "rillcache_memory_bound_bytes:{}\r\nrillcache_memory_bound_headroom_bytes:{}\r\nrillcache_memory_bound_baseline_rss_bytes:{}\r\nrillcache_memory_bound_cgroup_limit_bytes:{cgroup_limit}\r\nrillcache_memory_bound_payload_limit_bytes:{}\r\nrillcache_memory_bound_scope:rss_bound_derived_payload_limit_not_hard_rss_cap\r\nrillcache_memory_bound_enforcement:payload_admission_refuses_writes_before_the_bound\r",
+                        bound.bound_bytes,
+                        bound.headroom_bytes,
+                        bound.baseline_bytes,
+                        bound.payload_limit_bytes
+                    );
+                }
                 if let Some(cgroup) = cgroup_memory {
                     let limit = cgroup.limit_bytes.map_or(-1, |value| value as i64);
                     let limit_human = cgroup
@@ -1197,7 +1211,7 @@ impl ShardExecutor {
                 let stats = self.stats_from_counters(lifecycle);
                 let _ = writeln!(
                     text,
-                    "# Stats\r\ntotal_connections_received:{}\r\ntotal_commands_processed:{}\r\nrejected_connections:{}\r\nexpired_keys:{}\r\nexpired_subkeys:{}\r\nevicted_keys:{}\r\npubsub_channels:{}\r\npubsub_patterns:{}\r\npubsub_queue_full_drops:{}\r\naudit_log_write_failures:{}\r\naudit_syslog_write_failures:{}\r",
+                    "# Stats\r\ntotal_connections_received:{}\r\ntotal_commands_processed:{}\r\nrejected_connections:{}\r\nexpired_keys:{}\r\nexpired_subkeys:{}\r\nevicted_keys:{}\r\npubsub_channels:{}\r\npubsub_patterns:{}\r\npubsub_queue_full_drops:{}\r\ncommand_budget_rejections:{}\r\naudit_log_write_failures:{}\r\naudit_syslog_write_failures:{}\r",
                     stats.total_connections_received,
                     stats.total_commands_processed,
                     stats.rejected_connections,
@@ -1207,6 +1221,7 @@ impl ShardExecutor {
                     stats.pubsub_channels,
                     stats.pubsub_patterns,
                     stats.pubsub_queue_full_drops,
+                    stats.command_budget_rejections,
                     stats.audit_log_write_failures,
                     stats.audit_syslog_write_failures
                 );
@@ -1625,6 +1640,8 @@ mod tests {
             ("linsert", "list"),
             ("ltrim", "list"),
             ("sintercard", "set"),
+            ("sdiffcard", "set"),
+            ("sunioncard", "set"),
             ("smove", "set"),
             ("zrangebyscore", "zset"),
             ("zrangestore", "zset"),
@@ -1677,6 +1694,20 @@ mod tests {
         assert_eq!(
             key_arguments(b"SINTERCARD", &[b"SINTERCARD", b"1", b"a"]),
             vec![b"a".as_slice()]
+        );
+        assert_eq!(
+            key_arguments(
+                b"SUNIONCARD",
+                &[b"SUNIONCARD", b"2", b"a", b"b", b"APPROX", b"LIMIT", b"1"]
+            ),
+            vec![b"a".as_slice(), b"b".as_slice()]
+        );
+        assert_eq!(
+            key_arguments(
+                b"SDIFFCARD",
+                &[b"SDIFFCARD", b"2", b"a", b"b", b"LIMIT", b"1"]
+            ),
+            vec![b"a".as_slice(), b"b".as_slice()]
         );
         assert!(key_arguments(b"SINTERCARD", &[b"SINTERCARD", b"x", b"a"]).is_empty());
         assert_eq!(

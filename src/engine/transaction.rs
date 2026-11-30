@@ -132,7 +132,7 @@ impl ShardExecutor {
         let mut action = super::Action::Continue;
         for command in commands {
             let arguments: Vec<&[u8]> = command.iter().map(Vec::as_slice).collect();
-            let marks = self.journal_marks();
+            let marks = self.journal_marks(&arguments);
             let command_start = output.len();
             action = self.execute_command(&arguments, output);
             self.commit_journal(marks, &arguments, output, command_start);
@@ -156,7 +156,7 @@ impl ShardExecutor {
         let mut action = super::Action::Continue;
         for command in commands {
             let arguments: Vec<&[u8]> = command.iter().map(Vec::as_slice).collect();
-            let marks = self.journal_marks();
+            let marks = self.journal_marks(&arguments);
             let command_start = output.len();
             action = self.execute_command(&arguments, output);
             self.commit_journal(marks, &arguments, output, command_start);

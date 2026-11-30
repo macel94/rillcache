@@ -20,6 +20,7 @@ mod accept;
 mod handoff;
 #[cfg(unix)]
 mod multi;
+mod ocsp;
 mod pool;
 #[cfg(unix)]
 mod reactor;
@@ -217,11 +218,32 @@ pub struct Config {
     /// shared-store connection-owning workers for PING-heavy fan-out.
     pub socket_workers: Option<usize>,
     /// Key and value bytes only, not allocator, map, thread or network overhead.
+    /// When a declared memory bound is configured this is capped by the derived
+    /// payload budget at bind time.
     pub max_data_bytes: usize,
+    /// Declared resident-memory bound. Requires `memory_bound_headroom_bytes`;
+    /// the derived payload limit caps `max_data_bytes` at bind time.
+    pub memory_bound_bytes: Option<u64>,
+    /// Headroom reserved for stacks, allocator metadata, socket buffers and
+    /// fragmentation between the declared bound and the payload budget.
+    pub memory_bound_headroom_bytes: Option<u64>,
     pub limits: Limits,
     pub idle_timeout: Duration,
+    /// Supervisor grace period for a signal-driven shutdown to join workers
+    /// before forcing termination. Defaults to 25 seconds.
+    pub shutdown_deadline: Duration,
     /// Monotonic deadline for assembling an incomplete plaintext request; None disables it.
     pub frame_assembly_timeout: Option<Duration>,
+    /// Deadline for a connection whose pending reply bytes make no write
+    /// progress. It is independent of `idle_timeout` so operators can keep
+    /// long-lived idle clients while still shedding non-reading writers; the
+    /// shorter of the two deadlines applies. None disables the separate stall
+    /// deadline (the idle timeout still closes the socket).
+    pub write_stall_timeout: Option<Duration>,
+    /// Fixed-window process-wide command budget in commands per second; 0 off.
+    pub global_command_budget: u32,
+    /// Fixed-window per-authenticated-user command budget per second; 0 off.
+    pub user_command_budget: u32,
     /// Default-user password. `None` or empty disables authentication.
     /// Never include this value in Debug output or logs.
     pub requirepass: Option<Vec<u8>>,
@@ -246,6 +268,8 @@ pub struct Config {
     pub aof_hmac_key_file: Option<PathBuf>,
     /// One-time startup migration that seals an existing journal prefix.
     pub aof_hmac_migrate: bool,
+    /// Optional read-only external rollback anchor required at startup.
+    pub aof_anchor_file: Option<PathBuf>,
     /// Enable the append-only command journal.
     pub appendonly: bool,
     /// Journal basename inside `dir`; no path separators.
@@ -266,6 +290,8 @@ pub struct Config {
     pub tls_key_file: Option<PathBuf>,
     /// Optional DER-encoded OCSP response stapled with the default server identity.
     pub tls_ocsp_file: Option<PathBuf>,
+    /// Require a configured OCSP staple for the default and every SNI identity.
+    pub tls_require_ocsp: bool,
     /// Optional client CA. Setting it requires client certificates.
     pub tls_client_ca_file: Option<PathBuf>,
     /// Optional DER CRL bundle; requires a client CA and rejects unknown/expired status.
@@ -306,9 +332,17 @@ impl std::fmt::Debug for Config {
             .field("storage_owners", &self.storage_owners)
             .field("socket_workers", &self.socket_workers)
             .field("max_data_bytes", &self.max_data_bytes)
+            .field("memory_bound_bytes", &self.memory_bound_bytes)
+            .field(
+                "memory_bound_headroom_bytes",
+                &self.memory_bound_headroom_bytes,
+            )
             .field("limits", &self.limits)
             .field("idle_timeout", &self.idle_timeout)
             .field("frame_assembly_timeout", &self.frame_assembly_timeout)
+            .field("write_stall_timeout", &self.write_stall_timeout)
+            .field("global_command_budget", &self.global_command_budget)
+            .field("user_command_budget", &self.user_command_budget)
             .field(
                 "requirepass",
                 &self.requirepass.as_ref().map(|_| "<redacted>"),
@@ -340,6 +374,7 @@ impl std::fmt::Debug for Config {
             .field("tls_cert_file", &self.tls_cert_file)
             .field("tls_key_file", &self.tls_key_file)
             .field("tls_ocsp_file", &self.tls_ocsp_file)
+            .field("tls_require_ocsp", &self.tls_require_ocsp)
             .field("tls_client_ca_file", &self.tls_client_ca_file)
             .field("tls_client_crl_file", &self.tls_client_crl_file)
             .field("tls_client_cert_users", &self.tls_client_cert_users)
@@ -368,9 +403,15 @@ impl Default for Config {
             storage_owners: None,
             socket_workers: None,
             max_data_bytes: 64 * 1024 * 1024,
+            memory_bound_bytes: None,
+            memory_bound_headroom_bytes: None,
             limits: Limits::default(),
             idle_timeout: Duration::from_secs(30),
+            shutdown_deadline: Duration::from_secs(25),
             frame_assembly_timeout: Some(Duration::from_secs(60)),
+            write_stall_timeout: Some(Duration::from_secs(30)),
+            global_command_budget: 0,
+            user_command_budget: 0,
             requirepass: None,
             requirepass_file: None,
             secure_secret_files: false,
@@ -382,6 +423,7 @@ impl Default for Config {
             audit_hmac_keyring_file: None,
             aof_hmac_key_file: None,
             aof_hmac_migrate: false,
+            aof_anchor_file: None,
             appendonly: false,
             appendfilename: "appendonly.aof".into(),
             appendfsync: FsyncPolicy::EverySec,
@@ -393,6 +435,7 @@ impl Default for Config {
             tls_cert_file: None,
             tls_key_file: None,
             tls_ocsp_file: None,
+            tls_require_ocsp: false,
             tls_client_ca_file: None,
             tls_client_crl_file: None,
             tls_client_cert_users: BTreeMap::new(),
@@ -423,6 +466,20 @@ impl Config {
     /// Check startup option constraints and, when enabled, secret-file metadata.
     /// This does not bind sockets or check whether server resources can be opened.
     pub fn validate(&self) -> io::Result<()> {
+        self.resolve_memory_bound()?;
+        if self.tls_require_ocsp
+            && (self.tls_bind_addr.is_none()
+                || self.tls_ocsp_file.is_none()
+                || self
+                    .tls_sni_certificates
+                    .iter()
+                    .any(|identity| identity.ocsp_file.is_none()))
+        {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "tls-require-ocsp requires a TLS listener and an OCSP file for the default and every SNI identity",
+            ));
+        }
         if self
             .worker_threads
             .is_some_and(|count| !(1..=64).contains(&count))
@@ -441,9 +498,16 @@ impl Config {
             || self.limits.max_bulk_bytes > self.limits.max_frame_bytes
             || self.limits.max_frame_bytes > 512 * 1024 * 1024
             || self.idle_timeout.is_zero()
+            || self.shutdown_deadline.is_zero()
+            || self.shutdown_deadline > Duration::from_secs(600)
             || self
                 .frame_assembly_timeout
                 .is_some_and(|timeout| timeout.is_zero() || timeout > Duration::from_secs(600))
+            || self
+                .write_stall_timeout
+                .is_some_and(|timeout| timeout.is_zero() || timeout > Duration::from_secs(600))
+            || self.global_command_budget > 1_000_000
+            || self.user_command_budget > 1_000_000
             || self
                 .requirepass
                 .as_ref()
@@ -470,8 +534,17 @@ impl Config {
                 .aof_hmac_key_file
                 .as_ref()
                 .is_some_and(|path| path.as_os_str().is_empty())
+            || self
+                .aof_anchor_file
+                .as_ref()
+                .is_some_and(|path| path.as_os_str().is_empty())
+            || (self.aof_anchor_file.is_some() && self.aof_hmac_key_file.is_none())
+            || (self.aof_hmac_migrate && self.aof_anchor_file.is_some())
             || (self.aof_hmac_migrate && self.aof_hmac_key_file.is_none())
-            || ((self.aof_hmac_key_file.is_some() || self.aof_hmac_migrate) && !self.appendonly)
+            || ((self.aof_hmac_key_file.is_some()
+                || self.aof_hmac_migrate
+                || self.aof_anchor_file.is_some())
+                && !self.appendonly)
             || self
                 .storage_owners
                 .is_some_and(|count| !(1..=64).contains(&count))
@@ -549,7 +622,7 @@ impl Config {
         {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,
-                "idle timeout must be positive and frame assembly timeout absent or 1 ms..=600 s; frame limit must be at most 512 MiB, bulk limit must fit within frame limit, requirepass must be 1..=1024 bytes, requirepass and aclfile are mutually exclusive, the audit log needs a nonempty path and a 1 KiB..=1 GiB bound, AOF authentication needs a nonempty key path, --appendonly yes and no migration flag without a key, TLS needs a distinct bind address plus certificate and key, client-certificate ACL mappings require an mTLS CA and valid enabled ACL users, a mapping file requires the mTLS CA and reload trigger and cannot be combined with inline mappings, SNI names must be unique valid DNS names with at most 128 identities, and the journal needs a basename without path separators in a nonempty directory",
+                "idle timeout must be positive and frame assembly timeout absent or 1 ms..=600 s; frame limit must be at most 512 MiB, bulk limit must fit within frame limit, requirepass must be 1..=1024 bytes, requirepass and aclfile are mutually exclusive, the audit log needs a nonempty path and a 1 KiB..=1 GiB bound, AOF authentication needs a nonempty key path, --appendonly yes and no migration flag without a key, and a rollback anchor needs both authentication and the journal, TLS needs a distinct bind address plus certificate and key, client-certificate ACL mappings require an mTLS CA and valid enabled ACL users, a mapping file requires the mTLS CA and reload trigger and cannot be combined with inline mappings, SNI names must be unique valid DNS names with at most 128 identities, and the journal needs a basename without path separators in a nonempty directory",
             ));
         }
         if self.secure_secret_files {
@@ -568,6 +641,22 @@ impl Config {
         Ok(())
     }
 
+    /// Resolve the declared resident-memory bound into its derived payload
+    /// budget. Fail-closed: an unbounded or unsupported declaration is an error.
+    pub fn resolve_memory_bound(&self) -> io::Result<Option<crate::memory_bound::MemoryBound>> {
+        crate::memory_bound::resolve(
+            crate::memory_bound::MemoryBoundRequest {
+                bound_bytes: self.memory_bound_bytes,
+                headroom_bytes: self.memory_bound_headroom_bytes,
+                payload_limit_bytes: u64::try_from(self.max_data_bytes).map_err(|_| {
+                    io::Error::new(io::ErrorKind::InvalidInput, "payload budget too large")
+                })?,
+            },
+            crate::memory_bound::observe(),
+        )
+        .map_err(|message| io::Error::new(io::ErrorKind::InvalidInput, message))
+    }
+
     /// Optional Unix-only hardening: secret files must not be readable or
     /// writable by group/other. Missing or non-regular paths fail here with a
     /// clear error instead of surfacing later during credential loading.
@@ -581,6 +670,7 @@ impl Config {
                 &self.audit_hmac_key_file,
                 &self.audit_hmac_keyring_file,
                 &self.aof_hmac_key_file,
+                &self.aof_anchor_file,
                 &self.tls_key_file,
                 &self.tls_reload_trigger,
                 &self.tls_client_cert_users_file,
@@ -664,6 +754,21 @@ impl Config {
             .transpose()
     }
 
+    /// Read the bounded, key-authenticated rollback anchor. It is never written
+    /// by the server: the operator pins it outside the data directory.
+    fn load_aof_anchor(&self, key: &[u8]) -> io::Result<Option<crate::engine::JournalAnchor>> {
+        self.aof_anchor_file
+            .as_ref()
+            .map(|path| crate::engine::JournalAnchor::load(key, path))
+            .transpose()
+            .map_err(|error| {
+                io::Error::new(
+                    error.kind(),
+                    format!("invalid AOF rollback anchor: {error}"),
+                )
+            })
+    }
+
     fn load_audit_hmac_key(&self) -> io::Result<Option<Vec<u8>>> {
         if let Some(path) = &self.audit_hmac_keyring_file {
             let keys = crate::engine::read_audit_keyring(path).map_err(|error| {
@@ -715,7 +820,17 @@ fn tokio_plain_transport_enabled(config: &Config) -> bool {
 
 impl Server {
     pub fn bind(config: Config) -> io::Result<Self> {
+        let mut config = config;
         config.validate()?;
+        let memory_bound = config.resolve_memory_bound()?;
+        if let Some(bound) = memory_bound {
+            config.max_data_bytes = usize::try_from(bound.payload_limit_bytes).map_err(|_| {
+                io::Error::new(
+                    io::ErrorKind::InvalidInput,
+                    "derived payload budget too large",
+                )
+            })?;
+        }
         let auth = config.load_auth()?;
         let mut tls_client_cert_users = if let Some(path) = &config.tls_client_cert_users_file {
             Some(tls::read_client_cert_users_file(path)?)
@@ -737,9 +852,17 @@ impl Server {
         let audit_hmac_key = config.load_audit_hmac_key()?;
         let aof_hmac_key = config.load_aof_hmac_key()?;
         let mut store = if config.appendonly {
-            let journal_auth = aof_hmac_key
-                .map(|key| JournalAuth::new(key, config.aof_hmac_migrate))
-                .transpose()?;
+            let journal_auth = match aof_hmac_key {
+                Some(key) => {
+                    let anchor = config.load_aof_anchor(&key)?;
+                    let auth = JournalAuth::new(key, config.aof_hmac_migrate)?;
+                    Some(match anchor {
+                        Some(anchor) => auth.with_anchor(anchor),
+                        None => auth,
+                    })
+                }
+                None => None,
+            };
             Store::with_auth_and_journal(
                 config.max_data_bytes,
                 auth,
@@ -752,6 +875,9 @@ impl Server {
             Store::with_auth(config.max_data_bytes, auth)
         }
         .with_error_dialect(config.error_dialect);
+        if let Some(bound) = memory_bound {
+            store.services_handle().set_memory_bound(bound);
+        }
         if let Some(path) = &config.audit_log {
             store.attach_audit_log(path, config.audit_log_max_bytes)?;
         }
@@ -775,6 +901,7 @@ impl Server {
         );
         store.set_eviction_policy(config.maxmemory_policy);
         store.set_notify_flags(config.notify_keyspace_events);
+        store.set_command_budget(config.global_command_budget, config.user_command_budget);
         let listener = TcpListener::bind(config.bind_addr)?;
         listener.set_nonblocking(true)?;
         let (tls_listener, tls_acceptor) = match config.tls_bind_addr {
@@ -795,6 +922,7 @@ impl Server {
                     services: store.services_handle(),
                     handshake_timeout: config.tls_handshake_timeout,
                     idle_timeout: config.idle_timeout,
+                    write_stall_timeout: config.write_stall_timeout,
                 })?;
                 let listener = TcpListener::bind(addr)?;
                 listener.set_nonblocking(true)?;
@@ -1038,7 +1166,11 @@ fn serve_plain(
             stream.set_nodelay(true)?;
             store.record_connection();
             stream.set_read_timeout(Some(config.idle_timeout))?;
-            stream.set_write_timeout(Some(config.idle_timeout))?;
+            stream.set_write_timeout(Some(
+                config
+                    .write_stall_timeout
+                    .map_or(config.idle_timeout, |stall| stall.min(config.idle_timeout)),
+            ))?;
             if store.connected_clients() >= store.max_clients() {
                 store.record_rejected_connection();
                 let _ = (&stream).write_all(b"-ERR max number of clients reached\r\n");
@@ -1343,7 +1475,7 @@ fn serve_client(
             while pushed < 64 {
                 match receiver.try_recv() {
                     Ok(frame) => {
-                        stream.write_all(&frame)?;
+                        stream.write_all_bounded(&frame)?;
                         pushed += 1;
                     }
                     Err(_) => break,
@@ -1354,7 +1486,7 @@ fn serve_client(
                     output.extend_from_slice(&reply);
                 }
                 if !output.is_empty() {
-                    stream.write_all(&output)?;
+                    stream.write_all_bounded(&output)?;
                     output.clear();
                 }
                 if session.is_blocked() {
@@ -1381,7 +1513,7 @@ fn serve_client(
                 if let Some((reply, action)) = session.poll_paused(store) {
                     output.extend_from_slice(&reply);
                     if !output.is_empty() {
-                        stream.write_all(&output)?;
+                        stream.write_all_bounded(&output)?;
                         output.clear();
                     }
                     if action == Action::Close {
@@ -1422,14 +1554,14 @@ fn serve_client(
                     Ok(None) => break,
                     Err(error) => {
                         write!(output, "-ERR Protocol error: {error}\r\n")?;
-                        stream.write_all(&output)?;
+                        stream.write_all_bounded(&output)?;
                         return Ok(());
                     }
                 };
                 consumed += used;
                 commands += 1;
                 if output.len() >= 64 * 1024 || action == Action::Close {
-                    stream.write_all(&output)?;
+                    stream.write_all_bounded(&output)?;
                     output.clear();
                     if action != Action::Close && policy.yield_reply(commands, permit) {
                         thread::yield_now();
@@ -1466,7 +1598,7 @@ fn serve_client(
                 frame_deadline.deadline(context.frame_assembly_timeout),
             );
             if !output.is_empty() {
-                stream.write_all(&output)?;
+                stream.write_all_bounded(&output)?;
                 output.clear();
                 if let Some(sharing) = sharing.as_ref().filter(|sharing| {
                     // Several clients can form a busy burst even when each
@@ -1512,7 +1644,8 @@ fn serve_client(
                 subscriber_timeout = polling;
             }
             if room == 0 {
-                stream.write_all(b"-ERR Protocol error: request frame limit exceeded\r\n")?;
+                stream
+                    .write_all_bounded(b"-ERR Protocol error: request frame limit exceeded\r\n")?;
                 return Ok(());
             }
             let desired_read_timeout = if polling {
@@ -1529,7 +1662,9 @@ fn serve_client(
             match stream.read(&mut chunk[..room]) {
                 Ok(0) => {
                     if !input.is_empty() && !context.stopping.load(Ordering::Acquire) {
-                        stream.write_all(b"-ERR Protocol error: unexpected end of stream\r\n")?;
+                        stream.write_all_bounded(
+                            b"-ERR Protocol error: unexpected end of stream\r\n",
+                        )?;
                     }
                     return Ok(());
                 }

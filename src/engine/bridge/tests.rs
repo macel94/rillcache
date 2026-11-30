@@ -253,7 +253,9 @@ fn closed_local_owner_reports_failure_without_panicking_or_stranding_calls() {
         store.blocking_pop(&[b"key"], true),
         PopOutcome::JournalError
     );
-    assert!(store.journal_flush().is_err());
+    // Flushing is owner-free: shutdown must not fail because the executor's inbox
+    // is already gone. Command paths above still report the lost owner.
+    assert!(store.journal_flush().is_ok());
 }
 
 #[test]
@@ -374,4 +376,25 @@ fn aclfile_keeps_compatibility_execution_and_genpass_is_outside_data_borrows() {
     assert!(output[5..69].iter().all(u8::is_ascii_hexdigit));
     assert_eq!(&output[69..], b"\r\n");
     assert_eq!(store.services.bridge_submissions.load(Ordering::Relaxed), 0);
+}
+
+#[test]
+fn a_journal_store_installs_a_local_owner_instead_of_the_bridge() {
+    let dir = std::env::temp_dir().join(format!(
+        "rillcache-bridge-journal-local-{}-{:?}",
+        std::process::id(),
+        std::thread::current().id()
+    ));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("appendonly.aof");
+    let store =
+        Store::with_clock_and_journal(&path, FsyncPolicy::No, Arc::new(crate::engine::SystemClock))
+            .unwrap();
+    let (executor, _inbox) = store
+        .install_local()
+        .expect("a journal must not force the cross-thread bridge owner");
+    assert_eq!(executor.local_dataset_stats().live_keys, 0);
+    drop(store);
+    let _ = std::fs::remove_dir_all(&dir);
 }

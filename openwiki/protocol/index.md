@@ -1,3 +1,3 @@
 # Files
 
-- [Client protocol, sessions and discovery](client-sessions-and-discovery.md) - Rillcache's RESP framing limits, HELLO/RESP2/RESP3 negotiation, per-connection state, CLIENT metadata, RESET, SELECT 0 and COMMAND discovery.
+- [Client sessions and discovery](client-sessions-and-discovery.md) - RESP2 and bounded RESP3 negotiation, binary-safe request framing, connection-local client state, authentication entry points, discovery replies, error dialects, and protocol limits in Rillcache.

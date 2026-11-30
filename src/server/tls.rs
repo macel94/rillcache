@@ -4,32 +4,81 @@
 //! PEM files; clients speak ordinary RESP over the TLS stream. ALPN is left
 //! empty because Redis clients do not use HTTP/2 or HTTP/3.
 
+use rustls::pki_types::pem::{Error as PemError, PemObject};
 use rustls::pki_types::{CertificateDer, CertificateRevocationListDer, PrivateKeyDer};
 use rustls::server::{ClientHello, ResolvesServerCert, WebPkiClientVerifier};
 use rustls::sign::CertifiedKey;
 use rustls::{RootCertStore, ServerConfig, ServerConnection, StreamOwned};
 use std::collections::{BTreeMap, HashMap};
 use std::fs::File;
-use std::io::{self, BufReader, Read, Write};
+use std::io::{self, Read, Write};
 use std::net::{Shutdown, TcpStream};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+#[derive(Debug)]
+struct StapledIdentity {
+    key: Arc<CertifiedKey>,
+    freshness: Option<super::ocsp::StapleWindow>,
+}
+
+impl StapledIdentity {
+    fn load(
+        mut key: CertifiedKey,
+        path: Option<&Path>,
+        provider: &rustls::crypto::CryptoProvider,
+    ) -> io::Result<Self> {
+        let freshness = if let Some(path) = path {
+            let (bytes, window) = read_ocsp_response(path, &key.cert, provider)?;
+            key.ocsp = Some(bytes);
+            Some(window)
+        } else {
+            None
+        };
+        Ok(Self {
+            key: Arc::new(key),
+            freshness,
+        })
+    }
+
+    fn resolve_at(&self, unix_seconds: impl FnOnce() -> Option<u64>) -> Option<Arc<CertifiedKey>> {
+        if let Some(window) = self.freshness
+            && !unix_seconds().is_some_and(|now| window.contains(now))
+        {
+            return None;
+        }
+        Some(Arc::clone(&self.key))
+    }
+}
 
 #[derive(Debug)]
 struct SniResolver {
-    default: Arc<CertifiedKey>,
-    identities: HashMap<String, Arc<CertifiedKey>>,
+    default: StapledIdentity,
+    identities: HashMap<String, StapledIdentity>,
+}
+
+impl SniResolver {
+    fn resolve_name(
+        &self,
+        name: Option<&str>,
+        unix_seconds: impl FnOnce() -> Option<u64>,
+    ) -> Option<Arc<CertifiedKey>> {
+        let identity = match name {
+            None => &self.default,
+            Some(_) if self.identities.is_empty() => &self.default,
+            Some(name) => self.identities.get(&name.to_ascii_lowercase())?,
+        };
+        identity.resolve_at(unix_seconds)
+    }
 }
 
 impl ResolvesServerCert for SniResolver {
     fn resolve(&self, client_hello: ClientHello<'_>) -> Option<Arc<CertifiedKey>> {
-        match client_hello.server_name() {
-            None => Some(Arc::clone(&self.default)),
-            Some(_) if self.identities.is_empty() => Some(Arc::clone(&self.default)),
-            Some(name) => self.identities.get(&name.to_ascii_lowercase()).cloned(),
-        }
+        // rustls 0.23 selects the certificate before checking resumption. An
+        // expired identity therefore rejects new full and resumed handshakes.
+        self.resolve_name(client_hello.server_name(), || unix_now().ok())
     }
 }
 
@@ -57,6 +106,8 @@ pub(crate) struct TlsSettings<'a> {
     pub(crate) services: Arc<crate::engine::ServerServices>,
     pub(crate) handshake_timeout: Duration,
     pub(crate) idle_timeout: Duration,
+    /// Slow-reader write-stall deadline; `None` keeps the idle timeout.
+    pub(crate) write_stall_timeout: Option<Duration>,
 }
 
 pub(crate) struct TlsAcceptor {
@@ -75,6 +126,7 @@ pub(crate) struct TlsAcceptor {
     reload_error_logged: AtomicBool,
     handshake_timeout: Duration,
     idle_timeout: Duration,
+    write_stall_timeout: Option<Duration>,
 }
 
 impl TlsAcceptor {
@@ -107,6 +159,7 @@ impl TlsAcceptor {
             reload_error_logged: AtomicBool::new(false),
             handshake_timeout: settings.handshake_timeout,
             idle_timeout: settings.idle_timeout,
+            write_stall_timeout: settings.write_stall_timeout,
         })
     }
 
@@ -124,10 +177,9 @@ impl TlsAcceptor {
         }
         let key = read_private_key(key_file)?;
         let provider = Arc::new(rustls::crypto::ring::default_provider());
-        let mut default_key = CertifiedKey::from_der(certs, key, &provider)
+        let default_key = CertifiedKey::from_der(certs, key, &provider)
             .map_err(|error| invalid(format!("TLS certificate/key: {error}")))?;
-        default_key.ocsp = ocsp_file.map(read_ocsp_response).transpose()?;
-        let default_key = Arc::new(default_key);
+        let default_key = StapledIdentity::load(default_key, ocsp_file, &provider)?;
         let mut identities = HashMap::new();
         for identity in sni_certificates {
             let certs = read_certs(&identity.cert_file)?;
@@ -138,21 +190,15 @@ impl TlsAcceptor {
                 )));
             }
             let key = read_private_key(&identity.key_file)?;
-            let mut certified_key =
-                CertifiedKey::from_der(certs, key, &provider).map_err(|error| {
-                    invalid(format!(
-                        "TLS certificate/key for SNI name {}: {error}",
-                        identity.server_name
-                    ))
-                })?;
-            certified_key.ocsp = identity
-                .ocsp_file
-                .as_deref()
-                .map(read_ocsp_response)
-                .transpose()?;
+            let certified_key = CertifiedKey::from_der(certs, key, &provider).map_err(|error| {
+                invalid(format!(
+                    "TLS certificate/key for SNI name {}: {error}",
+                    identity.server_name
+                ))
+            })?;
             identities.insert(
                 identity.server_name.to_ascii_lowercase(),
-                Arc::new(certified_key),
+                StapledIdentity::load(certified_key, identity.ocsp_file.as_deref(), &provider)?,
             );
         }
         let builder = ServerConfig::builder_with_provider(provider)
@@ -322,12 +368,15 @@ impl TlsAcceptor {
             }
         };
         sock.baseline_read_timeout = Some(self.idle_timeout);
-        sock.baseline_write_timeout = Some(self.idle_timeout);
+        let write_stall_timeout = self
+            .write_stall_timeout
+            .map_or(self.idle_timeout, |stall| stall.min(self.idle_timeout));
+        sock.baseline_write_timeout = Some(write_stall_timeout);
         sock.handshake_deadline = None;
         sock.plaintext_idle_timeout = Some(self.idle_timeout);
         sock.reset_plaintext_idle_deadline();
         sock.stream.set_read_timeout(Some(self.idle_timeout))?;
-        sock.stream.set_write_timeout(Some(self.idle_timeout))?;
+        sock.stream.set_write_timeout(Some(write_stall_timeout))?;
         Ok((
             Connection::Tls(Box::new(StreamOwned::new(conn, sock))),
             client_user,
@@ -539,6 +588,50 @@ impl Connection {
         }
     }
 
+    /// Write one reply with a bounded rustls send buffer. `StreamOwned::write`
+    /// silently accepts plaintext faster than the socket drains it, so a TLS
+    /// slow reader would otherwise buffer a whole reply in memory and outlive
+    /// the write-stall deadline. This drains TLS output after every bounded
+    /// chunk and treats a socket write timeout (SO_SNDTIMEO already waited the
+    /// configured stall deadline) as no progress.
+    pub(crate) fn write_all_bounded(&mut self, bytes: &[u8]) -> io::Result<()> {
+        match self {
+            Self::Plain(stream) => stream.write_all(bytes),
+            Self::Tls(stream) => {
+                let mut rest = bytes;
+                while !rest.is_empty() {
+                    let chunk = &rest[..rest.len().min(8 * 1024)];
+                    let written = stream.conn.writer().write(chunk)?;
+                    if written == 0 {
+                        return Err(io::ErrorKind::WriteZero.into());
+                    }
+                    rest = &rest[written..];
+                    while stream.conn.wants_write() {
+                        match stream.conn.write_tls(&mut stream.sock) {
+                            Ok(0) => return Err(io::ErrorKind::WriteZero.into()),
+                            Ok(_) => {}
+                            Err(error)
+                                if matches!(
+                                    error.kind(),
+                                    io::ErrorKind::WouldBlock
+                                        | io::ErrorKind::TimedOut
+                                        | io::ErrorKind::Interrupted
+                                ) =>
+                            {
+                                return Err(io::Error::new(
+                                    io::ErrorKind::TimedOut,
+                                    "client write stall",
+                                ));
+                            }
+                            Err(error) => return Err(error),
+                        }
+                    }
+                }
+                Ok(())
+            }
+        }
+    }
+
     pub(crate) fn plain_mut(&mut self) -> Option<&mut TcpStream> {
         match self {
             Self::Plain(stream) => Some(stream),
@@ -597,7 +690,18 @@ fn read_bounded_tls_file(path: &Path, description: &str) -> io::Result<Vec<u8>> 
     Ok(bytes)
 }
 
-fn read_ocsp_response(path: &Path) -> io::Result<Vec<u8>> {
+fn unix_now() -> io::Result<u64> {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_secs())
+        .map_err(|error| invalid(format!("system clock before the Unix epoch: {error}")))
+}
+
+fn read_ocsp_response(
+    path: &Path,
+    chain: &[CertificateDer<'_>],
+    provider: &rustls::crypto::CryptoProvider,
+) -> io::Result<(Vec<u8>, super::ocsp::StapleWindow)> {
     let bytes = read_bounded_tls_file(path, "OCSP response")?;
     if !valid_der_sequence(&bytes) {
         return Err(invalid(format!(
@@ -605,11 +709,19 @@ fn read_ocsp_response(path: &Path) -> io::Result<Vec<u8>> {
             path.display()
         )));
     }
-    Ok(bytes)
+    let freshness =
+        super::ocsp::validate_staple(&bytes, unix_now()?, chain, provider).map_err(|reason| {
+            invalid(format!(
+                "TLS OCSP response {} is not usable: {reason}",
+                path.display()
+            ))
+        })?;
+    Ok((bytes, freshness))
 }
 
-// Validate complete DER TLV framing. rustls treats OCSP as opaque bytes; this
-// does not validate OCSP semantics, signatures, status, certificate identity, or freshness.
+// Validate complete DER TLV framing before the semantic OCSP checks in
+// `crate::server::ocsp`. rustls treats the staple as opaque bytes, so the
+// status, freshness and certificate-identity checks live in that module.
 fn valid_der_sequence(bytes: &[u8]) -> bool {
     if bytes.first() != Some(&0x30) {
         return false;
@@ -667,7 +779,14 @@ fn der_value_end(bytes: &[u8], start: usize, depth: usize) -> Option<usize> {
 
 fn read_certs(path: &Path) -> io::Result<Vec<CertificateDer<'static>>> {
     let bytes = read_bounded_tls_file(path, "certificate")?;
-    rustls_pemfile::certs(&mut BufReader::new(std::io::Cursor::new(bytes))).collect()
+    CertificateDer::pem_slice_iter(&bytes)
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|error| {
+            invalid(format!(
+                "cannot parse TLS certificate file {}: {error}",
+                path.display()
+            ))
+        })
 }
 
 fn read_crls(path: &Path) -> io::Result<Vec<CertificateRevocationListDer<'static>>> {
@@ -694,14 +813,16 @@ fn read_crls(path: &Path) -> io::Result<Vec<CertificateRevocationListDer<'static
 
 fn read_private_key(path: &Path) -> io::Result<PrivateKeyDer<'static>> {
     let bytes = read_bounded_tls_file(path, "key")?;
-    rustls_pemfile::private_key(&mut BufReader::new(std::io::Cursor::new(bytes)))?.ok_or_else(
-        || {
-            invalid(format!(
-                "TLS key file {} contains no private key",
-                path.display()
-            ))
-        },
-    )
+    PrivateKeyDer::from_pem_slice(&bytes).map_err(|error| match error {
+        PemError::NoItemsFound => invalid(format!(
+            "TLS key file {} contains no private key",
+            path.display()
+        )),
+        other => invalid(format!(
+            "cannot parse TLS key file {}: {other}",
+            path.display()
+        )),
+    })
 }
 
 fn read_reload_token(path: &Path) -> io::Result<Vec<u8>> {
@@ -735,6 +856,63 @@ mod tests {
     use super::*;
     use std::net::TcpListener;
     use std::thread;
+
+    #[test]
+    fn selected_staple_is_rechecked_for_each_handshake() {
+        fn identity(freshness: Option<super::super::ocsp::StapleWindow>) -> StapledIdentity {
+            let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/tls");
+            let key = CertifiedKey::from_der(
+                read_certs(&dir.join("server.crt")).unwrap(),
+                read_private_key(&dir.join("server.key")).unwrap(),
+                &rustls::crypto::ring::default_provider(),
+            )
+            .unwrap();
+            StapledIdentity {
+                key: Arc::new(key),
+                freshness,
+            }
+        }
+        let resolver = SniResolver {
+            default: identity(Some(super::super::ocsp::StapleWindow {
+                usable_from: 5,
+                expires_at: 20,
+            })),
+            identities: HashMap::from([
+                (
+                    "fresh.test".into(),
+                    identity(Some(super::super::ocsp::StapleWindow {
+                        usable_from: 10,
+                        expires_at: 30,
+                    })),
+                ),
+                ("optional.test".into(), identity(None)),
+            ]),
+        };
+        assert!(resolver.resolve_name(None, || Some(19)).is_some());
+        assert!(resolver.resolve_name(None, || Some(20)).is_none());
+        assert!(resolver.resolve_name(None, || Some(4)).is_none());
+        assert!(resolver.resolve_name(None, || None).is_none());
+        assert!(
+            resolver
+                .resolve_name(Some("FRESH.test"), || Some(20))
+                .is_some()
+        );
+        assert!(
+            resolver
+                .resolve_name(Some("fresh.test"), || Some(30))
+                .is_none()
+        );
+        assert!(
+            resolver
+                .resolve_name(Some("unknown.test"), || Some(19))
+                .is_none()
+        );
+        assert!(
+            resolver
+                .resolve_name(Some("optional.test"), || panic!("no clock needed"))
+                .is_some()
+        );
+    }
 
     #[test]
     fn reload_tokens_are_bounded_nonempty_visible_ascii() {

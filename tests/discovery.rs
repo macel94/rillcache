@@ -213,9 +213,9 @@ fn command_discovery_has_sorted_truthful_resp2_metadata() {
     for mode in [None, Some(1), Some(4)] {
         let server = start(mode);
         let mut client = connect(&server);
-        assert_eq!(request(&mut client, &[b"COMMAND", b"COUNT"]), b":245\r\n");
+        assert_eq!(request(&mut client, &[b"COMMAND", b"COUNT"]), b":247\r\n");
         let all_info = request(&mut client, &[b"COMMAND", b"INFO"]);
-        assert!(all_info.starts_with(b"*245\r\n*6\r\n$3\r\nacl\r\n"));
+        assert!(all_info.starts_with(b"*247\r\n*6\r\n$3\r\nacl\r\n"));
         assert_eq!(
             request(&mut client, &[b"COMMAND", b"INFO", b"MSETEX", b"DIGEST", b"DELIFEQ"]),
             b"*3\r\n*6\r\n$6\r\nmsetex\r\n:-4\r\n*2\r\n+write\r\n+denyoom\r\n:2\r\n:-1\r\n:2\r\n*6\r\n$6\r\ndigest\r\n:2\r\n*2\r\n+readonly\r\n+fast\r\n:1\r\n:1\r\n:1\r\n*6\r\n$7\r\ndelifeq\r\n:3\r\n*2\r\n+write\r\n+fast\r\n:1\r\n:1\r\n:1\r\n"
@@ -380,6 +380,7 @@ fn command_discovery_has_sorted_truthful_resp2_metadata() {
             b"scard",
             b"script",
             b"sdiff",
+            b"sdiffcard",
             b"sdiffstore",
             b"select",
             b"set",
@@ -409,6 +410,7 @@ fn command_discovery_has_sorted_truthful_resp2_metadata() {
             b"subscribe",
             b"substr",
             b"sunion",
+            b"sunioncard",
             b"sunionstore",
             b"sunsubscribe",
             b"swapdb",
@@ -730,6 +732,39 @@ fn command_getkeys_reuses_acl_key_specs() {
             request(
                 &mut client,
                 &[
+                    b"COMMAND",
+                    b"GETKEYS",
+                    b"SUNIONCARD",
+                    b"2",
+                    b"a",
+                    b"b",
+                    b"APPROX",
+                    b"LIMIT",
+                    b"1",
+                ]
+            ),
+            b"*2\r\n$1\r\na\r\n$1\r\nb\r\n"
+        );
+        assert_eq!(
+            request(
+                &mut client,
+                &[
+                    b"COMMAND",
+                    b"GETKEYS",
+                    b"SDIFFCARD",
+                    b"2",
+                    b"a",
+                    b"b",
+                    b"LIMIT",
+                    b"1",
+                ]
+            ),
+            b"*2\r\n$1\r\na\r\n$1\r\nb\r\n"
+        );
+        assert_eq!(
+            request(
+                &mut client,
+                &[
                     b"COMMAND", b"GETKEYS", b"BLMPOP", b"0", b"2", b"a", b"b", b"LEFT"
                 ]
             ),
@@ -998,6 +1033,75 @@ fn command_list_filters_by_pattern_category_and_module() {
             ),
             b"-ERR syntax error\r\n"
         );
+        server.shutdown().unwrap();
+    }
+}
+
+#[test]
+fn every_named_scripting_entry_point_fails_explicitly() {
+    let absent = b"-ERR unknown command\r\n";
+    let unsupported = b"-ERR unsupported subcommand or syntax error\r\n";
+    let cases: &[(&[&[u8]], &[u8])] = &[
+        (&[b"EVAL_RO", b"return 1", b"0"], absent),
+        (
+            &[
+                b"EVALSHA_RO",
+                b"0000000000000000000000000000000000000000",
+                b"0",
+            ],
+            absent,
+        ),
+        (&[b"SCRIPT", b"DEBUG", b"yes"], unsupported),
+        (&[b"SCRIPT", b"KILL"], unsupported),
+        (&[b"SCRIPT", b"LOAD", b"return 1"], unsupported),
+        (
+            &[
+                b"SCRIPT",
+                b"EXISTS",
+                b"0000000000000000000000000000000000000000",
+            ],
+            unsupported,
+        ),
+        (&[b"FUNCTION", b"DELETE", b"example"], unsupported),
+        (&[b"FUNCTION", b"STATS"], unsupported),
+        (&[b"FUNCTION", b"DUMP"], unsupported),
+        (&[b"FUNCTION", b"RESTORE", b"payload"], unsupported),
+        (&[b"FUNCTION", b"KEYS"], unsupported),
+        (
+            &[b"FUNCTION", b"LOAD", b"#!lua name=example\n"],
+            unsupported,
+        ),
+        (&[b"FUNCTION", b"LIST"], unsupported),
+        (&[b"SCRIPT", b"FLUSH", b"BOGUS"], unsupported),
+        (
+            &[b"FUNCTION", b"FLUSH", b"BOGUS"],
+            b"-ERR unsupported subcommand or syntax error\r\n",
+        ),
+        (
+            &[b"SCRIPT"],
+            b"-ERR wrong number of arguments for 'script' command\r\n",
+        ),
+        (
+            &[b"FUNCTION"],
+            b"-ERR wrong number of arguments for 'function' command\r\n",
+        ),
+    ];
+    for mode in [None, Some(1), Some(4)] {
+        let server = start(mode);
+        let mut client = connect(&server);
+        assert_eq!(request(&mut client, &[b"SET", b"key", b"v\0"]), b"+OK\r\n");
+        assert_eq!(
+            request(
+                &mut client,
+                &[b"COMMAND", b"INFO", b"EVAL_RO", b"EVALSHA_RO"]
+            ),
+            b"*2\r\n*-1\r\n*-1\r\n"
+        );
+        for &(args, expected) in cases {
+            assert_eq!(request(&mut client, args), expected, "{args:?}");
+        }
+        assert_eq!(request(&mut client, &[b"GET", b"key"]), b"$2\r\nv\0\r\n");
+        assert_eq!(request(&mut client, &[b"DBSIZE"]), b":1\r\n");
         server.shutdown().unwrap();
     }
 }

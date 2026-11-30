@@ -1,20 +1,32 @@
 ---
-type: protocol
-title: Client protocol, sessions and discovery
-description: Rillcache's RESP framing limits, HELLO/RESP2/RESP3 negotiation, per-connection state, CLIENT metadata, RESET, SELECT 0 and COMMAND discovery.
-tags: [protocol, resp, hello, client, discovery, sessions]
+type: protocol concept
+title: Client sessions and discovery
+description: RESP2 and bounded RESP3 negotiation, binary-safe request framing, connection-local client state, authentication entry points, discovery replies, error dialects, and protocol limits in Rillcache.
+tags: [protocol, resp, sessions, client, discovery, compatibility]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-11T08:27:05.780Z
+    at: 2026-11-30T08:08:42.578Z
 sources:
   - id: openwiki-source-b043a13fb5b305282e0ccf86
     resource: repo://docs/client-sessions.md
   - id: openwiki-source-f3199f27307a4e7c22584f59
     resource: repo://docs/discovery.md
+  - id: openwiki-source-39b0609b5d3153459fb6d632
+    resource: repo://src/engine/bridge.rs
+  - id: openwiki-source-12ab7a91ef7f9dab50faaff1
+    resource: repo://src/engine/collection_commands.rs
   - id: openwiki-source-48c84a451bc541a1bb256a33
     resource: repo://src/engine/discovery/mod.rs
+  - id: openwiki-source-a31a862f052d8cfcb4be2916
+    resource: repo://src/engine/error_dialect.rs
+  - id: openwiki-source-261649597bd07c1ba14caff6
+    resource: repo://src/engine/multikey.rs
+  - id: openwiki-source-b55a21a31ede1b56cd31a6a6
+    resource: repo://src/main.rs
   - id: openwiki-source-b138603b71267515f1605cc6
     resource: repo://src/protocol.rs
+  - id: openwiki-source-4b50bebca60a7d5b99fbfd7d
+    resource: repo://src/session/auth.rs
   - id: openwiki-source-97481e3068f82b8807e4a145
     resource: repo://src/session/client.rs
   - id: openwiki-source-24a66ac673c5f61cbcd03906
@@ -23,224 +35,234 @@ sources:
     resource: repo://src/session/mod.rs
   - id: openwiki-source-cf4980b5015623603aeae602
     resource: repo://src/session/reply.rs
+  - id: openwiki-source-4eb47f72d938bbcb9929760d
+    resource: repo://tests/protocol_resp3_hash.rs
+  - id: openwiki-source-e7df2c90b7ec740840811e6f
+    resource: repo://tests/resp3_client_subset.rs
   - id: openwiki-source-fdf89b772c3fe634921300db
     resource: repo://tests/sessions.rs
-generated: { by: "opencode", at: "2026-11-02T15:32:39.597Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T08:08:42.578Z" }
 ---
 
-# Client protocol, sessions and discovery
+# Client sessions and discovery
 
-Rillcache accepts Redis RESP arrays and inline commands over a byte stream. A
-connection starts in RESP2, negotiates RESP3 with `HELLO`, and keeps its protocol,
-identity and session state as the socket moves between workers.
+Rillcache accepts binary-safe RESP arrays and Redis-style inline commands over a
+byte stream. A connection starts in RESP2; `HELLO` selects RESP2 or the bounded
+RESP3 profile. Session state travels with the connection when ownership moves
+between workers. This is a deliberately limited protocol surface, not a claim to
+be a drop-in Redis replacement.
 
-## Framing and limits
+## Request framing and limits
 
-`dispatch_request` accepts:
+`dispatch_request` waits for a complete frame before calling the executor. RESP
+requests must be non-empty arrays of non-null bulk strings; argument slices borrow
+the input buffer. Inline commands are tokenised with whitespace, single or double
+quotes, escapes, and `\xHH` bytes; decoded inline tokens are owned only for the
+callback. A partial frame returns `Ok(None)` and never executes, while malformed
+input returns a protocol error. Pipelined input consumes exactly one request at a
+time.
 
-- a RESP non-empty array of non-null bulk strings;
-- a Redis inline line with whitespace, quotes, escapes and `\xHH` bytes.
+Default parser limits are:
 
-RESP arguments borrow input slices, and the executor runs only after a complete,
-valid frame. Inline arguments own decoded bytes only for the callback. Partial
-frames return `Ok(None)` without executing anything.
+| Limit | Default | Enforcement |
+| --- | ---: | --- |
+| Complete request frame | 2 MiB | Checked before accepting the frame |
+| One RESP bulk argument | 1 MiB | Checked before using the payload |
+| Arguments | `max_frame_bytes / 6`, clamped to 1,024 minimum and 1 Mi maximum | Bounds vector growth |
 
-Defaults:
-
-| Limit | Default | Maximum |
-| --- | --- | --- |
-| Complete request frame | 2 MiB | 512 MiB |
-| Single bulk argument | 1 MiB | 512 MiB |
-| Arguments per request | 1024 | fixed default |
-| Socket idle timeout | 30 s | positive duration |
-
-The bulk limit must fit inside the frame limit. Lengths are checked before
-allocation, and arithmetic overflow is a protocol error. A frame-sized response is
-not implied: individual commands may impose stricter reply bounds, such as the
-2 MiB `MGET`/`HGETEX` reply caps.
-
-Deliberate strictness:
-
-- an empty request array is rejected rather than ignored;
-- a null bulk argument is rejected in a request;
-- a request frame over the limit closes the connection after a protocol error;
-- malformed inline quoting, an invalid terminator or a truncated final frame is
-  an error;
-- unknown commands and unsupported options return bounded errors without
-  reflecting arbitrary input bytes.
-
-The canonical `PING` frame has a direct parser path; fragmented and non-canonical
-frames still use the full parser.
-
-## HELLO and RESP3
-
-`HELLO` with no argument reports the current protocol. `HELLO 2` and `HELLO 3`
-select a protocol. Any other version returns `NOPROTO unsupported protocol
-version`.
-
-The reply identifies the server truthfully:
-
-```text
-server   rillcache
-version  <crate version>
-proto    2 or 3
-id       <connection id>
-mode     standalone
-```
-
-`server`, `version` and `mode` are bulk strings; `proto` and `id` are RESP
-integers. RESP2 returns a ten-element array; RESP3 returns a five-pair map. The
-reply does not claim a Redis version, modules, replication role or unsupported
-capability.
-
-`HELLO 3 AUTH <user> <password> SETNAME <name>` parses and validates every option
-before changing protocol, metadata or authentication state. A rejected option or
-credential leaves all three unchanged. A failed `HELLO` therefore cannot
-partially switch a session.
-
-RESP3 conversion is per reply and frame-aware. It converts RESP2 null bulk
-(`$-1`) and null array (`*-1`) frames to the RESP3 null `_`, and preserves binary
-payload bytes even when they resemble a RESP frame. Push frames are used for
-pub/sub delivery. The current data commands do not emit RESP3 booleans, maps, sets,
-attributes or streaming aggregates.
-
-This is not full RESP3 or Redis tracking. `CLIENT TRACKING`, redirection,
-invalidation, `NO-EVICT`/`NO-TOUCH`, multiple logical databases and arbitrary
-RESP3 push types are absent.
-
-## Per-connection state
-
-`Session` owns:
-
-- protocol version and monotonically assigned client ID;
-- optional client name, library name and library version;
-- authenticated user;
-- failed-auth count and close-request state;
-- `MULTI` queue, `WATCH` state and deferred-command slot;
-- channel, pattern and sharded-channel subscriptions;
-- monitor, blocked and paused state;
-- pub/sub sender and per-connection client metadata.
-
-Names are limited to 256 bytes and library fields to 128 bytes. Values must be
-printable non-space ASCII (`!` through `~`). An empty `CLIENT SETNAME` clears the
-name.
-
-State moves with the connection across worker handoff and socket leases. It is
-not reconstructed from another connection and is not shared across sessions.
-
-## CLIENT commands
-
-Supported connection commands are:
-
-- `CLIENT ID`
-- `CLIENT SETNAME` / `GETNAME`
-- `CLIENT SETINFO LIB-NAME|LIB-VER`
-- `CLIENT INFO`
-- `CLIENT LIST [TYPE ...] [ID ...]`
-- `CLIENT KILL` with legacy address or filtered `ID`, `ADDR`, `LADDR`, `TYPE`,
-  `USER`, `MAXAGE` and `SKIPME`
-- `CLIENT PAUSE` / `UNPAUSE`
-- `CLIENT UNBLOCK`
-- `SELECT 0`
-- `RESET`
-
-`CLIENT INFO` returns the retained ID, database zero, name, library metadata,
-address, local address, RESP version and user. `CLIENT LIST` returns one
-newline-delimited record per registered connection with ID, addresses, name, age,
-flags, database, subscription counts, RESP version, user and library fields.
-
-Fields the server does not measure — file descriptor, idle time, last command,
-buffer sizes, memory, redirection and network totals — are omitted rather than
-invented. `INFO clients` reports connected, max and blocked counts.
-
-`CLIENT PAUSE timeout [WRITE|ALL]` defers new commands for a non-negative
-millisecond interval. `WRITE` keeps reads moving while writes and `EXEC` wait.
-A later deadline wins, and an active `ALL` pause is not downgraded to `WRITE`.
-`CLIENT UNPAUSE` ends it. Management commands are exempt. A paused connection
-executes at most one deferred command and stops parsing its pipeline until the
-pause ends.
-
-`CLIENT UNBLOCK <id> [TIMEOUT|ERROR]` wakes only a currently blocked connection
-and returns 1, or 0 for unknown/non-blocked IDs. `TIMEOUT` returns a null;
-`ERROR` returns the `UNBLOCKED` error. The request is consumed once and is local
-to this process.
-
-`CLIENT KILL` filters intersect. `SKIPME yes` is the default; `SKIPME no` may kill
-the caller, in which case the reply can race the socket close. Master/replica
-types match nothing because the server is standalone.
-
-## SELECT and RESET
-
-Only database 0 exists. `SELECT 0` returns `+OK`; a nonzero index returns
-`ERR DB index is out of range`; malformed input returns `ERR invalid DB index`.
-The session never aliases another database to zero.
-
-`RESET` is disconnect-equivalent state reset:
-
-- discards `MULTI` and `WATCH`;
-- clears blocked/paused state;
-- unsubscribes channel, pattern and sharded-channel state;
-- leaves monitor mode;
-- returns to RESP2 and database zero;
-- clears the authenticated user, so a protected deployment requires `AUTH`
-  again;
-- retains the client name and library metadata;
-- replies `+RESET`.
-
-`RESET` is allowed without authentication and from RESP2 subscriber mode.
-
-## COMMAND discovery
-
-The registry contains 243 commands grouped by feature family. It is flattened and
-name-sorted once; every lookup and enumeration reads that one registry.
-
-Supported discovery:
-
-- `COMMAND` returns six-field legacy metadata: name, arity, flags, first key,
-  last key and key step.
-- `COMMAND COUNT`.
-- `COMMAND INFO [name ...]`; unknown names produce null metadata.
-- `COMMAND LIST`.
-- `COMMAND LIST FILTERBY PATTERN|ACLCAT|MODULE`; module filtering is empty
-  because no modules exist.
-- `COMMAND GETKEYS` using the same declared key extraction as ACL enforcement.
-- `COMMAND GETKEYSANDFLAGS` with one `RO` or `RW` primary access flag per key.
-
-Key extraction handles counted key lists, `STORE` destinations, `BITOP`,
-`SINTERCARD`, `Z*` algebra, `XREAD`/`XREADGROUP` `STREAMS` blocks and legacy geo
-store forms. Dynamic `SORT BY`/`GET` keys require all-key access because they are
-not statically declared.
-
-The metadata is the legacy six-field shape, not Redis's extended command schema.
-It describes this implementation's declared command interface; it does not
-advertise missing Redis commands. Granular sub-flags such as `OW`, `RM`, `access`,
-`update`, `insert` and `delete` are not provided.
+The bulk limit must fit within the frame limit, and checked arithmetic protects
+length calculations. Empty arrays, null request arguments, invalid lengths or
+CRLF, malformed inline quoting, over-sized bulks, too many arguments and over-sized
+frames are rejected. The canonical complete one-argument `PING` frame has a fast
+path; fragmented and non-canonical requests use the same bounded parser. These
+request limits do not guarantee an equally sized reply: commands such as `MGET`
+and `HGETEX` have separate 2 MiB response caps.
 
 ```mermaid
-flowchart LR
-    A[Client bytes] --> B{Frame complete?}
-    B -- no --> C[Wait for more input]
-    B -- invalid --> D[Protocol error + close]
-    B -- yes --> E[Session policy]
-    E --> F{Known command?}
-    F -- no --> G[Bounded error]
-    F -- yes --> H[Execute / queue / block]
-    H --> I[RESP2 reply]
-    I --> J{RESP3 session?}
-    J -- yes --> K[Frame-aware conversion]
-    J -- no --> L[Write bytes]
-    K --> L
+flowchart TD
+    Bytes[Client bytes] --> Frame{"Complete valid frame"}
+    Frame -- no --> Wait[Wait for more bytes]
+    Frame -- invalid --> Error[Return protocol error]
+    Frame -- yes --> Session[Apply session policy]
+    Session --> Dispatch[Dispatch one command]
+    Dispatch --> Next[Leave pipelined bytes for the next parse]
 ```
 
-## Compatibility boundary
+This flow shows the parser invariant: incomplete input is inert, and a complete
+request is dispatched once.
 
-The server speaks RESP2 and a bounded RESP3 subset. It does not implement full
-RESP3 tracking/push semantics, multiple databases, arbitrary client metadata or
-the complete Redis `COMMAND` schema. Real Python/Node/Go client-library
-interoperability is not in the required CI matrix; a pinned `redis-cli` test is
-not a substitute.
+## Negotiation and the RESP3 profile
 
-The command surface and remaining gaps are listed in
-[compatibility and production gaps](../boundaries/compatibility-and-production-gaps.md).
-Request execution is described in the
-[request lifecycle](../architecture/request-lifecycle.md).
+A new session is RESP2. `HELLO` with no version reports the current mode; `HELLO
+2` and `HELLO 3` select the mode. Other versions return
+`NOPROTO unsupported protocol version`. The reply truthfully reports five pairs:
+`server` `rillcache`, the Cargo package `version`, integer `proto`, connection
+`id`, and standalone `mode`. RESP2 encodes them as a ten-element array; RESP3
+encodes them as a five-pair map. It does not claim a Redis version, modules or
+replication capability.
+
+`HELLO` parses and validates every `AUTH` and `SETNAME` option before committing
+protocol, metadata or credentials. Authentication therefore cannot leave a
+partially negotiated session. Standalone `AUTH` accepts either a password for
+the default user or username plus password; `HELLO ... AUTH` supplies username
+and password through the same server authentication and source-throttling path.
+Wrong credentials return `WRONGPASS`; missing configured password, connection
+limits, internal failures and throttling have distinct errors. Repeated failures
+can request connection closure according to the configured failure limit.
+
+RESP3 conversion is frame-aware and recursive: RESP2 null bulk and null array
+frames become `_`, while binary bulk payloads are copied unchanged even if their
+bytes look like RESP. Supported Pub/Sub notifications are RESP3 push frames.
+Ordinary data replies retain the RESP2-compatible simple-string, error, integer,
+bulk-string and array profile. `HGETALL` remains an array rather than a map,
+including inside transactions. One command-specific conversion nests
+`HRANDFIELD ... WITHVALUES` pairs as arrays in RESP3, including `EXEC` results.
+
+The profile does not emit general-purpose RESP3 booleans, maps or sets, nor
+attributes, streamed strings, invalidation/redirection frames or arbitrary push
+types. `CLIENT TRACKING` is not implemented; `CLIENT GETREDIR` reports the
+disabled state (`-1`).
+
+## Session state and lifecycle
+
+`Session` owns connection-local protocol and monotonically assigned ID, client
+name and library metadata, authentication and failure state, reply suppression,
+transaction and watch state, blocking and pause state, Pub/Sub and monitor
+subscriptions, and deferred-command ownership state. It has no socket handle and
+is moved with the client lease or worker hand-off; it is not reconstructed from or
+shared with another client. Connection commands and stateful operations stay on
+the session path, while eligible ordinary data commands may be deferred to the
+owner executor; the session appends the owner's reply in its original pipeline
+position and applies that session's RESP3 conversion. Deferral is disabled for
+transactions, subscriptions, monitoring, blocking or paused clients, and when
+observation features would make the hand-off unsafe.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Resp2: accept connection
+    Resp2 --> Resp2: AUTH or CLIENT metadata
+    Resp2 --> Resp3: HELLO 3
+    Resp3 --> Resp2: HELLO 2
+    Resp2 --> Transaction: MULTI
+    Resp3 --> Transaction: MULTI
+    Transaction --> Resp2: RESET
+    Resp3 --> Resp2: RESET
+    Resp2 --> Blocked: blocking command
+    Resp3 --> Blocked: blocking command
+    Blocked --> Resp2: wake or timeout
+    Blocked --> Resp3: wake or timeout
+    Resp2 --> Subscribed: SUBSCRIBE
+    Resp3 --> Subscribed: SUBSCRIBE
+    Subscribed --> Resp2: RESET
+    Subscribed --> Resp3: RESET
+    Resp2 --> [*]: disconnect
+    Resp3 --> [*]: disconnect
+```
+
+The lifecycle is connection-local: `RESET` resets state without creating a new
+socket. It discards `MULTI` and `WATCH`, clears blocking and monitoring, removes
+regular, pattern and sharded subscriptions, restores reply mode `ON`, returns to
+RESP2 and database zero, and replies `+RESET`. It retains the client name and
+library metadata. It clears ordinary authentication; a verified TLS certificate
+identity is restored instead. `RESET` is available without authentication and in
+subscriber mode.
+
+Names are limited to 256 bytes and each library field to 128 bytes. Metadata must
+be printable non-space ASCII; an empty `CLIENT SETNAME` clears the name.
+`CLIENT INFO` and `CLIENT LIST` expose measured values such as ID, addresses,
+age/idle, flags, database zero, subscription counts, RESP version, user and
+library fields; they omit unmeasured Redis statistics. `idle` is sampled when a
+command is accepted, so it has one-second granularity and does not advance while
+the client is blocked inside a command. `CLIENT LIST` filters are intersected.
+`CLIENT KILL` protects the caller by default with `SKIPME yes`; standalone
+master/replica filters match nothing. Client metadata is synchronised to the
+execution owner when protocol, name, library or user state changes.
+
+The session command surface includes `CLIENT ID`, `SETNAME`, `GETNAME`,
+`SETINFO`, `INFO`, `LIST`, `KILL`, `PAUSE`, `UNPAUSE`, `UNBLOCK`, `REPLY`,
+`NO-EVICT`, `GETREDIR`, `TRACKINGINFO`, `CACHING` and the explicitly disabled
+`TRACKING` entry point, together with `SELECT`, `AUTH`, `HELLO` and `RESET`.
+`CLIENT PAUSE WRITE` permits read-only
+commands while writes and `EXEC` wait; `ALL` also waits for reads. A paused
+connection executes at most one deferred command and stops parsing its pipeline
+until the pause ends. Existing blocking commands, expiry, eviction and journal
+syncing are not paused. `CLIENT UNBLOCK` is process-local, consumed once, and
+wakes only a currently blocked connection.
+
+`CLIENT REPLY ON|OFF|SKIP` controls command-reply suppression. `OFF` suppresses
+subsequent replies until `ON` (whose acknowledgement is delivered), while `SKIP`
+suppresses exactly the next reply. Suppression also covers paused and blocked
+completion replies; it does not suppress Pub/Sub push frames or `MONITOR` feeds.
+When replies are suppressed, owner deferral is disabled for that session so a
+reply cannot be written from the owner path after the session has moved on.
+
+Only database 0 exists: `SELECT 0` succeeds, other indices fail, and none alias
+zero.
+
+## Command discovery
+
+`COMMAND` is a bounded view of commands registered and dispatched by this
+worktree, not a promise of the Redis catalogue. Feature-family tables are
+flattened into one registry, sorted strictly by command name once, and used for
+lookup, enumeration, counts, metadata and filters. The registry count is an
+implementation value tested in the repository, not a stable compatibility
+number.
+
+Supported forms are:
+
+- `COMMAND` and `COMMAND INFO` return the legacy six-field record: lower-case
+  name, arity, flags, first key, last key and key step. `INFO` matching is
+  case-insensitive and an unknown command returns null metadata.
+- `COMMAND COUNT` returns the registry count; `COMMAND LIST` returns sorted
+  lower-case names.
+- `COMMAND LIST FILTERBY PATTERN`, `ACLCAT` and `MODULE` filter the same
+  registry. Pattern matching is byte-oriented; ACL categories accept `@`-prefixed
+  or bare names and can include bounded subcommand entries. Module results are
+  empty because modules are not loadable. Unknown ACL categories are empty;
+  malformed or duplicate filter forms fail.
+- `COMMAND GETKEYS` and `GETKEYSANDFLAGS` validate command and arity, then use
+  declared key extraction. `GETKEYSANDFLAGS` returns one `RO` or `RW` access
+  class per extracted key. Extraction includes counted key lists, `STORE`
+  destinations, bitmap/set/zset algebra, stream `STREAMS` blocks and legacy geo
+  store forms. Dynamic `SORT BY`/`GET` keys are not statically extractable and
+  therefore require all-key access for ACL enforcement.
+- `COMMAND DOCS` is explicitly unsupported. `ROLE` reports a standalone master
+  with zero replicas, and `INFO` exposes the implemented server, memory,
+  keyspace, stats, clients and error-stat sections rather than fabricated
+  replication state.
+
+The discovery schema omits extended Redis key-spec metadata, subcommand records
+and granular `OW`, `RM`, `access`, `update`, `insert` and `delete` flags.
+Unsupported commands remain unadvertised, and malformed discovery requests return
+bounded errors without reflecting arbitrary input bytes.
+
+## Error dialects
+
+Error wording has an explicit `ErrorDialect`: `valkey` is the default and
+`redis` is the alternate. It is selected through configuration (and the startup
+`--error-dialect` option), accepts only the exact lower-case values `valkey` and
+`redis`, and is not a general server-identity or command-semantics mode. The
+selected dialect changes only pinned divergences, including MSETEX pair-count
+errors, HGETDEL argument/count errors, and GEOSEARCH shape errors; ordinary
+protocol and authentication errors retain their own fixed paths.
+
+## Focused tests and compatibility boundary
+
+`tests/protocol_fuzz.rs` checks random bytes, tight limits, fragmentation,
+inline parsing and exact one-request pipeline consumption. `tests/resp3_client_subset.rs`
+pins fragmented `HELLO 3`, supported wire types, array-shaped hash replies,
+transactions, Pub/Sub push frames and explicit excluded-feature errors;
+`tests/protocol_resp3_hash.rs` covers the `HRANDFIELD WITHVALUES` conversion,
+including `EXEC`. Session tests in `src/session/tests.rs` and
+`tests/sessions.rs` exercise reset, metadata, listing, Pub/Sub counts, filters,
+kill behaviour and worker hand-off. `tests/discovery.rs` pins sorted truthful
+metadata, count/list/info behaviour and key extraction across worker modes.
+
+The practical contract is RESP2 plus a deliberately limited RESP3 subset,
+bounded requests, connection-local state, and truthful discovery. Supported
+Pub/Sub notifications are the defined asynchronous push case; there are no
+arbitrary server push types or client-tracking invalidation frames. It is not
+full Redis RESP3, full tracking support, or command-schema compatibility. See
+[compatibility and production gaps](../boundaries/compatibility-and-production-gaps.md)
+for the wider boundary and [request lifecycle](../architecture/request-lifecycle.md)
+for execution ownership.

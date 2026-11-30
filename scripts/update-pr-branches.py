@@ -32,7 +32,7 @@ NON_VERDICT_CONCLUSIONS = frozenset({"cancelled", "stale"})
 # malfunction. It stays sticky and forbids refresh/retry; it is never a pass.
 GATE_FAILURE_CONCLUSIONS = frozenset({"failure", "timed_out", "startup_failure"})
 NON_ERROR_OUTCOMES = frozenset({
-    "skipped", "failed_gate", "waiting_existing_check", "update_pending",
+    "conflict", "skipped", "failed_gate", "waiting_existing_check", "update_pending",
     "draft_updated", "draft_current", "waiting", "checks_passed",
     "checks_dispatched", "deferred",
 })
@@ -375,6 +375,19 @@ class Updater:
                           body={"expected_head_sha": frozen_head})
         except ApiError as exc:
             if exc.status in {409, 422}:
+                # GitHub answers update-branch with 409/422 when the head cannot
+                # merge the base. A genuinely conflicted PR is an expected blocked
+                # result, not an updater malfunction: it stays reported per PR and
+                # is never retried, the same way a failed required check is.
+                try:
+                    latest = self.pull(number)
+                except ApiError:
+                    latest = {}
+                if latest.get("mergeable") is False or latest.get("mergeable_state") == "dirty":
+                    return "conflict", {
+                        "error": str(exc),
+                        "mergeable_state": latest.get("mergeable_state"),
+                    }
                 return "conflict_or_race", {"error": str(exc)}
             return "update_uncertain", {"error": str(exc)}
         deadline = self.clock() + self.update_wait
@@ -586,6 +599,9 @@ def write_reports(outcomes: list[dict]) -> None:
         lines.append(f"Refreshed this pass: {', '.join(f'#{n}' for n in refreshed) if refreshed else 'none'}")
         lines.append(f"Deferred to a later pass: {len(deferred)}"
                      + (f" ({', '.join(f'#{n}' for n in deferred)})" if deferred else ""))
+        conflicted = [item.get("number") for item in outcomes if item.get("status") == "conflict"]
+        lines.append(f"Blocked by merge conflicts: {len(conflicted)}"
+                     + (f" ({', '.join(f'#{n}' for n in conflicted)})" if conflicted else ""))
         blocked = [item.get("number") for item in outcomes if item.get("status") == "failed_gate"]
         lines.append(f"Blocked by failed required checks: {len(blocked)}"
                      + (f" ({', '.join(f'#{n}' for n in blocked)})" if blocked else ""))

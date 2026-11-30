@@ -1,5 +1,9 @@
 # Password authentication and transport boundaries
 
+For reporting repository or release vulnerabilities, use the private process in
+[`SECURITY.md`](../SECURITY.md); do not disclose suspected vulnerabilities in a
+public issue.
+
 Rillcache supports either one operator-configured password for the implicit Redis
 `default` user or a Redis-style ACL file with multiple users, password hashes,
 command categories/commands, key patterns and channel patterns. This is a real
@@ -44,6 +48,66 @@ full-chain audit signing, key IDs or hot-rotation custody, or credential encrypt
   errors and `CONFIG GET` redact the password. The password is never logged.
 
 ## Multi-user ACLs
+
+## Versioned ACL allow/deny matrix (S2)
+
+The supported ACL subset is versioned in
+[`ci/upstream/acl-v1.json`](../ci/upstream/acl-v1.json) (matrix
+`rillcache-acl-v1`, gap S2) and executed differentially by
+`scripts/upstream/acl_matrix.py` against the candidate and the pinned Redis and
+Valkey references. The matrix is the contract for this subset — an approximation
+over the published command table, not byte-for-byte Redis ACL equivalence — and
+it is not a security sign-off.
+
+Each scenario writes a bounded ACL file with an administrator and one restricted
+user, seeds data as the administrator, replays the scenario commands as the
+restricted user, records allow/deny for each, and finally re-reads state as the
+administrator. The candidate must match the declared decision and post-state
+exactly. Scenarios flagged differential must also reach the same decision on both
+pinned references; any other difference fails the run unless it is recorded as a
+reviewed divergence with a reason.
+
+Covered by the matrix: category selectors and ordering (`+@read`, `-@write`,
+`+@write -set`), explicit command grants and command variants, subcommand
+selectors (`+client`, `-client|list`, `-client|kill`), key patterns including
+read-only and write-only modes (`~`, `%R~`, `%W~`), `allkeys`/`allchannels`,
+channel patterns (`&news:*`), atomic `ACL SETUSER` rejection, `ACL DRYRUN`
+parity, disabled-user authentication, `reset` followed by a narrow grant, and
+transaction-queue denial. Isolation is asserted after every denial: a denied
+write leaves the permitted value unchanged, a key outside the pattern stays
+absent, a read-only user cannot mutate, a scoped user cannot `FLUSHDB` outside
+its keys, and a denied queued write never executes at `EXEC`.
+
+Two reviewed divergences from the pinned references are deliberate and recorded
+in the matrix:
+
+- keyless keyspace-wide commands (`KEYS`, `SCAN`, `RANDOMKEY`, `DBSIZE`,
+  `FLUSHDB`, `FLUSHALL`) require an all-key grant with the matching access,
+  because otherwise a scoped user could enumerate or flush keys outside its
+  patterns. The candidate returns `NOPERM keyspace-wide commands require an
+  all-key ACL grant with the required access`; Redis and Valkey do not filter
+  these commands by key patterns;
+- `ACL DRYRUN` for a denied command returns the `NOPERM` error on the candidate,
+  while the pinned references return a non-error textual result. The error is the
+  stricter, machine-checkable signal; both reference replies are retained in the
+  evidence.
+
+Every other scenario reaches the same allow/deny decision on the candidate and
+both pinned references. An ACL file must keep the `default` user **enabled**:
+the candidate rejects a file whose default user is `off` with `MissingDefault`
+(the matrix gives it a password instead), which is a profile requirement for ACL
+files rather than a Redis compatibility claim.
+
+Evidence: the fail-closed `ACL allow/deny matrix` job in the upstream
+compatibility workflow runs the matrix with the pinned bundle on every PR and
+uploads `result.json`, `summary.md` and per-scenario server logs. Offline tests
+validate the manifest, the decision vocabulary and the divergence declarations
+without starting a server.
+
+Not covered: every Redis ACL semantic (for example `%R~`/`%W~` interactions
+beyond the recorded cases), ACL file concurrency, key-spec extraction for
+arbitrary third-party commands, and any security review conclusion. Those remain
+tracked in the canonical checklist.
 
 `--aclfile PATH` loads a Redis-style text file instead of `--requirepass`
 (the two options are mutually exclusive). Each non-comment line is
@@ -353,6 +417,65 @@ describes current behavior, not a second checklist.
   mode-`0400` secret mount. Files are read at startup and by explicit `ACL LOAD`;
   later password rotation uses authenticated `CONFIG SET`, and user changes use
   `ACL SETUSER` plus `ACL SAVE`.
+## Security acceptance gate for new features
+
+Scripting/functions, replication, failover/Sentinel, cluster routing and loadable
+modules are absent. They must not be added as "just another command": each one
+changes the trust boundary, and the profile must gate it on all of the following
+before it can be reachable:
+
+1. **Threat model** — who supplies the code or peer input, what keys/commands it
+   can reach, what network identity it trusts, and what it can do on failure.
+2. **Authentication/authorization path** — the ACL category, key/channel patterns
+   and connection state that gate it, including for peers and replicas.
+3. **Resource bounds** — CPU/instruction, memory, frame size, fan-out and time
+   limits with explicit errors instead of unbounded work.
+4. **Negative tests** — unauthorized peer/script, hostile or malformed input,
+   oversized payloads, partial failure and revocation while running.
+5. **Audit and observability** — denial/acceptance events and counters that do
+   not leak secrets.
+6. **Independent review** where the profile requires it, plus the matching
+   profile/checklist update.
+
+`tests/security_gate.rs` is the tripwire for the current absence: in default,
+fixed-one and four-worker modes it requires every execution
+(`EVAL`/`EVALSHA`/`EVAL_RO`/`FCALL`/`FCALL_RO`, `SCRIPT LOAD`, `FUNCTION LOAD`),
+replication (`REPLICAOF`/`SLAVEOF`/`REPLCONF`/`PSYNC`/`SYNC`/`FAILOVER`), cluster
+(`SLOTS`/`NODES`) and module (`LOAD`) entry point to fail explicitly, with
+`ROLE` reporting a standalone master and no state change. If one of those starts
+succeeding, the test fails and the gate above must be satisfied first.
+
+## Secret sources, permissions and rotation
+
+Every secret this server reads has one source flag, one permission rule under
+`--secure-secret-files`, and one rotation path. The same validator runs for
+startup and `--check-config`, so preflight and production agree.
+
+| Secret | Source | Strict-mode rule | Rotation |
+| --- | --- | --- | --- |
+| Default-user password | `--requirepass` (process arguments) or `--requirepass-file` | File must be regular with no group/other bits; an inline `--requirepass` must be at least 16 bytes | Restart with the new value; rotate-then-revoke per the guidance below |
+| ACL users and hashes | `--aclfile` | Regular file, owner-only | `ACL LOAD` (parsed fully before publishing) or restart; failed load keeps the previous rules |
+| Journal authentication key | `--aof-hmac-key-file` | Regular file, owner-only | Restart with the new key; migration is explicit, never implicit |
+| Audit per-line HMAC key | `--audit-hmac-key-file` | Regular file, owner-only in both server and collector | Restart; collector keeps the previous key available while old lines are verified |
+| Audit keyring | `--audit-hmac-keyring-file` | Regular file, owner-only; 16..=1024 bytes per key, at most eight keys | Replace the file and restart/reload the collector: the first key signs, all listed keys verify, so rotate by prepending the new key and dropping the retired one later |
+| TLS private key (default, SNI) | `--tls-key-file`, `--tls-sni-key-file` | Regular file, owner-only | Atomic TLS generation reload: an invalid key rejects the whole generation and keeps the previous one |
+| Client-certificate ACL map | `--tls-client-cert-users-file` | Regular file, owner-only | Reloads with the TLS generation; invalid or unknown ACL mappings retain the last good generation |
+| Rollback anchor | `--aof-anchor-file` | Regular file, owner-only | Created by `rillcache-backup anchor`; rotation is a backup-and-replace operation |
+
+Inline `--requirepass` and `--requirepass-file` content appear in process
+arguments or on disk; prefer the file form with owner-only permissions and a
+256-bit random secret. `--secure-secret-files` enforces mode bits and a minimum
+length, not owner identity, entropy, secret-manager custody or automatic
+rotation of every deployment. ACL password hashes are Redis-compatible unsalted
+SHA-256, so an exposed ACL file is offline-bruteforceable; protect it as a
+secret and prefer long random passwords.
+
+`tests/secret_sources.rs` drives the real binary through
+`--check-config --secure-secret-files` for the password file, ACL file, journal
+key and TLS key: owner-only files are accepted, group/other-readable files are
+refused, permissive mode is unchanged, and a short inline `--requirepass` is
+rejected while a 16-byte one is accepted.
+
 - **Owner-only secret files.** `--secure-secret-files` (Unix) refuses to start
   when a configured `--requirepass-file`, `--aclfile`, audit HMAC/keyring,
   AOF HMAC or TLS private-key path is not a regular file with no group/other
