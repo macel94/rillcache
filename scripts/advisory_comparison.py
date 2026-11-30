@@ -259,6 +259,11 @@ def binary_version(path: str) -> str:
     return "unknown"
 
 
+def resolve_binary(path: str | None) -> str | None:
+    """Return an absolute binary path so a server started in a temp dir works."""
+    return str(Path(path).resolve()) if path else None
+
+
 def free_port() -> int:
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
@@ -942,10 +947,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         raise SystemExit("--seconds must be positive")
 
     engines = [
-        Engine("rillcache", "rillcache", args.rillcache),
-        Engine("redis", "redis", args.redis),
-        Engine("valkey", "valkey", args.valkey),
-        Engine("dragonfly", "dragonfly", args.dragonfly),
+        Engine("rillcache", "rillcache", resolve_binary(args.rillcache)),
+        Engine("redis", "redis", resolve_binary(args.redis)),
+        Engine("valkey", "valkey", resolve_binary(args.valkey)),
+        Engine("dragonfly", "dragonfly", resolve_binary(args.dragonfly)),
     ]
     for engine in engines:
         if engine.binary and not Path(engine.binary).is_file():

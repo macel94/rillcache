@@ -183,6 +183,25 @@ class Rendering(unittest.TestCase):
         self.assertEqual(ac.exit_code(document), 3)
 
 
+class BinaryResolution(unittest.TestCase):
+    def test_relative_paths_are_absolutised(self):
+        self.assertIsNone(ac.resolve_binary(None))
+        resolved = ac.resolve_binary("target/release/rillcache")
+        self.assertTrue(Path(resolved).is_absolute())
+        self.assertTrue(resolved.endswith("target/release/rillcache"))
+
+    def test_engine_start_uses_an_absolute_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            binary = Path(directory) / "engine"
+            binary.write_text("#!/bin/sh\nexit 0\n")
+            binary.chmod(0o755)
+            engine = ac.Engine("rillcache", "rillcache", ac.resolve_binary(str(binary)))
+            self.assertTrue(Path(engine.binary).is_absolute())
+            case = ac.CASE_INDEX["collections/hash/hset"]
+            args = ac.start_args(engine, case, 1234, directory, None, None)
+            self.assertTrue(Path(args[0]).is_absolute())
+
+
 class EndToEndRefusal(unittest.TestCase):
     def test_a_failing_engine_is_refused_and_reported(self):
         with tempfile.TemporaryDirectory() as directory:
