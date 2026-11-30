@@ -52,6 +52,28 @@ class GatePolicyTests(unittest.TestCase):
         self.assertIn({"context": "Valkey 4-CPU performance gate", "integration_id": 15368}, checks)
         self.assertEqual(6, sum(c["context"].startswith("Tcl ") for c in checks))
 
+    def test_advisory_dispatch_keeps_inputs_out_of_shell_source(self):
+        workflow = (ROOT / ".github/workflows/advisory-comparisons.yml").read_text()
+        triggers, jobs = gate.workflow_blocks(workflow)
+        self.assertEqual(["workflow_dispatch"], triggers)
+        self.assertRegex(workflow, r"(?m)^permissions:\n  contents: read\n\n")
+        self.assertEqual(1, len(re.findall(r"(?m)^ *permissions:", workflow)))
+        job = jobs["compare"]
+        self.assertRegex(job, r"(?m)^      - uses: actions/checkout@[a-f0-9]{40}[^\n]*\n"
+                              r"        with:\n          persist-credentials: false$")
+        self.assertRegex(job, r"(?m)^        uses: actions/upload-artifact@[a-f0-9]{40}(?:\s+# [^\n]+)?$")
+        shell_blocks = re.findall(r"(?m)^        run: \|\n((?: {10}[^\n]*\n|\n)+)", job)
+        self.assertTrue(shell_blocks)
+        for block in shell_blocks:
+            self.assertNotIn("${{", block)
+            subprocess.run(["bash", "-n"], input=textwrap.dedent(block), text=True, check=True)
+        bindings = {"ADVISORY_CASES": "cases", "ADVISORY_ROUNDS": "rounds",
+                    "ADVISORY_SECONDS": "seconds", "DRAGONFLY_BINARY": "dragonfly_binary"}
+        self.assertCountEqual([f"{name}: ${{{{ inputs.{field} }}}}" for name, field in bindings.items()],
+                              [line.strip() for line in workflow.splitlines() if "inputs." in line])
+        for variable in bindings:
+            self.assertIn(f'"${variable}"', "\n".join(shell_blocks))
+
     def test_dragonfly_recovery_is_pinned_and_fails_closed(self):
         workflow = (ROOT / ".github/workflows/pr-multicpu-quality.yml").read_text()
         step = workflow.split("      - name: Select the diagnostic Dragonfly merge harness\n", 1)[1]
