@@ -94,6 +94,36 @@ class ValidRegistryTest(RegistryCase):
     def test_fixture_tree_is_valid(self) -> None:
         self.assert_valid()
 
+    def capture_verdict(self) -> str:
+        import contextlib
+        import io
+
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            self._write_registry()
+            self.assertEqual(0, security_review.main(["--check", "--root", str(self.root)]))
+        return buffer.getvalue()
+
+    def test_project_acceptance_reports_the_optional_independent_record(self) -> None:
+        verdict = self.capture_verdict()
+        self.assertIn("human security acceptance: maintainer/project record", verdict)
+        self.assertIn("optional independent sign-off: not obtained", verdict)
+        self.assertNotIn("independent sign-off outstanding", verdict)
+
+    def test_independent_acceptance_reports_a_recorded_optional_sign_off(self) -> None:
+        for signoff in self.data["signoffs"]:
+            if signoff["kind"] == "independent":
+                signoff.update(
+                    status="signed",
+                    reviewer="Iris Independent",
+                    date="2026-11-30",
+                    signature=self.data["review"]["scope_document"],
+                )
+                signoff.pop("blocking_note", None)
+        verdict = self.capture_verdict()
+        self.assertIn("human security acceptance: independent reviewer", verdict)
+        self.assertIn("optional independent sign-off: recorded", verdict)
+
 
 class ThreatValidationTest(RegistryCase):
     def test_missing_threat_evidence_path_fails(self) -> None:
