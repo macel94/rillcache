@@ -310,6 +310,10 @@ trusted publisher has `packages: write`, using the short-lived `GITHUB_TOKEN`;
 no repository secret or personal token is required. Actions and the builder image
 are pinned. Registry permissions do not grant source-repository write access.
 
+The first protected publication that exercised this path end-to-end, including
+both anonymous attestation checks and alias promotion, is recorded in
+[the container publication evidence](acceptance/container-publication-e8672bb8.md).
+
 Tags: `sha-<full source SHA>` plus architecture-specific source tags; `latest`
 only for the current main head; `v<version>` only when the tag matches Cargo's
 real package version. Reruns cannot promote an old source to `latest`. Mutable
@@ -364,7 +368,9 @@ done
 
 Use an empty Docker credential configuration when verifying a public image to
 avoid silently relying on publisher credentials. The workflow's read-only
-consumer job does this after its anonymous pull. Retain the exact index bytes,
+consumer job does this after its anonymous pull and sets `GH_TOKEN` from the
+workflow token only so `gh` can load the trusted root and repository metadata;
+that token is not used as a registry credential. Retain the exact index bytes,
 result and attestations alongside the separate native-platform evidence.
 
 ### One-time GitHub public visibility
@@ -407,3 +413,82 @@ References: [scratch](https://docs.docker.com/build/building/base-images/),
 [`gh attestation verify`](https://cli.github.com/manual/gh_attestation_verify),
 [package visibility](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility),
 [Kubernetes probes](https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/).
+
+## Single-node deployment path and runbook
+
+The declared profile is a **single process on a single host**. These are the
+reviewed artifacts for that path; none of them implies high availability:
+
+| Artifact | Purpose |
+| --- | --- |
+| [`deploy/systemd/rillcache.service`](../deploy/systemd/rillcache.service) | hardened systemd unit (single `ExecStart`, `Restart=on-failure`, `TimeoutStopSec` above the configured shutdown deadline, `ProtectSystem=strict` with only the data directory writable) |
+| [`compose.yaml`](../compose.yaml) | restricted container example, loopback-published, read-only root, dropped capabilities |
+| [`deploy/kubernetes.yaml`](../deploy/kubernetes.yaml) | single-replica example; it is not a production HA topology |
+
+There is **no standby, no replication and no automatic promotion** (the A1/A2/A3
+decisions); a second instance must never share `--dir`, and the journal's
+ownership lock is the only single-writer guard. **No persistence guarantee is
+implied by these examples**: the private journal is best-effort and the recovery
+path is a verified restore, not a live failover.
+
+Operator runbook (the same sequence the drills exercise):
+
+1. **Deploy** — install the unit and an owner-only
+   `/etc/rillcache/users.acl` (mode `0600`, owner `rillcache`) containing an
+   enabled least-privilege probe user, and write the same secret to the
+   owner-only `/etc/rillcache/probe-password` (mode `0400`, owner `rillcache`);
+   create `/var/lib/rillcache` owned by `rillcache` with mode `0700`, and
+   create an isolated restore/staging directory owned by `rillcache` with mode
+   `0700`. If the deployment uses an optional `--config` startup file, install
+   it owner-only (mode `0600`) as well; the shipped unit uses explicit flags.
+   Before starting, run the read-only provisioning preflight (it rejects group/
+   other permissions and a staging directory aliased to live data):
+
+   ```sh
+   python3 scripts/check_owner_only_paths.py \
+     --config /etc/rillcache/rillcache.conf \
+     --data-dir /var/lib/rillcache \
+     --staging /var/lib/rillcache-restore
+   ```
+
+   Then `systemctl enable --now rillcache`.
+
+   Minimal ACL line for the probe (replace the placeholder; keep the ACL file
+   and password file owner-only):
+
+   ```text
+   user probe on >PROBE_PASSWORD -@all +ping +info|persistence
+   ```
+
+   Do not use a `nopass` or all-command user for the probe. The ACL file contains
+   the secret, so it is as sensitive as the password file.
+2. **Verify** — run the authenticated probe, then confirm
+   `aof_last_write_status:ok` in `INFO persistence`:
+
+   ```sh
+   rillcache --healthcheck 127.0.0.1:6379 --healthcheck-require-aof \
+     --healthcheck-aof-write-probe /var/lib/rillcache \
+     --healthcheck-user probe \
+     --healthcheck-password-file /etc/rillcache/probe-password
+   ```
+
+   `--healthcheck-require-aof` needs `+info|persistence` (or `+info`); the
+   `--healthcheck-aof-write-probe` temp-file test needs local filesystem
+   read/write/execute permission on `/var/lib/rillcache`, not another ACL
+   command. Run the probe as `rillcache` or grant that directory permission
+   explicitly. A successful probe is silent (exit 0) and must not be confused
+   with an unauthenticated PING test, which fails on an ACL-enabled instance.
+3. **Restart** — `systemctl restart rillcache`; SIGTERM lets workers join and the
+   journal flush, and the unit's `TimeoutStopSec` exceeds
+   `--shutdown-deadline-ms`. Confirm the same key count after restart.
+4. **Back up** — stop the service, run the offline archive procedure
+   (`rillcache-backup create`/`verify`) and keep the archive and its rollback
+   anchor outside the host's failure domain.
+5. **Recover** — restore the newest verified archive into an isolated directory,
+   validate data, absolute TTLs and accounting with
+   [`scripts/restore_drill.py`](../scripts/restore_drill.py) before pointing the
+   unit's `--dir` at it, then start and verify.
+6. **Roll back** — install the previous binary and the prepared journal (or the
+   preserved archive); never point an older binary at the only copy of a newer
+   journal. `scripts/upgrade_drill.py` records this pair's compatibility.
+

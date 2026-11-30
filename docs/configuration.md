@@ -40,6 +40,11 @@ allowed.
   or `--secure-secret-files=no`; the existing bare flag means `yes`.
 - `aof-hmac-migrate` accepts `yes` (request migration) or `no` (no request;
   does not cancel an earlier request).
+- `aof-anchor-file` names the read-only external rollback anchor created by
+  `rillcache-backup anchor`; it requires `appendonly yes` and
+  `aof-hmac-key-file`, and a start fails closed when the journal is shorter than
+  the anchored boundary or its chain tag differs. See
+  [persistence](persistence.md#rollback-and-truncation-anchor).
 - The file must be valid UTF-8 and at most 1 MiB. The reader stops after at
   most 1 MiB plus one byte and rejects oversized input before parsing any
   directives. All file arguments in one invocation share a 4 MiB total budget;
@@ -63,6 +68,53 @@ requirepass-file /run/secrets/rillcache-password
 ```sh
 rillcache --config /etc/rillcache/rillcache.conf --max-clients 2048
 ```
+
+## Defaults and mutability
+
+The enforced defaults below are the same values `Config::default()` uses; a test
+(`tests/config_schema.rs`) fails when this table and the code drift apart. The
+full directive list, including TLS, audit, journal-key and healthcheck options,
+is in `rillcache --help`.
+
+| Directive | Default | Runtime mutability |
+| --- | --- | --- |
+| `max-clients` | `128` | mutable (`CONFIG SET maxclients`) |
+| `max-data-bytes` | `67108864` (64 MiB) | mutable (`CONFIG SET maxmemory`) |
+| `memory-bound-bytes` | unset | startup-only |
+| `memory-bound-headroom-bytes` | unset | startup-only |
+| `appendfsync` | `everysec` | mutable (`CONFIG SET appendfsync`) |
+| `max-bulk-bytes` | `1048576` (1 MiB) | startup-only |
+| `max-frame-bytes` | `2097152` (2 MiB) | startup-only |
+| `idle-timeout-ms` | `30000` | startup-only |
+| `frame-assembly-timeout-ms` | `60000` | startup-only |
+| `write-stall-timeout-ms` | `30000` | startup-only |
+| `global-command-budget` | `0` (off) | startup-only |
+| `user-command-budget` | `0` (off) | startup-only |
+| `shutdown-deadline-ms` | `25000` | startup-only |
+| `auth-failure-limit` | `10` | startup-only |
+| `auth-source-limit` | `0` (off) | startup-only |
+| `auth-global-limit` | `0` (off) | startup-only |
+| `auth-source-window-ms` | `60000` | startup-only |
+| `appendonly` | `no` | startup-only |
+| `storage-owners` | one owner | startup-only |
+
+The optional resident-memory bound is a pair: `memory-bound-bytes` and
+`memory-bound-headroom-bytes` must be given together, the headroom must be
+positive and smaller than the bound, and the bound must fit inside a readable
+cgroup limit. Startup fails closed otherwise and the derived payload budget caps
+`max-data-bytes`; see
+[the memory bound](production-profile.md#resident-memory-bound-and-headroom-guidance).
+
+Mutability here means "changeable at runtime through `CONFIG SET`". That
+command validates every pair before publishing and the documented mutable subset
+is listed in [the profile](production-profile.md#runtime-configuration-changes);
+all other directives are startup-only and rejected at runtime. The schema is
+versioned by `config-version 1`, validated before the listener binds, and
+precedence is last-wins in argument order (see below). The overload and
+slow-client thresholds (`max-frame-bytes`, `idle-timeout-ms`,
+`frame-assembly-timeout-ms`, `write-stall-timeout-ms`, the command budgets and
+the auth-failure limits) and their shedding behavior are documented in the
+[overload policy](overload-policy.md).
 
 ## Order and precedence
 

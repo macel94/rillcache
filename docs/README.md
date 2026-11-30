@@ -17,6 +17,19 @@ project's front page.
 | Find every remaining production blocker | [Production readiness gaps](production-readiness-gaps.md) |
 | Understand the persistent readiness-loop controller | [Readiness-loop controller](readiness-loop-controller.md) |
 | Check a release candidate before promotion | [Production acceptance runbook](production-readiness/acceptance-runbook.md) |
+| Verify container package visibility before publishing | [Package visibility record](acceptance/package-visibility.md) |
+| Verify the first protected container publication | [Publication evidence](acceptance/container-publication-e8672bb8.md) |
+| Handle a disk, memory, credential or journal incident | [Incident runbook](incident-runbook.md) |
+| Compare durability modes under one matched workload | [Durability performance profile](persistence-performance.md) |
+| Check crash recovery across kill points, framings and filesystems | [Recovery matrix](recovery-matrix.md) |
+| See a representative mixed workload, separate from the merge gate | [Mixed workload report](mixed-workload.md) |
+| Check a repeated-round performance trend | [Performance trend](performance-trends.md) |
+| See how long O(N) commands hold the owner | [Owner work guidance](owner-work-guidance.md) |
+| Check the stated SLOs and the capacity envelope | [SLOs and capacity plan](slo-and-capacity.md) |
+| See which upstream versions and clients are actually exercised | [Tested version matrix](compatibility-matrix.md) |
+| Reuse, redistribute or package Rillcache | [Release licensing](release-licensing.md) |
+| Cut, support or upgrade a release | [Release and support lifecycle](release-lifecycle.md) |
+| See who accepted which production claim | [Production acceptance sign-offs](release-acceptance.md) |
 | Give a coding agent repository context | [OpenWiki](../openwiki/quickstart.md) or its [published wiki](https://macel94.github.io/rillcache/) |
 
 ## Run and operate
@@ -24,10 +37,14 @@ project's front page.
 - [Docker, Compose and Kubernetes](containers.md): images, resource isolation, networking and lifecycle.
 - [Startup configuration](configuration.md): CLI flags and the bounded `--config` startup file.
 - [Security](security.md) and [TLS](tls.md): passwords, ACLs, audit tooling and encrypted listeners.
+- [Overload and slow-reader policy](overload-policy.md): enforced thresholds and what clients see when they cross one.
+- [Security threat model](security/threat-model.md) and the [independent review scope](security/independent-review.md): scoped threats, findings, retest evidence and the sign-off registry for the draft profile.
 - [Persistence](persistence.md): the optional journal, replay, compaction and durability boundaries.
 - [Eviction](eviction.md): payload budgets and memory policies.
 - [Observability](observability.md) and [runtime introspection](introspection.md): counters, logs, latency and logical memory reporting.
 - [Client sessions](client-sessions.md) and [discovery](discovery.md): protocol negotiation, connection controls and supported metadata.
+- [Pinned language-client matrix](language-clients.md): the versioned redis-py, node-redis and go-redis case evidence for the standalone profile.
+- [Supported platforms](platforms.md): the tested platform, the built-but-untested targets and the local-filesystem contract.
 - [Standalone topology](replication.md) and [unsupported capabilities](unsupported.md): honest replication, cluster and module boundaries.
 
 ## Command reference
@@ -53,6 +70,8 @@ configure for the ordinary offline development loop.
 - [Benchmark methodology](benchmarks.md), [dashboard](../benchmarks/README.md) and [reporting](benchmark-reports.md): measurements and publication.
 - [Protected delivery](pr-quality-gate.md), [check inventory](actions-gate-audit.md), [independent PR delivery](parallel-pr-delivery.md) and [parallel work lanes](parallel-work-lanes.md): repository governance.
 - [Readiness-loop controller](readiness-loop-controller.md): versioned prompt, idle wake suppression and timer behavior.
+- [What each merge gate proves](gate-scope.md): the property behind every required context, the production properties no merge gate covers, and where release evidence lives.
+
 
 ### Architecture and research
 

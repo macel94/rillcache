@@ -21,7 +21,12 @@ env:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    # `make ci` runs the full offline suite plus the release benchmark smoke. A
+    # 10-minute budget cancelled this required job mid-run under normal runner
+    # load (PR #702 cancelled at 10m16s), which hides a real result behind an
+    # infrastructure cancellation. Keep it above the parallel `Tests and offline
+    # CI` job's budget so a failure, not a timeout, is what fails the check.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -158,10 +163,12 @@ jobs:
             sources+=("$image@$digest")
           done
           tags=(--tag "$image:sha-$GITHUB_SHA")
-          docker buildx imagetools create "${tags[@]}" \
-            --annotation "index:org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
-            --annotation 'index:org.opencontainers.image.description=Experimental safe-std-only Rillcache; no authentication, TLS or persistence' \
-            "${sources[@]}"
+          # The per-architecture images are pushed as Docker manifest media types,
+          # and `imagetools create` rejects `--annotation` for those ("annotations
+          # are not supported for Docker manifest lists"). Index metadata is therefore
+          # left to the SBOM/SLSA attestation steps, which publish against the exact
+          # digests; the index itself still carries the tested digests and tags.
+          docker buildx imagetools create "${tags[@]}" "${sources[@]}"
           ref="$image:sha-$GITHUB_SHA"
           digest=$(docker buildx imagetools inspect "$ref" --format '{{.Manifest.Digest}}')
           [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
@@ -231,8 +238,12 @@ jobs:
             echo '::error::GHCR defaults new packages to PRIVATE. Open the repository Packages > rillcache > Package settings > Change visibility > Public, then rerun this job. No personal token is required.'
             exit 1
           fi
-      - name: Verify signed provenance and both SPDX attestations without registry credentials
+      - name: Verify signed provenance and both SPDX attestations with anonymous registry access
         env:
+          # `gh` needs a GitHub token to load the trusted root and repository
+          # metadata; it is not a registry credential. The empty DOCKER_CONFIG
+          # below keeps the OCI bundle fetch anonymous, like the pull above.
+          GH_TOKEN: ${{ github.token }}
           IMAGE_NAME: ${{ needs.publish.outputs.image_name }}
           INDEX_DIGEST: ${{ needs.publish.outputs.index_digest }}
           AMD64_DIGEST: ${{ needs.publish.outputs.amd64_digest }}

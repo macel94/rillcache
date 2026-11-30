@@ -1160,6 +1160,17 @@ impl ShardExecutor {
                     eviction.name(),
                     self.notify_flags().as_string()
                 );
+                if let Some(bound) = self.services.memory_bound() {
+                    let cgroup_limit = bound.cgroup_limit_bytes.map_or(-1, |value| value as i64);
+                    let _ = writeln!(
+                        text,
+                        "rillcache_memory_bound_bytes:{}\r\nrillcache_memory_bound_headroom_bytes:{}\r\nrillcache_memory_bound_baseline_rss_bytes:{}\r\nrillcache_memory_bound_cgroup_limit_bytes:{cgroup_limit}\r\nrillcache_memory_bound_payload_limit_bytes:{}\r\nrillcache_memory_bound_scope:rss_bound_derived_payload_limit_not_hard_rss_cap\r\nrillcache_memory_bound_enforcement:payload_admission_refuses_writes_before_the_bound\r",
+                        bound.bound_bytes,
+                        bound.headroom_bytes,
+                        bound.baseline_bytes,
+                        bound.payload_limit_bytes
+                    );
+                }
                 if let Some(cgroup) = cgroup_memory {
                     let limit = cgroup.limit_bytes.map_or(-1, |value| value as i64);
                     let limit_human = cgroup
@@ -1200,7 +1211,7 @@ impl ShardExecutor {
                 let stats = self.stats_from_counters(lifecycle);
                 let _ = writeln!(
                     text,
-                    "# Stats\r\ntotal_connections_received:{}\r\ntotal_commands_processed:{}\r\nrejected_connections:{}\r\nexpired_keys:{}\r\nexpired_subkeys:{}\r\nevicted_keys:{}\r\npubsub_channels:{}\r\npubsub_patterns:{}\r\npubsub_queue_full_drops:{}\r\naudit_log_write_failures:{}\r\naudit_syslog_write_failures:{}\r",
+                    "# Stats\r\ntotal_connections_received:{}\r\ntotal_commands_processed:{}\r\nrejected_connections:{}\r\nexpired_keys:{}\r\nexpired_subkeys:{}\r\nevicted_keys:{}\r\npubsub_channels:{}\r\npubsub_patterns:{}\r\npubsub_queue_full_drops:{}\r\ncommand_budget_rejections:{}\r\naudit_log_write_failures:{}\r\naudit_syslog_write_failures:{}\r",
                     stats.total_connections_received,
                     stats.total_commands_processed,
                     stats.rejected_connections,
@@ -1210,6 +1221,7 @@ impl ShardExecutor {
                     stats.pubsub_channels,
                     stats.pubsub_patterns,
                     stats.pubsub_queue_full_drops,
+                    stats.command_budget_rejections,
                     stats.audit_log_write_failures,
                     stats.audit_syslog_write_failures
                 );

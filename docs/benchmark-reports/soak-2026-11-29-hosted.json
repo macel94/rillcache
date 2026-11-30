@@ -1,0 +1,5765 @@
+{
+  "duration_seconds": 3600,
+  "clients": 8,
+  "samples": [
+    {
+      "at_seconds": 10.0,
+      "rss_kib": 7328,
+      "cpu_seconds": 1,
+      "used_memory": null,
+      "connected_clients": "10",
+      "blocked_clients": "0",
+      "journal_bytes": 3179260,
+      "journal_files": [
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93316141056,
+      "operations": 37076
+    },
+    {
+      "at_seconds": 20.0,
+      "rss_kib": 7328,
+      "cpu_seconds": 3,
+      "used_memory": null,
+      "connected_clients": "10",
+      "blocked_clients": "0",
+      "journal_bytes": 6368390,
+      "journal_files": [
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93312954368,
+      "operations": 74162
+    },
+    {
+      "at_seconds": 30.0,
+      "rss_kib": 7328,
+      "cpu_seconds": 5,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 9564611,
+      "journal_files": [
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93309751296,
+      "operations": 111320
+    },
+    {
+      "at_seconds": 40.0,
+      "rss_kib": 7328,
+      "cpu_seconds": 6,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 12751631,
+      "journal_files": [
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93306564608,
+      "operations": 148365
+    },
+    {
+      "at_seconds": 50.0,
+      "rss_kib": 7328,
+      "cpu_seconds": 8,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 15939589,
+      "journal_files": [
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93303377920,
+      "operations": 185428
+    },
+    {
+      "at_seconds": 60.0,
+      "rss_kib": 7328,
+      "cpu_seconds": 9,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 19121524,
+      "journal_files": [
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93300195328,
+      "operations": 222420
+    },
+    {
+      "at_seconds": 70.0,
+      "rss_kib": 7564,
+      "cpu_seconds": 11,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 23278363,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93296033792,
+      "operations": 259402
+    },
+    {
+      "at_seconds": 80.0,
+      "rss_kib": 7580,
+      "cpu_seconds": 13,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 27412646,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93291905024,
+      "operations": 296396
+    },
+    {
+      "at_seconds": 90.0,
+      "rss_kib": 7592,
+      "cpu_seconds": 14,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 31535445,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93287780352,
+      "operations": 333294
+    },
+    {
+      "at_seconds": 100.0,
+      "rss_kib": 7604,
+      "cpu_seconds": 16,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 35671396,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93283643392,
+      "operations": 370300
+    },
+    {
+      "at_seconds": 110.0,
+      "rss_kib": 7608,
+      "cpu_seconds": 18,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 39813712,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93279498240,
+      "operations": 407355
+    },
+    {
+      "at_seconds": 120.0,
+      "rss_kib": 7612,
+      "cpu_seconds": 19,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 43937918,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93275373568,
+      "operations": 444347
+    },
+    {
+      "at_seconds": 130.0,
+      "rss_kib": 7620,
+      "cpu_seconds": 21,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 48085738,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93271228416,
+      "operations": 481376
+    },
+    {
+      "at_seconds": 140.0,
+      "rss_kib": 7620,
+      "cpu_seconds": 23,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 52235566,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93267075072,
+      "operations": 518431
+    },
+    {
+      "at_seconds": 150.0,
+      "rss_kib": 7624,
+      "cpu_seconds": 24,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 56374823,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93262938112,
+      "operations": 555396
+    },
+    {
+      "at_seconds": 160.0,
+      "rss_kib": 7628,
+      "cpu_seconds": 26,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 60513659,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93258797056,
+      "operations": 592348
+    },
+    {
+      "at_seconds": 170.0,
+      "rss_kib": 7632,
+      "cpu_seconds": 28,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 64640479,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93254651904,
+      "operations": 629364
+    },
+    {
+      "at_seconds": 180.0,
+      "rss_kib": 7632,
+      "cpu_seconds": 29,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 68797394,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93250494464,
+      "operations": 666478
+    },
+    {
+      "at_seconds": 190.0,
+      "rss_kib": 7632,
+      "cpu_seconds": 31,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 72953391,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93246337024,
+      "operations": 703593
+    },
+    {
+      "at_seconds": 200.0,
+      "rss_kib": 7632,
+      "cpu_seconds": 33,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 77113332,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93242191872,
+      "operations": 740740
+    },
+    {
+      "at_seconds": 210.0,
+      "rss_kib": 7632,
+      "cpu_seconds": 35,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 81275139,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93238030336,
+      "operations": 777899
+    },
+    {
+      "at_seconds": 220.0,
+      "rss_kib": 7632,
+      "cpu_seconds": 36,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 85438786,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93233864704,
+      "operations": 815075
+    },
+    {
+      "at_seconds": 230.0,
+      "rss_kib": 7632,
+      "cpu_seconds": 38,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 89595915,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93229711360,
+      "operations": 852371
+    },
+    {
+      "at_seconds": 240.0,
+      "rss_kib": 7632,
+      "cpu_seconds": 39,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 93761890,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93225541632,
+      "operations": 889574
+    },
+    {
+      "at_seconds": 250.0,
+      "rss_kib": 7632,
+      "cpu_seconds": 41,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 97919402,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93221388288,
+      "operations": 926699
+    },
+    {
+      "at_seconds": 260.0,
+      "rss_kib": 7632,
+      "cpu_seconds": 43,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 102071283,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93217239040,
+      "operations": 963773
+    },
+    {
+      "at_seconds": 270.0,
+      "rss_kib": 7632,
+      "cpu_seconds": 44,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 106224180,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93213085696,
+      "operations": 1000851
+    },
+    {
+      "at_seconds": 280.0,
+      "rss_kib": 7632,
+      "cpu_seconds": 46,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 110389508,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93208911872,
+      "operations": 1038043
+    },
+    {
+      "at_seconds": 290.0,
+      "rss_kib": 7632,
+      "cpu_seconds": 48,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 114525925,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93204779008,
+      "operations": 1075153
+    },
+    {
+      "at_seconds": 300.0,
+      "rss_kib": 7640,
+      "cpu_seconds": 49,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 118686930,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93200617472,
+      "operations": 1112307
+    },
+    {
+      "at_seconds": 310.0,
+      "rss_kib": 7640,
+      "cpu_seconds": 51,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 122849072,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93196451840,
+      "operations": 1149474
+    },
+    {
+      "at_seconds": 320.0,
+      "rss_kib": 7640,
+      "cpu_seconds": 53,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 127017312,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93192282112,
+      "operations": 1186698
+    },
+    {
+      "at_seconds": 330.0,
+      "rss_kib": 7640,
+      "cpu_seconds": 54,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 131175795,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93188124672,
+      "operations": 1223831
+    },
+    {
+      "at_seconds": 340.0,
+      "rss_kib": 7640,
+      "cpu_seconds": 56,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 135335292,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93183967232,
+      "operations": 1260972
+    },
+    {
+      "at_seconds": 350.0,
+      "rss_kib": 7640,
+      "cpu_seconds": 58,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 139484049,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93179817984,
+      "operations": 1298192
+    },
+    {
+      "at_seconds": 360.0,
+      "rss_kib": 7640,
+      "cpu_seconds": 60,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 143650919,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93175652352,
+      "operations": 1335396
+    },
+    {
+      "at_seconds": 370.0,
+      "rss_kib": 7640,
+      "cpu_seconds": 61,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 147810555,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93171490816,
+      "operations": 1372536
+    },
+    {
+      "at_seconds": 380.0,
+      "rss_kib": 7640,
+      "cpu_seconds": 63,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 151954845,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93167349760,
+      "operations": 1409538
+    },
+    {
+      "at_seconds": 390.0,
+      "rss_kib": 7640,
+      "cpu_seconds": 65,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 156104708,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93163200512,
+      "operations": 1446590
+    },
+    {
+      "at_seconds": 400.0,
+      "rss_kib": 7640,
+      "cpu_seconds": 66,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 160248900,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93159055360,
+      "operations": 1483601
+    },
+    {
+      "at_seconds": 410.0,
+      "rss_kib": 7640,
+      "cpu_seconds": 68,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 164374664,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93154926592,
+      "operations": 1520614
+    },
+    {
+      "at_seconds": 420.0,
+      "rss_kib": 7640,
+      "cpu_seconds": 70,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 168526145,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93150773248,
+      "operations": 1557681
+    },
+    {
+      "at_seconds": 430.0,
+      "rss_kib": 7640,
+      "cpu_seconds": 71,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 172670588,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93146628096,
+      "operations": 1594681
+    },
+    {
+      "at_seconds": 440.0,
+      "rss_kib": 7640,
+      "cpu_seconds": 73,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 176825601,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93142470656,
+      "operations": 1631782
+    },
+    {
+      "at_seconds": 450.0,
+      "rss_kib": 7640,
+      "cpu_seconds": 75,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 180989319,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93138305024,
+      "operations": 1668958
+    },
+    {
+      "at_seconds": 460.0,
+      "rss_kib": 7640,
+      "cpu_seconds": 76,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 185134154,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93134159872,
+      "operations": 1706138
+    },
+    {
+      "at_seconds": 470.0,
+      "rss_kib": 7640,
+      "cpu_seconds": 78,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 189295645,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93130031104,
+      "operations": 1743297
+    },
+    {
+      "at_seconds": 480.0,
+      "rss_kib": 7640,
+      "cpu_seconds": 80,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 193465795,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93125861376,
+      "operations": 1780535
+    },
+    {
+      "at_seconds": 490.0,
+      "rss_kib": 7644,
+      "cpu_seconds": 81,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 197632338,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93121695744,
+      "operations": 1817741
+    },
+    {
+      "at_seconds": 500.1,
+      "rss_kib": 7644,
+      "cpu_seconds": 83,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 201798398,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93117530112,
+      "operations": 1854940
+    },
+    {
+      "at_seconds": 510.1,
+      "rss_kib": 7644,
+      "cpu_seconds": 85,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 205974222,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93113356288,
+      "operations": 1892229
+    },
+    {
+      "at_seconds": 520.1,
+      "rss_kib": 7644,
+      "cpu_seconds": 86,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 210127887,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93109198848,
+      "operations": 1929492
+    },
+    {
+      "at_seconds": 530.1,
+      "rss_kib": 7644,
+      "cpu_seconds": 88,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 214303438,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93105016832,
+      "operations": 1966782
+    },
+    {
+      "at_seconds": 540.1,
+      "rss_kib": 7644,
+      "cpu_seconds": 90,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 218472375,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93100851200,
+      "operations": 2004013
+    },
+    {
+      "at_seconds": 550.1,
+      "rss_kib": 7644,
+      "cpu_seconds": 91,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 222642339,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93096681472,
+      "operations": 2041244
+    },
+    {
+      "at_seconds": 560.1,
+      "rss_kib": 7644,
+      "cpu_seconds": 93,
+      "used_memory": null,
+      "connected_clients": "10",
+      "blocked_clients": "0",
+      "journal_bytes": 226804270,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93092519936,
+      "operations": 2078411
+    },
+    {
+      "at_seconds": 570.1,
+      "rss_kib": 7644,
+      "cpu_seconds": 95,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 230967064,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93088354304,
+      "operations": 2115584
+    },
+    {
+      "at_seconds": 580.1,
+      "rss_kib": 7644,
+      "cpu_seconds": 96,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 235125011,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93084196864,
+      "operations": 2152713
+    },
+    {
+      "at_seconds": 590.1,
+      "rss_kib": 7644,
+      "cpu_seconds": 98,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 239264462,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93080055808,
+      "operations": 2189839
+    },
+    {
+      "at_seconds": 600.1,
+      "rss_kib": 7644,
+      "cpu_seconds": 100,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 243421634,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93075902464,
+      "operations": 2226962
+    },
+    {
+      "at_seconds": 610.1,
+      "rss_kib": 7644,
+      "cpu_seconds": 101,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 247575789,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93071749120,
+      "operations": 2264059
+    },
+    {
+      "at_seconds": 620.1,
+      "rss_kib": 7644,
+      "cpu_seconds": 103,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 251721792,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93067599872,
+      "operations": 2301085
+    },
+    {
+      "at_seconds": 630.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 105,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 255879088,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93063446528,
+      "operations": 2338204
+    },
+    {
+      "at_seconds": 640.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 106,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 260022320,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93059301376,
+      "operations": 2375372
+    },
+    {
+      "at_seconds": 650.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 108,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 264171672,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93055152128,
+      "operations": 2412416
+    },
+    {
+      "at_seconds": 660.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 110,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 268300757,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93051019264,
+      "operations": 2449284
+    },
+    {
+      "at_seconds": 670.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 111,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 272428489,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93046890496,
+      "operations": 2486143
+    },
+    {
+      "at_seconds": 680.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 113,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 276562411,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93042757632,
+      "operations": 2523058
+    },
+    {
+      "at_seconds": 690.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 115,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 280697919,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93038624768,
+      "operations": 2559977
+    },
+    {
+      "at_seconds": 700.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 116,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 284803274,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93034516480,
+      "operations": 2596796
+    },
+    {
+      "at_seconds": 710.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 118,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 288936624,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93030383616,
+      "operations": 2633706
+    },
+    {
+      "at_seconds": 720.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 120,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 293073405,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93026246656,
+      "operations": 2670643
+    },
+    {
+      "at_seconds": 730.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 121,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 297205979,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93022113792,
+      "operations": 2707534
+    },
+    {
+      "at_seconds": 740.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 123,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 301336969,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93017985024,
+      "operations": 2744422
+    },
+    {
+      "at_seconds": 750.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 125,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 305439285,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93013880832,
+      "operations": 2781219
+    },
+    {
+      "at_seconds": 760.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 126,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 309565324,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93009747968,
+      "operations": 2818059
+    },
+    {
+      "at_seconds": 770.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 128,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 313690816,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93005619200,
+      "operations": 2854895
+    },
+    {
+      "at_seconds": 780.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 130,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 317822658,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 93001482240,
+      "operations": 2891783
+    },
+    {
+      "at_seconds": 790.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 131,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 321943407,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92997361664,
+      "operations": 2928571
+    },
+    {
+      "at_seconds": 800.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 133,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 326056399,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92993249280,
+      "operations": 2965461
+    },
+    {
+      "at_seconds": 810.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 135,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 330195669,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92989112320,
+      "operations": 3002419
+    },
+    {
+      "at_seconds": 820.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 136,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 334318581,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92984991744,
+      "operations": 3039226
+    },
+    {
+      "at_seconds": 830.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 138,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 338463287,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92980842496,
+      "operations": 3076229
+    },
+    {
+      "at_seconds": 840.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 140,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 342611510,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92976693248,
+      "operations": 3113269
+    },
+    {
+      "at_seconds": 850.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 141,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 346722685,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92972580864,
+      "operations": 3150148
+    },
+    {
+      "at_seconds": 860.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 143,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 350853161,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92968456192,
+      "operations": 3187026
+    },
+    {
+      "at_seconds": 870.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 145,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 355000941,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92964306944,
+      "operations": 3224059
+    },
+    {
+      "at_seconds": 880.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 146,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 359156966,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92960149504,
+      "operations": 3261168
+    },
+    {
+      "at_seconds": 890.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 148,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 363322688,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92955983872,
+      "operations": 3298370
+    },
+    {
+      "at_seconds": 900.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 150,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 367488620,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92951818240,
+      "operations": 3335567
+    },
+    {
+      "at_seconds": 910.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 151,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 371624768,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92947681280,
+      "operations": 3372667
+    },
+    {
+      "at_seconds": 920.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 153,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 375786372,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92943515648,
+      "operations": 3409835
+    },
+    {
+      "at_seconds": 930.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 155,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 379940572,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92939362304,
+      "operations": 3446929
+    },
+    {
+      "at_seconds": 940.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 156,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 384096925,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92935204864,
+      "operations": 3484044
+    },
+    {
+      "at_seconds": 950.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 158,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 388255536,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92931047424,
+      "operations": 3521174
+    },
+    {
+      "at_seconds": 960.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 160,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 392419203,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92926885888,
+      "operations": 3558357
+    },
+    {
+      "at_seconds": 970.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 161,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 396551408,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92922753024,
+      "operations": 3595424
+    },
+    {
+      "at_seconds": 980.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 163,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 400712735,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92918591488,
+      "operations": 3632576
+    },
+    {
+      "at_seconds": 990.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 165,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 404866438,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92914434048,
+      "operations": 3669667
+    },
+    {
+      "at_seconds": 1000.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 167,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 409027051,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92910276608,
+      "operations": 3706817
+    },
+    {
+      "at_seconds": 1010.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 168,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 413187884,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92906115072,
+      "operations": 3743975
+    },
+    {
+      "at_seconds": 1020.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 170,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 417346747,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92901953536,
+      "operations": 3781103
+    },
+    {
+      "at_seconds": 1030.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 172,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 421484770,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92897812480,
+      "operations": 3818228
+    },
+    {
+      "at_seconds": 1040.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 173,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 425643438,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92893655040,
+      "operations": 3855363
+    },
+    {
+      "at_seconds": 1050.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 175,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 429806263,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92889489408,
+      "operations": 3892533
+    },
+    {
+      "at_seconds": 1060.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 177,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 433968586,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92885331968,
+      "operations": 3929703
+    },
+    {
+      "at_seconds": 1070.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 178,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 438130968,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92881170432,
+      "operations": 3966868
+    },
+    {
+      "at_seconds": 1080.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 180,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 442282655,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92877017088,
+      "operations": 4003931
+    },
+    {
+      "at_seconds": 1090.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 182,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 446416617,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92872880128,
+      "operations": 4040927
+    },
+    {
+      "at_seconds": 1100.1,
+      "rss_kib": 7648,
+      "cpu_seconds": 183,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 450566539,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92868730880,
+      "operations": 4077900
+    },
+    {
+      "at_seconds": 1110.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 185,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 454733532,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92864565248,
+      "operations": 4115022
+    },
+    {
+      "at_seconds": 1120.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 187,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 458903095,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92860395520,
+      "operations": 4152165
+    },
+    {
+      "at_seconds": 1130.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 188,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 463076292,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92856221696,
+      "operations": 4189349
+    },
+    {
+      "at_seconds": 1140.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 190,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 467233959,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92852064256,
+      "operations": 4226568
+    },
+    {
+      "at_seconds": 1150.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 192,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 471405158,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92847894528,
+      "operations": 4263729
+    },
+    {
+      "at_seconds": 1160.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 193,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 475575605,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92843712512,
+      "operations": 4300886
+    },
+    {
+      "at_seconds": 1170.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 195,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 479742841,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92839546880,
+      "operations": 4338017
+    },
+    {
+      "at_seconds": 1180.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 197,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 483904230,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92835385344,
+      "operations": 4375089
+    },
+    {
+      "at_seconds": 1190.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 198,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 488070729,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92831219712,
+      "operations": 4412212
+    },
+    {
+      "at_seconds": 1200.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 200,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 492205740,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92827082752,
+      "operations": 4449219
+    },
+    {
+      "at_seconds": 1210.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 202,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 496379066,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92822913024,
+      "operations": 4486400
+    },
+    {
+      "at_seconds": 1220.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 203,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 500546703,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92818743296,
+      "operations": 4523536
+    },
+    {
+      "at_seconds": 1230.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 205,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 504714969,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92814577664,
+      "operations": 4560666
+    },
+    {
+      "at_seconds": 1240.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 207,
+      "used_memory": null,
+      "connected_clients": "10",
+      "blocked_clients": "0",
+      "journal_bytes": 508886776,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92810403840,
+      "operations": 4597834
+    },
+    {
+      "at_seconds": 1250.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 208,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 513061636,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92806230016,
+      "operations": 4635033
+    },
+    {
+      "at_seconds": 1260.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 210,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 517214905,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92802076672,
+      "operations": 4672208
+    },
+    {
+      "at_seconds": 1270.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 212,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 521380640,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92797911040,
+      "operations": 4709316
+    },
+    {
+      "at_seconds": 1280.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 214,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 525540240,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92793745408,
+      "operations": 4746377
+    },
+    {
+      "at_seconds": 1290.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 215,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 529690530,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92789596160,
+      "operations": 4783353
+    },
+    {
+      "at_seconds": 1300.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 217,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 533840327,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92785446912,
+      "operations": 4820324
+    },
+    {
+      "at_seconds": 1310.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 219,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 537985813,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92781301760,
+      "operations": 4857253
+    },
+    {
+      "at_seconds": 1320.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 220,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 542122175,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92777164800,
+      "operations": 4894274
+    },
+    {
+      "at_seconds": 1330.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 222,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 546273697,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92773011456,
+      "operations": 4931253
+    },
+    {
+      "at_seconds": 1340.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 224,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 550432109,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92768858112,
+      "operations": 4968299
+    },
+    {
+      "at_seconds": 1350.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 225,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 554579754,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92764704768,
+      "operations": 5005248
+    },
+    {
+      "at_seconds": 1360.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 227,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 558727388,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92760559616,
+      "operations": 5042199
+    },
+    {
+      "at_seconds": 1370.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 229,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 562835069,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92756451328,
+      "operations": 5078960
+    },
+    {
+      "at_seconds": 1380.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 230,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 566944894,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92752343040,
+      "operations": 5115569
+    },
+    {
+      "at_seconds": 1390.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 232,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 571066885,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92748218368,
+      "operations": 5152297
+    },
+    {
+      "at_seconds": 1400.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 234,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 575199369,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92744085504,
+      "operations": 5189106
+    },
+    {
+      "at_seconds": 1410.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 235,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 579328959,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92739956736,
+      "operations": 5225889
+    },
+    {
+      "at_seconds": 1420.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 237,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 583426369,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92735856640,
+      "operations": 5262550
+    },
+    {
+      "at_seconds": 1430.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 239,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 587549217,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92731731968,
+      "operations": 5299280
+    },
+    {
+      "at_seconds": 1440.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 240,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 591664203,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92727619584,
+      "operations": 5335936
+    },
+    {
+      "at_seconds": 1450.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 242,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 595809310,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92723474432,
+      "operations": 5372863
+    },
+    {
+      "at_seconds": 1460.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 244,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 599952941,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92719329280,
+      "operations": 5409771
+    },
+    {
+      "at_seconds": 1470.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 245,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 604089584,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92715192320,
+      "operations": 5446797
+    },
+    {
+      "at_seconds": 1480.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 247,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 608235942,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92711047168,
+      "operations": 5483727
+    },
+    {
+      "at_seconds": 1490.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 249,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 612372107,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92706910208,
+      "operations": 5520580
+    },
+    {
+      "at_seconds": 1500.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 251,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 616492961,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92702789632,
+      "operations": 5557287
+    },
+    {
+      "at_seconds": 1510.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 252,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 620610879,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92698673152,
+      "operations": 5593970
+    },
+    {
+      "at_seconds": 1520.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 254,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 624715498,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92694568960,
+      "operations": 5630704
+    },
+    {
+      "at_seconds": 1530.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 256,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 628837001,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92690440192,
+      "operations": 5667413
+    },
+    {
+      "at_seconds": 1540.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 257,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 632951116,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92686327808,
+      "operations": 5704069
+    },
+    {
+      "at_seconds": 1550.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 259,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 637086915,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92682190848,
+      "operations": 5740906
+    },
+    {
+      "at_seconds": 1560.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 261,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 641241705,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92678037504,
+      "operations": 5777919
+    },
+    {
+      "at_seconds": 1570.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 262,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 645360550,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92673916928,
+      "operations": 5814784
+    },
+    {
+      "at_seconds": 1580.1,
+      "rss_kib": 7652,
+      "cpu_seconds": 264,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 649493096,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92669788160,
+      "operations": 5851597
+    },
+    {
+      "at_seconds": 1590.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 266,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 653628278,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92665651200,
+      "operations": 5888426
+    },
+    {
+      "at_seconds": 1600.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 267,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 657781117,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92661497856,
+      "operations": 5925422
+    },
+    {
+      "at_seconds": 1610.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 269,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 661925086,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92657356800,
+      "operations": 5962336
+    },
+    {
+      "at_seconds": 1620.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 271,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 666063498,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92653215744,
+      "operations": 5999376
+    },
+    {
+      "at_seconds": 1630.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 272,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 670224738,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92649054208,
+      "operations": 6036446
+    },
+    {
+      "at_seconds": 1640.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 274,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 674388908,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92644892672,
+      "operations": 6073546
+    },
+    {
+      "at_seconds": 1650.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 276,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 678555445,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92640727040,
+      "operations": 6110662
+    },
+    {
+      "at_seconds": 1660.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 277,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 682720336,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92636553216,
+      "operations": 6147770
+    },
+    {
+      "at_seconds": 1670.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 279,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 686857019,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92632416256,
+      "operations": 6184788
+    },
+    {
+      "at_seconds": 1680.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 281,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 691010843,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92628262912,
+      "operations": 6221797
+    },
+    {
+      "at_seconds": 1690.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 282,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 695168447,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92624105472,
+      "operations": 6258833
+    },
+    {
+      "at_seconds": 1700.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 284,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 699325823,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92619948032,
+      "operations": 6295875
+    },
+    {
+      "at_seconds": 1710.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 286,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 703488470,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92615786496,
+      "operations": 6332956
+    },
+    {
+      "at_seconds": 1720.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 288,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 707659381,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92611612672,
+      "operations": 6370117
+    },
+    {
+      "at_seconds": 1730.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 289,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 711802929,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92607471616,
+      "operations": 6407199
+    },
+    {
+      "at_seconds": 1740.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 291,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 715965218,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92603310080,
+      "operations": 6444282
+    },
+    {
+      "at_seconds": 1750.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 293,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 720129348,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92599144448,
+      "operations": 6481383
+    },
+    {
+      "at_seconds": 1760.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 294,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 724290967,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92594982912,
+      "operations": 6518457
+    },
+    {
+      "at_seconds": 1770.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 296,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 728435028,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92590837760,
+      "operations": 6555373
+    },
+    {
+      "at_seconds": 1780.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 298,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 732548587,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92586721280,
+      "operations": 6592179
+    },
+    {
+      "at_seconds": 1790.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 299,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 736683961,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92582584320,
+      "operations": 6629022
+    },
+    {
+      "at_seconds": 1800.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 301,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 740820731,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92578451456,
+      "operations": 6665875
+    },
+    {
+      "at_seconds": 1810.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 303,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 744963593,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92574306304,
+      "operations": 6702783
+    },
+    {
+      "at_seconds": 1820.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 304,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 749099415,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92570169344,
+      "operations": 6739624
+    },
+    {
+      "at_seconds": 1830.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 306,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 753236110,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92566036480,
+      "operations": 6776477
+    },
+    {
+      "at_seconds": 1840.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 308,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 757357207,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92561915904,
+      "operations": 6813363
+    },
+    {
+      "at_seconds": 1850.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 309,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 761500101,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92557770752,
+      "operations": 6850268
+    },
+    {
+      "at_seconds": 1860.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 311,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 765658319,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92553609216,
+      "operations": 6887320
+    },
+    {
+      "at_seconds": 1870.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 313,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 769823205,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92549447680,
+      "operations": 6924421
+    },
+    {
+      "at_seconds": 1880.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 314,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 773989809,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92545277952,
+      "operations": 6961545
+    },
+    {
+      "at_seconds": 1890.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 316,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 778136874,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92541132800,
+      "operations": 6998664
+    },
+    {
+      "at_seconds": 1900.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 318,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 782297257,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92536971264,
+      "operations": 7035729
+    },
+    {
+      "at_seconds": 1910.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 320,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 786445599,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92532822016,
+      "operations": 7072688
+    },
+    {
+      "at_seconds": 1920.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 321,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 790593151,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92528672768,
+      "operations": 7109636
+    },
+    {
+      "at_seconds": 1930.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 323,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 794752528,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92524515328,
+      "operations": 7146694
+    },
+    {
+      "at_seconds": 1940.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 325,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 798920244,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92520345600,
+      "operations": 7183828
+    },
+    {
+      "at_seconds": 1950.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 326,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 803075930,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92516188160,
+      "operations": 7221026
+    },
+    {
+      "at_seconds": 1960.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 328,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 807241478,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92512022528,
+      "operations": 7258135
+    },
+    {
+      "at_seconds": 1970.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 330,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 811397045,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92507865088,
+      "operations": 7295157
+    },
+    {
+      "at_seconds": 1980.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 331,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 815561315,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92503699456,
+      "operations": 7332259
+    },
+    {
+      "at_seconds": 1990.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 333,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 819722680,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92499542016,
+      "operations": 7369333
+    },
+    {
+      "at_seconds": 2000.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 335,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 823856962,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92495405056,
+      "operations": 7406159
+    },
+    {
+      "at_seconds": 2010.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 336,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 827978779,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92491284480,
+      "operations": 7443052
+    },
+    {
+      "at_seconds": 2020.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 338,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 832099940,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92487159808,
+      "operations": 7479759
+    },
+    {
+      "at_seconds": 2030.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 340,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 836233150,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92483026944,
+      "operations": 7516575
+    },
+    {
+      "at_seconds": 2040.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 341,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 840356987,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92478902272,
+      "operations": 7553312
+    },
+    {
+      "at_seconds": 2050.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 343,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 844470081,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92474789888,
+      "operations": 7589944
+    },
+    {
+      "at_seconds": 2060.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 345,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 848554241,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92470702080,
+      "operations": 7626484
+    },
+    {
+      "at_seconds": 2070.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 347,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 852625209,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92466630656,
+      "operations": 7662738
+    },
+    {
+      "at_seconds": 2080.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 348,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 856709883,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92462551040,
+      "operations": 7699121
+    },
+    {
+      "at_seconds": 2090.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 350,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 860819827,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92458434560,
+      "operations": 7735727
+    },
+    {
+      "at_seconds": 2100.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 352,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 864914699,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92454342656,
+      "operations": 7772371
+    },
+    {
+      "at_seconds": 2110.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 353,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 869016837,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92450242560,
+      "operations": 7808911
+    },
+    {
+      "at_seconds": 2120.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 355,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 873148565,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92446109696,
+      "operations": 7845722
+    },
+    {
+      "at_seconds": 2130.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 357,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 877277794,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92441980928,
+      "operations": 7882505
+    },
+    {
+      "at_seconds": 2140.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 358,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 881405818,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92437852160,
+      "operations": 7919284
+    },
+    {
+      "at_seconds": 2150.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 360,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 885520983,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92433735680,
+      "operations": 7956114
+    },
+    {
+      "at_seconds": 2160.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 362,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 889648278,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92429606912,
+      "operations": 7992872
+    },
+    {
+      "at_seconds": 2170.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 363,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 893783334,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92425469952,
+      "operations": 8029707
+    },
+    {
+      "at_seconds": 2180.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 365,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 897903384,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92421353472,
+      "operations": 8066402
+    },
+    {
+      "at_seconds": 2190.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 367,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 902029866,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92417224704,
+      "operations": 8103158
+    },
+    {
+      "at_seconds": 2200.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 369,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 906155363,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92413095936,
+      "operations": 8140077
+    },
+    {
+      "at_seconds": 2210.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 370,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 910310791,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92408942592,
+      "operations": 8177101
+    },
+    {
+      "at_seconds": 2220.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 372,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 914435464,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92404817920,
+      "operations": 8213837
+    },
+    {
+      "at_seconds": 2230.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 374,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 918563056,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92400693248,
+      "operations": 8250605
+    },
+    {
+      "at_seconds": 2240.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 375,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 922676739,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92396576768,
+      "operations": 8287252
+    },
+    {
+      "at_seconds": 2250.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 377,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 926774018,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92392480768,
+      "operations": 8323918
+    },
+    {
+      "at_seconds": 2260.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 379,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 930894669,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92388360192,
+      "operations": 8360624
+    },
+    {
+      "at_seconds": 2270.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 380,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 934995926,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92384256000,
+      "operations": 8397154
+    },
+    {
+      "at_seconds": 2280.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 382,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 939092384,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92380160000,
+      "operations": 8433644
+    },
+    {
+      "at_seconds": 2290.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 384,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 943174101,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92376076288,
+      "operations": 8470168
+    },
+    {
+      "at_seconds": 2300.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 386,
+      "used_memory": null,
+      "connected_clients": "10",
+      "blocked_clients": "0",
+      "journal_bytes": 947267088,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92371984384,
+      "operations": 8506626
+    },
+    {
+      "at_seconds": 2310.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 387,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 951369130,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92367880192,
+      "operations": 8543162
+    },
+    {
+      "at_seconds": 2320.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 389,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 955485251,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92363767808,
+      "operations": 8579824
+    },
+    {
+      "at_seconds": 2330.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 391,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 959590528,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92359659520,
+      "operations": 8616398
+    },
+    {
+      "at_seconds": 2340.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 392,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 963663587,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92355584000,
+      "operations": 8652834
+    },
+    {
+      "at_seconds": 2350.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 394,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 967764929,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92351488000,
+      "operations": 8689368
+    },
+    {
+      "at_seconds": 2360.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 396,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 971876146,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92347371520,
+      "operations": 8725988
+    },
+    {
+      "at_seconds": 2370.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 397,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 975994933,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92343255040,
+      "operations": 8762670
+    },
+    {
+      "at_seconds": 2380.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 399,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 980103044,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92339146752,
+      "operations": 8799430
+    },
+    {
+      "at_seconds": 2390.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 401,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 984224177,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92335022080,
+      "operations": 8836142
+    },
+    {
+      "at_seconds": 2400.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 402,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 988350528,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92330897408,
+      "operations": 8872898
+    },
+    {
+      "at_seconds": 2410.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 404,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 992479701,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92326764544,
+      "operations": 8909686
+    },
+    {
+      "at_seconds": 2420.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 406,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 996615903,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92322631680,
+      "operations": 8946531
+    },
+    {
+      "at_seconds": 2430.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 407,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1000736020,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92318511104,
+      "operations": 8983400
+    },
+    {
+      "at_seconds": 2440.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 409,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1004884065,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92314361856,
+      "operations": 9020359
+    },
+    {
+      "at_seconds": 2450.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 411,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1009026510,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92310220800,
+      "operations": 9057261
+    },
+    {
+      "at_seconds": 2460.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 412,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1013166866,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92306079744,
+      "operations": 9094144
+    },
+    {
+      "at_seconds": 2470.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 414,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1017313587,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92301930496,
+      "operations": 9131083
+    },
+    {
+      "at_seconds": 2480.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 416,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1021469599,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92297773056,
+      "operations": 9168110
+    },
+    {
+      "at_seconds": 2490.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 418,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1025606515,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92293640192,
+      "operations": 9205135
+    },
+    {
+      "at_seconds": 2500.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 419,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1029761101,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92289482752,
+      "operations": 9242149
+    },
+    {
+      "at_seconds": 2510.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 421,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1033914109,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92285333504,
+      "operations": 9279150
+    },
+    {
+      "at_seconds": 2520.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 423,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1038065994,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92281180160,
+      "operations": 9316132
+    },
+    {
+      "at_seconds": 2530.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 424,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1042205633,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92277043200,
+      "operations": 9353008
+    },
+    {
+      "at_seconds": 2540.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 426,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1046320355,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92272922624,
+      "operations": 9389833
+    },
+    {
+      "at_seconds": 2550.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 428,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1050462890,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92268777472,
+      "operations": 9426733
+    },
+    {
+      "at_seconds": 2560.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 429,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1054622783,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92264591360,
+      "operations": 9463794
+    },
+    {
+      "at_seconds": 2570.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 431,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1058768207,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92260442112,
+      "operations": 9500725
+    },
+    {
+      "at_seconds": 2580.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 433,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1062906257,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92256309248,
+      "operations": 9537593
+    },
+    {
+      "at_seconds": 2590.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 434,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1067017954,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92252192768,
+      "operations": 9574390
+    },
+    {
+      "at_seconds": 2600.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 436,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1071155050,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92248059904,
+      "operations": 9611244
+    },
+    {
+      "at_seconds": 2610.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 438,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1075296399,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92243918848,
+      "operations": 9648139
+    },
+    {
+      "at_seconds": 2620.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 439,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1079442841,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92239773696,
+      "operations": 9685075
+    },
+    {
+      "at_seconds": 2630.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 441,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1083597374,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92235616256,
+      "operations": 9722082
+    },
+    {
+      "at_seconds": 2640.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 443,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1087747164,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92231462912,
+      "operations": 9759220
+    },
+    {
+      "at_seconds": 2650.2,
+      "rss_kib": 7652,
+      "cpu_seconds": 444,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1091914015,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92227297280,
+      "operations": 9796345
+    },
+    {
+      "at_seconds": 2660.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 446,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1096064481,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92223143936,
+      "operations": 9833320
+    },
+    {
+      "at_seconds": 2670.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 448,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1100210653,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92218998784,
+      "operations": 9870252
+    },
+    {
+      "at_seconds": 2680.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 449,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1104357476,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92214853632,
+      "operations": 9907192
+    },
+    {
+      "at_seconds": 2690.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 451,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1108498055,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92210712576,
+      "operations": 9944079
+    },
+    {
+      "at_seconds": 2700.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 453,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1112624272,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92206583808,
+      "operations": 9981010
+    },
+    {
+      "at_seconds": 2710.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 454,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1116778359,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92202430464,
+      "operations": 10018019
+    },
+    {
+      "at_seconds": 2720.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 456,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1120922704,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92198285312,
+      "operations": 10054942
+    },
+    {
+      "at_seconds": 2730.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 458,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1125056141,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92194152448,
+      "operations": 10091762
+    },
+    {
+      "at_seconds": 2740.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 459,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1129181755,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92190027776,
+      "operations": 10128513
+    },
+    {
+      "at_seconds": 2750.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 461,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1133286757,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92185923584,
+      "operations": 10165246
+    },
+    {
+      "at_seconds": 2760.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 463,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1137421142,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92181786624,
+      "operations": 10202076
+    },
+    {
+      "at_seconds": 2770.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 464,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1141561065,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92177649664,
+      "operations": 10238963
+    },
+    {
+      "at_seconds": 2780.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 466,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1145711869,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92173496320,
+      "operations": 10275940
+    },
+    {
+      "at_seconds": 2790.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 468,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1149862042,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92169342976,
+      "operations": 10312904
+    },
+    {
+      "at_seconds": 2800.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 469,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1153974145,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92165234688,
+      "operations": 10349699
+    },
+    {
+      "at_seconds": 2810.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 471,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1158108275,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92161097728,
+      "operations": 10386529
+    },
+    {
+      "at_seconds": 2820.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 473,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1162239682,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92156964864,
+      "operations": 10423330
+    },
+    {
+      "at_seconds": 2830.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 475,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1166367661,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92152840192,
+      "operations": 10460101
+    },
+    {
+      "at_seconds": 2840.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 476,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1170478514,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92148727808,
+      "operations": 10496722
+    },
+    {
+      "at_seconds": 2850.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 478,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1174564080,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92144640000,
+      "operations": 10533282
+    },
+    {
+      "at_seconds": 2860.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 480,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1178669014,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92140535808,
+      "operations": 10569847
+    },
+    {
+      "at_seconds": 2870.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 481,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1182767373,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92136431616,
+      "operations": 10606351
+    },
+    {
+      "at_seconds": 2880.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 483,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1186890584,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92132311040,
+      "operations": 10643075
+    },
+    {
+      "at_seconds": 2890.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 485,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1190977990,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92128223232,
+      "operations": 10679648
+    },
+    {
+      "at_seconds": 2900.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 486,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1195062622,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92124139520,
+      "operations": 10716026
+    },
+    {
+      "at_seconds": 2910.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 488,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1199154253,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92120039424,
+      "operations": 10752469
+    },
+    {
+      "at_seconds": 2920.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 490,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1203248527,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92115943424,
+      "operations": 10788936
+    },
+    {
+      "at_seconds": 2930.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 491,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1207346347,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92111847424,
+      "operations": 10825433
+    },
+    {
+      "at_seconds": 2940.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 493,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1211427511,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92107763712,
+      "operations": 10861952
+    },
+    {
+      "at_seconds": 2950.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 495,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1215521805,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92103671808,
+      "operations": 10898420
+    },
+    {
+      "at_seconds": 2960.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 496,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1219615810,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92099575808,
+      "operations": 10934884
+    },
+    {
+      "at_seconds": 2970.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 498,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1223715951,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92095475712,
+      "operations": 10971402
+    },
+    {
+      "at_seconds": 2980.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 500,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1227758009,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92091420672,
+      "operations": 11007567
+    },
+    {
+      "at_seconds": 2990.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 501,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1231841817,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92087336960,
+      "operations": 11043927
+    },
+    {
+      "at_seconds": 3000.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 503,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1235915078,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92083261440,
+      "operations": 11080206
+    },
+    {
+      "at_seconds": 3010.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 505,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1239990825,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92079185920,
+      "operations": 11116503
+    },
+    {
+      "at_seconds": 3020.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 507,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1244046991,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92075130880,
+      "operations": 11152795
+    },
+    {
+      "at_seconds": 3030.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 508,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1248125827,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92071047168,
+      "operations": 11189125
+    },
+    {
+      "at_seconds": 3040.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 510,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1252191126,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92066979840,
+      "operations": 11225327
+    },
+    {
+      "at_seconds": 3050.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 512,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1256263226,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92062908416,
+      "operations": 11261596
+    },
+    {
+      "at_seconds": 3060.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 513,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1260320308,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92058853376,
+      "operations": 11297897
+    },
+    {
+      "at_seconds": 3070.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 515,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1264435564,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92054732800,
+      "operations": 11334564
+    },
+    {
+      "at_seconds": 3080.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 517,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1268564506,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92050604032,
+      "operations": 11371349
+    },
+    {
+      "at_seconds": 3090.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 518,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1272694790,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92046475264,
+      "operations": 11408148
+    },
+    {
+      "at_seconds": 3100.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 520,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1276827463,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92042346496,
+      "operations": 11444960
+    },
+    {
+      "at_seconds": 3110.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 522,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1280929603,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92038242304,
+      "operations": 11481674
+    },
+    {
+      "at_seconds": 3120.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 523,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1285051679,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92034117632,
+      "operations": 11518395
+    },
+    {
+      "at_seconds": 3130.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 525,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1289179214,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92029992960,
+      "operations": 11555168
+    },
+    {
+      "at_seconds": 3140.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 527,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1293315295,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92025856000,
+      "operations": 11592011
+    },
+    {
+      "at_seconds": 3150.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 528,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1297441405,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92021731328,
+      "operations": 11628762
+    },
+    {
+      "at_seconds": 3160.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 530,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1301545903,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92017618944,
+      "operations": 11665497
+    },
+    {
+      "at_seconds": 3170.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 532,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1305673866,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92013490176,
+      "operations": 11702268
+    },
+    {
+      "at_seconds": 3180.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 533,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1309784898,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92009377792,
+      "operations": 11738885
+    },
+    {
+      "at_seconds": 3190.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 535,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1313911137,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92005249024,
+      "operations": 11775651
+    },
+    {
+      "at_seconds": 3200.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 537,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1318031669,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 92001132544,
+      "operations": 11812354
+    },
+    {
+      "at_seconds": 3210.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 539,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1322158166,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91997007872,
+      "operations": 11849114
+    },
+    {
+      "at_seconds": 3220.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 540,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1326280911,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91992883200,
+      "operations": 11886014
+    },
+    {
+      "at_seconds": 3230.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 542,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1330415605,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91988746240,
+      "operations": 11922848
+    },
+    {
+      "at_seconds": 3240.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 544,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1334524220,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91984637952,
+      "operations": 11959443
+    },
+    {
+      "at_seconds": 3250.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 545,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1338642027,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91980521472,
+      "operations": 11996119
+    },
+    {
+      "at_seconds": 3260.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 547,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1342756861,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91976404992,
+      "operations": 12032770
+    },
+    {
+      "at_seconds": 3270.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 549,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1346845398,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91972317184,
+      "operations": 12069366
+    },
+    {
+      "at_seconds": 3280.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 550,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1350955328,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91968204800,
+      "operations": 12105974
+    },
+    {
+      "at_seconds": 3290.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 552,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1355053666,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91964104704,
+      "operations": 12142479
+    },
+    {
+      "at_seconds": 3300.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 554,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1359134930,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91960025088,
+      "operations": 12178819
+    },
+    {
+      "at_seconds": 3310.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 555,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1363192026,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91955970048,
+      "operations": 12215118
+    },
+    {
+      "at_seconds": 3320.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 557,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1367257760,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91951902720,
+      "operations": 12251325
+    },
+    {
+      "at_seconds": 3330.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 559,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1371339251,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91947819008,
+      "operations": 12287675
+    },
+    {
+      "at_seconds": 3340.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 560,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1375419042,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91943739392,
+      "operations": 12324004
+    },
+    {
+      "at_seconds": 3350.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 562,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1379494008,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91939663872,
+      "operations": 12360469
+    },
+    {
+      "at_seconds": 3360.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 564,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1383581861,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91935576064,
+      "operations": 12396880
+    },
+    {
+      "at_seconds": 3370.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 565,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1387682453,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91931475968,
+      "operations": 12433393
+    },
+    {
+      "at_seconds": 3380.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 567,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1391748832,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91927412736,
+      "operations": 12469612
+    },
+    {
+      "at_seconds": 3390.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 569,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1395809493,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91923349504,
+      "operations": 12505929
+    },
+    {
+      "at_seconds": 3400.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 570,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1399892255,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91919269888,
+      "operations": 12542293
+    },
+    {
+      "at_seconds": 3410.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 572,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1403974820,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91915182080,
+      "operations": 12578650
+    },
+    {
+      "at_seconds": 3420.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 574,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1408050183,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91911106560,
+      "operations": 12614950
+    },
+    {
+      "at_seconds": 3430.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 576,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1412112548,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91907043328,
+      "operations": 12651299
+    },
+    {
+      "at_seconds": 3440.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 577,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1416194307,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91902959616,
+      "operations": 12687649
+    },
+    {
+      "at_seconds": 3450.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 579,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1420294145,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91898863616,
+      "operations": 12724170
+    },
+    {
+      "at_seconds": 3460.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 581,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1424415397,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91894738944,
+      "operations": 12760886
+    },
+    {
+      "at_seconds": 3470.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 582,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1428561138,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91890593792,
+      "operations": 12797822
+    },
+    {
+      "at_seconds": 3480.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 584,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1432668628,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91886489600,
+      "operations": 12834580
+    },
+    {
+      "at_seconds": 3490.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 586,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1436792548,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91882364928,
+      "operations": 12871313
+    },
+    {
+      "at_seconds": 3500.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 587,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1440895940,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91878260736,
+      "operations": 12907863
+    },
+    {
+      "at_seconds": 3510.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 589,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1445000337,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91874156544,
+      "operations": 12944418
+    },
+    {
+      "at_seconds": 3520.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 591,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1449087971,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91870068736,
+      "operations": 12980997
+    },
+    {
+      "at_seconds": 3530.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 592,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1453206063,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91865944064,
+      "operations": 13017680
+    },
+    {
+      "at_seconds": 3540.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 594,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1457341570,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91861811200,
+      "operations": 13054525
+    },
+    {
+      "at_seconds": 3550.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 596,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1461475636,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91857674240,
+      "operations": 13091353
+    },
+    {
+      "at_seconds": 3560.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 597,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1465635710,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91853512704,
+      "operations": 13128412
+    },
+    {
+      "at_seconds": 3570.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 599,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1469787786,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91849359360,
+      "operations": 13165404
+    },
+    {
+      "at_seconds": 3580.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 601,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1473920242,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91845226496,
+      "operations": 13202391
+    },
+    {
+      "at_seconds": 3590.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 602,
+      "used_memory": null,
+      "connected_clients": "9",
+      "blocked_clients": "0",
+      "journal_bytes": 1478066131,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91841081344,
+      "operations": 13239322
+    },
+    {
+      "at_seconds": 3600.3,
+      "rss_kib": 7652,
+      "cpu_seconds": 604,
+      "used_memory": null,
+      "connected_clients": "1",
+      "blocked_clients": "0",
+      "journal_bytes": 1482100415,
+      "journal_files": [
+        ".appendonly.aof.rewrite-2768",
+        "appendonly.aof",
+        "appendonly.aof.lock"
+      ],
+      "free_disk_bytes": 91837046784,
+      "operations": 13275100
+    }
+  ],
+  "rewrites": 60,
+  "errors": [],
+  "recovered_keys": 64,
+  "operations": 13275100,
+  "graceful_stop": true
+}

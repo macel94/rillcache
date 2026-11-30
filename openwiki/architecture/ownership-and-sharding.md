@@ -1,12 +1,16 @@
 ---
 type: architecture
-title: Ownership, mailboxes and sharding
-description: How Rillcache keeps mutable data on one thread, routes keys through virtual partitions and coordinates cross-owner commands, blocking waits and shutdown.
+title: Ownership and sharding
+description: How Rillcache assigns mutable data to thread-confined owners, routes keys through immutable partitions, bounds mailbox admission, coordinates multi-key fences, and hands sockets back safely during shutdown.
 tags: [ownership, sharding, mailboxes, concurrency, atomicity, blocking]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-11T08:27:05.780Z
+    at: 2026-11-30T08:08:42.578Z
 sources:
+  - id: openwiki-source-7a09dbb0baa88f9ef6cce112
+    resource: repo://docs/owner-work-guidance.md
+  - id: openwiki-source-9e3e91a7a80c4050450be096
+    resource: repo://docs/plans/multi-owner-execution.md
   - id: openwiki-source-ccfe8cc4504f25c304787a46
     resource: repo://src/engine.rs
   - id: openwiki-source-084743025f42ef1296943886
@@ -23,165 +27,228 @@ sources:
     resource: repo://src/engine/router.rs
   - id: openwiki-source-813e413ea8b50bfccc2f9bf9
     resource: repo://src/engine/shard.rs
+  - id: openwiki-source-dfa02c19f5d8e4215d36f9c0
+    resource: repo://src/server.rs
+  - id: openwiki-source-bd088c1f1283657851f0b773
+    resource: repo://src/server/handoff_ownership_tests.rs
+  - id: openwiki-source-69ecfbcf3f50c54e935ee26e
+    resource: repo://src/server/handoff.rs
   - id: openwiki-source-879290b4e204edae388f4406
     resource: repo://src/server/multi.rs
-generated: { by: "opencode", at: "2026-11-11T08:27:05.780Z" }
+  - id: openwiki-source-24a66ac673c5f61cbcd03906
+    resource: repo://src/session/dispatch.rs
+  - id: openwiki-source-f5087e9b0873aef8436f7104
+    resource: repo://tests/journal_ownership.rs
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T08:08:42.578Z" }
 ---
 
-# Ownership, mailboxes and sharding
+# Ownership and sharding
 
-Rillcache separates *I/O ownership* from *data ownership*. Socket reactors and
-client threads decide when work arrives; a `ShardExecutor` decides where mutable
-data lives. The default process has one executor and no data-channel hop. The
-opt-in multi-owner mode adds more executors, but it does not turn the server into
-a cluster.
+Rillcache’s default data path is single-owner and local to the socket worker.
+The opt-in multi-owner path keeps each owner’s mutable `Data` on its own thread.
+`ShardExecutor` contains that data in a `RefCell` and carries an `Rc` marker, so
+it is deliberately neither `Send` nor `Sync`; data references do not cross the
+external API. The thread-safe `Store` API instead submits owned requests through
+a bounded bridge, while a local socket worker can execute directly.
+[The bridge boundary](../../docs/sharding.md) is therefore an extension point:
+new callers must choose an owner-local path or account for the bridge’s admission
+and failure behaviour.
 
-## One owner by default
+## Execution models and ownership boundaries
 
-`ShardExecutor` contains `RefCell<Data>` and is deliberately neither `Send` nor
-`Sync`. `Data` holds entries, expiry indexes, mutation versions, eviction state and
-payload accounting. It is constructed, borrowed and dropped on its owner thread.
-No public guard or `Data` reference crosses a thread boundary.
+`storage_owners` is independent of socket-worker count and Tokio I/O. `None` and
+`Some(1)` use one owner. On Unix, the plain-server path uses `Some(2..=64)` to
+start `MultiOwner`; it replays and routes initial entries before accepting
+clients. The configuration validator rejects zero and counts above 64. Multiple
+owners are not replication, failover, clustering or cross-process durability.
 
-The default Unix plaintext path installs this executor directly on the reactor or
-single fixed worker. Ordinary commands, complete `EXEC` batches, expiry, effects
-and journal capture therefore execute in one synchronous turn with no mailbox and
-no shared data lock. Shared control-plane state — authentication, counters,
-clients, observers and pub/sub — still uses its existing locks and is not claimed
-to be lock-free.
+The owner owns entries, expiry indexes, versions, eviction state, payload
+accounting and owner-local rewrite state. Connection/session state stays with the
+socket abstraction or its temporary coordinator: transactions, `WATCH`,
+authentication and ACL, `SELECT`, pub/sub, monitoring, blocking state, pause
+state and reply ordering are not split between data owners. These session states
+are barriers to ordinary deferred work.
 
-The synchronous public `Store` API remains a compatibility bridge. Complete owned
-operations and owned replies cross a bounded one-message mailbox; `Data` never
-does. Admission happens before argument copying, so concurrent callers cannot
-accumulate an unbounded queue of retained copies. This path is used by external
-embedders, journal, ACL-file and audit configurations, mixed TLS and portable
-multi-worker modes.
+A socket can temporarily be lent to a handoff coordinator, but that does not
+transfer `Data` or change key placement. The original worker’s handle performs no
+I/O while lent; the coordinator returns the complete client, including session,
+input/output buffers and pub/sub receiver, before the worker resumes it.
 
-## Virtual partitions
+```mermaid
+sequenceDiagram
+    participant Worker as Socket worker
+    participant Lease as Client lease
+    participant Coordinator as Handoff coordinator
+    participant Owner as Data owner
+    Worker->>Lease: lend after socket progress
+    Lease->>Coordinator: transfer client state and buffers
+    Coordinator->>Owner: execute owner-local work
+    Owner-->>Coordinator: return owned reply
+    Coordinator-->>Lease: return complete client
+    Lease-->>Worker: restore blocking socket ownership
+```
 
-`ShardRouter` maps a borrowed binary key to a shard using seeded XXH3 plus a
-SplitMix64 finalizer. A layout is fixed for the process lifetime and supports one
-to 64 shards; multi-shard layouts must be powers of two because routing uses a
-mask. The seed is process-random, so placement is not stable across restarts and
-is not a cryptographic HashDoS defence.
+This shows temporary socket lending; it does not imply migration of owner-local
+data.
 
-Multi-owner execution uses 64 virtual partitions whenever there is more than one
-owner. `PartitionLayout` assigns partition `p` to owner `p % owner_count`, which
-means any owner count from 1 to 64 is accepted and partitions are balanced within
-one. The owner count is not required to be a power of two; only the virtual
-partition count is.
+## Routing and placement
+
+`ShardRouter` hashes binary key bytes with XXH3, adds a process-random seed and
+applies a SplitMix64 finaliser before masking. Its own layout therefore accepts
+only power-of-two shard counts up to 64. A key has one stable partition for the
+lifetime of that layout, but a fresh process seed can change placement; this is
+dispersion, not a cryptographic HashDoS defence.
+
+`PartitionLayout` adapts this to storage owners. One owner uses one partition;
+more than one uses 64 virtual partitions, with partition `p` assigned to owner
+`p % owner_count`. Thus non-power-of-two owner counts are valid and the virtual
+partitions are balanced within one partition. The layout is immutable: there is
+no live resharding, migration or rebalancing. A restarted process creates a new
+layout and seeds owners before serving clients.
 
 ```mermaid
 flowchart LR
-    K[binary key] --> H[seeded XXH3 + finalizer]
-    H --> P[64 virtual partitions]
-    P --> O[owner = partition % owner_count]
-    O --> D[owner-local Data]
+    Key["binary key"] --> Hash["seeded XXH3 and SplitMix64"]
+    Hash --> Partition["fixed virtual partition"]
+    Partition --> Placement["partition modulo owner count"]
+    Placement --> Data["owner-local Data"]
 ```
 
-There is no live resharding, migration or rebalancing. Starting a different owner
-count creates a different placement for the next process, and replay seeds each
-entry into its new owner before any frontend accepts clients.
+The diagram shows one process layout: each key resolves to one owner.
 
-## Multi-owner mailboxes
+## Owner actors and mailbox admission
 
-`--storage-owners N` with `N` from 2 to 64 starts one thread per owner. Each thread
-builds a current-thread Tokio runtime and a `LocalSet`, constructs its
-`OwnerCore` there and runs an `OwnerActor`. The actor awaits inbox readiness only
-between turns; a command turn itself never awaits.
+A multi-owner server starts one current-thread Tokio runtime and `LocalSet` per
+owner. `OwnerCore` keeps the executor and mutable data on that thread. The actor
+awaits inbox readiness only between turns; DATA and CONTROL handlers do not
+await, so a turn has exclusive access to its `Data`.
 
-Each owner has two independent lanes:
+Every owner has separate bounded DATA and CONTROL lanes. DATA is ordinary
+single-owner work and is disabled while an owner is reserved. CONTROL carries
+reserve, decision, scoped read/apply, release, abort and stop operations and
+remains available during a fence. Each lane atomically reserves retained input
+bytes and a message slot before constructing or retaining the command. A full
+non-blocking admission returns `None` for retry rather than parking the
+readiness reactor. Reply bytes have a separate budget.
 
-- **DATA** carries ordinary owned command work and is disabled while the owner is
-  fenced by a cross-owner reservation.
-- **CONTROL** carries reserve, decide, scoped read/apply, release, abort and stop
-  operations and remains available while DATA is fenced.
+CONTROL has priority, but an unfenced owner admits at most eight consecutive
+CONTROL deliveries before a ready DATA delivery can run. This bounds mailbox
+service order, not end-to-end latency or throughput. A closed control channel,
+failed acknowledgement or owner failure is an error, not permission to continue
+with partial service.
 
-Message slots, retained input bytes and reply bytes are admitted by bounded
-budgets. Admission is atomic across bytes and slots, so a waiter cannot hold one
-resource while waiting for the other. A lane returns `Full` instead of blocking
-the readiness reactor; the caller keeps the original commands and retries later.
-CONTROL has burst priority, but after eight consecutive CONTROL deliveries an
-unfenced owner must service ready DATA. The bound is a mailbox-turn guarantee, not
-a latency SLO, and it prevents control traffic from starving data indefinitely.
+```mermaid
+sequenceDiagram
+    participant Caller as Socket or bridge caller
+    participant Budget as Byte and slot budgets
+    participant Inbox as Owner mailbox
+    participant Actor as Owner actor
+    Caller->>Budget: reserve input and message credit
+    Budget-->>Caller: admission or Full
+    Caller->>Inbox: enqueue owned command
+    Inbox->>Actor: dispatch one non-awaiting turn
+    Actor-->>Caller: owned reply
+    Caller->>Budget: release retained credit
+```
 
-## Single-owner and cross-owner commands
+Input credit remains charged until the retained work is consumed or discarded;
+this is why constructing a command before admission is unsafe.
 
-The router classifies a command before sending it:
+## Deferred work, barriers and ordering
 
-- **Shared** control work goes to owner 0.
-- **Owners** lists exactly the owners whose keys the command names.
-- **Global** whole-keyspace commands such as `KEYS`, `SCAN`, `DBSIZE`, `FLUSHALL`
-  and `INFO` involve every owner.
+The readiness multi-owner adapter groups eligible keyed commands into one
+`BatchRun` per connection. It defers only ordinary single-owner keyed work.
+Transactions, subscriptions, monitoring, blocking, paused sessions and
+latency/command-stat-accounted paths remain synchronous. Keyless shared and
+whole-keyspace operations, including `DBSIZE`, `KEYS`, `RANDOMKEY`, `SCAN`,
+`FLUSHALL`, `FLUSHDB`, `INFO` and `MEMORY`, use coordinator handling.
 
-A command whose keys belong to one owner is one request/reply hop. A command that
-spans owners takes whole-owner reservations in increasing owner order. While
-fenced, the router validates once and executes against a scratch executor that
-owns clones of only the keys the command may touch. It transplants back only keys
-the command actually wrote, so a same-value write still advances `WATCH` versions
-and a rejected command publishes no mutation.
+Commands spanning owners use the fence below. Same-owner work can share a
+mailbox batch, but original pipeline positions are retained. Owner completions
+may arrive out of order; the reactor emits only the next contiguous ready slot.
+A synchronous command is a barrier and cannot overtake earlier deferred replies.
+There is at most one active run per connection. If input, lane or deferred-reply
+admission is full, the command vectors stay attached to the run and are retried;
+no partial batch is applied.
 
-The reservation protocol has three recorded stages: granted, decided and applied.
-A lost grant acknowledgement aborts the fence; a failure after a decision is
-fail-stop, not continued partial service. A cancelled reservation releases every
-fence it acquired. Cross-owner `MSET`, `MGET`, `RENAME`, `COPY`, `MULTI`/`EXEC`
-with `WATCH`, and blocking pops use this path. `EXEC` runtime errors still do not
-roll back earlier commands, matching the single-owner contract.
+## Fenced multi-owner operations
 
-Scratch cloning is capped at 32 MiB of retained key set for one command. That cap
-is independent of the payload budget and prevents a hostile multi-key command
-from pinning an unbounded second copy while owners are fenced.
+A multi-key operation discovers its keys, sorts and deduplicates participating
+owners, and reserves them in increasing owner order. Reservation disables DATA
+on every participant while CONTROL remains available. The coordinator then
+reads or applies only the requested keys through bounded scratch state and
+scatters touched keys back to the owners. Scratch retention is bounded
+independently from process payload credits.
 
-## Deferred batches
+`MSET`, `MGET`, `RENAME`, `COPY`, watched `MULTI`/`EXEC` and cross-owner blocking
+pops use this mechanism. It gives atomic visibility across participating owners,
+but does not change transaction semantics: a runtime error in `EXEC` does not
+roll back commands already executed. One atomic operation fences participants;
+it does not execute their owner turns in parallel.
 
-The multi-owner socket adapter does not block on one round trip per remote
-command. A parsed pipeline becomes one `BatchRun` whose slots retain the original
-request order. Same-owner commands are grouped into a batch, and each batch is
-submitted through a nonblocking admission. Replies may arrive in owner order, but
-they are emitted only when every earlier slot is ready, preserving request order.
+```mermaid
+stateDiagram-v2
+    [*] --> Active
+    Active --> Granted: reserve owners
+    Granted --> Active: abort before decision
+    Granted --> Decided: record decision
+    Decided --> Applied: scoped apply
+    Applied --> Active: release
+    Granted --> Failed: grant or owner failure
+    Decided --> Failed: apply failure
+    Applied --> Failed: release failure
+    Failed --> [*]
+```
 
-Deferred replies use their own bounded budget, separate from synchronous control
-and data replies. A full deferred budget keeps the commands and retries on a later
-pass; it never partially applies the batch. Cross-owner atomic commands, keyless
-shared commands and blocking, pub/sub or session commands act as barriers and use
-the synchronous reservation path. Slowlog entries retain the original argument
-storage, so batching does not disable slow-command accounting.
+The owner-side reservation lifecycle is shown here; DATA is disabled from
+`Granted` through `Applied`.
 
-The measured result is why multi-owner remains opt-in: deferred batches remove
-most of the former round-trip penalty, but on the recorded host they still do not
-beat the zero-hop one-owner path at pipeline 16. The mode is a correctness and
-scaling seam, not a universal throughput claim.
+An owner records `Granted`, `Decided` and `Applied`. Abort is legal only before
+decision; release is legal only after apply. A lost grant acknowledgement is
+aborted. Once a decision is recorded, cancellation or stop is not a normal
+abort: a later failure marks the owner failed, requests server shutdown and
+prevents continued partial service.
 
-## Blocking waits
+## Blocking, accounting and shutdown
 
-A blocked connection is not parsed for further commands until its pop succeeds or
-its timeout expires. The owner thread or lane checks the relevant keys roughly
-every 10 ms. Waiting never holds a data borrow and never occupies an owner turn
-between checks. In multi-owner mode, a blocking pop that can touch several owners
-uses a scratch executor under reservations, so it observes one coherent key set
-rather than racing independent owners.
+Blocking list and sorted-set attempts borrow data for one owner turn and never
+hold a data borrow while waiting. Readiness is retried at roughly 10 ms
+intervals; this is a bounded polling trade-off, not a push or condition-variable
+guarantee. Cross-owner blocking work uses the same fence and scratch executor.
 
-The polling interval is a bounded latency/CPU trade-off, not a condition-variable
-or server-push guarantee. The full reply and unblocking contract is covered in
-[transactions, blocking and pub/sub](../features/transactions-blocking-and-pubsub.md).
+Payload accounting is process-wide: each owner publishes its contribution into
+shared credits. Aggregate `INFO`, `MEMORY`, `STATS` and `DBSIZE` reads are
+coordinated for the command rather than independently observing owners.
 
-## Accounting and observability
+Shutdown closes DATA admission, sends CONTROL stop, waits for acknowledgements
+and joins every owner thread before closing request, reply and deferred-reply
+budgets. An owner cannot stop after a reservation decision. Admitted work is
+allowed to finish, so shutdown tests deliberately pause an admitted request and
+verify that joining waits for it. A failed owner or control acknowledgement
+requests server shutdown rather than leaving a partially serving process.
 
-Payload accounting remains process-wide. Each owner publishes its contribution
-to the shared credit total, and admission enforces the configured
-`max_data_bytes` across owners rather than per owner. `INFO`, `MEMORY`, `STATS`
-and `DBSIZE` gather one coherent aggregate for the duration of the command, then
-clear the override so a stale total is never observed.
+Append-only journal ownership is process-exclusive: startup claims
+`<journal>.lock`; a second process using the same journal is rejected, a stale
+lock can be reclaimed, and clean shutdown removes the lock. Owners do not
+replicate the journal or permit concurrent appenders.
 
-## Shutdown and failure
+## Focused verification
 
-A router failure sets the shared fail-stop flag, requests server shutdown and
-poisons further routing. Shutdown closes DATA admission, finishes admitted work,
-sends a CONTROL stop to every owner, joins each owner thread and then closes the
-request and reply budgets. The server reports a storage-owner failure rather than
-continuing with partial data.
+- `src/server/storage_ownership_tests.rs` covers deferred batch ordering,
+  barriers and cross-owner atomic commands for two- and four-owner layouts.
+- `src/engine/owner_actor/tests.rs`, `src/engine/router/tests.rs` and mailbox
+  tests cover locality, routing, reservation transitions and bounded admission.
+- `tests/multikey.rs` and `tests/owner_work_contract.rs` cover multi-key routing
+  and owner-work expectations; `tests/owner_capacity.rs` protects the
+  single-owner capacity contract.
+- `src/server/handoff_ownership_tests.rs` checks that an admitted request is not
+  destroyed during plain/TLS shutdown and that single-owner transactions avoid
+  bridge crossings. `src/server/handoff_tests.rs` covers idle handoff, ready
+  input and coordinator epochs.
+- `tests/journal_ownership.rs` checks exclusive journal ownership, stale-lock
+  reclamation, clean release and restart behaviour.
 
-`--storage-owners` and `--io-mode tokio` are independent opt-ins. Neither changes
-the default protected benchmark path, and neither provides replication, failover,
-cluster routing or cross-process durability. The remaining production boundaries
-are listed in [compatibility and production gaps](../boundaries/compatibility-and-production-gaps.md).
+See [transactions, blocking and pub/sub](../features/transactions-blocking-and-pubsub.md)
+for connection-level semantics, and
+[persistence and recovery](../storage/persistence-and-recovery.md) for journal
+and replay boundaries.

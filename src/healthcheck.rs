@@ -7,6 +7,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
+use rustls::pki_types::CertificateDer;
+use rustls::pki_types::pem::PemObject;
+
 static NEXT_AOF_PROBE_ID: AtomicU64 = AtomicU64::new(0);
 
 pub struct TlsSettings {
@@ -34,8 +37,7 @@ impl TlsSettings {
             return Err("healthcheck CA file exceeds 1 MiB".into());
         }
         let mut roots = rustls::RootCertStore::empty();
-        let mut input = std::io::Cursor::new(bytes);
-        for certificate in rustls_pemfile::certs(&mut input) {
+        for certificate in CertificateDer::pem_slice_iter(&bytes) {
             if roots.len() >= 128 {
                 return Err("healthcheck CA file exceeds 128 certificates".into());
             }

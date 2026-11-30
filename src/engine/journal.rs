@@ -30,11 +30,149 @@ const AUTH_ANCHOR_DOMAIN: &[u8] = b"rillcache-aof-auth-anchor-v1\0";
 const AUTH_RECORD_DOMAIN: &[u8] = b"rillcache-aof-auth-record-v1\0";
 const MAX_AUTH_KEY_BYTES: usize = 1024;
 
+/// Upper bound for the bounded, text-encoded rollback anchor file.
+pub const AOF_ANCHOR_MAX_BYTES: usize = 512;
+const AOF_ANCHOR_MAGIC: &[u8] = b"rillcache-aof-anchor-v1\n";
+const AOF_ANCHOR_DOMAIN: &[u8] = b"rillcache-aof-anchor-mac-v1\0";
+
+/// External commitment to an authenticated journal prefix.
+///
+/// The anchor records the verified byte length and the keyed chain tag at that
+/// exact boundary, plus a MAC over both. A later start with the same key must
+/// find that boundary and tag, so a whole-journal rollback or a truncation of a
+/// durable suffix fails closed. Anchors are read-only server input: an operator
+/// creates one with `rillcache-backup anchor` after a verified checkpoint and
+/// pins it outside the data directory.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct JournalAnchor {
+    verified_len: u64,
+    tag: [u8; 32],
+    mac: [u8; 32],
+}
+
+impl JournalAnchor {
+    pub fn create(key: &[u8], verified_len: u64, tag: [u8; 32]) -> Self {
+        let mac = anchor_mac(key, verified_len, &tag);
+        Self {
+            verified_len,
+            tag,
+            mac,
+        }
+    }
+
+    pub fn verified_len(&self) -> u64 {
+        self.verified_len
+    }
+
+    pub fn tag(&self) -> [u8; 32] {
+        self.tag
+    }
+
+    pub fn encode(&self) -> Vec<u8> {
+        let mut out = Vec::with_capacity(160);
+        out.extend_from_slice(AOF_ANCHOR_MAGIC);
+        out.extend_from_slice(format!("length {}\n", self.verified_len).as_bytes());
+        out.extend_from_slice(format!("tag {}\n", super::sha256::hex32(&self.tag)).as_bytes());
+        out.extend_from_slice(format!("mac {}\n", super::sha256::hex32(&self.mac)).as_bytes());
+        out
+    }
+
+    pub fn decode(key: &[u8], bytes: &[u8]) -> io::Result<Self> {
+        if bytes.len() > AOF_ANCHOR_MAX_BYTES {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "journal rollback anchor exceeds its size bound",
+            ));
+        }
+        let text = bytes.strip_prefix(AOF_ANCHOR_MAGIC).ok_or_else(|| {
+            io::Error::new(
+                io::ErrorKind::InvalidData,
+                "file is not a Rillcache journal rollback anchor",
+            )
+        })?;
+        let text = std::str::from_utf8(text)
+            .map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "anchor is not valid UTF-8"))?;
+        let mut lengths = text.lines().filter(|line| !line.is_empty());
+        let length = lengths.next().and_then(|line| line.strip_prefix("length "));
+        let tag = lengths.next().and_then(|line| line.strip_prefix("tag "));
+        let mac = lengths.next().and_then(|line| line.strip_prefix("mac "));
+        let (Some(length), Some(tag), Some(mac)) = (length, tag, mac) else {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "anchor must contain exactly length, tag and mac lines",
+            ));
+        };
+        if lengths.next().is_some() {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "anchor contains trailing data",
+            ));
+        }
+        let verified_len = length.parse::<u64>().map_err(|_| {
+            io::Error::new(io::ErrorKind::InvalidData, "anchor length is not a u64")
+        })?;
+        let tag = super::sha256::parse_hex32(tag).ok_or_else(|| {
+            io::Error::new(
+                io::ErrorKind::InvalidData,
+                "anchor tag is not a sha256 digest",
+            )
+        })?;
+        let stored = super::sha256::parse_hex32(mac).ok_or_else(|| {
+            io::Error::new(
+                io::ErrorKind::InvalidData,
+                "anchor mac is not a sha256 digest",
+            )
+        })?;
+        let computed = anchor_mac(key, verified_len, &tag);
+        if !super::sha256::constant_time_eq(&computed, &stored) {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "journal rollback anchor does not authenticate under the configured key",
+            ));
+        }
+        Ok(Self {
+            verified_len,
+            tag,
+            mac: stored,
+        })
+    }
+
+    /// Read a bounded anchor file; an oversized or unreadable file fails closed.
+    pub fn load(key: &[u8], path: &Path) -> io::Result<Self> {
+        let bytes = File::open(path)
+            .and_then(|file| {
+                let mut bytes = Vec::new();
+                file.take((AOF_ANCHOR_MAX_BYTES + 2) as u64)
+                    .read_to_end(&mut bytes)?;
+                Ok(bytes)
+            })
+            .map_err(|error| {
+                io::Error::new(
+                    error.kind(),
+                    format!(
+                        "cannot read journal rollback anchor {}: {error}",
+                        path.display()
+                    ),
+                )
+            })?;
+        Self::decode(key, &bytes)
+    }
+}
+
+fn anchor_mac(key: &[u8], verified_len: u64, tag: &[u8; 32]) -> [u8; 32] {
+    let mut hmac = super::sha256::HmacSha256::new(key);
+    hmac.update(AOF_ANCHOR_DOMAIN);
+    hmac.update(&verified_len.to_le_bytes());
+    hmac.update(tag);
+    hmac.finish()
+}
+
 /// Optional keyed authentication for journal transactions.
 #[derive(Clone)]
 pub struct JournalAuth {
     key: Vec<u8>,
     pub(crate) migrate: bool,
+    anchor: Option<JournalAnchor>,
 }
 
 impl JournalAuth {
@@ -45,7 +183,21 @@ impl JournalAuth {
                 "journal authentication key must be 16..=1024 bytes",
             ));
         }
-        Ok(Self { key, migrate })
+        Ok(Self {
+            key,
+            migrate,
+            anchor: None,
+        })
+    }
+
+    /// Require startup to verify this external rollback anchor.
+    pub fn with_anchor(mut self, anchor: JournalAnchor) -> Self {
+        self.anchor = Some(anchor);
+        self
+    }
+
+    pub fn anchor(&self) -> Option<&JournalAnchor> {
+        self.anchor.as_ref()
     }
 }
 
@@ -580,8 +732,10 @@ pub(super) struct Journal {
     checksum_nonce: Option<String>,
     auth_key: Option<Vec<u8>>,
     auth_migrate: bool,
+    auth_anchor: Option<JournalAnchor>,
     repair_tail: bool,
     auth_tag: Option<[u8; 32]>,
+    auth_commit: Option<(u64, [u8; 32])>,
     size: u64,
     rewrite_base: u64,
 }
@@ -645,9 +799,9 @@ impl Journal {
         }
         let file = options.open(path)?;
         let size = file.metadata().map(|metadata| metadata.len()).unwrap_or(0);
-        let (auth_key, auth_migrate) = match auth {
-            Some(auth) => (Some(auth.key), auth.migrate),
-            None => (None, false),
+        let (auth_key, auth_migrate, auth_anchor) = match auth {
+            Some(auth) => (Some(auth.key), auth.migrate, auth.anchor),
+            None => (None, false, None),
         };
         Ok(Self {
             file,
@@ -665,8 +819,10 @@ impl Journal {
             checksum_nonce: None,
             auth_key,
             auth_migrate: auth_migrate && repair_tail,
+            auth_anchor,
             repair_tail,
             auth_tag: None,
+            auth_commit: None,
             size,
             rewrite_base: size,
         })
@@ -833,7 +989,17 @@ impl Journal {
         };
         let size = self.file.metadata().map(|meta| meta.len()).unwrap_or(0);
         if size == 0 {
+            if let Some(anchor) = self.auth_anchor {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    format!(
+                        "append-only journal is empty but the rollback anchor commits {} verified bytes; refusing a rolled-back journal",
+                        anchor.verified_len()
+                    ),
+                ));
+            }
             self.auth_tag = None;
+            self.auth_commit = None;
             self.file.seek(SeekFrom::Start(0))?;
             return Ok(());
         }
@@ -846,6 +1012,7 @@ impl Journal {
         let mut last_marker_end = 0u64;
         let mut anchor_tag: Option<[u8; 32]> = None;
         let mut previous_tag: Option<[u8; 32]> = None;
+        let mut anchored_tag: Option<[u8; 32]> = None;
         let mut anchor_hasher = Some({
             let mut hmac = super::sha256::HmacSha256::new(&key);
             hmac.update(AUTH_ANCHOR_DOMAIN);
@@ -914,6 +1081,12 @@ impl Journal {
                                 consumed += used;
                                 offset = offset.saturating_add(used as u64);
                                 last_marker_end = offset;
+                                if self
+                                    .auth_anchor
+                                    .is_some_and(|anchor| anchor.verified_len() == offset)
+                                {
+                                    anchored_tag = Some(computed);
+                                }
                             }
                             Some(AuthMarker::Record(tag)) => {
                                 if anchor_tag.is_none() {
@@ -944,6 +1117,12 @@ impl Journal {
                                 consumed += used;
                                 offset = offset.saturating_add(used as u64);
                                 last_marker_end = offset;
+                                if self
+                                    .auth_anchor
+                                    .is_some_and(|anchor| anchor.verified_len() == offset)
+                                {
+                                    anchored_tag = Some(computed);
+                                }
                             }
                             Some(AuthMarker::Malformed) => {
                                 return Err(io::Error::new(
@@ -983,6 +1162,26 @@ impl Journal {
             self.write_auth_anchor(&key)?;
             return Ok(());
         }
+        if let Some(anchor) = self.auth_anchor {
+            let Some(observed) = anchored_tag else {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    format!(
+                        "journal is shorter than the rollback anchor: no authenticated boundary at {} bytes (last verified boundary is {last_marker_end}); refusing a truncated or rolled-back journal",
+                        anchor.verified_len()
+                    ),
+                ));
+            };
+            if !super::sha256::constant_time_eq(&observed, &anchor.tag()) {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    format!(
+                        "journal authentication chain differs from the rollback anchor at {} bytes; the journal was replaced or rewritten, so review it and re-create the anchor",
+                        anchor.verified_len()
+                    ),
+                ));
+            }
+        }
         if size > last_marker_end {
             // A crash can tear the final transaction/marker after its checksum
             // group. Discard that unacknowledged suffix; authenticated history up
@@ -991,8 +1190,17 @@ impl Journal {
             self.size = last_marker_end;
         }
         self.auth_tag = previous_tag;
+        self.auth_commit = previous_tag.map(|tag| (last_marker_end, tag));
         self.file.seek(SeekFrom::End(0))?;
         Ok(())
+    }
+
+    /// Verified authenticated boundary and chain tag of this journal, if any.
+    ///
+    /// This is read-only evidence for the offline anchor tool: it is the exact
+    /// (length, tag) pair a rollback anchor must commit to.
+    pub(super) fn auth_commitment(&self) -> Option<(u64, [u8; 32])> {
+        self.auth_commit
     }
 
     /// Seal the existing checksum-verified prefix once, enabling authentication
@@ -1226,7 +1434,7 @@ impl Journal {
         Ok(())
     }
 
-    fn sync_all(&mut self) -> io::Result<()> {
+    pub(super) fn sync_all(&mut self) -> io::Result<()> {
         if let Err(error) = self.file.flush().and_then(|()| self.file.sync_all()) {
             self.failed = true;
             return Err(error);
@@ -1468,24 +1676,42 @@ impl Drop for Journal {
     }
 }
 
+pub(super) struct JournalMarks {
+    sequence: u64,
+    flush_sequence: u64,
+    collection_delta_reply: Option<u8>,
+}
+
 impl ShardExecutor {
-    pub(super) fn journal_marks(&self) -> Option<(u64, u64)> {
+    pub(super) fn journal_marks(&self, arguments: &[&[u8]]) -> Option<JournalMarks> {
         self.refresh_data_config();
         if self.journal.is_none() && !self.notifications_enabled() {
             return None;
         }
         let data = self.data.try_borrow().ok()?;
-        Some((data.journal_seq(), data.flush_seq()))
+        Some(JournalMarks {
+            sequence: data.journal_seq(),
+            flush_sequence: data.flush_seq(),
+            collection_delta_reply: self
+                .journal
+                .as_ref()
+                .and_then(|_| collection_delta_reply(&data, arguments)),
+        })
     }
 
     pub(super) fn commit_journal(
         &self,
-        marks: Option<(u64, u64)>,
+        marks: Option<JournalMarks>,
         arguments: &[&[u8]],
         output: &mut Vec<u8>,
         start: usize,
     ) {
-        let Some((sequence, flush_sequence)) = marks else {
+        let Some(JournalMarks {
+            sequence,
+            flush_sequence,
+            collection_delta_reply,
+        }) = marks
+        else {
             return;
         };
         let journaled = self.journal.is_some();
@@ -1493,7 +1719,7 @@ impl ShardExecutor {
         if !journaled && !notified {
             return;
         }
-        let (records, events, lifecycle) = {
+        let (records, events, lifecycle, keys) = {
             let Ok(mut data) = self.data.try_borrow_mut() else {
                 if journaled {
                     output.truncate(start);
@@ -1513,7 +1739,7 @@ impl ShardExecutor {
                 } else {
                     Lifecycle::default()
                 };
-                (Vec::new(), Vec::new(), lifecycle)
+                (Vec::new(), Vec::new(), lifecycle, keys)
             } else {
                 let now = self.clock.now_ms().max(0);
                 let keys = if full && journaled {
@@ -1550,14 +1776,28 @@ impl ShardExecutor {
                         .max_frame_bytes
                         .saturating_sub(4096)
                         .clamp(1024, CHUNK_BUDGET);
-                    for key in &keys {
-                        encode_key(&data, key, now, budget, &mut records);
+                    let compact = !full
+                        && (encode_collection_delta(
+                            arguments,
+                            &keys,
+                            output.get(start).copied(),
+                            collection_delta_reply,
+                            self.journal_limits,
+                            &mut records,
+                        ) || xadd_delta(&data, arguments, &keys, now).is_some_and(|delta| {
+                            records.extend_from_slice(&delta);
+                            true
+                        }));
+                    if !compact {
+                        for key in &keys {
+                            encode_key(&data, key, now, budget, &mut records);
+                        }
                     }
                     records
                 } else {
                     Vec::new()
                 };
-                (records, events, lifecycle)
+                (records, events, lifecycle, keys)
             }
         };
         if journaled && !records.is_empty() {
@@ -1576,6 +1816,23 @@ impl ShardExecutor {
                     format_args!("-ERR append-only write failed: {error}\r\n"),
                 );
                 return;
+            }
+            // Mark only versions actually appended. Expiry or a write outside
+            // this journal capture changes the version and invalidates the mark.
+            if let Ok(mut data) = self.data.try_borrow_mut() {
+                for key in keys {
+                    let version = data.version(&key).unwrap_or(0);
+                    if let Some(entry) = data.entries.get_mut(&key)
+                        && entry.expires.is_none()
+                        && entry.field_ttl.is_empty()
+                        && entry
+                            .collection
+                            .as_ref()
+                            .is_some_and(|c| c.is_list() || c.is_hash())
+                    {
+                        entry.journaled_version = version;
+                    }
+                }
             }
         }
         self.publish_lifecycle(lifecycle);
@@ -1987,6 +2244,108 @@ impl ShardExecutor {
         };
         journal.sync_all()
     }
+}
+
+/// Replay may observe a different clock, so only an already journaled, unchanged
+/// key with neither key nor field expiry can be the base for a collection delta.
+fn collection_delta_reply(data: &Data, args: &[&[u8]]) -> Option<u8> {
+    let (op, key) = (*args.first()?, *args.get(1)?);
+    let hash = op.eq_ignore_ascii_case(b"HSET");
+    let trim = op.eq_ignore_ascii_case(b"LTRIM");
+    if !(hash || trim || op.eq_ignore_ascii_case(b"LPUSH") || op.eq_ignore_ascii_case(b"RPUSH")) {
+        return None;
+    }
+    let entry = data.entries.get(key)?;
+    let collection = entry.collection.as_ref()?;
+    if entry.expires.is_some()
+        || !entry.field_ttl.is_empty()
+        || entry.journaled_version == 0
+        || data.version(key) != Some(entry.journaled_version)
+    {
+        return None;
+    }
+    if hash && collection.is_hash() && args.len() >= 4 && args.len().is_multiple_of(2) {
+        Some(b':')
+    } else if trim && collection.is_list() && args.len() == 4 {
+        Some(b'+')
+    } else if !hash && !trim && collection.is_list() && args.len() >= 3 {
+        Some(b':')
+    } else {
+        None
+    }
+}
+
+/// Eviction and other side effects on different keys still require final states.
+/// The canonical encoding may be larger than an equivalent inline request.
+fn encode_collection_delta(
+    args: &[&[u8]],
+    keys: &[Vec<u8>],
+    reply: Option<u8>,
+    expected: Option<u8>,
+    limits: Limits,
+    records: &mut Vec<u8>,
+) -> bool {
+    if expected.is_none()
+        || reply != expected
+        || keys.len() != 1
+        || args.get(1).copied() != Some(keys[0].as_slice())
+        || args.iter().any(|arg| arg.len() > limits.max_bulk_bytes)
+    {
+        return false;
+    }
+    debug_assert!(records.is_empty());
+    encode_request(args, records);
+    if !matches!(dispatch_request(records, limits, |_| ()), Ok(Some(((), _)))) {
+        records.clear();
+        return false;
+    }
+    true
+}
+
+/// Journal record for an append-only `XADD`, or `None` when the generic
+/// whole-key re-encode must be used.
+///
+/// Only the plain form `XADD key id field value [field value ...]` (auto or
+/// explicit id, no NOMKSTREAM/MAXLEN/MINID/LIMIT) qualifies: the command then
+/// appends exactly one entry and replaying it reproduces the same stream state
+/// (new id, fields, `entries_added`, `last_id`) without rewriting history.
+fn xadd_delta(data: &Data, arguments: &[&[u8]], keys: &[Vec<u8>], now: i64) -> Option<Vec<u8>> {
+    if arguments.len() < 5 || !arguments[0].eq_ignore_ascii_case(b"XADD") {
+        return None;
+    }
+    if keys.len() != 1 || keys[0] != arguments[1] {
+        return None;
+    }
+    for token in &arguments[2..] {
+        if token.eq_ignore_ascii_case(b"NOMKSTREAM")
+            || token.eq_ignore_ascii_case(b"MAXLEN")
+            || token.eq_ignore_ascii_case(b"MINID")
+            || token.eq_ignore_ascii_case(b"LIMIT")
+            || *token == b"~"
+            || *token == b"="
+        {
+            return None;
+        }
+    }
+    // XADD key id field value ... => 3 + 2k arguments.
+    if arguments.len().is_multiple_of(2) {
+        return None;
+    }
+    let entry = data.entries.get(&keys[0])?;
+    if !entry.alive(now) {
+        return None;
+    }
+    let stream = entry.stream.as_ref()?;
+    let (id, appended) = stream.entries.iter().next_back()?;
+    let id = id_text(*id);
+    let mut argv: Vec<&[u8]> = vec![b"XADD", &keys[0], &id];
+    for (field, value) in &appended.fields {
+        argv.push(field);
+        argv.push(value);
+    }
+    let mut record = Vec::new();
+    encode_request(&argv, &mut record);
+    Some(record)
 }
 
 /// Encode the final state of one key as a bounded sequence of RESP commands.

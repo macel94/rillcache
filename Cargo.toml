@@ -5,6 +5,7 @@ edition = "2024"
 rust-version = "1.99"
 description = "A safe Redis-compatible server with vendored Tokio and rustls"
 repository = "https://github.com/macel94/rillcache"
+license = "BSD-3-Clause"
 publish = false
 default-run = "rillcache"
 build = false
@@ -15,7 +16,6 @@ build = false
 core_affinity = "=0.8.3"
 mio = { version = "=1.2.4", default-features = false, features = ["os-poll", "os-ext"] }
 rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12"] }
-rustls-pemfile = "2.2"
 tokio = { version = "=1.54.1", default-features = false, features = ["io-util", "net", "rt", "signal", "sync", "time"] }
 
 [lints.rust]

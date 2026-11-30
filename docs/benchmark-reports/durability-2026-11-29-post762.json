@@ -1,0 +1,308 @@
+{
+  "policies": [
+    {
+      "policy": "baseline",
+      "rewrite_reply": "(no journal)",
+      "runs": [
+        {
+          "workload": "set",
+          "run": 1,
+          "requests": 20000,
+          "clients": 8,
+          "pipeline": 1,
+          "keyspace": 1024,
+          "value_size": 64,
+          "warmup_per_client": 1000,
+          "batches": 20000,
+          "elapsed_seconds": 0.089694609,
+          "ops_per_second": 222978.84,
+          "batch_p50_us": 34.167,
+          "batch_p95_us": 44.46,
+          "batch_p99_us": 49.362,
+          "batch_max_us": 1256.106,
+          "server_profile": null
+        },
+        {
+          "workload": "set",
+          "run": 2,
+          "requests": 20000,
+          "clients": 8,
+          "pipeline": 1,
+          "keyspace": 1024,
+          "value_size": 64,
+          "warmup_per_client": 1000,
+          "batches": 20000,
+          "elapsed_seconds": 0.089261375,
+          "ops_per_second": 224061.08,
+          "batch_p50_us": 34.124,
+          "batch_p95_us": 44.045,
+          "batch_p99_us": 48.384,
+          "batch_max_us": 2668.767,
+          "server_profile": null
+        },
+        {
+          "workload": "set",
+          "run": 3,
+          "requests": 20000,
+          "clients": 8,
+          "pipeline": 1,
+          "keyspace": 1024,
+          "value_size": 64,
+          "warmup_per_client": 1000,
+          "batches": 20000,
+          "elapsed_seconds": 0.088719726,
+          "ops_per_second": 225429.01,
+          "batch_p50_us": 33.721,
+          "batch_p95_us": 43.626,
+          "batch_p99_us": 49.413,
+          "batch_max_us": 1237.011,
+          "server_profile": null
+        }
+      ],
+      "throughput_median_ops": 224061.08,
+      "batch_p99_median_us": 49.362,
+      "ping_before": {
+        "samples": 200,
+        "p50_ms": 0.099,
+        "p99_ms": 0.451,
+        "max_ms": 0.56
+      },
+      "ping_during_rewrite": {
+        "samples": 200,
+        "p50_ms": 0.24,
+        "p99_ms": 0.512,
+        "max_ms": 0.518
+      },
+      "rewrite_pause_p99_ms": 0.512,
+      "contention_ratio_vs_baseline": "1.000"
+    },
+    {
+      "policy": "no",
+      "rewrite_reply": "+Background append only file rewriting started",
+      "runs": [
+        {
+          "workload": "set",
+          "run": 1,
+          "requests": 20000,
+          "clients": 8,
+          "pipeline": 1,
+          "keyspace": 1024,
+          "value_size": 64,
+          "warmup_per_client": 1000,
+          "batches": 20000,
+          "elapsed_seconds": 0.143069073,
+          "ops_per_second": 139792.62,
+          "batch_p50_us": 55.988,
+          "batch_p95_us": 67.493,
+          "batch_p99_us": 74.511,
+          "batch_max_us": 1772.725,
+          "server_profile": null
+        },
+        {
+          "workload": "set",
+          "run": 2,
+          "requests": 20000,
+          "clients": 8,
+          "pipeline": 1,
+          "keyspace": 1024,
+          "value_size": 64,
+          "warmup_per_client": 1000,
+          "batches": 20000,
+          "elapsed_seconds": 0.143117462,
+          "ops_per_second": 139745.35,
+          "batch_p50_us": 56.072,
+          "batch_p95_us": 67.669,
+          "batch_p99_us": 75.4,
+          "batch_max_us": 1833.581,
+          "server_profile": null
+        },
+        {
+          "workload": "set",
+          "run": 3,
+          "requests": 20000,
+          "clients": 8,
+          "pipeline": 1,
+          "keyspace": 1024,
+          "value_size": 64,
+          "warmup_per_client": 1000,
+          "batches": 20000,
+          "elapsed_seconds": 0.143780214,
+          "ops_per_second": 139101.2,
+          "batch_p50_us": 56.321,
+          "batch_p95_us": 67.719,
+          "batch_p99_us": 75.217,
+          "batch_max_us": 1865.182,
+          "server_profile": null
+        }
+      ],
+      "throughput_median_ops": 139745.35,
+      "batch_p99_median_us": 75.217,
+      "ping_before": {
+        "samples": 200,
+        "p50_ms": 0.272,
+        "p99_ms": 0.474,
+        "max_ms": 0.475
+      },
+      "ping_during_rewrite": {
+        "samples": 200,
+        "p50_ms": 0.291,
+        "p99_ms": 0.518,
+        "max_ms": 0.556
+      },
+      "rewrite_pause_p99_ms": 0.518,
+      "contention_ratio_vs_baseline": "0.624"
+    },
+    {
+      "policy": "everysec",
+      "rewrite_reply": "+Background append only file rewriting started",
+      "runs": [
+        {
+          "workload": "set",
+          "run": 1,
+          "requests": 20000,
+          "clients": 8,
+          "pipeline": 1,
+          "keyspace": 1024,
+          "value_size": 64,
+          "warmup_per_client": 1000,
+          "batches": 20000,
+          "elapsed_seconds": 0.143367454,
+          "ops_per_second": 139501.68,
+          "batch_p50_us": 56.102,
+          "batch_p95_us": 67.781,
+          "batch_p99_us": 75.529,
+          "batch_max_us": 1940.096,
+          "server_profile": null
+        },
+        {
+          "workload": "set",
+          "run": 2,
+          "requests": 20000,
+          "clients": 8,
+          "pipeline": 1,
+          "keyspace": 1024,
+          "value_size": 64,
+          "warmup_per_client": 1000,
+          "batches": 20000,
+          "elapsed_seconds": 0.143472157,
+          "ops_per_second": 139399.87,
+          "batch_p50_us": 56.181,
+          "batch_p95_us": 67.52,
+          "batch_p99_us": 74.982,
+          "batch_max_us": 1903.274,
+          "server_profile": null
+        },
+        {
+          "workload": "set",
+          "run": 3,
+          "requests": 20000,
+          "clients": 8,
+          "pipeline": 1,
+          "keyspace": 1024,
+          "value_size": 64,
+          "warmup_per_client": 1000,
+          "batches": 20000,
+          "elapsed_seconds": 0.143004623,
+          "ops_per_second": 139855.62,
+          "batch_p50_us": 56.018,
+          "batch_p95_us": 67.492,
+          "batch_p99_us": 75.1,
+          "batch_max_us": 1794.074,
+          "server_profile": null
+        }
+      ],
+      "throughput_median_ops": 139501.68,
+      "batch_p99_median_us": 75.1,
+      "ping_before": {
+        "samples": 200,
+        "p50_ms": 0.083,
+        "p99_ms": 0.441,
+        "max_ms": 0.473
+      },
+      "ping_during_rewrite": {
+        "samples": 200,
+        "p50_ms": 0.248,
+        "p99_ms": 0.532,
+        "max_ms": 0.596
+      },
+      "rewrite_pause_p99_ms": 0.532,
+      "contention_ratio_vs_baseline": "0.623"
+    },
+    {
+      "policy": "always",
+      "rewrite_reply": "+Background append only file rewriting started",
+      "runs": [
+        {
+          "workload": "set",
+          "run": 1,
+          "requests": 20000,
+          "clients": 8,
+          "pipeline": 1,
+          "keyspace": 1024,
+          "value_size": 64,
+          "warmup_per_client": 1000,
+          "batches": 20000,
+          "elapsed_seconds": 2.055441375,
+          "ops_per_second": 9730.27,
+          "batch_p50_us": 846.262,
+          "batch_p95_us": 947.088,
+          "batch_p99_us": 970.518,
+          "batch_max_us": 28741.777,
+          "server_profile": null
+        },
+        {
+          "workload": "set",
+          "run": 2,
+          "requests": 20000,
+          "clients": 8,
+          "pipeline": 1,
+          "keyspace": 1024,
+          "value_size": 64,
+          "warmup_per_client": 1000,
+          "batches": 20000,
+          "elapsed_seconds": 2.109570721,
+          "ops_per_second": 9480.6,
+          "batch_p50_us": 856.017,
+          "batch_p95_us": 952.246,
+          "batch_p99_us": 972.167,
+          "batch_max_us": 29812.694,
+          "server_profile": null
+        },
+        {
+          "workload": "set",
+          "run": 3,
+          "requests": 20000,
+          "clients": 8,
+          "pipeline": 1,
+          "keyspace": 1024,
+          "value_size": 64,
+          "warmup_per_client": 1000,
+          "batches": 20000,
+          "elapsed_seconds": 2.064712593,
+          "ops_per_second": 9686.58,
+          "batch_p50_us": 839.719,
+          "batch_p95_us": 950.446,
+          "batch_p99_us": 976.646,
+          "batch_max_us": 24439.815,
+          "server_profile": null
+        }
+      ],
+      "throughput_median_ops": 9686.58,
+      "batch_p99_median_us": 972.167,
+      "ping_before": {
+        "samples": 200,
+        "p50_ms": 0.232,
+        "p99_ms": 0.476,
+        "max_ms": 0.539
+      },
+      "ping_during_rewrite": {
+        "samples": 200,
+        "p50_ms": 0.287,
+        "p99_ms": 0.514,
+        "max_ms": 0.602
+      },
+      "rewrite_pause_p99_ms": 0.514,
+      "contention_ratio_vs_baseline": "0.043"
+    }
+  ]
+}

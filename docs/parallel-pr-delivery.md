@@ -151,11 +151,17 @@ reconciliation job. It is never a passing PR check, permission to merge or a
 reason to refresh/retry that source. Both stale and already-current heads obey
 the same rule; an earlier failure remains sticky after a later success.
 
-If API, workflow trust, source/check identity, conflict/race or uncertain
-mutation errors occur, the updater shall still exit nonzero. Missing/invalid
-check evidence and unknown outcome states fail closed, not as expected gate
-blockers. A warning for one blocked PR cannot hide another PR's operational
-error. Read-only PR self-tests, all 14 protected contexts, all 40 strict median
+A PR that GitHub reports as genuinely unmergeable is the same kind of expected
+blocked result: `update-branch` answers 409/422, and when the PR's mergeable
+state is `dirty` the updater records `conflict` per PR, never retries it and does
+not fail the reconciliation job. That reflects the PR's state, not updater health;
+the PR remains open and conflicted until its owner resolves it.
+
+If API, workflow trust, source/check identity, race (including a conflicted
+response whose mergeable state is unknown) or uncertain mutation errors occur,
+the updater shall still exit nonzero. Missing/invalid check evidence and unknown
+outcome states fail closed, not as expected gate blockers. A warning for one
+blocked PR cannot hide another PR's operational error. Read-only PR self-tests, all 14 protected contexts, all 40 strict median
 wins, review requirements and the serialized one-refresh limit are unchanged.
 This reporting correction is active only after its protected PR merges.
 

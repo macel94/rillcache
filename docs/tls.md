@@ -22,7 +22,7 @@ remains `unsafe_code = "forbid"`.
   select distinct certificate chains at startup. When mappings are configured,
   an unknown SNI name is rejected; there is no wildcard matching or fallback to
   the default identity for an unknown name. Optional operator-triggered atomic
-  reload is available. A DER CRL can fail closed for verified client certificates. Native servers can staple operator-provisioned OCSP bytes, but do not validate their signature, status, freshness, or certificate identity.
+  reload is available. A DER CRL can fail closed for verified client certificates. Native servers authenticate supported issuer-signed OCSP staples at load and reload and enforce their freshness at certificate selection (see [stapled status validation](#stapled-status-validation)).
 - Plaintext and TLS listeners can run together. Put the TLS listener on the
   exposed interface and bind the plaintext listener to loopback/private space, or
   firewall the plaintext port.
@@ -35,6 +35,7 @@ remains `unsafe_code = "forbid"`.
 | `--tls-cert-file PATH` | PEM server certificate followed by intermediates |
 | `--tls-key-file PATH` | Unencrypted PEM private key |
 | `--tls-ocsp-file PATH` | Optional DER OCSP response stapled with the default identity |
+| `--tls-require-ocsp[=yes\|no]` | Require a provisioned OCSP response for the default and every SNI identity; CLI flag defaults to `yes` when present, setting defaults to off |
 | `--tls-client-ca-file PATH` | Optional client CA; enables required mTLS |
 | `--tls-client-crl-file PATH` | Optional DER CRL; requires the client CA and rejects revoked, unknown or expired client status |
 | `--tls-client-cert-user SHA256=USER` | Repeatable startup-only SHA-256 leaf-certificate fingerprint to ACL username mapping; requires the client CA |
@@ -45,6 +46,7 @@ remains `unsafe_code = "forbid"`.
 | `--tls-sni-ocsp-file NAME=PATH` | Optional DER response for that exact SNI identity |
 | `--tls-handshake-timeout-ms N` | Handshake deadline in milliseconds (default 5000) |
 | `--frame-assembly-timeout-ms N` | Deadline after incomplete RESP plaintext reaches the parser (default 60000; `0` disables) |
+| `--write-stall-timeout-ms N` | Pending-reply write-stall deadline; TLS sockets close a non-draining reader after the same bound (default 30000; `0` disables) |
 
 Example:
 
@@ -176,15 +178,61 @@ test keys.
   and configured mapping file must also be owner-only (for example, mode 0600).
   Inline certificate mappings remain startup-only.
 - OCSP files must be nonempty, no larger than 1 MiB, and have one bounded DER
-  SEQUENCE envelope. This is framing validation only: the server does not parse
-  OCSP status, verify signatures/responders, check `thisUpdate`/`nextUpdate`, or
-  prove that a response names the configured certificate. Operators must obtain
-  each response from a trusted PKI workflow, keep it current, and renew/stage it
-  with the matching certificate and key. Clients must request and independently
-  validate stapled status according to their policy; clients may ignore a missing
-  or unusable staple. Stapling is not a substitute for client-side CRL policy or
-  an external TLS terminator's security review. Server-certificate OCSP/CRL
-  validation and automatic OCSP fetching remain unsupported.
+  SEQUENCE envelope. Beyond framing, the server enforces the status and freshness
+  policy described in [stapled status validation](#stapled-status-validation);
+  a staple that fails it rejects the TLS generation, so a stale or unusable
+  staple is never served. The server checks issuer authorization, the signed
+  response and its exact certificate binding. It does not fetch status.
+  Operators must obtain each response from a trusted PKI workflow, keep it
+  current, and renew/stage it with the matching certificate and key. Clients must
+  request and independently validate stapled status according to their policy;
+  clients may ignore a missing or unusable staple. Stapling is not a substitute
+  for client-side CRL policy or an external TLS terminator's security review.
+  Server-certificate CRL checking and automatic OCSP fetching remain unsupported.
+
+### Stapled status validation
+
+`src/server/ocsp.rs` parses the bounded DER subset of RFC 6960 that the server can
+enforce without a new dependency, and rejects a staple at load or atomic reload
+time when any of these hold:
+
+- `OCSPResponse.responseStatus` is not `successful(0)`,
+- the response type is not `id-pkix-ocsp-basic`,
+- `producedAt` or any `thisUpdate` is in the future beyond a 300-second clock
+  skew,
+- any `SingleResponse` reports `revoked` or `unknown`,
+- a `SingleResponse` carries no `nextUpdate` (freshness cannot be established),
+- a `nextUpdate` is already in the past, or
+- the structure is truncated, uses indefinite lengths, or has trailing bytes.
+
+Rejection fails the generation: with `--tls-reload-trigger`, the previous valid
+generation keeps serving instead of publishing unverifiable status, the same
+fail-closed shape as an invalid SNI key. The unit tests in `src/server/ocsp.rs`
+cover fresh/good acceptance, revoked, unknown, one-revoked-of-two, missing
+`nextUpdate`, expired, future `thisUpdate`, future `producedAt`, non-successful
+response status, wrong response type, empty response list, truncated input,
+trailing bytes, indefinite lengths and a non-Zulu timestamp.
+
+Native authentication accepts a narrow, fail-closed RFC 6960 profile:
+
+- Each stapled PEM chain must start with the served leaf, then its immediate
+  issuer, even when clients already trust that issuer. Rillcache matches the
+  issuer name and verifies the leaf signature with that issuer's public key.
+- The issuer itself must sign `ResponseData` and be identified by `byName`.
+  The configured rustls provider verifies the original DER bytes. Certificates
+  embedded in a response are not trusted to select or authorize the signer.
+- Exactly one `SingleResponse` must identify the leaf: SHA-256 over the encoded
+  issuer name and the issuer's public-key bits, plus the exact leaf serial.
+- Delegated responders, `byKey` responder IDs, SHA-1 CertIDs and extensions
+  (including nonce) are unsupported. Use an issuer-signed, nonce-free SHA-256
+  answer, or a reviewed external terminator if your CA cannot supply this
+  format. Never drop `--tls-require-ocsp` as a workaround for a required check.
+
+This does not replace client-side TLS path validation and revocation policy.
+For an OpenSSL interoperability drill with only the disposable fixture keys,
+build the server and run `python3 scripts/ocsp_interop.py target/debug/rillcache`.
+The drill uses OpenSSL to issue and independently verify both responses, checks
+verified TLS PING for the correct staple, and rejects the other leaf's staple.
 
 ### Non-production rotation acceptance drill
 
@@ -201,7 +249,8 @@ verify stderr reports rejection, the old fingerprint remains served, and an
 existing connection still exchanges RESP. Restore a valid pair, advance the token
 again, and verify recovery. The automated `tls_reload_trigger_rotates_new_handshakes_and_keeps_last_valid_config_on_failure` and client-CRL handshake tests cover the repeatable parts; this drill is not a production certification.
 
-- OCSP stapling can attach operator-provisioned opaque bytes to a server identity. rustls 0.23.46 does not validate their signature, certificate status, certificate identity or freshness for this server's acceptance policy. Revocation of the server certificate therefore depends on clients validating OCSP (which this server cannot enforce) or an independently operated TLS terminator that validates/staples current responses and fails closed. The native CRL option applies only to client certificates during mTLS; it does not revoke the server's own certificate.
+- At certificate selection, a configured staple outside its validated clock window rejects the new TLS handshake, even if it was fresh at load time. There is no downgrade to an unstapled certificate or another SNI identity. A failed reload retains the previous generation, but it cannot keep serving an expired staple. Established sessions are not disconnected. Use `--tls-require-ocsp` (startup file: `tls-require-ocsp yes`) to reject missing staple configuration for the default or any SNI identity. Without that option an identity configured without a staple remains supported.
+- The operator refreshes authenticated staples before expiry. When using the external terminator alternative, it must validate and refresh status and prevent backend bypass. Native CRLs apply only to client certificates during mTLS.
 - There is no ALPN or PROXY protocol.
 - TLS connections use the per-client blocking worker path. The fixed
   worker-pool setting continues to govern plaintext connections; TLS connections
@@ -222,5 +271,8 @@ certificate selection with and without mTLS, unknown-name handshake rejection,
 atomic certificate rotation and invalid certificate-replacement retention,
 valid/revoked/unknown/expired client CRLs, and verified client-certificate-to-ACL mapping with
 unmapped-certificate rejection, atomic mapping reload, established-session identity
-retention and failed-generation rollback. Server-certificate OCSP validation remains an
-explicit deployment boundary, not an implemented control.
+retention and failed-generation rollback. The native TLS tests exercise valid
+stapling, missing/wrong issuers, invalid or unauthorized signatures, wrong-leaf
+responses at startup and on atomic SNI reload, expired/missing status and
+revoked or unknown status. OCSP unit tests cover structure and freshness,
+including the handshake expiry boundary. The server does not fetch status.

@@ -1,15 +1,30 @@
 ---
 type: operations
-title: Security, TLS and audit
-description: Rillcache's password and ACL authorization, per-source auth throttling, TLS 1.3 listener, denial logging, HMAC-signed audit transport and the security boundaries still missing.
-tags: [security, acl, tls, audit, authentication, authorization]
+title: Security and audit
+description: Authentication, ACL enforcement, failure budgets, secret custody, native TLS and client-certificate controls, and denial-audit custody in Rillcache. Distinguishes implemented controls and evidence from known limitations and the outstanding independent review.
+tags: [security, acl, tls, audit, authentication, authorisation]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-11-30T08:08:42.578Z
 sources:
-  - id: openwiki-source-7501e61db97f4591cd581692
-    resource: repo://docs/security.md
-  - id: openwiki-source-ac7cbaacb6b4f9b0c71806fd
-    resource: repo://docs/tls.md
+  - id: openwiki-source-f0f3eb987050f57075387e68
+    resource: repo://docs/acceptance/findings.tsv
+  - id: openwiki-source-2ebd60ec7fcf22573068e5c5
+    resource: repo://docs/acceptance/signoffs.tsv
+  - id: openwiki-source-5f1fe7e7f1592897b27425c0
+    resource: repo://docs/release-acceptance.md
+  - id: openwiki-source-2e29c46aa9900102b40d2a9f
+    resource: repo://docs/security/independent-review.md
+  - id: openwiki-source-fe3b2704e0fc84c0566a1b10
+    resource: repo://scripts/check_acceptance.py
+  - id: openwiki-source-f26413961a085fc9c6a23b4e
+    resource: repo://scripts/security_review_probe.py
   - id: openwiki-source-72728abb32f3fcdc6deb8320
     resource: repo://src/bin/rillcache-audit-collector.rs
+  - id: openwiki-source-ccfe8cc4504f25c304787a46
+    resource: repo://src/engine.rs
+  - id: openwiki-source-dcedc59bb75342f3fd4dfb6b
+    resource: repo://src/engine/acl_log.rs
   - id: openwiki-source-422879bcd26a517422fa714b
     resource: repo://src/engine/audit_syslog.rs
   - id: openwiki-source-eb3011597a053fe1616e8f54
@@ -18,222 +33,255 @@ sources:
     resource: repo://src/engine/auth_guard.rs
   - id: openwiki-source-68d897f0c4cc8d3306a79b58
     resource: repo://src/engine/auth.rs
+  - id: openwiki-source-b55a21a31ede1b56cd31a6a6
+    resource: repo://src/main.rs
+  - id: openwiki-source-dfa02c19f5d8e4215d36f9c0
+    resource: repo://src/server.rs
+  - id: openwiki-source-cee75ed2a6d71c1c027b379c
+    resource: repo://src/server/ocsp.rs
+  - id: openwiki-source-6547ad77aa21e207968c77ed
+    resource: repo://src/server/ocsp/authentication.rs
   - id: openwiki-source-0f296229415aa5168299027b
     resource: repo://src/server/tls.rs
   - id: openwiki-source-4b50bebca60a7d5b99fbfd7d
     resource: repo://src/session/auth.rs
   - id: openwiki-source-7961d265231bc3dc15731437
     resource: repo://src/session/transaction.rs
-generated: { by: "opencode", at: "2026-11-02T15:32:39.597Z" }
-verified:
-  - by: openwiki/0.9.0
-    at: 2026-11-11T08:27:05.780Z
+  - id: openwiki-source-1bca93a276db643453a5cd9c
+    resource: repo://tests/acl.rs
+  - id: openwiki-source-3b0685ac45990a1e0c88c80c
+    resource: repo://tests/audit_hmac.rs
+  - id: openwiki-source-77e3273317a517c6d0e5297d
+    resource: repo://tests/auth_failure_budget.rs
+  - id: openwiki-source-decd3d2436e24c1119cf9879
+    resource: repo://tests/native_tls.rs
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T08:08:42.578Z" }
 ---
 
-# Security, TLS and audit
+# Security and audit
 
-Rillcache has a real authentication and authorization boundary for private
-deployments. It is not a complete Redis security design, and it does not create
-tenant isolation. All users share one process, one keyspace and one payload
-budget.
+Rillcache provides an authentication and authorisation boundary, not tenant
+isolation or a complete security guarantee. Clients share one process, keyspace
+and resource budget; TLS protects transport, while audit HMAC protects line
+authenticity rather than completeness. The project threat model is scoped, but the published charter records no
+independent verdict ([threat model](../../docs/security/threat-model.md#L1-L10),
+[review charter](../../docs/security/independent-review.md#L1-L18)).
 
-## Authentication modes
+## Authentication and fail-closed gates
 
-A process uses one of two exclusive modes:
+`--requirepass`/`--requirepass-file` configure the implicit `default` user;
+`--aclfile` selects multi-user ACL mode, and the modes are mutually exclusive.
+With neither configured, `default` remains enabled with `nopass`. The normal
+default listener is loopback, but an operator binding it beyond loopback must
+supply network policy and credentials; container defaults can expose a listener
+on `0.0.0.0` ([security guidance](../../docs/security.md#L14-L33)).
 
-- **Default password.** `--requirepass` or `--requirepass-file` sets a password
-  for the implicit `default` user. The server stores only its SHA-256 digest.
-- **ACL file.** `--aclfile` loads Redis-style `user ...` lines with multiple
-  users, password hashes, command/category rules, key patterns and channel
-  patterns.
+When authentication is required, a connection is unauthenticated until `AUTH`
+or `HELLO ... AUTH` succeeds. Only authentication-related commands and `QUIT`
+bypass the gate; other commands receive `NOAUTH` before store dispatch.
+`HELLO AUTH` validates credentials before committing protocol or session changes.
+Unknown, wrong and disabled credentials use the same `WRONGPASS`; password
+digests are compared in constant time. An ACL user with `nopass` accepts any
+supplied password ([authentication contract](../../docs/security.md#L22-L47)).
 
-Without either option the server is unauthenticated. The standalone binary binds
-loopback by default, but the container entrypoint binds the container interface;
-operators must add authentication before exposing it beyond a trusted network.
-
-When authentication is required, a new connection is unauthenticated. Only
-`AUTH`, `HELLO` (including `HELLO ... AUTH ...`) and `QUIT` execute. Everything
-else, including `MULTI`, `INFO`, `CONFIG`, `COMMAND`, reads and writes, returns
-`NOAUTH Authentication required.` before touching the store.
-
-`AUTH [username] password` accepts `default` case-insensitively or a configured
-ACL user. Stored digests are compared with a constant-time equality function.
-Wrong username, wrong password and disabled users all return the same
-`WRONGPASS` reply. Calling `AUTH` when no password exists returns Redis's explicit
-no-password configuration error.
-
-`CONFIG SET requirepass <value>` rotates the default password; an empty value
-disables it. `CONFIG GET requirepass` reports an empty value or `<redacted>`, never
-the secret. The password is redacted from `Config` debug output, startup lines,
-errors, slowlog and MONITOR.
-
-## ACL model
-
-An ACL file must define an enabled `default` user. Each `user <name> <rules>` line
-starts from a disabled, no-command, no-key user, so the line is the complete user
-definition. The file is bounded to 4 MiB, 10,000 users, 1,024 rules per user and
-1,024 key/channel patterns per user.
-
-Supported rule families include:
-
-- `on`/`off`, `nopass`, `resetpass`, `>password`, `<password`,
-  `#<hex sha256>` and `!<hex sha256>`;
-- `allcommands`/`+@all`, `nocommands`/`-@all`, `+@category`, `-@category`;
-- `+command`, `-command`, `+command|subcommand`, `-command|subcommand`;
-- `allkeys`, `resetkeys`, `~pattern`, `%R~pattern`, `%W~pattern`,
-  `%RW~pattern`;
-- `allchannels`, `resetchannels`, `&pattern`;
-- `reset` and parenthesised selector groups such as `(+set %W~app:*)`.
-
-Rules are ordered; the last matching command/category rule decides. A
-`command|subcommand` rule matches the literal first argument
-case-insensitively. A subcommand rule does not grant the bare command. Selectors
-are alternatives to root rules: a command is allowed when the root rules or a
-selector permit it, and keys/channels must be permitted by that same set.
-
-Key access is split into read and write modes. A read-write operation needs
-grants for both, potentially from different patterns. Mixed commands such as
-`BITOP`, `COPY`, `RENAME`, `SORT` and geo store variants are checked per source
-and destination. Dynamic `SORT BY`/`GET` patterns require all-key access because
-the looked-up key is not statically declared.
-
-Supported categories are an approximation over the published command table:
-`@all`, `@read`, `@write`, `@keyspace`, `@string`, `@list`, `@set`, `@hash`,
-`@zset`, `@stream`, `@bitmap`, `@connection`, `@transaction`, `@admin`, `@fast`,
-`@slow` and `@dangerous`. Bounded subcommand overrides refine `CLIENT`, `MEMORY`,
-`OBJECT`, `ACL`, `COMMAND`, `XGROUP`, `XINFO`, `CONFIG`, `LATENCY`, `SLOWLOG` and
-`PUBSUB`. This is not a byte-for-byte copy of one Redis release.
-
-`ACL SETUSER` is atomic: a rejected rule leaves the previous user untouched.
-`ACL SAVE` writes a mode-0600 temporary file, fsyncs it, renames it over the target
-and fsyncs the directory where supported. Hashes are saved as `#...`, never
-plaintext. `ACL LOAD` parses a replacement map before publishing it.
-
-`ACL DELUSER`, `WHOAMI`, `USERS`, `LIST`, `GETUSER`, `CAT`, `SAVE`, `LOAD`,
-`GENPASS`, `DRYRUN` and `LOG` are implemented. `GENPASS` reads `/dev/urandom` and
-fails visibly if the source is unavailable. `DRYRUN` evaluates the named user
-without executing the command or recording a denial.
-
-## Live authorization
-
-Authorization runs before store dispatch for known commands with declared keys.
-Denied commands return `NOPERM`; denied keys return the key-specific `NOPERM`.
-`EXEC` re-checks every queued command against the current ACL, so revoking or
-disabling a user between `MULTI` and `EXEC` cannot commit queued writes. Disabled
-or deleted users are re-evaluated on every command, so ACL changes apply to live
-connections immediately.
-
-`ACL LOG` keeps a bounded, process-local aggregate of recent denials with reason,
-context, object, username and age. It is administrative data, not an exhaustive
-audit trail. `ACL LOG RESET` clears only the in-memory buffer.
-
-Key patterns are not a whole-keyspace sandbox. `KEYS`, `RANDOMKEY`, `DBSIZE`,
-`FLUSHDB`/`FLUSHALL` and similar commands do not have per-key positions to check.
-Do not grant them to tenants who must not see or clear the whole keyspace.
-`PUBSUB` introspection is category-governed and can reveal channel names.
-`CLIENT LIST`/`KILL` reveal addresses and terminate sessions; grant them only to
-trusted administrators.
-
-## Failed-auth budgets
-
-Two independent budgets reduce online guessing:
-
-- `--auth-failure-limit N` (default 10, zero disables) closes a connection after
-  N consecutive failed `AUTH`/`HELLO AUTH` attempts. A success or `RESET` clears
-  the counter.
-- `--auth-source-limit N` (default 0, disabled) counts failures per peer IP
-  within `--auth-source-window-ms` (default 60,000 ms). Once the limit is
-  reached, further credential attempts from that source receive
-  `ERR too many authentication attempts, try later` until the window expires.
-
-The source table is process-local and bounded at 4,096 entries. A successful
-authentication resets that source. Shared NAT addresses can throttle each other,
-and an attacker can fill the table. There is no global, cross-process, per-user
-or delayed-response rate limiter. Use network policy and strong random passwords.
-
-There is no live deauthentication: rotating the password affects new
-authentication decisions, while an already authenticated connection remains
-authenticated. Close/reconnect administrative clients after rotation.
-
-## Denial audit
-
-`--audit-log PATH` appends one bounded line per denial:
-
-```text
-unix-ms reason context username-hex object-hex [hmac-sha256-hex]
+```mermaid
+sequenceDiagram
+    participant Client
+    participant Session
+    participant Guard as Auth and ACL
+    participant Store
+    Client->>Session: AUTH or HELLO AUTH
+    Session->>Guard: verify credentials and budget
+    alt rejected
+        Guard-->>Session: WRONGPASS or throttled error
+        Session-->>Client: no authenticated state
+    else accepted
+        Guard-->>Session: canonical ACL user
+        Session-->>Client: OK
+        Client->>Session: command
+        Session->>Guard: check command keys and channels
+        alt denied
+            Guard-->>Session: NOPERM or NOAUTH
+            Session->>Guard: best effort denial audit
+        else allowed
+            Session->>Store: dispatch
+            Store-->>Client: command reply
+        end
+    end
 ```
 
-The reason/context are short tokens, username and object are hex-encoded and
-truncated, and the file never contains plaintext passwords or key values. The
-file is created mode-0600, flushed per denial, and rotates once to `PATH.1` at
-`--audit-log-max-bytes` (1 KiB–1 GiB, default 8 MiB). A runtime write failure does
-not change the command reply but increments `audit_log_write_failures`.
+*This shows the admission and authorisation boundary; an audit write failure does not change the command result.*
 
-`--audit-hmac-key-file` appends an HMAC-SHA256 over the line body. The key is
-16–1,024 bytes and is stripped of one trailing newline. `--audit-hmac-keyring-file`
-accepts up to eight unique hex keys in a 64 KiB text file; the first key signs and
-a collector may verify against all. This is per-line authentication, not a hash
-chain: it does not detect deleted or reordered lines, provide replay protection,
-key IDs or hot rotation.
+## Secrets and configuration custody
 
-`--audit-syslog IP:PORT` sends the same line as one best-effort UDP datagram. A
-100 ms write timeout prevents an indefinitely blocked sender, but UDP can lose,
-duplicate, reorder or expose datagrams. There is no collector authentication,
-encryption, retry or delivery guarantee. The local file remains the durable
-evidence path.
+`--requirepass-file` removes at most one trailing newline and rejects empty or
+oversized input. `--secure-secret-files` is an opt-in Unix startup check: the
+configured credential, ACL, audit/AOF key, TLS, reload-trigger and certificate
+mapping paths must be regular owner-only files. A configured `requirepass` must
+also meet the configured minimum length (currently 16 bytes). These checks
+protect filesystem custody only: secrets remain in process memory and the
+compatibility password digests are unsalted SHA-256. The audit HMAC key is
+bounded to 16–1,024 bytes ([key parsing](../../src/engine/audit.rs#L143-L178)).
 
-`rillcache-audit-collector` is a separate UDP sink:
+The bounded configuration parser rejects unknown or unsupported directives and
+caps each file at 1 MiB and the aggregate at 4 MiB. This is an operator-safety
+boundary, not a policy or secret store.
 
-```sh
-rillcache-audit-collector \
-  --bind 127.0.0.1:5514 \
-  --output /var/log/rillcache/audit.log \
-  --hmac-keyring-file /etc/rillcache/audit-keyring
+## ACL evaluation and live changes
+
+An ACL file must contain an enabled `default` user. Loads build a replacement
+map before publication; `ACL SETUSER` validates a clone before commit, so a bad
+change leaves the previous user in place. `ACL SAVE` writes hashes rather than
+plaintext passwords through a mode-0600 temporary file, sync/rename and
+(directory sync where supported).
+
+Rules are ordered command/category or literal `command|subcommand` entries,
+read/write key patterns (`~`, `%R~`, `%W~`, `%RW~`), channel patterns and
+parenthesised selector groups. The last matching command rule wins, and a
+subcommand rule does not grant the bare command. Key extraction is
+command-specific, including mixed source/destination and read-modify-write
+operations; keyspace-wide commands require an appropriate all-key grant. A
+selector's command, key and channel permissions must come from the same
+permitting set ([ACL profile and limits](../../docs/security.md#L75-L132)).
+
+ACL checks precede store dispatch. Disabled or deleted users are re-evaluated on
+later commands. `EXEC` re-authorises every queued command against the current
+user, so revocation between `MULTI` and `EXEC` prevents dispatch. `ACL DRYRUN`
+does not execute or record a denial. `ACL LOG` is a bounded process-local
+aggregate, not a complete audit trail.
+
+## Failed-authentication budgets
+
+The three process-local limits are independently disabled with zero:
+
+- `--auth-failure-limit` counts consecutive failures on one connection (default
+  10) and closes it at the limit; success and `RESET` clear that counter.
+- `--auth-source-limit` counts failures by peer IP in the
+  `--auth-source-window-ms` window (default 60,000 ms; default limit 0). Its
+  table holds 4,096 IPs; once full, new IPs share an overflow budget rather than
+  evicting tracked entries.
+- `--auth-global-limit` counts failures across peers in this process (default 0)
+  and locks the aggregate for the same window.
+
+Successful authentication resets the source entry. These controls are not
+credential-aware, per-user, distributed or cross-process; NAT users may throttle
+each other, and there is no delayed response or cluster-wide lockout. They are
+throttles, not an availability guarantee ([implementation](../../src/engine/auth_guard.rs#L1-L118)).
+
+## Denial audit and HMAC
+
+`--audit-log PATH` appends bounded denial lines in the form
+`unix-ms reason context username-hex object-hex [hmac-sha256-hex]`. Reasons and
+contexts are sanitised; subjects are truncated and hex encoded, so passwords and
+plaintext keys/channels are not recorded. The file is mode 0600, flushed per
+append and rotated once to `PATH.1` when the configured 1 KiB–1 GiB bound
+(default 8 MiB) would be exceeded. Runtime rotation/write failures leave the
+command result unchanged and increment the visible write-failure counter; this
+is not fsync-per-line durability ([audit path](../../src/engine/acl_log.rs#L24-L61)).
+
+`--audit-hmac-key-file` accepts a 16–1,024-byte key after one trailing newline is
+removed. A keyring is a 64 KiB hex file with up to eight unique keys; the first
+signs and all configured keys verify. Each line is independently HMAC-SHA256
+protected: this authenticates content but does not detect deletion, reordering
+or replay ([keyring and verification](../../src/engine/audit.rs#L163-L224)).
+
+`--audit-syslog IP:PORT` uses best-effort UDP with a 100 ms write timeout. It can
+lose, duplicate or reorder records and does not authenticate the sender or
+encrypt transport; the local file remains the authoritative custody path
+([UDP sink](../../src/engine/audit_syslog.rs#L1-L41)). The
+`rillcache-audit-collector` bounds datagrams and output, optionally verifies
+line HMACs, drops malformed input, writes mode-0600 output and rotates one
+generation. Use loopback or a private network for the sink.
+
+## Native TLS, client certificates and reloads
+
+`--tls-bind` is a separate rustls listener. It negotiates TLS 1.3 only and
+carries RESP directly with no HTTP ALPN; plaintext on `--bind` remains a
+separate exposure. SNI mappings are exact-name, with no wildcard matching. If
+mappings exist, an unknown name fails the handshake; with none, the default
+identity serves every SNI name, and no SNI uses the default ([TLS builder](../../src/server/tls.rs#L1-L111)).
+
+Stapled OCSP is checked for successful basic-response structure, `good` status
+and freshness; missing freshness, revoked/unknown status and malformed
+responses reject the identity. The native validator also verifies that the
+configured chain signs the served leaf, that the response is signed by that
+issuer, and that its SHA-256 `certID` identifies the served leaf and issuer.
+Clients still independently validate the TLS trust chain and status, and an
+independently operated terminator is outside this server-side check
+([OCSP validation](../../src/server/ocsp.rs#L57-L104), [OCSP authentication](../../src/server/ocsp/authentication.rs#L15-L83)). An optional DER CRL is enforced for client certificates.
+
+`--tls-client-ca-file` requires a client certificate. A certificate is not itself
+an ACL identity: configured SHA-256 leaf fingerprints (inline or in the bounded
+mapping file) must map to an enabled ACL user, otherwise the handshake is
+rejected before RESP. The mapped user is then subject to ordinary ACL rules;
+`AUTH` may switch users and `RESET` returns to the certificate identity. Mapping
+material is bounded to 4,096 records and is validated before publication
+([certificate mapping and handshake](../../src/server/tls.rs#L261-L407)).
+
+```mermaid
+flowchart TD
+    Trigger["reload trigger token changes"] --> Build["build TLS and identity generation"]
+    Build --> Validate["validate certificates OCSP CRL and mappings"]
+    Validate -->|valid| Publish["publish immutable generation"]
+    Validate -->|invalid| Keep["retain active generation"]
+    Publish --> New["new handshakes use it"]
+    Keep --> Existing["service continues with old generation"]
 ```
 
-It bounds datagram size, output bytes and optional accepted-datagram count,
-counts empty/oversized and HMAC-rejected datagrams, writes mode-0600 output and
-rotates one generation. It verifies a shared key or any keyring key. It does not
-authenticate sender identity, encrypt traffic or federate collectors.
+*Reload is atomic at generation publication: established sessions retain their captured identity, while new handshakes use the active generation.*
 
-## Native TLS 1.3
-
-`--tls-bind` starts a second listener; plaintext remains on `--bind` and the
-addresses must differ. The acceptor uses rustls with its `ring` provider and TLS
-1.3 only. TLS 1.0, 1.1 and 1.2 are rejected. HTTP, HTTP/2 and HTTP/3 ALPN are not
-offered; RESP is carried directly.
+The trigger rebuilds certificate, SNI, OCSP/CRL and reloadable certificate-user
+mapping material together. Invalid material leaves the active generation in
+place; a changed trigger token is recorded even when its generation is rejected
+([reload path](../../src/server/tls.rs#L275-L318)). Handshake, idle, frame-
+assembly and write-stall deadlines constrain slow peers but do not provide
+ tenant or resource isolation.
 
 ```sh
 rillcache \
   --bind 127.0.0.1:6379 \
   --tls-bind 0.0.0.0:6380 \
   --tls-cert-file /etc/rillcache/server-chain.pem \
-  --tls-key-file /etc/rillcache/server-key.pem
+  --tls-key-file /etc/rillcache/server-key.pem \
+  --tls-client-ca-file /etc/rillcache/client-ca.pem \
+  --tls-reload-trigger /run/rillcache/tls.reload
 ```
 
-`--tls-client-ca-file` enables required client certificates. A successful mTLS
-handshake is not Rillcache authentication: continue to use `AUTH`/ACL rules.
-Certificate identity is not mapped to an ACL user.
+## Implemented controls, limitations and review boundary
 
-There is no SNI certificate selection, certificate hot reload, OCSP/CRL
-integration, PROXY protocol or ALPN. Rotation requires a controlled restart. TLS
-connections use per-client threads and are still bounded by `max_clients`. TLS
-adds handshake and encryption cost; it is transport security, not durability or
-availability.
+Implemented controls include fail-closed authentication and ACL dispatch,
+bounded failure budgets, owner-only secret-file checks, TLS 1.3/mTLS/SNI/OCSP/CRL
+validation, and local HMAC-protected denial records. Focused tests cover ACL
+command/key decisions and transaction revocation (`tests/acl.rs`), authentication
+budgets (`tests/auth_failure_budget.rs`), signed records and keyring rotation
+(`tests/audit_hmac.rs`, `tests/audit_keyring.rs`), and TLS 1.3, mTLS, SNI, OCSP,
+CRL and reload behaviour (`tests/native_tls.rs`). Tests are project evidence,
+not a security sign-off.
 
-## Security boundaries
+Known limitations include no process/network tenant isolation, per-user memory
+or CPU quota, plugin sandbox, distributed lockout, authenticated/encrypted
+syslog transport, deletion-proof audit custody, OCSP signature/certID binding
+in the native server validator, and an implicit no-password default when the
+operator configures nothing. The threat model also records residual risks for
+resource enforcement and host custody.
 
-- Hashes are unsalted SHA-256 for Redis ACL compatibility; weak passwords are
-  brute-forceable offline. Use long random secrets and protect ACL files.
-- No process/network tenant isolation, per-user memory/CPU quotas or separate
-  keyspaces.
-- No independent security review, full TLS hardening or global rate limiting.
-- Audit lines are per-line authenticated but not chained or replay-protected.
-- No credential encryption at rest; password files and ACL files are operator
-  custody.
-- No modules, scripts or functions, so there is no plugin sandbox to bypass.
-- The plaintext listener still exists when TLS is enabled; bind it privately.
+The repository's `scripts/security_review_probe.py` is project evidence for an
+independent reviewer, not the review itself. The charter publishes fourteen
+cases; the current probe runs twelve and reports two documented skips: P-10
+needs privileged OOM drills on dedicated hardware and P-13 needs an offline
+vendored-tree rebuild. Its output is therefore not a human verdict, and the
+reviewer's appointment and signature remain outstanding
+([review charter](../../docs/security/independent-review.md#L1-L38),
+[probe](../../scripts/security_review_probe.py#L1-L45)).
 
-The project is not production ready. The remaining security and operational
-blockers are recorded in
-[compatibility and production gaps](../boundaries/compatibility-and-production-gaps.md).
+Release acceptance is a separate candidate-scoped decision. The checker requires
+an exact candidate SHA, a named reviewer, review scope, resolvable evidence and
+closed findings for a signed row; open security findings block security
+acceptance. The current registry leaves `security` unassigned and the findings
+log keeps F-001 open, so the historical profile and release rows do not sign a
+current release candidate ([release policy](../../docs/release-acceptance.md#L1-L20),
+[acceptance checker](../../scripts/check_acceptance.py#L1-L22),
+[current findings](../../docs/acceptance/findings.tsv#L1-L4),
+[sign-off registry](../../docs/acceptance/signoffs.tsv#L1-L6)). No page or test
+should therefore claim that Rillcache has completed an independent review or
+received security release acceptance.

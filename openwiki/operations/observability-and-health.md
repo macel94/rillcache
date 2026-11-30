@@ -1,216 +1,235 @@
 ---
 type: operations
 title: Observability and health
-description: Rillcache's INFO sections, process counters, command/error statistics, slowlog, LATENCY, MONITOR, client metadata, MEMORY reporting and PING healthcheck.
-tags: [observability, info, metrics, slowlog, latency, healthcheck]
+description: Reference for the bounded INFO, command and latency accounting, slowlog, MONITOR, memory and persistence status surfaces, plus health-probe failure semantics. It distinguishes tested health and readiness behaviour from durability measurements, stated SLOs and performance evidence.
+tags: [observability, metrics, introspection, healthcheck, operations]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-11-30T08:08:42.578Z
 sources:
-  - id: openwiki-source-37d619b6bb7c649a39dcca8f
-    resource: repo://docs/containers.md
-  - id: openwiki-source-82117ce254a2c2e4df240c93
-    resource: repo://docs/introspection.md
+  - id: openwiki-source-4fa3524567a5716d4731b072
+    resource: repo://ci/slo-v1.json
+  - id: openwiki-source-22a3c0b93000f81a593a9bcb
+    resource: repo://docs/durability-benchmarks.md
   - id: openwiki-source-d7644d9029aaf56c189e640b
     resource: repo://docs/observability.md
-  - id: openwiki-source-0117ac68a72ed7ce495ae997
-    resource: repo://docs/persistence.md
+  - id: openwiki-source-87b43b9ea0e6d6fda3d9563a
+    resource: repo://docs/slo-and-capacity.md
+  - id: openwiki-source-72728abb32f3fcdc6deb8320
+    resource: repo://src/bin/rillcache-audit-collector.rs
   - id: openwiki-source-ccfe8cc4504f25c304787a46
     resource: repo://src/engine.rs
-  - id: openwiki-source-f324750a2c32a18d17cf0054
-    resource: repo://src/engine/commands.rs
+  - id: openwiki-source-dcedc59bb75342f3fd4dfb6b
+    resource: repo://src/engine/acl_log.rs
+  - id: openwiki-source-422879bcd26a517422fa714b
+    resource: repo://src/engine/audit_syslog.rs
+  - id: openwiki-source-eb3011597a053fe1616e8f54
+    resource: repo://src/engine/audit.rs
   - id: openwiki-source-48c84a451bc541a1bb256a33
     resource: repo://src/engine/discovery/mod.rs
   - id: openwiki-source-ec63893b3c530e2d112f1b96
     resource: repo://src/engine/introspection.rs
+  - id: openwiki-source-350cb0ce838ab0c30fe785a9
+    resource: repo://src/engine/journal.rs
   - id: openwiki-source-84304c3a8d6d447af08a384f
     resource: repo://src/engine/latency.rs
+  - id: openwiki-source-c705f67bddee0ab9f486f1ec
+    resource: repo://src/engine/process_memory.rs
   - id: openwiki-source-9607bfe862332e4141e98c0b
     resource: repo://src/engine/slowlog.rs
   - id: openwiki-source-a49be758573b96f47b54fa8f
     resource: repo://src/healthcheck.rs
-generated: { by: "opencode", at: "2026-11-11T08:27:05.780Z" }
-verified:
-  - by: openwiki/0.9.0
-    at: 2026-11-11T08:27:05.780Z
+  - id: openwiki-source-bf6cda76234f60dd7eecaa7f
+    resource: repo://src/session/mod.rs
+  - id: openwiki-source-fd222562a32f9d03b2eda002
+    resource: repo://tests/commandstats.rs
+  - id: openwiki-source-62c560bed8d7003365782d31
+    resource: repo://tests/observability_contract.rs
+  - id: openwiki-source-6abc84868eb7671d62b63495
+    resource: repo://tests/persistence_info.rs
+  - id: openwiki-source-b6ada455759c2274aaf2834c
+    resource: repo://tests/slo_contract.rs
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T08:08:42.578Z" }
 ---
 
 # Observability and health
 
-Rillcache reports what it measures and omits what it does not. Counters are
-process-local, reset on restart, and deliberately do not pretend to be Redis's
-full telemetry surface. There is no Prometheus exporter, OpenTelemetry pipeline,
-structured log schema or SLO dashboard.
+Rillcache exposes bounded, process-local operational state. Most counters and
+histories reset on restart; relaxed atomic snapshots can lag concurrent work.
+The surface is diagnostic rather than a billing ledger. It has no Prometheus
+endpoint, tracing pipeline, structured log schema, alerting or dashboard, so
+missing fields are omissions rather than zero measurements. The INFO section
+selection and field rendering are implemented at the discovery boundary
+([`src/engine/discovery/mod.rs`](../../src/engine/discovery/mod.rs#L1120-L1318));
+network-session accounting and observer timing are applied around dispatch
+([`src/session/mod.rs`](../../src/session/mod.rs#L181-L308)).
 
-## INFO sections
+## INFO and accounting
 
-`INFO` with no argument returns `server`, `memory`, `keyspace`, `stats`, `clients`
-and `errorstats`. `INFO all` adds `commandstats`, `replication` and `persistence`.
-A single section name is accepted; an unsupported name returns
-`ERR unsupported INFO section`.
+`INFO` with no argument returns `server`, `memory`, `keyspace`, `stats`,
+`clients` and `errorstats`. A named section is returned on its own. `INFO all`
+adds the supported `commandstats`, `latencystats`, `replication` and
+`persistence` sections; `default` is accepted as the combined default view.
+Unknown sections return `ERR unsupported INFO section`, and malformed argument
+counts return the normal INFO arity error.
+
+```mermaid
+flowchart TD
+    Session["network Session dispatch"] --> Counters["process counters"]
+    Session --> Commandstats["optional commandstats and histograms"]
+    Session --> Slowlog["optional SLOWLOG"]
+    Session --> Monitor["best effort MONITOR queue"]
+    Reaper["bounded expiry maintenance"] --> Latency["optional LATENCY expire-cycle"]
+    Counters --> Info["INFO sections"]
+    Commandstats --> Info
+    Persistence["journal ownership and rewrite state"] --> Info
+```
+
+This diagram shows the independent observation paths and their INFO boundary.
 
 ### Server, memory and keyspace
 
-```text
-# Server
-rillcache_version:...
-rillcache_mode:standalone
-# Memory
-rillcache_payload_bytes:...
-rillcache_payload_limit_bytes:...
-rillcache_payload_scope:key_and_value_bytes_not_RSS
-maxmemory_policy:...
-# Keyspace
-db0:keys=...,expires=...,avg_ttl=...,subexpiry=...
-```
+`INFO memory` separates logical payload accounting from process observations.
+`rillcache_payload_bytes` counts key and value bytes, with payload limit and
+headroom fields, and is labelled `key_and_value_bytes_not_RSS`. The same section
+may report `used_memory_rss` and its scope (resident pages include allocator,
+index, thread, socket and shared pages), plus cgroup current/limit observations
+when readable. These observations are not allocator statistics and do not
+replace payload admission or eviction policy. A memory-bound service can also
+report the derived RSS bound, baseline, cgroup limit, payload limit and its
+payload-admission enforcement scope. `/proc/self/status` and cgroup reads are
+observational only ([`src/engine/process_memory.rs`](../../src/engine/process_memory.rs#L1-L58));
+the INFO renderer labels the derived bound as not a hard RSS cap
+([`src/engine/discovery/mod.rs`](../../src/engine/discovery/mod.rs#L1145-L1180)).
 
-Payload bytes count key and value bytes only. They are not RSS, allocator usage,
-map capacity, thread stacks or socket buffers. `avg_ttl` is the exact mean
-remaining milliseconds across live keys with a deadline, or zero when none.
-`subexpiry` counts live hash keys with at least one field deadline.
+`INFO keyspace` reports `db0:keys`, `expires`, exact mean remaining `avg_ttl` for
+live keys with deadlines (zero if none), and `subexpiry`, the number of live hash
+keys with at least one field deadline. Expiry counters are separate from this
+live state.
 
-### Stats and clients
+### Stats, clients and errors
 
-```text
-# Stats
-total_connections_received:...
-total_commands_processed:...
-rejected_connections:...
-expired_keys:...
-expired_subkeys:...
-evicted_keys:...
-pubsub_channels:...
-pubsub_patterns:...
-audit_log_write_failures:...
-audit_syslog_write_failures:...
+`INFO stats` includes connection and dispatch totals, rejected connections,
+expired keys and subkeys, evictions, Pub/Sub channels and patterns, queue-full
+Pub/Sub drops, command-budget rejections, and audit log/syslog write failures.
+`total_connections_received` includes accepted sockets rejected at the client
+limit; `rejected_connections` counts those rejections. `total_commands_processed`
+counts network session dispatches, including admin, Pub/Sub and INFO commands,
+but not direct embedded `Store::execute` calls. `INFO clients` reports the live
+registry size, `maxclients`, blocked clients, auth limits and
+`cluster_connections:0` (cluster support is absent).
 
-# Clients
-connected_clients:...
-cluster_connections:0
-maxclients:...
-auth_failure_limit:...
-auth_source_limit:...
-blocked_clients:...
-```
+`INFO errorstats` keeps counts by the bounded first token of error replies (up to
+32 bytes and 64 distinct codes). Framing errors have no command reply and are
+not counted. `CONFIG RESETSTAT` clears the ordinary counters and error table;
+process-local queue-drop accounting is intentionally not presented as a durable
+log.
 
-`total_commands_processed` counts session dispatches, including session, pub/sub
-and admin commands and `INFO` itself. It does not count direct embedded
-`Store::execute` calls. A rejected command still counts as processed.
-`total_connections_received` includes a socket accepted and then rejected at the
-client limit; `rejected_connections` counts those rejections.
+### Command statistics and latency statistics
 
-Command counters are split into per-client shards and summed when read, reducing
-cross-worker cache-line contention. They are relaxed atomics, so an `INFO`
-snapshot can lag a concurrent dispatch slightly. They are diagnostics, not a
-billing ledger.
-
-`connected_clients` is the live client registry size. `blocked_clients` is the
-current blocked-session count. `cluster_connections` is always zero because
-cluster support is absent.
-
-## Error statistics
-
-Each command reply whose first byte is `-` contributes to `INFO errorstats`. Codes
-are the bounded first token (at most 32 bytes) and the table is capped at 64
-distinct codes. Examples are `ERR`, `WRONGTYPE`, `NOAUTH` and `NOPERM`.
-
-Protocol framing errors occur before a command reply exists and are not counted.
-Error statistics are counters, not an error log; the message text is not retained.
-`CONFIG RESETSTAT` clears them with the other counters.
-
-## Command statistics
-
-`INFO commandstats` is opt-in because the default hot path should not pay for a
-per-command lookup and atomic updates.
+`INFO commandstats` is opt-in:
 
 ```text
 CONFIG SET commandstats-enabled yes
 INFO commandstats
 ```
 
-Each line has the Redis shape:
+It lists only commands with recorded network dispatches in Redis-shaped lines
+such as `cmdstat_set:calls=...,usec=...,usec_per_call=...,rejected_calls=...,failed_calls=...`.
+`calls` counts recorded top-level network dispatches: `MULTI` and its queued
+constituents are not recorded as executed command statistics, while `EXEC` counts
+once for the batch. The separate overall dispatch counter still counts the
+queueing commands. Dispatch timing excludes blocking wait, while `failed_calls`
+counts top-level error replies and `rejected_calls` counts the `NOAUTH`/`NOPERM`
+subset. Unknown commands are not tracked and subcommands use
+their top-level name. Enabling after being disabled starts an empty table;
+disabling leaves values readable until reset or re-enable.
 
-```text
-cmdstat_set:calls=...,usec=...,usec_per_call=...,rejected_calls=...,failed_calls=...
-```
+With commandstats enabled, the same dispatch timer feeds bounded logarithmic
+per-command histograms. `INFO latencystats` reports approximate p50, p99 and
+p99.9 bucket upper bounds in microseconds; `LATENCY HISTOGRAM` exposes the
+buckets directly. These are approximate relaxed-atomic observations, not exact
+HDR percentiles.
 
-- `calls` counts network dispatches through a client `Session`; commands inside
-  `MULTI` are not counted separately and `EXEC` counts once.
-- `usec` measures dispatch around the command. Blocking wait time is excluded.
-- `failed_calls` counts replies whose top-level frame is an error.
-- `rejected_calls` is the subset rejected with `NOAUTH` or `NOPERM`.
-- Unknown commands are not tracked; subcommands share their top-level name.
+## SLOWLOG and MONITOR
 
-Disabling commandstats keeps existing counters readable until reset. Re-enabling
-from disabled starts from an empty table. `CONFIG RESETSTAT` clears it.
+`SLOWLOG GET [count]`, `LEN`, `RESET` and `HELP` expose an in-memory bounded log.
+The default threshold is 10,000 microseconds and the default maximum is 128
+entries; negative threshold disables recording and zero maximum clears/disables
+it. Entries contain id, Unix seconds, duration, bounded/redacted arguments,
+client address and client name. Unlike commandstats, a blocking command's
+slowlog duration includes the complete wait. `MULTI` constituents are not logged
+separately; `EXEC` is one batch entry. The log is not persisted or included in
+INFO.
 
-## SLOWLOG
-
-`SLOWLOG GET [count]`, `LEN`, `RESET` and `HELP` expose recent slow commands.
-Defaults are a 10,000 µs threshold and 128 entries. A negative threshold disables
-recording; a zero maximum clears and disables. The maximum is bounded at 1,000,000.
-
-Each entry is `[id, unix_seconds, duration_us, argv, client_address,
-client_name]`. Arguments are bounded to 32 entries and 128 bytes each, with a
-suffix describing omitted bytes or arguments. `AUTH`, `HELLO AUTH`, sensitive
-`CONFIG SET` values and `ACL SETUSER`/`DELUSER`/`GETUSER` credentials are stored
-as `(redacted)`.
-
-A blocking command's slowlog duration includes the full wait. A queued `MULTI`
-command is not logged separately; `EXEC` is one entry covering the batch. The log
-is in-memory and process-local, and is not persisted or included in `INFO`.
-
-## MONITOR
-
-`MONITOR` registers the connection for a best-effort stream of commands from
-other clients. Lines are simple strings with escaped binary arguments, bounded to
-4 KiB. The stream uses the same bounded queue model as pub/sub, so a slow monitor
-drops lines instead of blocking command execution.
-
-Credentials are redacted before formatting: `AUTH` shows `AUTH (redacted)`,
-`HELLO ... AUTH` hides the password, ACL credential rules and
-`CONFIG SET requirepass` values are hidden. `RESET` or disconnect leaves monitor
-mode. MONITOR is admin/dangerous and cannot be queued inside `MULTI`.
-
-MONITOR is a debugging aid, not a durable audit trail or a complete command log.
+`MONITOR` sends a best-effort simple-string command stream from other clients.
+Arguments are escaped, capped at 128 bytes each and the line at 4 KiB. Its
+bounded queue drops output rather than blocking command execution. Credentials
+are redacted for `AUTH`, `HELLO ... AUTH`, ACL credential rules and sensitive
+`CONFIG SET` values. `RESET` or disconnect exits monitor mode; it is a debugging
+stream, not a complete audit trail.
 
 ## LATENCY
 
-`LATENCY LATEST`, `HISTORY`, `RESET`, `DOCTOR` and `HELP` expose a bounded
-process-local event history. Each series keeps at most 160 samples. Samples are
-recorded only when `latency-monitor-threshold` is nonzero and an event reaches the
-threshold in milliseconds.
-
-The server measures exactly two classes:
-
-- `command`: a command attempt, excluding blocking wait time;
-- `expire-cycle`: bounded expiry reclamation.
-
-Fork, AOF write/fsync, eviction-cycle, active-defrag and replication latency are
-not measured. `LATENCY GRAPH` and `HISTOGRAM` return explicit unsupported errors
-rather than partial data. There are no percentiles or histograms.
+`LATENCY` monitoring is enabled only when `latency-monitor-threshold` is
+non-zero and an event reaches the threshold. `LATEST`, `HISTORY`, `RESET`,
+`DOCTOR` and `HELP` operate on process-local series; each event retains at most
+160 samples. The measured classes are exactly `command` (attempt duration,
+excluding blocking wait) and `expire-cycle` (bounded expiry reclamation).
+`LATENCY GRAPH` is explicitly unsupported. `LATENCY HISTOGRAM` is supported
+through commandstats as described above; it is not the event-history histogram
+implied by older documentation. Fork, AOF fsync, eviction-cycle, defragmentation
+and replication latency are not fabricated.
 
 ## OBJECT, MEMORY and TIME
 
-`TIME` returns wall-clock Unix seconds and microseconds. It is not monotonic.
+`TIME` returns wall-clock Unix seconds and microseconds and is not monotonic.
+`OBJECT ENCODING` reports actual storage encodings such as `raw`, `listpack`,
+`quicklist`, `intset`, `hashtable`, `skiplist` and `stream`; `OBJECT REFCOUNT`
+returns one for uniquely owned values. `OBJECT IDLETIME` and `OBJECT FREQ` return
+explicit capability errors rather than invented metrics.
 
-`OBJECT ENCODING` reports the actual representation: `raw`, `listpack`,
-`quicklist`, `intset`, `hashtable`, `skiplist` or `stream`. All strings report
-`raw`; there is no Redis `embstr`/integer-object cache claim. `OBJECT REFCOUNT`
-returns 1 because values are uniquely owned. `IDLETIME` and `FREQ` are explicit
-unsupported errors rather than fabricated counters.
+`MEMORY USAGE` is a deterministic logical entry-size estimate (fixed header plus
+key and payload lengths). `MEMORY STATS` and `MEMORY DOCTOR` use the same bounded
+snapshot and distinguish payload, RSS and optional cgroup observations. The
+Rust system allocator has no server-owned allocator statistics; RSS and cgroup
+fields are not evidence of a hard RSS cap.
 
-`MEMORY USAGE` returns a deterministic logical entry-size estimate: fixed header,
-key length and payload length. `MEMORY STATS` reports current and peak payload,
-live key count, percentage of the configured payload limit and the scope label
-`key_and_value_bytes_not_RSS`. `MEMORY DOCTOR` is a bounded text report from the
-same snapshot. Allocator, RSS, fragmentation, Lua and replication-buffer fields are
-omitted rather than set to zero.
+## Persistence and ownership status
 
-## Persistence status
+`INFO persistence` always reports `loading:0` and `aof_enabled`. When AOF is
+enabled it reports current size (when available), write and last-rewrite status,
+`aof_rewrite_in_progress`, rewrite phase, keys done/total and optional bytes and
+start/finish timestamps. Disabled AOF deliberately omits AOF size and rewrite
+fields. RDB, fork, backlog and background-I/O fields are absent.
 
-`INFO persistence` reports `aof_enabled` and, when enabled, the current size,
-latched write status, last rewrite status and `aof_rewrite_in_progress`. The
-rewrite is cooperative and advances in bounded slices between commands, not a
-background fork. RDB, fork, backlog and bio fields are absent because they are not
-implemented or measured.
+## Audit collector integration
+
+ACL denials can be retained in the bounded in-memory `ACL LOG`, written as
+newline-delimited redacted records to the configured append-only audit file, and
+sent best-effort to the optional UDP syslog sink. `INFO stats` exposes separate
+`audit_log_write_failures` and `audit_syslog_write_failures` counters; a sink
+failure does not make the denied command succeed or turn the audit path into a
+transactional command log. Audit records contain bounded reason/context tokens
+and hexadecimal username/object fields, never the key or value. An optional
+per-line HMAC authenticates the record body; it does not provide transport
+confidentiality.
+
+The `rillcache-audit-collector` accepts bounded UDP datagrams, optionally checks
+one active HMAC key or a keyring (up to eight keys), appends to a mode-0600 output
+file and keeps one rotated generation. It can reject oversized, invalid or
+wrong-key datagrams and reports accepted/rejected counts on exit. UDP can lose,
+duplicate or reorder datagrams, so the local audit file remains the authoritative
+configured evidence path; bind the collector to loopback or a private network.
+The collector is an integration boundary, not a replacement for durable metrics
+or a complete audit trail.
+
+Journal rewrite is owned cooperatively by the command-serving engine: it advances
+in bounded slices between commands rather than using a background fork. The
+status therefore describes journal ownership and rewrite progress, not a claim
+that persistence latency is measured or that a rewrite is independent of command
+work. AOF write failures are surfaced through the persistence status; they are
+not conflated with audit-sink failures.
 
 ## Healthcheck and readiness
 
@@ -218,29 +237,101 @@ implemented or measured.
 rillcache --healthcheck 127.0.0.1:6379
 ```
 
-The healthcheck opens one TCP connection, writes a canonical RESP2 `PING`, reads
-exactly `+PONG\r\n` and exits 0. Connection refusal, timeout, truncation, a wrong
-reply or trailing missing bytes exit 1 with a stderr message. It is quiet on
-success.
+The probe allocates one overall deadline (one second for the normal CLI path)
+across TCP connect, optional TLS handshake, authentication, PING write and reply
+read. It sends canonical RESP2 PING and requires the exact `+PONG\r\n`; refusal,
+timeout, truncation, wrong reply or any failed status check exits non-zero and
+reports an error, while an ordinary successful probe is quiet. The shared deadline
+is applied to socket I/O, including TLS handshake loops, in
+[`src/healthcheck.rs`](../../src/healthcheck.rs#L75-L119), and the request/status
+sequence is in [`src/healthcheck.rs`](../../src/healthcheck.rs#L181-L249).
 
-The probe shares one one-second deadline across connect, write and read. It is a
-request-service check, not a journal, persistence, replication or capacity check.
-A server at its client limit can reject the probe; leave headroom for supervisors.
+Optional `INFO` responses are accepted only as bounded RESP2 bulk strings of at most 16 KiB; malformed framing or unrecognised status is a failure rather than a permissive success.
 
-The readiness tests cover pipelines crossing read and command quanta, fragmented
-binary input, backpressured multi-megabyte replies, blocked clients, pub/sub
-wakeups, file-descriptor reuse and shutdown with idle/incomplete/blocked clients.
-These are integration evidence, not a production SLO.
+```mermaid
+flowchart TD
+    Start["start one second deadline"] --> Connect{"TCP and optional TLS connect"}
+    Connect -- "failure or timeout" --> Fail["exit non-zero"]
+    Connect -- "connected" --> Auth{"credentials supplied"}
+    Auth -- "yes: AUTH succeeds" --> Ping["send RESP2 PING"]
+    Auth -- "no or AUTH fails" --> Fail
+    Ping --> Pong{"exact +PONG reply"}
+    Pong -- "no or timeout" --> Fail
+    Pong -- "yes" --> Status{"optional status checks"}
+    Status -- "INFO or write probe fails" --> Fail
+    Status -- "all requested checks pass" --> Pass["exit zero"]
+```
+
+This flow shows the probe's fail-closed branches, including optional status checks.
+
+```mermaid
+sequenceDiagram
+    participant Probe
+    participant Server
+    Probe->>Server: connect within shared deadline
+    Probe->>Server: optional AUTH
+    Probe->>Server: RESP2 PING
+    Server-->>Probe: exact +PONG
+    alt requested status checks
+        Probe->>Server: INFO memory or persistence
+        Server-->>Probe: validate required status
+    end
+    Probe-->>Probe: exit success or failure
+```
+
+This sequence shows the probe's fail-closed request and optional status checks.
+
+Optional checks make the probe stricter: `--healthcheck-require-aof` fails when
+AOF is not enabled or its reported write/rewrite status is not `ok`; minimum
+payload-headroom validation fails when the reported logical headroom is
+insufficient; and the AOF write probe checks that a temporary file can be
+written, synced and removed. TLS uses the configured CA and server name. A
+server at its client limit can reject the probe, so supervisors need admission
+headroom. The probe checks request service and selected status, not replication,
+capacity, recovery correctness or general production readiness.
+
+Readiness integration tests cover pipelines crossing read and command quanta,
+fragmented binary input, large backpressured replies, blocked clients, Pub/Sub
+wakeups, descriptor reuse and shutdown with idle/incomplete/blocked clients.
+The observability contract also verifies fail-closed overload, absent-journal and
+headroom behaviour. The separate SLO contract checks that stated throughput,
+p50/p99, error, restart and RSS targets are published and tied to a controlled
+host runner; that is evidence of a test plan, not an independently accepted SLO
+or a production-readiness declaration.
+
+## SLO, durability and performance evidence
+
+The v1 SLO file defines a controlled single-node profile, not a live telemetry
+contract. Its objectives are at least 800 operations per second, p50 no more
+than 5 ms, p99 no more than 150 ms, zero errors, clean restart readiness within
+2 seconds, and RSS no more than 268,435,456 bytes. The repository's SLO contract
+checks that these objectives, the dedicated-host conditions and the controlled
+runner are published and linked; it does not turn that publication into an
+independent acceptance or production-readiness decision.
+
+Durability benchmarks are a separate evidence class. The harness compares fresh,
+matched `no`, `everysec` and `always` journal runs against an AOF-off baseline,
+recording throughput, batch p99 and `PING` during rewrite. The accepted D10
+budgets are workload-specific regression budgets: `always` must lose no
+acknowledged write and remain within 6x the `no` batch p99, `everysec` must remain
+within 10% of `no`, rewrite `PING` p99 must stay below 250 ms, and the measured
+rewrite stall bound is at most 1 second at the documented million-key point.
+These are not absolute throughput or latency SLOs.
+
+The machine-checked R6 contention floors in `ci/slo-v1.json` require at least
+0.40 of the matched AOF-off throughput for `no` and `everysec`, and 0.03 for
+`always`; the benchmark report describes these as regression floors, not capacity
+promises. The post-#762 hosted measurement records ratios of 0.624, 0.623 and
+0.043 respectively for the documented 20,000 x 64-byte `set` workload. Those
+results are evidence for that harness, host and workload only, not a declaration
+that the service is production-ready or that other workloads have the same cost.
 
 ## Deliberate gaps
 
-- No RSS/allocator accounting, network-byte counters or per-client memory fields.
-- No per-policy eviction latency, memory-pressure counters or eviction-cycle
-  latency series beyond `evicted_keys`.
-- No keyspace hit/miss counters, CPU/fork metrics or replication traffic.
-- No metrics endpoint, structured logs, tracing, alerting or dashboards.
-- No long-running soak evidence or controlled-hardware SLO.
-
-These omissions are intentional. A missing field is not a zero claim. The full
-production blocker list is in
-[compatibility and production gaps](../boundaries/compatibility-and-production-gaps.md).
+There is no durable metrics store, exporter, tracing, alerting or dashboard; no
+keyspace hit/miss or network-byte counters; no CPU, replication-traffic or
+per-policy eviction-latency series; and no claim of allocator-level memory
+accounting. Missing fields are omissions, not zeroes. These boundaries should be
+considered alongside [configuration and startup](configuration-and-startup.md),
+[security and audit](security-and-audit.md), and
+[persistence and recovery](../storage/persistence-and-recovery.md).

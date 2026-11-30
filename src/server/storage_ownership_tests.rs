@@ -1,7 +1,9 @@
 //! Deterministic mixed-transport owner-lifetime regression, with real TLS I/O.
 use super::*;
 use crate::engine::Clock;
+use rustls::pki_types::CertificateDer;
 use rustls::pki_types::ServerName;
+use rustls::pki_types::pem::PemObject;
 use rustls::{ClientConfig, ClientConnection, RootCertStore, StreamOwned};
 use std::sync::mpsc;
 
@@ -64,7 +66,7 @@ fn plain_exit_cannot_destroy_owner_under_an_admitted_tls_request() {
 
         let mut roots = RootCertStore::empty();
         let file = std::fs::File::open(fixture("ca.crt")).unwrap();
-        for cert in rustls_pemfile::certs(&mut io::BufReader::new(file)) {
+        for cert in CertificateDer::pem_reader_iter(io::BufReader::new(file)) {
             roots.add(cert.unwrap()).unwrap();
         }
         let client_config =
