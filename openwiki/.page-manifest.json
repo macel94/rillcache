@@ -37,11 +37,11 @@
       "completedRunId": "e90f6f0a-636d-458b-b7be-db1e77284bf1"
     },
     "/openwiki/development/testing-and-delivery.md": {
-      "pageVersion": "sha256:0a7b7ee278bbd3b53118b3b48589d71dec10c953d55ec18da9b75c4fd78724f4",
-      "completedBy": "openwiki/0.9.0",
-      "completedRunId": "90ee41c5-c93d-4d0a-9859-dcf4b9e721e6",
-      "gitHead": "b734bdfaf4c6199e07b0e39483e7e50e9fa965f6",
-      "sourceFingerprint": "sha256:c12facc1984aab23d4ad5bd6fdf26a65d87ee4fb5a1b5a8b6985394189b2fb0f"
+      "pageVersion": "sha256:4e3c933d2e4928cff77db9fe404ef4a4e4ac59f6558b087b0333349e6e75a0c9",
+      "completedBy": "pi",
+      "completedRunId": "7c881941-06f7-4022-8e41-aa24e379f4b7",
+      "gitHead": "7cff2dd06eaec764f5fd3c4576b74169f29c3340",
+      "sourceFingerprint": "sha256:026d81bcf1a56d49ba9af0ccb80d93dac2032d43d93f0d51348dab79fb70704a"
     },
     "/openwiki/features/data-types-and-commands.md": {
       "gitHead": "0f9a3d0b04dd461e877e26d8457461fe3548e587",
@@ -86,11 +86,11 @@
       "completedRunId": "e90f6f0a-636d-458b-b7be-db1e77284bf1"
     },
     "/openwiki/quickstart.md": {
-      "gitHead": "2650c0b9eb4347cbe0cff1726bc8bf4dd57bce5a",
-      "sourceFingerprint": "sha256:4411a1c160d06ce8e1e4b50d9b490d640cafeec40651f5c1d15b36a6e7cb08ce",
-      "pageVersion": "sha256:a2f4999e5d44de9917fd112cc36a4b4afcd2248d40374eafe91ac313d7b35f12",
-      "completedBy": "openwiki/0.9.0",
-      "completedRunId": "08a2f7f1-dce5-4c0a-83f3-cf4e6e44cabb"
+      "pageVersion": "sha256:d00f88eb6f61efc15060656d1a61d7caddc2f6ebfcded30855689c5d199b075f",
+      "completedBy": "pi",
+      "completedRunId": "7c881941-06f7-4022-8e41-aa24e379f4b7",
+      "gitHead": "7cff2dd06eaec764f5fd3c4576b74169f29c3340",
+      "sourceFingerprint": "sha256:026d81bcf1a56d49ba9af0ccb80d93dac2032d43d93f0d51348dab79fb70704a"
     },
     "/openwiki/storage/data-model-and-expiry.md": {
       "gitHead": "0f9a3d0b04dd461e877e26d8457461fe3548e587",
