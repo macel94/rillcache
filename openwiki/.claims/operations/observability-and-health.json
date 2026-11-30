@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:9337bdae196898565ffc1d46e37812bb44d9ac2f5bf36d636168cf1684079c66",
+  "pageVersion": "sha256:24701aa3541a2be00d3993d3d26880c8acc97251bc72adbccac5bfd8cb0721cf",
   "claims": [
     {
       "id": "claim_e37653390082477fbdc6febd834939d7",
@@ -363,10 +363,34 @@
           "version": "repo-lines-v1:sha256:75a89234e66e172b89c4c56e4fc1bb1cdf55b57335b8d6e318df848f2a5aaa64:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiZDVmMjBjMDg3NGQxMGJjN2VmZmQ4ZTg0ZTFhZGI2NTdkYzI1NWE2Yjc1YjQzZTFjODI3MDkyZDA5NDIxZTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3NTNmZjI0ZTgyZWExMGE3MTAwNmU4MGU3N2U2ZjAzZDRlMDYzM2UyMTg2NWMzOTU0MzJlODQ5ZjU1MmFiOTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0MzVhZTVjZTllNmY3NWEzOGI2MzlmNmQ2YzJjNjJjMWU5NGFlNThkNzRkZDYwMmU5YjUzMDMxZGRiMTkzZmYifQ"
         }
       ]
+    },
+    {
+      "id": "claim_f96f4978c52049a88d71f410a9f77586",
+      "statement": "The healthcheck bounds optional INFO status replies to RESP2 bulk payloads of at most 16 KiB and fails closed on malformed framing or unrecognised persistence or payload-headroom status.",
+      "evidence": [
+        {
+          "resource": "repo://src/healthcheck.rs#L347-L389",
+          "version": "repo-lines-v1:sha256:f02b3828836fa8beac05dd0b8c5d5e600f6872546feec01b589195b28061e2cf:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0OWE2ODE3ZGVmMzk4NTIwNDNhMTcyM2QwNTBkYmMwYTcyMzljMGU2YzMxYjk3ZWIxOWYyYzBkNTQwODA2MTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1ZWU5YzFhODdkMzMyZjVkMmEzMDQwZjZlYzQwYjVjYjJjZDU5YjdhZjE3MzI3MDRmMzFhNjZiNGY1MDgyNmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhNTQwMjJmZDU3NjNmNmNiOWFhZThiYmFiNDEwNTQwZDc1OTEyZWNiYzY0YmUxMzdhZTBhY2ViNDAzYzQ2NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwYTEwNjBjZTFkNTQ1NGFmMDU5ZTU1MzBlYjQyZGI5NjRlNTQzZmExNTFhMTU3Y2Y2NDBiOWY2ZTQwYjZjMGEifQ"
+        },
+        {
+          "resource": "repo://src/healthcheck.rs#L391-L442",
+          "version": "repo-lines-v1:sha256:46640c0f8fa5a85d0c0712019741da6e927e75c2e49c1660756de68d58d9e36d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkZGRkOGViNjJkZGQxZThhZDNkZjE4ZDM2NDY5ZTVkMjVmNWE4NzM3ZDBiNzdkNmE3NDBkNzM5NDc1OWI4MDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxOThhOGY1MjBkMTkzMjBiN2Y1OWUzNTdmNTYwZjhmN2Y3M2FkZjQxMTU0NTBhOWRiNTJmNzlhOTJjODU0NzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4MTI3NzVmNDkwMzNkYmIyYmEzYzZhZWFlYjlkMjVlODY5MzgyMjZlNWQ3Yzg1YTI5ZWIzYjAwNGM3ZTAwMGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e43470b2df0c4c69ad0fca91f9641726",
+      "statement": "Healthcheck journal validation requires loading:0, AOF enabled and both last-write and last-rewrite statuses to be ok; the optional payload-headroom check requires the explicitly logical key-and-value scope and a numeric value meeting the configured minimum.",
+      "evidence": [
+        {
+          "resource": "repo://src/healthcheck.rs#L391-L442",
+          "version": "repo-lines-v1:sha256:46640c0f8fa5a85d0c0712019741da6e927e75c2e49c1660756de68d58d9e36d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkZGRkOGViNjJkZGQxZThhZDNkZjE4ZDM2NDY5ZTVkMjVmNWE4NzM3ZDBiNzdkNmE3NDBkNzM5NDc1OWI4MDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxOThhOGY1MjBkMTkzMjBiN2Y1OWUzNTdmNTYwZjhmN2Y3M2FkZjQxMTU0NTBhOWRiNTJmNzlhOTJjODU0NzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4MTI3NzVmNDkwMzNkYmIyYmEzYzZhZWFlYjlkMjVlODY5MzgyMjZlNWQ3Yzg1YTI5ZWIzYjAwNGM3ZTAwMGMifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T20:24:47.149Z"
+    "at": "2026-11-30T08:08:42.578Z"
   }
 }

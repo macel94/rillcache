@@ -5,7 +5,7 @@ description: Reference for the bounded INFO, command and latency accounting, slo
 tags: [observability, metrics, introspection, healthcheck, operations]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T20:24:47.149Z
+    at: 2026-11-30T08:08:42.578Z
 sources:
   - id: openwiki-source-4fa3524567a5716d4731b072
     resource: repo://ci/slo-v1.json
@@ -49,7 +49,7 @@ sources:
     resource: repo://tests/persistence_info.rs
   - id: openwiki-source-b6ada455759c2274aaf2834c
     resource: repo://tests/slo_contract.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T20:24:47.149Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T08:08:42.578Z" }
 ---
 
 # Observability and health
@@ -246,6 +246,24 @@ is applied to socket I/O, including TLS handshake loops, in
 [`src/healthcheck.rs`](../../src/healthcheck.rs#L75-L119), and the request/status
 sequence is in [`src/healthcheck.rs`](../../src/healthcheck.rs#L181-L249).
 
+Optional `INFO` responses are accepted only as bounded RESP2 bulk strings of at most 16 KiB; malformed framing or unrecognised status is a failure rather than a permissive success.
+
+```mermaid
+flowchart TD
+    Start["start one second deadline"] --> Connect{"TCP and optional TLS connect"}
+    Connect -- "failure or timeout" --> Fail["exit non-zero"]
+    Connect -- "connected" --> Auth{"credentials supplied"}
+    Auth -- "yes: AUTH succeeds" --> Ping["send RESP2 PING"]
+    Auth -- "no or AUTH fails" --> Fail
+    Ping --> Pong{"exact +PONG reply"}
+    Pong -- "no or timeout" --> Fail
+    Pong -- "yes" --> Status{"optional status checks"}
+    Status -- "INFO or write probe fails" --> Fail
+    Status -- "all requested checks pass" --> Pass["exit zero"]
+```
+
+This flow shows the probe's fail-closed branches, including optional status checks.
+
 ```mermaid
 sequenceDiagram
     participant Probe
@@ -264,9 +282,10 @@ sequenceDiagram
 This sequence shows the probe's fail-closed request and optional status checks.
 
 Optional checks make the probe stricter: `--healthcheck-require-aof` fails when
-AOF is not enabled; minimum payload-headroom validation fails when the reported
-headroom is insufficient; and the AOF write probe checks that a temporary file can
-be written, synced and removed. TLS uses the configured CA and server name. A
+AOF is not enabled or its reported write/rewrite status is not `ok`; minimum
+payload-headroom validation fails when the reported logical headroom is
+insufficient; and the AOF write probe checks that a temporary file can be
+written, synced and removed. TLS uses the configured CA and server name. A
 server at its client limit can reject the probe, so supervisors need admission
 headroom. The probe checks request service and selected status, not replication,
 capacity, recovery correctness or general production readiness.

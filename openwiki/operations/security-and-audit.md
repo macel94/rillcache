@@ -5,7 +5,7 @@ description: Authentication, ACL enforcement, failure budgets, secret custody, n
 tags: [security, acl, tls, audit, authentication, authorisation]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T00:39:10.817Z
+    at: 2026-11-30T08:08:42.578Z
 sources:
   - id: openwiki-source-f0f3eb987050f57075387e68
     resource: repo://docs/acceptance/findings.tsv
@@ -21,6 +21,8 @@ sources:
     resource: repo://scripts/security_review_probe.py
   - id: openwiki-source-72728abb32f3fcdc6deb8320
     resource: repo://src/bin/rillcache-audit-collector.rs
+  - id: openwiki-source-ccfe8cc4504f25c304787a46
+    resource: repo://src/engine.rs
   - id: openwiki-source-dcedc59bb75342f3fd4dfb6b
     resource: repo://src/engine/acl_log.rs
   - id: openwiki-source-422879bcd26a517422fa714b
@@ -37,6 +39,8 @@ sources:
     resource: repo://src/server.rs
   - id: openwiki-source-cee75ed2a6d71c1c027b379c
     resource: repo://src/server/ocsp.rs
+  - id: openwiki-source-6547ad77aa21e207968c77ed
+    resource: repo://src/server/ocsp/authentication.rs
   - id: openwiki-source-0f296229415aa5168299027b
     resource: repo://src/server/tls.rs
   - id: openwiki-source-4b50bebca60a7d5b99fbfd7d
@@ -51,7 +55,7 @@ sources:
     resource: repo://tests/auth_failure_budget.rs
   - id: openwiki-source-decd3d2436e24c1119cf9879
     resource: repo://tests/native_tls.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T00:39:10.817Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T08:08:42.578Z" }
 ---
 
 # Security and audit
@@ -197,13 +201,14 @@ separate exposure. SNI mappings are exact-name, with no wildcard matching. If
 mappings exist, an unknown name fails the handshake; with none, the default
 identity serves every SNI name, and no SNI uses the default ([TLS builder](../../src/server/tls.rs#L1-L111)).
 
-Stapled OCSP is checked for successful structure, `good` statuses and freshness;
-missing freshness, revoked/unknown status and malformed responses reject the
-identity. The native validator deliberately does **not** verify OCSP signature
-or `certID` binding; those remain client-verifier responsibilities, and the
-independently operated terminator boundary is not covered by this native check
-([OCSP boundary](../../src/server/ocsp.rs#L1-L20)). An optional DER CRL is
-enforced for client certificates.
+Stapled OCSP is checked for successful basic-response structure, `good` status
+and freshness; missing freshness, revoked/unknown status and malformed
+responses reject the identity. The native validator also verifies that the
+configured chain signs the served leaf, that the response is signed by that
+issuer, and that its SHA-256 `certID` identifies the served leaf and issuer.
+Clients still independently validate the TLS trust chain and status, and an
+independently operated terminator is outside this server-side check
+([OCSP validation](../../src/server/ocsp.rs#L57-L104), [OCSP authentication](../../src/server/ocsp/authentication.rs#L15-L83)). An optional DER CRL is enforced for client certificates.
 
 `--tls-client-ca-file` requires a client certificate. A certificate is not itself
 an ACL identity: configured SHA-256 leaf fingerprints (inline or in the bounded

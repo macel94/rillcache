@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0caa733b92a54adf3794b8454690c9cb8d5948cae687c33d0ff5b165c0a7738c",
+  "pageVersion": "sha256:3e27361a677eef75d28194debd0b47e7c8b8977bfe9b4ac7dc401bd3c04d4178",
   "claims": [
     {
       "id": "claim_a2d7454873b84dc9b067441f0d5bcc23",
@@ -153,18 +153,60 @@
       ]
     },
     {
-      "id": "claim_e9ed8ed66670476abd83eeb95aca50a3",
-      "statement": "The current acceptance findings log leaves security, performance and recovery acceptance open: each finding states that the evidence is complete or published but still lacks the required named reviewer acceptance for the candidate.",
+      "id": "claim_085b8268136143d49aaa1e92eaa36430",
+      "statement": "Native server-certificate OCSP stapling is operator-provisioned rather than automatically fetched: the bounded RFC 6960 parser rejects unsuccessful, wrong-type, malformed, revoked, unknown, future or stale responses; authenticated responses must be issuer-signed and bound to the exact served leaf, and `--tls-require-ocsp` makes a missing staple fail closed for the default or an SNI identity. Human TLS interoperability and security acceptance remain open.",
       "evidence": [
         {
-          "resource": "repo://docs/acceptance/findings.tsv#L2-L4",
-          "version": "repo-lines-v1:sha256:c35a4ac1646ef74630758d94e013246f58c3f8be80543debab7aed8bbe208d7b:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjgwZjZlODc1YTg4NzUxN2Y3YTZkOGUxZTJlYmEyNTcwYWE0ZDU4Mjc5ZWI5YzAyMGQ2YTkyMjZjODk3M2EyYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTAyMTE3Zjg0ODFjMTVhODIwZjNhN2QwYjg5Mzc4ZWZhZWJiYmM2NTVlZjk3ODgyZDc2MmZhZjIyOWM4MWFlZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjEsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2VkN2RhMmU5YzcyZDM2NmM3NWE2NTliMGJjYTQ3MDQ4NzIzNTc4ODBlOGIwZmM2MTU1MGIzZDEyNDM4M2JlNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+          "resource": "repo://docs/production-readiness-gaps.md#L932-L978",
+          "version": "repo-lines-v1:sha256:645e619262e1948abe6c8c31c56720f55df3e5a802c043f0249c1e88b3aa8c9d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzMzUwYzNkOWUzNmM2MDk5Y2RjNjA3MjA5YmY3Y2E5NDBhMDczNWExNDJhMTg5Y2UwZTJkODlkZDEyYTcyM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5NWY0Zjc0NmI3YTMzMGI4NzA5OThkYzNmOTYzNDkwNTA1NDNjYjg4MjQ4NGU5MGIwNTllYzQ5OWMwNzdmODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwNGY2ZGE5NDJjZTZmZGJiZjdmYTBkNWY0YmI1ODdhZGRjNWNhMGU5Mjk2NWQ0MTQ3MjkxYTQ0ZWY4OGY1ZDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1ZjU0MTgwNDZiODg0NDJiYjdhMDczMmVkOWU4OWU4NmIyNjk5ZmQyNDJmNzA5NzcxYTUwOGEzYWJhM2UxY2MifQ"
+        },
+        {
+          "resource": "repo://docs/tls.md#L181-L230",
+          "version": "repo-lines-v1:sha256:fe70d3bdfa07150d3b467e363f991fd5f0466294d856adc47624d47d945e1e5c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzNDJlZGFkZmNiMTliNzcwM2RiY2E3Nzk2NDg4ZjA3ZWI1YzFkMWVhODJmNDhlYWIxYTNiYmM2NThjODA1OGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxNjU0ZmZiYjM4ZjQ5ZmNkYWVmMzg4OTc1OGFlNWU5NDVjZTdiMmFkMDE0N2Y0ODczYWI2OGVmY2ZjMThlNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0YTMxYTQ1MDI0Nzg2YzJlMzQ1YjIzYzNiYTRkNWIzMjZlM2I4YTVhMjJkNzRlNzQyZjQ0OGJhY2QxMjM1NDAifQ"
+        },
+        {
+          "resource": "repo://src/server/ocsp.rs#L161-L262",
+          "version": "repo-lines-v1:sha256:89493acee4a63fb850e28587255f0d3203030fa5e724d605560598b6faabb818:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyZjA5ODA5NGQ0MjZjMjFmYjI5Y2EwNjNiOTMzZmJmNzUyNDBhMTg4NDMxOTJlZmZiYmQzZmNjY2JhMmJkMTA1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmMmZlZmFhYmQzOGZjZWRmYjViYzNhOWJhOGEwNjk5NzEwOGFkNGUzMmY5YWNiOGU3N2Q4MzFmYjNlMjFmMzdiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkYmUyN2ZhMmViZDdiZmQyOTQxNDc4YjdlMTZkMWM0OTM2OGVlMGE2YTYzMDZmMDdmOTMyZTRhNTJmOWRlYWNlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3YmNhYjkyMzM2OThjNDk5NzZhNjFiZTE0ZjRjZmM0YjY5NWIyNjVmMjc5NTAyODAyYWNlNDk1MWVlZTI1NGU5In0"
+        },
+        {
+          "resource": "repo://src/server/ocsp.rs#L71-L108",
+          "version": "repo-lines-v1:sha256:a06c37d7129a67efa20b526d2ff74a7b1d60f1a6bc3ec8ce4b2b9eb8be52e510:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2YjFkMDIxYjA3MGEzMDFlMmM3NTVkNTJiYWQ2Y2VkZGQwZTMzYmFhOTFjYTQ4N2IxOTJlNzM0NDc1ZTdmMWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzZTQ0YzM3ZTQ0NTAyNGM1ZTU0MzU3ZTkzYzMzN2JlNzZhODVkYjE4Yjg5MTZkOTYyNmM2YzNiYTYwOWY3NDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyNDA2NDFiNjE0MmJmYmIxZTVkNjhlNzcyOTY3MTgzMDkxMDQ1NjUwMDhhNGU3YjE5OWVjYTNmYTFlMGQ3MzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhYzgyMzc0NmUwYmMyMjVkOTgwMzk0YzdjYzMyNTRiYTEyOWM1YzZkODJmMWIxNWU1ZmIyYTlmOTM3NTY0NWUifQ"
+        },
+        {
+          "resource": "repo://src/server/ocsp/authentication.rs#L1-L69",
+          "version": "repo-lines-v1:sha256:9ee50057feb016af26c2826f0f0d02539d5366d38b075fb454f87083298dc0f8:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyOTAzMWI4N2ZiNWZkZTY0MmFhOGEyNDA4YTI2NTNkYjNmYWVhNDU1ZWI2MGMyY2ZmNGQwNjUzNGI1MjdkNjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjYzViZjkyYzE3YThkODk4N2Q3MjBkY2Q5OGYzZjExNzkzM2U0NTc1ZTRhMmI3MTk4ZGI2YjExMTEwMDg3NDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2OTU1MWJlYTVjYzhmYzMxNzNmZTY2ODAxY2I4ZjExZjhiMGMyOTcyNWU4MzUxMTY4MTdiNzYzMTEzNjQwMTAifQ"
+        },
+        {
+          "resource": "repo://tests/native_tls.rs#L1775-L1805",
+          "version": "repo-lines-v1:sha256:a9390b18501461bd490dcc7918cc238a12f7606d59ef4d3db25dfbf36669ceb9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyNzJkMmUzNWJmMGNkMWZiMWE2MjdlMGE2ZDkxMDNmNWE0MTE4NWM1MDI4ZWY5MGRmYzExMDI2Y2ZkMGZiMTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkNTcyMzU3OWFlMmMyZjJmZWQ3OTA2MGVlOGYwMjgxOWMwYzdlYTdkZDk2MjgwMDRhNjAwZjlhZDljODgwOGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5NmY4Y2IwODNmYTgwMGE0ZGNkMjk2OTcyMmQ3YjkyNjg2YWRkOWViZTM2NTU0OTJmYTY3MmIxYTdjZWQyNDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5OTkxZGVmMTExZGI4MjlmMGViOTZiYjkxZmE2NmQ5MGI4OTJkNWFmNDZjMzdiOGMyYmNiZmY0MDhhMjU0MmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1d0095f1754646708c7b1ed922a769ad",
+      "statement": "Release acceptance is candidate-specific and requires profile, security, performance, recovery and release scopes; the registry currently records security, performance and recovery as unassigned, so passing machine checks or CI does not authorise deployment.",
+      "evidence": [
+        {
+          "resource": "repo://docs/production-readiness/acceptance-runbook.md#L20-L24",
+          "version": "repo-lines-v1:sha256:b72fdc177404ff7d526a9c66938a8c9e07c8a75e3f3348fde5e45b507a443c45:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjk0ZjUzNThlNjM3NzcwMzhlODU0ZTM3NGQ3ZDc2N2E4ZjQ5M2YxNTg0YTgwODA0NjkyOTI5NzZmMDg1MGMwMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODJhYzM2NjViMGQ5NGUwOTMxZGMyZTljOTRlYzExNmQ1ODI2YzVlZDUzNjMwZjZjZDM4NzZmZDk4NDNjMGU0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDNhMDU4YzEzYTU4NTBjNzhmNTRhYmFjNjZkYWI2NTkwMGNjMGRhNTliNDlhOWQ1ZDNhNDNhZDJlM2VkYWU5MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTNjOTBlZWU5NTNkYzU5OTAwZmZhMzhmMjQyOTBiZGExODI3ZDhhOTJhOTU1YzJkMzA4ODM2ZTc4ZjJiMmYzYSJ9"
+        },
+        {
+          "resource": "repo://docs/production-readiness/acceptance-runbook.md#L86-L94",
+          "version": "repo-lines-v1:sha256:0bec57744f89c8f9740d80054d430ed85b3224bab65d7626d2a506cb6730305b:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWRkMTY3NjU0NTZlMzAyZGY0NzczMjE2OTk0NThmMTcyMWQ0NGY5OWM5ODhlYWNkZjg0NjJmMTY1NTExZjAzNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDYyYjc2YzZiZDFmZGY3NmE0OGM0MDQ1ZDQ3MzY4ZmU2YjdhNzgwMTA1MWI4OGIxY2MxZGEwZGE4OGQ2MWM0NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjM3MDBhZDRhNWQ5NjUyNDE5NDM1ZjdmODFiOTM3Njc0NzdkM2VhMjBkZjcyNzgwOTE2MTlkYjVmNWFlYzczYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://docs/release-acceptance.md#L106-L131",
+          "version": "repo-lines-v1:sha256:b181fa224382afb503ed2559447319a94c2762f999a23213dda7f8a7e99d9996:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4MWQ5ZjE0YTc0ZTE5YWZlZDFhMTYxZTMxYmMzYWMwMzRlMWU3N2I2MzkyY2RkMWRlMDRlODYxNjg3NGVmNmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5MjA4NzdmNDVkOGJhZmY1YmI2ZjljZGY4NzhjZjAzZDQxMmQxOTg3MTg4NzdmMTIyOTM2M2VlMTdiYzY5MjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNlODRhZWExNGQyZTBhM2M2OTAyNDljMDc4NWY5MDc5YTI2YmQ3NmJhNzMyNzQzZjgzYWI2ODdkODJhNWYzZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://docs/release-acceptance.md#L7-L31",
+          "version": "repo-lines-v1:sha256:a1d22298ca13d299ef96e9a066b25f1f4b1897ecf3b574977dbbb3e0b00f9431:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwMjgwZDE5MmZkZDk1OTJiYzhiMTIwYjJkYzYxNjYyZGE4NDY5MmRiYTc0MDE3MGYzNmM2NjRiMzZkZjIyOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2NzQ0ZTExYTZjYWI2NTRjNzBlM2I1ZTI4ZWVlOTMyMmM2ZTgzNmJhOGNiNDAyYWNlYjdjMDE5ZGVmZTRhNmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0ZGUzN2IxZjJkM2JiNGUwOGM5NDdhNTQwYzA5MmMzNDVlMzk2Nzk3OTg0ZWU5MWVhYmE1YzY2YmE5YjAzY2MifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-30T00:39:10.817Z"
+    "at": "2026-11-30T08:08:42.578Z"
   }
 }
