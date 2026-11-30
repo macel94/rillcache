@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b460171ca150105848eb6bbecbd3c3684352ac4b77de33cca5f452ed8816bc4a",
+  "pageVersion": "sha256:a2f4999e5d44de9917fd112cc36a4b4afcd2248d40374eafe91ac313d7b35f12",
   "claims": [
     {
       "id": "claim_a2d7454873b84dc9b067441f0d5bcc23",
@@ -246,27 +246,23 @@
     },
     {
       "id": "claim_57fca7684b4d449b9f96c10bf99fa657",
-      "statement": "Advisory comparisons run as a manual, separate evidence lane for matched collection, mixed-traffic and deployment cases: the harness records setup, rotated-round results, binary and runner provenance, reports unavailable capabilities as `not-comparable`, and refuses invalid or incomplete evidence; the workflow uploads the report as an artifact and is neither a PR check nor release acceptance.",
+      "statement": "Advisory comparisons are an opt-in, manual, separate evidence lane for matched collection, mixed-traffic and deployment cases: the harness records setup, rotated-round results, exact binary and runner provenance, reports unavailable capabilities as `not-comparable`, and refuses invalid or incomplete evidence; the workflow runs on the standard `ubuntu-24.04` hosted runner and uploads `report.json`, `report.md` and `environment.txt` as an artifact, separate from PR checks and release acceptance.",
       "evidence": [
-        {
-          "resource": "repo://.github/pr-workflow-gates.json#L150-L171",
-          "version": "repo-lines-v1:sha256:e182dcce16fc6dc2f23ccbe2e061a0ac999af7e1631bcdbdbbcad89f34b8313d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3M2Y1ZmQxNWIxZTQ2MTgyNWM2NmQ0M2FmNmFhMGFhNGI5YzBjN2EzYmZmNDljZDU4MzgwODM1NmY2MDFmN2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkN2E2YTdkNTQzNGZmMDlkN2UwZWEzOTBkMjQ2YjAzM2QzYzJhNTg3NjRmMGM1NGFjYTY4MmI4MjJiYTBkYWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        },
         {
           "resource": "repo://.github/workflows/advisory-comparisons.yml#L1-L12",
           "version": "repo-lines-v1:sha256:782f40886ab25fd1b68d7fc0793f535a7c8800c8bc1843c3c085b99e134615f9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4NWRlOTdlNTI1NTRkZjYwYjRjNWU5YTcwZGU3MzIwYjJhNDFmMjJjZmRhODdmZDA0MzU0YWIwNDRhNTI2OWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0MTZhYzY1MmZlMDZmNTczNGI0OWI5MTE2OTYzNjFiYjYxZjBjODI3Nzg5YTQ3NmFhNzA1MmM0YjNlM2FmMDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlMzAzZmRiMWM4OGZiZDgwODM1YjkxNDdhZWM5NDQ5ZjRkODllYzE2ZjgzZWI0OTM4ODk5YjU5ODY2Yzk0NjUifQ"
         },
         {
-          "resource": "repo://.github/workflows/advisory-comparisons.yml#L77-L106",
-          "version": "repo-lines-v1:sha256:3c2e89adce75e7612a8d7b4182372205f201fe04a5157bdcd00f361b5c8c8eba:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4MzJlNWUzNTliNDZjYmQxZDJkYmJiYzJkN2IyMjQ0MzUwZWZjZjljZTRmNDAwZGNkZmJjZjI1OGVlODUwY2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2MTFmMTlhYmJiZDUwNzgxYjBjNTUxMjQ4NzI4MmM5ZTRhNWQxZDQxZDZiMDI0NmIxMjNjN2U4ZTAxMDIzYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkNDg4NjgwYzc5MDkzZTAzMjU2MDM0YzQyZWI0OTY4YmIzMWRmZmE5Yjk2OTQ1MWY2OWE3OGNlODMzNWQ5NjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        },
-        {
-          "resource": "repo://docs/advisory-comparisons.md#L1-L24",
-          "version": "repo-lines-v1:sha256:778025e184b3800c077c34f85d59a50c603d0461312995d828ab108ed9d2a6ae:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyNTc1MzlmZDlmODc3MDE3NjNlMWRmNTMxNDc0YzcyNGVjNGEzNDYzYzg5YzZlY2ZhYWYxY2U0NWRmMTc2ZDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkNGE1MTc4ZGFmZWJjMjYxYmIxMWUxNDIzM2JhYjExZTM0OWNmZDg2NDAzZTM4MDkxYzZhOTg5MDEzOTJkNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2YzNmY2M4NDRmODUwMmM4ZjVkOTlmZmIxODYxM2YwMjFhMTNjYjdjM2Y3OTdiYzY5NThjZGZlOTg2ZDAzNjUifQ"
+          "resource": "repo://.github/workflows/advisory-comparisons.yml#L39-L106",
+          "version": "repo-lines-v1:sha256:ec365d9eb33d954ea491328f53c208932197b5e2fe1ee583cd90e002061f5ca0:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5ZDgwMTU0ZWQ0MmZjNWM3NzliMTMzMTU3OGI1OGI4OWM4MDFlYWNlNzRmMjRjZDQ4ZWI0YTIzNTc5NDBhOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiNDk0MDYyNDFjNWUxYWQyZTE1ZjI2OTE4MzUwMjk0ZmJmMWMwYzFhYjM3NDJiN2U3OWU3YzM4ZWMxNDEyNjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlNDI2ODAyZmNiNTg5MGI1NDRmNmQzYWNjNWM5MmVhNTU4NjJlMGM2MGJiZmViNmI2Y2EzY2EwOGI5ZDU2NmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI2MTFmMTlhYmJiZDUwNzgxYjBjNTUxMjQ4NzI4MmM5ZTRhNWQxZDQxZDZiMDI0NmIxMjNjN2U4ZTAxMDIzYjcifQ"
         },
         {
           "resource": "repo://docs/advisory-comparisons.md#L36-L93",
-          "version": "repo-lines-v1:sha256:50d4657460482120171d5dcad2a8287243daabb9d38ffb96986d5ca6044144e5:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2MTAxNDg3MzAxOTE2MDNhOTYwNzE4Y2Y3ZmZiYWRmZWM0Y2FlODY3MTg2Zjk0ZWNhMjM2NDhjYWZmOTUyOGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5MTNjMTMxYmM4ZGMzZTc3MDZhOWNjZDk0NWRmYzgwMmFkNjcwNzg0OTU5NjFkMGM3YjY5ZWYxNDlmMGI3YjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlOTBhMGY3NTA3ODBjMTE1NmYxNTQ2ZGVhMDY4ODAyYjU4MGI2MGRmMzk1YzdhZGExM2ZhNTZhMGM1ODkwYWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:7c1a00680333ae67e9fc5276e10560cbdfe1fee5ddc9a5ea4ca6ef2c4741fe44:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2MTAxNDg3MzAxOTE2MDNhOTYwNzE4Y2Y3ZmZiYWRmZWM0Y2FlODY3MTg2Zjk0ZWNhMjM2NDhjYWZmOTUyOGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1YzE5MWU5Y2UwNzgwOTRjNTJiMjUyNzg1Mzk2Y2ZiZDA0Y2FjOGZiMzZjYWExYTM2NjI0YTcxNTA5MWQyYjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlOTBhMGY3NTA3ODBjMTE1NmYxNTQ2ZGVhMDY4ODAyYjU4MGI2MGRmMzk1YzdhZGExM2ZhNTZhMGM1ODkwYWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5MTNjMTMxYmM4ZGMzZTc3MDZhOWNjZDk0NWRmYzgwMmFkNjcwNzg0OTU5NjFkMGM3YjY5ZWYxNDlmMGI3YjIifQ"
+        },
+        {
+          "resource": "repo://docs/advisory-comparisons.md#L8-L18",
+          "version": "repo-lines-v1:sha256:d47ff0bbd5dd5a12a4b32523241fc1e8a016c0fc2e8d77ae015b408398801c42:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmZjI5MTNkZTMzNzc2Y2JjNDg2YjY1ZDBjNTlkZWVjYjQ1Y2M3MWEzMTI0MTc1ZWJlZDY5M2EyYTU1MTMyMDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1MjE4Y2Y3YTVjNjhkMjY1NDE0NzI0MmFjNjgxOTI1ZjNmNGJmMzA2MjU2YTBhY2ZhNTVjODVhMmM3MTgzMWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4MGYyMjQ3MDQ5MzFiMjAwOGNhMmQ0ZDhmM2I3ZWVlZThjMTU4ZWYzMjAxNmQ1ZTY1MDFkNTc1NWEwYjU1ZWQifQ"
         },
         {
           "resource": "repo://scripts/advisory_comparison.py#L1-L35",
@@ -299,6 +295,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-30T12:55:16.983Z"
+    "at": "2026-11-30T14:49:03.182Z"
   }
 }

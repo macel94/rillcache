@@ -5,7 +5,7 @@ description: A compact task-routing map for coding agents working on Rillcacheâ€
 tags: [quickstart, navigation, architecture, operations, security, delivery, compatibility]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T12:55:16.983Z
+    at: 2026-11-30T14:49:03.182Z
 sources:
   - id: openwiki-source-d9332865c23c8b4a4c8af05d
     resource: repo://.github/pr-workflow-gates.json
@@ -63,7 +63,7 @@ sources:
     resource: repo://tests/native_tls.rs
   - id: openwiki-source-46f55b5544267461612a33c1
     resource: repo://tests/report_workflow.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T12:55:16.983Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T14:49:03.182Z" }
 ---
 
 # Rillcache wiki quickstart
@@ -186,9 +186,11 @@ with pinned Redis and Valkey builds for matched `collections`, `mixed` or
 `deployment` cases. The harness records case setup, rotated-round medians, binary
 identity, runner details and refusal reasons; missing capabilities are
 `not-comparable`, while protocol/state errors or incomplete rounds invalidate the
-run. The hosted workflow is manual-only on a dedicated runner and uploads the
-report as an artifact. See [`docs/advisory-comparisons.md`](../docs/advisory-comparisons.md)
-and [testing and delivery](development/testing-and-delivery.md).
+run. The hosted workflow is manual-only on the standard `ubuntu-24.04` hosted runner;
+it records the runner shape and tool/binary provenance, then uploads `report.json`,
+`report.md` and `environment.txt` as a separate artifact. See
+[`docs/advisory-comparisons.md`](../docs/advisory-comparisons.md) and [testing and
+delivery](development/testing-and-delivery.md).
 
 These comparisons are **advisory only**: they are not PR gates, release acceptance,
 performance sign-offs or production evidence. Do not use an advisory result, a

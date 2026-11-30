@@ -5,7 +5,7 @@ description: Repository-specific guidance for selecting local checks, protected 
 tags: [testing, continuous-integration, compatibility, benchmarks, release, pull-requests, security]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T12:55:16.983Z
+    at: 2026-11-30T14:49:03.182Z
 sources:
   - id: openwiki-source-d9332865c23c8b4a4c8af05d
     resource: repo://.github/pr-workflow-gates.json
@@ -39,6 +39,8 @@ sources:
     resource: repo://CONTRIBUTING.md
   - id: openwiki-source-796a6be7cd7592c1844f8094
     resource: repo://docs/actions-gate-audit.md
+  - id: openwiki-source-62efa77c0072f1d3ed3db38f
+    resource: repo://docs/advisory-comparisons.md
   - id: openwiki-source-910e65f71a026772cdd38812
     resource: repo://docs/parallel-pr-delivery.md
   - id: openwiki-source-e600869a83d04cf90374b713
@@ -117,7 +119,7 @@ sources:
     resource: repo://tests/security_gate.rs
   - id: openwiki-source-b6ada455759c2274aaf2834c
     resource: repo://tests/slo_contract.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T12:55:16.983Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T14:49:03.182Z" }
 ---
 
 # Testing and delivery
@@ -226,7 +228,7 @@ evidence**: never a PR check, required context or release-acceptance step. Its
 inputs select `collections`, `mixed` and optionally `deployment` cases, rotated
 rounds and seconds per round; the default is collections plus mixed, three rounds
 and five seconds. The job builds the candidate and pinned Redis and Valkey
-references on one dedicated four-CPU runner, can accept an explicitly supplied
+references on the standard `ubuntu-24.04` hosted runner while recording its runner shape, can accept an explicitly supplied
 Dragonfly binary, records the commit, selected setup, runner, tool versions and
 SHA-256 identities, and uploads only its `target/advisory/` evidence artifact for
 90 days. It does not write reports to the repository or promote a comparison into
