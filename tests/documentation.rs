@@ -193,16 +193,29 @@ fn release_lifecycle_contract_is_published_and_enforced() {
                 "open P0 item {id} is not accepted in the experimental release notes"
             );
         }
-    } else {
+    } else if env!("CARGO_PKG_VERSION_PRE").is_empty() {
         assert!(
             open_p0.is_empty(),
             "a stable release must have no open P0 gaps"
         );
+    } else {
+        let version = env!("CARGO_PKG_VERSION").split_once('-').unwrap().0;
+        let candidate =
+            std::fs::read_to_string(manifest.join(format!("docs/releases/v{version}.md")))
+                .expect("unpublished candidate notes");
+        assert!(candidate.contains("UNPUBLISHED"));
+        assert!(candidate.contains(env!("CARGO_PKG_VERSION")));
+        for id in &open_p0 {
+            assert!(
+                candidate.contains(&format!("`{id}`")),
+                "open P0 item {id} must remain visible during candidate preparation"
+            );
+        }
     }
 }
 
 /// V3: the acceptance registry parses, its controls pass, and the checker refuses
-/// a maintainer-signed security scope or an incomplete candidate.
+/// an incomplete candidate or a security sign-off with open security findings.
 #[test]
 fn production_acceptance_registry_is_machine_checked() {
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));

@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "pair": {
-    "id": "rillcache-0.1-baseline-a4",
+    "id": "rillcache-v0.1.0-to-v1.0-candidate",
     "old": {
-      "label": "0.1.0-rc-baseline-a4",
-      "commit": "a98e295946a26f838945830858ecd4a54b1522ed",
-      "reason": "First recorded old/new pair for the A4 contract: the last merged release-candidate commit before the upgrade/rollback policy and drill. Each future release must pin its predecessor here; a pair is claimed only for the journal format and behavior the drill exercises."
+      "label": "v0.1.0",
+      "commit": "87752f3424730c7794191b964191f65c4c3a1198",
+      "reason": "The commit peeled from the actual published v0.1.0 tag. The drill covers only the journal paths it exercises."
     },
     "new": {
-      "label": "0.1.0-rc-current",
+      "label": "v1.0-candidate",
       "ref": "HEAD",
-      "reason": "The candidate under test (current main head at job start)."
+      "reason": "The exact source under test, not an authorization to publish."
     },
     "expectations": {
       "downgrade": "serves",

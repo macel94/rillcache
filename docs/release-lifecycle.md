@@ -21,11 +21,10 @@ container images:
 - **PATCH** — backward-compatible fixes only: bug, performance, safety and
   documentation corrections with no format or contract change.
 
-Pre-release identifiers (`0.2.0-rc.1`) are allowed for release candidates and are
-never treated as stable by the support policy. The current package version is
-`0.1.0`; `latest` and `main` container tags are convenience builds and carry no
-stability promise, while a release tag (`vMAJOR.MINOR.PATCH`) identifies the exact
-candidate that passed the release gates.
+Pre-release identifiers such as `1.0.0-rc.1` are allowed for candidate builds
+and do not create a tag or a support commitment. `latest` and `main` container
+tags are convenience builds without a stability promise; a stable release tag
+(`vMAJOR.MINOR.PATCH`) identifies the exact candidate that passed the release gates.
 
 ## Support window
 

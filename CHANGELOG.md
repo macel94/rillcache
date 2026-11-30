@@ -7,7 +7,17 @@ compatibility claim.
 
 ## Unreleased
 
-_No unreleased changes recorded yet._
+Preparing `1.0.0`. See the [unpublished candidate notes](docs/releases/v1.0.0.md)
+for the compatibility boundary, migration, rollback and acceptance requirements.
+This is not a release entry and does not start a support window.
+
+- Authenticate provisioned native OCSP staples against the selected leaf and its
+  issuer; reject unsupported formats, bad status, and stale responses. This
+  changes the OCSP file contract for operators upgrading an existing TLS setup.
+- Preserve journaled mutations with bounded stream, list and hash deltas and
+  keep journaled work on the socket owner.
+- Require exact-candidate human release acceptance; the maintainer may accept
+  the security evidence as maintainer, not as an independent reviewer.
 
 ## 0.1.0 — 2026-11-27
 
