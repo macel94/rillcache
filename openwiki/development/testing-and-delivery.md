@@ -5,7 +5,7 @@ description: Current local, CI and release workflow for Rillcache, including ben
 tags: [testing, continuous-integration, benchmarks, release, pull-requests, SLO]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T20:24:47.149Z
+    at: 2026-11-30T00:39:10.817Z
 sources:
   - id: openwiki-source-d9332865c23c8b4a4c8af05d
     resource: repo://.github/pr-workflow-gates.json
@@ -85,7 +85,7 @@ sources:
     resource: repo://tests/security_gate.rs
   - id: openwiki-source-b6ada455759c2274aaf2834c
     resource: repo://tests/slo_contract.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T20:24:47.149Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T00:39:10.817Z" }
 ---
 
 # Testing and delivery
@@ -175,7 +175,9 @@ Documentation is tested as part of delivery, not treated as decoration:
   `--outstanding` report exits successfully while listing each missing scope and
   required reviewer kind; `--request` is also read-only and emits an editable
   packet, including the candidate, evidence, finding status and human-supplied
-  reviewer fields.
+  reviewer fields. The security scope accepts either a named maintainer or an
+  independent reviewer; maintainer acceptance must not be described as independent
+  review.
 - `scripts/check_release_notes.py` ensures every version in `CHANGELOG.md` links
   existing notes with compatibility, migration, rollback, support-window,
   limitations and verification sections. It keeps current limitations aligned
@@ -197,24 +199,26 @@ python3 scripts/test_durability_measure.py
 `tests/documentation.rs` runs the acceptance regression in the required CI graph,
 not only from an operator shell. `scripts/test_check_acceptance.py` deliberately
 exercises both valid and failing cases: open scopes pass ordinary validation but
-fail `--require-all`; a maintainer-signed security row, missing evidence,
-shortened candidate, placeholder reviewer, non-ISO date, absent review scope,
-unknown or open finding, duplicate scope and missing closed-finding retest are
-rejected. Its release-cutter fixtures also prove that unsigned, stale, unready or
-dirty stable candidates cannot pass, while an exact accepted candidate validates
-without tagging. These are negative controls for the checker and release wrapper,
-not evidence that the repository is production ready.
+fail `--require-all`; a maintainer- or independent-signed security row still
+fails when security findings are open, while missing evidence, a shortened
+candidate, placeholder reviewer, non-ISO date, absent review scope, unknown
+finding, duplicate scope and missing closed-finding retest are rejected. Its
+release-cutter fixtures also prove that unsigned, stale, unready or dirty stable
+candidates cannot pass, while an exact accepted candidate validates without
+tagging; both permitted security reviewer routes are exercised. These are
+negative controls for the checker and release wrapper, not evidence that the
+repository is production ready.
 
 ## Security-review probes and boundaries
 
-The independent-review charter is a hand-off contract, not an in-repository
-security approval. It defines the threat-model scope and fourteen penetration
-cases across authentication, authorisation, TLS/SNI, parsing, slow readers,
-memory, journal integrity, audit custody, supply chain and excluded features.
-The project records its own known limits and requires the reviewer to record a
-candidate-specific verdict, findings, retest evidence and signature; the security
-row remains **independent reviewer only**. A green project test, CI status, merge
-approval or maintainer comment cannot create that signature.
+The independent-review charter is an optional external hand-off contract, not
+an in-repository security approval. It defines the threat-model scope and fourteen
+penetration cases across authentication, authorisation, TLS/SNI, parsing, slow
+readers, memory, journal integrity, audit custody, supply chain and excluded
+features. An independent reviewer records a candidate-specific verdict, findings,
+retest evidence and signature; the project may also record a separately labelled
+maintainer acceptance in the release registry. A green project test, CI status,
+merge approval or maintainer comment cannot create an independent signature.
 
 `scripts/security_review_probe.py --binary target/release/rillcache` is the
 reproducible evidence generator for the reviewer. It runs twelve disposable-server
@@ -280,6 +284,19 @@ successful main builds, and retains benchmark-smoke evidence. The drills preserv
 failure evidence as well as successful results; a packaged binary is a tested
 artifact, not a production-readiness statement.
 
+### What merge gates do and do not prove
+
+The required contexts are merge-quality checks with declared scope. `Tests and
+offline CI` proves the workspace, offline execution modes, dependency audit and
+documentation checks; the Valkey gates prove only their pinned shared-runner
+cohorts; container jobs prove build and in-image verification on their tested
+platforms; and the selected Tcl jobs prove only their named Redis or Valkey test
+files. The gate-scope inventory is checked so every required context has a
+property it proves and an explicit limitation. No merge-gate combination proves
+production readiness, controlled-host SLOs, durability, a complete compatibility
+profile or human security and candidate acceptance. Those missing properties are
+release evidence, not green-build implications.
+
 Protected `main` accepts pull requests only: direct and force pushes, deletion and
 administrator bypass are disallowed; squash is the merge method, the head must be
 current, review threads must be resolved, and configured policy changes require
@@ -331,7 +348,8 @@ and not proof that the system is production ready.
 A merge gate is not release acceptance. `docs/release-acceptance.md` defines five
 candidate scopes: compatibility profile, security, performance, recovery and
 release. Each stable candidate needs one signed registry row for the exact full
-commit SHA. The security scope requires an independent reviewer; an
+commit SHA. The security scope may be accepted by a named maintainer or an
+independent reviewer, but maintainer acceptance is not independent review; an
 `unassigned` or `withheld` row keeps the gap visible and never counts as accepted.
 Findings must be closed with disposition and retest evidence before a signed row
 can reference them.
@@ -351,8 +369,8 @@ scripts/cut-release.sh --version 1.0.0 --acceptance-registry /path/to/signoffs.t
 
 A release note must state the compatibility profile, migration and rollback
 position, support window and accepted limitations. The release cutter's structural
-checks do not verify a person's identity and cannot replace independent security
-review.
+checks do not verify a person's identity and cannot replace human review or, when
+that route is used, independent security review.
 
 Release evidence also includes distribution obligations, not just a tag. The
 published licensing record states BSD 3-Clause package metadata, requires `LICENSE`

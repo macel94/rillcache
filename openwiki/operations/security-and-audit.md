@@ -5,10 +5,18 @@ description: Authentication, ACL enforcement, failure budgets, secret custody, n
 tags: [security, acl, tls, audit, authentication, authorisation]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T20:24:47.149Z
+    at: 2026-11-30T00:39:10.817Z
 sources:
+  - id: openwiki-source-f0f3eb987050f57075387e68
+    resource: repo://docs/acceptance/findings.tsv
+  - id: openwiki-source-2ebd60ec7fcf22573068e5c5
+    resource: repo://docs/acceptance/signoffs.tsv
+  - id: openwiki-source-5f1fe7e7f1592897b27425c0
+    resource: repo://docs/release-acceptance.md
   - id: openwiki-source-2e29c46aa9900102b40d2a9f
     resource: repo://docs/security/independent-review.md
+  - id: openwiki-source-fe3b2704e0fc84c0566a1b10
+    resource: repo://scripts/check_acceptance.py
   - id: openwiki-source-f26413961a085fc9c6a23b4e
     resource: repo://scripts/security_review_probe.py
   - id: openwiki-source-72728abb32f3fcdc6deb8320
@@ -43,7 +51,7 @@ sources:
     resource: repo://tests/auth_failure_budget.rs
   - id: openwiki-source-decd3d2436e24c1119cf9879
     resource: repo://tests/native_tls.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T20:24:47.149Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T00:39:10.817Z" }
 ---
 
 # Security and audit
@@ -51,8 +59,9 @@ generated: { by: "openwiki/0.9.0", at: "2026-11-29T20:24:47.149Z" }
 Rillcache provides an authentication and authorisation boundary, not tenant
 isolation or a complete security guarantee. Clients share one process, keyspace
 and resource budget; TLS protects transport, while audit HMAC protects line
-authenticity rather than completeness. The project threat model is scoped but
-**not independently reviewed** ([threat model](../../docs/security/threat-model.md#L1-L10)).
+authenticity rather than completeness. The project threat model is scoped, but the published charter records no
+independent verdict ([threat model](../../docs/security/threat-model.md#L1-L10),
+[review charter](../../docs/security/independent-review.md#L1-L18)).
 
 ## Authentication and fail-closed gates
 
@@ -251,10 +260,23 @@ in the native server validator, and an implicit no-password default when the
 operator configures nothing. The threat model also records residual risks for
 resource enforcement and host custody.
 
-The repository's `scripts/security_review_probe.py` is evidence for an
-independent reviewer, not the review itself. The published charter reports the
-probe exercising eleven cases and two documented skips; the independent
+The repository's `scripts/security_review_probe.py` is project evidence for an
+independent reviewer, not the review itself. The charter publishes fourteen
+cases; the current probe runs twelve and reports two documented skips: P-10
+needs privileged OOM drills on dedicated hardware and P-13 needs an offline
+vendored-tree rebuild. Its output is therefore not a human verdict, and the
 reviewer's appointment and signature remain outstanding
 ([review charter](../../docs/security/independent-review.md#L1-L38),
-[probe](../../scripts/security_review_probe.py#L1-L45)). No page or test should
-therefore claim that Rillcache has completed an independent security review.
+[probe](../../scripts/security_review_probe.py#L1-L45)).
+
+Release acceptance is a separate candidate-scoped decision. The checker requires
+an exact candidate SHA, a named reviewer, review scope, resolvable evidence and
+closed findings for a signed row; open security findings block security
+acceptance. The current registry leaves `security` unassigned and the findings
+log keeps F-001 open, so the historical profile and release rows do not sign a
+current release candidate ([release policy](../../docs/release-acceptance.md#L1-L20),
+[acceptance checker](../../scripts/check_acceptance.py#L1-L22),
+[current findings](../../docs/acceptance/findings.tsv#L1-L4),
+[sign-off registry](../../docs/acceptance/signoffs.tsv#L1-L6)). No page or test
+should therefore claim that Rillcache has completed an independent review or
+received security release acceptance.

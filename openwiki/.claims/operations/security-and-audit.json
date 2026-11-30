@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:90139c0e4f82bb4ebd1701491c8ee7a4d945b7d112e2829b62d82af125c00637",
+  "pageVersion": "sha256:334119ee27df3347754e8d7929292fe0b8b1ee498bb551a818afc5d099ad6d36",
   "claims": [
     {
       "id": "claim_c4f4b2bdaf5e4265b73469851519a393",
@@ -184,15 +184,19 @@
     },
     {
       "id": "claim_79de43940052411da6a0f3ad12b6991f",
-      "statement": "The repository's security-review probe is project evidence rather than an independent review: the charter says it exercises eleven cases, documents two skips, and leaves the independent reviewer appointment and signature outstanding.",
+      "statement": "The repository's security-review probe is project evidence rather than an independent review: the published charter defines fourteen cases, the current probe runs twelve, documents two skips for privileged OOM drills and an offline vendored-tree rebuild, and the independent reviewer appointment and signature remain outstanding.",
       "evidence": [
         {
           "resource": "repo://docs/security/independent-review.md#L1-L38",
-          "version": "repo-lines-v1:sha256:2dea078cd54655b627e02171b26695ecbe9a31bd125911b463954109f6e823bf:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyNjVjYmZkZjRjZjRhN2RmOTViMmZjNTUzNmQ2MDU3OWU3ZTA0ZjQ5Y2Y1MmRkYmFhYzVhOGE2MTU4MDAwYTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwMTU5YWZlODliOTljOWQ3ZTJiYzY4NDg1NjNlMzU1YmFlYzE3NWMzMjA2N2I0Yjc0NGRlOTM0NzM4NGE5ODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlYWM3N2EyMzBkZjJkOTQ0NGI5YjJmZTM5ZjQzODY1YWE0NDMxM2Q5NGZlODBiNzI4ZjY2ZGVkOWRlZGVjZWMifQ"
+          "version": "repo-lines-v1:sha256:ba12913ad7f8897438b0fd1f3cb941c8b742d25ee4f80d0eb1806111ecf52cf5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyNjVjYmZkZjRjZjRhN2RmOTViMmZjNTUzNmQ2MDU3OWU3ZTA0ZjQ5Y2Y1MmRkYmFhYzVhOGE2MTU4MDAwYTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjODAxM2VmNTY0YTAxMWE1M2RhMmEwY2NhOTkzNGM3NGY0MDUyOGE1NDE1ODNhYmE0NzljYzUzN2M3N2E0M2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk2NjAwNDZiY2RjN2NlMTUyYzZkMjc4ODVjMDNmY2MyYzQ3MjE5ZjMwNzkxY2E2ZWQ4OTQzNTJiZTAyMDUwYWEifQ"
         },
         {
-          "resource": "repo://scripts/security_review_probe.py#L1-L45",
-          "version": "repo-lines-v1:sha256:514b36a3dd03825d7242cbd53c79a8a32962a6173d1665b73034fbcc32dd4bfc:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ODJjYmRiNGM4YjA3NTE4YmY0ODZjNTg5OTBmYzM5MTc4M2FhMjBhOTE2YmZiMjdhZDIxMWViMWQ1YzM2NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxOGYzZDZiZmY1N2JiNGI2MWIyOWNhZWY3ZDMwZDc2YzNhZTE5NzI3YjZiY2Q1ZmNjNzE1MzJmZmRhMjA4MGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyNTEwMzIyNzE5MGZhMjI1ZmQwMWViZGQ3MGViOWI4OTQ2Y2Q1OWY5ZWJjYTdjZGJlNTIwZjAzNTA4MzlhMmQifQ"
+          "resource": "repo://docs/security/independent-review.md#L66-L112",
+          "version": "repo-lines-v1:sha256:eea5ab764c77194285af6d34cfd8061d01c5f1abf4f37fdcefdf247b4e364533:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxZDVjZTEzYThhNGIxYjkyNjc1MGEyODc4ZmE5MTMzZjVjZDljMjA3ZmNiOGIwYjk2MDdhNjQ3MjFjM2YyZGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhODU3NWQzZDNmNThiMDMxNjRhYWNlNDcyMWIxNjM0OTllNzRjOTFlM2EzZjBhM2JhNzUxN2JlMzE3YTNlMGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAwMGJiNGMxNjM2YjkxMjIxZGExZjIxMGVlYTM4NzVjNWNiMGFmNTQwNzY5ZGU3NGFjZDg4OWFmNjNkOWI3MmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNjNzhmOTQ4MTUwZWVmYzllZTRkZTlhMjBhYjFmMjZiZjBjNDQzZTgyMmI3NGU1OTRiMmU3MTFmM2YzYzhkMDYifQ"
+        },
+        {
+          "resource": "repo://scripts/security_review_probe.py#L2-L45",
+          "version": "repo-lines-v1:sha256:6cd81907453463e26143805f5e66516846da6501356a0a1094f3e70f59ca366e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1Y2Q1NDRlM2FjNzAyMTIyMjExMWMwMWZmMjQwMGRiYjQ2ZWU4OGU5NjI1MzZmYmU1YjdmOTk3NDgzM2VjMzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxOGYzZDZiZmY1N2JiNGI2MWIyOWNhZWY3ZDMwZDc2YzNhZTE5NzI3YjZiY2Q1ZmNjNzE1MzJmZmRhMjA4MGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoxLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2ODJjYmRiNGM4YjA3NTE4YmY0ODZjNTg5OTBmYzM5MTc4M2FhMjBhOTE2YmZiMjdhZDIxMWViMWQ1YzM2NDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyNTEwMzIyNzE5MGZhMjI1ZmQwMWViZGQ3MGViOWI4OTQ2Y2Q1OWY5ZWJjYTdjZGJlNTIwZjAzNTA4MzlhMmQifQ"
         }
       ]
     },
@@ -223,10 +227,36 @@
           "version": "repo-lines-v1:sha256:f80854cb177dc3c5f0b1fff8b477f1197a3d3836cfaa8a3f36563fea341226bf:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmZDY1ZGIyODg2OTFhN2Q2NGNjN2IzYTMzYTU5ZjBjZmVhZGFhODBiZDg5ODhkOTE5OTllM2U5MjgyYTJhMmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkNWYxMjI0YzZkNDJlNjVhZWMzNmY2ZGNiMGIxNzZjYWQwYmNiNTQzZTVmMzcwMzM4ZDhmNjNmOTRkYTBlYzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwNThlMWU0NTE2NzM2YTFlZjU4YTA0YmUyZWIyZmNmNDFhNmIzZDhmZjhmMDQwYzQ5YWRmNWI1N2VjMDc3ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2MDliMDRlOTkwNDM4Nzk0YjllMTFjYWIzMDhiZTVmNmU5NWZmZmJkMWZiZmZjODA3NzZlYzlmYzU3MmI1NDQifQ"
         }
       ]
+    },
+    {
+      "id": "claim_e3427264e51244b1bfd65ce35b59aef4",
+      "statement": "Release security acceptance is candidate-scoped and remains outstanding: signed acceptance requires an exact candidate SHA, named reviewer, review-scope statement, resolvable evidence and no open security findings, while the current registry leaves security unassigned and F-001 open.",
+      "evidence": [
+        {
+          "resource": "repo://docs/acceptance/findings.tsv#L1-L4",
+          "version": "repo-lines-v1:sha256:4255628d4178e867c0d40647c9a9618385cc1b1d858207f7dced97a50d4af1bb:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2VkN2RhMmU5YzcyZDM2NmM3NWE2NTliMGJjYTQ3MDQ4NzIzNTc4ODBlOGIwZmM2MTU1MGIzZDEyNDM4M2JlNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTAyMTE3Zjg0ODFjMTVhODIwZjNhN2QwYjg5Mzc4ZWZhZWJiYmM2NTVlZjk3ODgyZDc2MmZhZjIyOWM4MWFlZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://docs/acceptance/signoffs.tsv#L1-L6",
+          "version": "repo-lines-v1:sha256:d67c8c3092749ad48d2d6f9dd704ad3f00bcb9c816a85ae3e39971468ccd4ad4:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmNlNWYwYTYzMDc3MzU4NjM4NzU2MjcxZjIwNzhjMmY1NDUwOWM2OWI1YmE2Y2RlMTJiZDFmZmI5MDkxYzc1OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGFhMzY4NmMwYWI4Mzg2ZjQ2NWQ2ZTBjZTRhMWRjZDNiNWIxNzU0ZDIzYjJkNjQ2NzQ2MjFiYThmNDBlNmJiOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://docs/release-acceptance.md#L1-L20",
+          "version": "repo-lines-v1:sha256:47a1f2b288947e79bac6ee08b0f4eca4aa4384138d7fbdc9c8bc68d88a90c1d7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1MGZiNzY5MWIzOTI2MGNmZTNkZWMyZTkwMzZhY2Q0YTMwNGQwNWY2YWE2NGE3ODMzYTAyYTVhYzNiZDUxY2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1ZjllMGY3YTMzNzIxZWI1MGJjMGNlYmM1MGEyMmI0MmM4YjUwNTlkMDllMDJiY2Q4Y2QwOGM1MTM0NmM3ZWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmNTQwYjA5N2ViYzVlM2VjOTE3ZTk0MWEyNzllZTRiYTZjZTlkNGE4MzAyMzkyYjllYTRlMGIwYzdiOTc5MzYifQ"
+        },
+        {
+          "resource": "repo://scripts/check_acceptance.py#L1-L22",
+          "version": "repo-lines-v1:sha256:d1f744de314cef84c0757816c9e45f9897134a66579d31abf72edc48fb451925:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ODJjYmRiNGM4YjA3NTE4YmY0ODZjNTg5OTBmYzM5MTc4M2FhMjBhOTE2YmZiMjdhZDIxMWViMWQ1YzM2NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3Zjc1M2NkMzY5ODhkOWMxNGUwYjhlMGU1NmM0MzhjNzhjNDNjODAyNWUyOTE4MzUzNzY4MDA2ZmYyNzgzNDAifQ"
+        },
+        {
+          "resource": "repo://scripts/check_acceptance.py#L108-L181",
+          "version": "repo-lines-v1:sha256:5cd01be868ee5268a1d65e30a5d5da7ac323a030ef6e7d40dbc2d15b530a9731:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2MmFkOTRjYTZkYmY3ZmZmNDJkMzA2YjVkYTgyZTQ5Yzc1NDRlNGIwMjIyYWFlZDcyMDk5ZjE2NjQ4OGQ4NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYzAxYmFiMjAyODcxZmIwNmFkNzU2ZjgyZTBmYmMxZTM2MmE5ZTdmNThjNTU4YTlhMTVhZGY3M2I1N2VmNmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhOGQ0NmVjZjU0NjE3ZmZiNDEyOGExYjk2NTdiNGQ2YTczMmJjMjQ2NzI4MTUxMzRlOTc0ZDFjMTUwMWVmZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkZmFiMjZhMjAyZTUxOTI4OTkwZjZiMTc2MDAzOTI1MTRlMTU5NDgzZjc4NWM1NzBkYWY4YjYxMjI3ZmExZDEifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T20:24:47.149Z"
+    "at": "2026-11-30T00:39:10.817Z"
   }
 }
