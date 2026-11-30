@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4e3c933d2e4928cff77db9fe404ef4a4e4ac59f6558b087b0333349e6e75a0c9",
+  "pageVersion": "sha256:63e24a758ef03516e4f3f985bba06a88e4076f6a9b228eb4891fd3a8b65d157b",
   "claims": [
     {
       "id": "claim_01d58708d8e143a1a2e3176b7b30b30a",
@@ -889,8 +889,8 @@
       "statement": "The advisory-comparisons workflow is manual-dispatch only and opt-in evidence: it is never a PR check, required context, release-acceptance step or production evidence. It runs selected collection, mixed-traffic and optional deployment cases with rotated rounds on the standard ubuntu-24.04 hosted runner, records the runner shape and comparison provenance, and uploads the run's evidence under a separate artifact boundary.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/advisory-comparisons.yml#L1-L107",
-          "version": "repo-lines-v1:sha256:a7dae3f739f24cd3c6b330411db201b3d9dc17445d6f69e357690d5f2c8ef6ce:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlODVkZTk3ZTUyNTU0ZGY2MGI0YzVlOWE3MGRlNzMyMGIyYTQxZjIyY2ZkYTg3ZmQwNDM1NGFiMDQ0YTUyNjlmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiNjExZjE5YWJiYmQ1MDc4MWIwYzU1MTI0ODcyODJjOWU0YTVkMWQ0MWQ2YjAyNDZiMTIzYzdlOGUwMTAyM2I3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://.github/workflows/advisory-comparisons.yml#L1-L114",
+          "version": "repo-lines-v1:sha256:3489091bb495de33e2fb30b9ae65bb083c5676c187f638217130a1a1f0502a99:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlODVkZTk3ZTUyNTU0ZGY2MGI0YzVlOWE3MGRlNzMyMGIyYTQxZjIyY2ZkYTg3ZmQwNDM1NGFiMDQ0YTUyNjlmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiNjExZjE5YWJiYmQ1MDc4MWIwYzU1MTI0ODcyODJjOWU0YTVkMWQ0MWQ2YjAyNDZiMTIzYzdlOGUwMTAyM2I3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://docs/advisory-comparisons.md#L9-L22",
@@ -961,6 +961,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-30T18:06:34.374Z"
+    "at": "2026-11-30T18:40:05.049Z"
   }
 }

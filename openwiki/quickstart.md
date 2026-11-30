@@ -5,7 +5,7 @@ description: A compact task-routing map for coding agents working on Rillcacheâ€
 tags: [quickstart, navigation, architecture, operations, security, delivery, compatibility]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T18:06:34.374Z
+    at: 2026-11-30T18:40:05.049Z
 sources:
   - id: openwiki-source-d9332865c23c8b4a4c8af05d
     resource: repo://.github/pr-workflow-gates.json
