@@ -531,10 +531,10 @@ CARDINALITY_PROBES: dict[str, str] = {
     "collections/stream/xadd": "XLEN",
 }
 
+# Only these two commands add an element per call. HSET/ZADD/SADD over an
+# existing field/member/score overwrite instead, so their cardinality is stable.
 APPENDS_EACH_OPERATION = {
     "collections/list/lpush",
-    "collections/set/sadd",
-    "collections/zset/zadd",
     "collections/stream/xadd",
 }
 
@@ -616,7 +616,10 @@ def measure_case(engine: Engine, case: Case, seconds: float) -> dict:
                     batch = []
                     for _ in range(16):
                         for template in templates:
-                            slot = next_slot()
+                            # Reuse the seeded slots so writes overwrite an
+                            # existing field/member instead of growing the key
+                            # without bound.
+                            slot = next_slot() % case.cardinality
                             batch.append([part.format(slot) for part in template])
                 try:
                     session.send_batch(batch)

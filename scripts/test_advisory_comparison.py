@@ -189,16 +189,20 @@ class ValidationExpectations(unittest.TestCase):
         self.assertEqual(ac.expected_cardinality(case, writes=5000), case.cardinality)
 
     def test_appending_rows_grow_by_every_successful_write(self):
-        for case_id in (
-            "collections/list/lpush",
-            "collections/set/sadd",
-            "collections/zset/zadd",
-            "collections/stream/xadd",
-        ):
+        for case_id in ("collections/list/lpush", "collections/stream/xadd"):
             case = ac.CASE_INDEX[case_id]
             self.assertEqual(
                 ac.expected_cardinality(case, writes=321), case.cardinality + 321
             )
+
+    def test_overwriting_rows_keep_the_seeded_cardinality(self):
+        for case_id in (
+            "collections/hash/hset",
+            "collections/set/sadd",
+            "collections/zset/zadd",
+        ):
+            case = ac.CASE_INDEX[case_id]
+            self.assertEqual(ac.expected_cardinality(case, writes=321), case.cardinality)
 
 
 class ReplyParsing(unittest.TestCase):
