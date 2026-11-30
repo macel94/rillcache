@@ -110,8 +110,8 @@ class Session:
         line, self.buf = self.buf.split(b"\r\n", 1)
         return line
 
-    def _bulk(self) -> bytes:
-        size = int(self._line()[1:])
+    def _bulk(self, header: bytes) -> bytes:
+        size = int(header)
         if size < 0:
             return b""
         while len(self.buf) < size + 2:
@@ -132,7 +132,7 @@ class Session:
         if kind == b":":
             return int(rest)
         if kind == b"$":
-            return self._bulk()
+            return self._bulk(rest)
         if kind == b"*":
             count = int(rest)
             if count < 0:
