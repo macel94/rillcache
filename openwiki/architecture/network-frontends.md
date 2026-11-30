@@ -5,7 +5,7 @@ description: How Rillcache accepts plaintext RESP and native TLS connections, ch
 tags: [networking, mio, tokio, tls, backpressure]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T20:24:47.149Z
+    at: 2026-11-30T08:08:42.578Z
 sources:
   - id: openwiki-source-dfa02c19f5d8e4215d36f9c0
     resource: repo://src/server.rs
@@ -33,7 +33,7 @@ sources:
     resource: repo://tests/tls_write_stall.rs
   - id: openwiki-source-5ba236a56b1d53c865b1b6c1
     resource: repo://tests/transport_topology.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T20:24:47.149Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T08:08:42.578Z" }
 ---
 
 # Network frontends
@@ -158,12 +158,15 @@ whereas connection-local I/O errors close only that session.
 made blocking before a `rillcache-tls-client` worker performs the handshake.
 Rustls is configured for TLS 1.3 only. PEM certificate and key files support
 SNI identities; an optional PEM CA and CRL enable client-certificate
-verification. A fingerprint mapping can attach an enabled ACL user, and a
-missing or unmapped certificate is rejected when mapping is configured. The
-handshake completes before the shared RESP loop and has its own
-`tls_handshake_timeout`; established connections then receive idle and bounded
-write-stall timeouts (`src/server.rs#L1212-L1328`, `src/server/tls.rs#L172-L231`,
-`#L318-L378`).
+verification. With no configured SNI identities, any SNI name uses the default
+identity; once identities are configured, the name is matched case-insensitively
+and an unknown name is rejected rather than falling back to the default. A
+fingerprint mapping can attach an enabled ACL user, and a missing or unmapped
+certificate is rejected when mapping is configured. The handshake completes
+before the shared RESP loop and has its own `tls_handshake_timeout`; established
+connections then receive idle and bounded write-stall timeouts
+(`src/server.rs#L1212-L1328`, `src/server/tls.rs#L172-L231`,
+`src/server/tls.rs#L318-L378`, `tests/native_tls.rs#L471-L490`).
 
 ```mermaid
 sequenceDiagram

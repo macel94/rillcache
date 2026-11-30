@@ -5,7 +5,7 @@ description: How Rillcache’s append-only journal records and authenticates mut
 tags: [persistence, journal, aof, recovery, fsync, rewrite, checksum, hmac, backup]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T20:24:47.149Z
+    at: 2026-11-30T08:08:42.578Z
 sources:
   - id: openwiki-source-22a3c0b93000f81a593a9bcb
     resource: repo://docs/durability-benchmarks.md
@@ -39,7 +39,7 @@ sources:
     resource: repo://tests/waitaof.rs
   - id: openwiki-source-ffeb9f2d8f9cde98f744eef4
     resource: repo://tests/xadd_journal_delta.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T20:24:47.149Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T08:08:42.578Z" }
 ---
 
 # Persistence and recovery
@@ -48,7 +48,8 @@ Rillcache’s optional append-only journal is a recovery mechanism for supported
 keyspace mutations, not an RDB format or a complete Redis durability
 implementation. It stores RESP2 command arrays that rebuild final state, verifies
 framing before replay, and refuses to acknowledge an append or sync failure. It
-has no replication, failover, native RDB or point-in-time recovery.
+has no replication, failover, native RDB, interoperable multipart AOF or
+point-in-time recovery.
 
 ## Configuration and ownership
 
@@ -71,23 +72,24 @@ rillcache \
 | `--aof-anchor-file` | External authenticated rollback anchor | Off |
 
 `appendonly` and `appendfilename` are startup-only. `appendfsync` is the live
-setting changed by `CONFIG SET`; moving from `no` first synchronises records
-already handed to the OS, and a failed update keeps the old policy. The journal
-and `<appendfilename>.lock` are owner-only on Unix. The lock records the PID and
+setting changed by `CONFIG SET`; leaving `no` first synchronises records already
+handed to the OS, and a failed update keeps the old policy. The journal and
+`<appendfilename>.lock` are owner-only on Unix. The lock records the PID and
 Linux kernel start time, rejects a live second owner, and reclaims a stale lock
 only after the owner has gone or its PID has been reused. It is a local advisory
 lock, not a shared-filesystem lease; network and shared filesystems are
 unsupported.
 
-## Capture and format
+## Capture and journal format
 
-The journal is a plain sequence of RESP2 command arrays, not Redis multipart AOF.
-For changed keys it normally emits `DEL` followed by a deterministic rebuild with
-`SET`, `RPUSH`, `SADD`, `HSET`, `ZADD` and `XADD`. A plain `XADD` uses a per-entry
-journal delta; other stream mutations may require a complete stream rebuild.
-Stream IDs, group cursors, consumer objects and pending-entry ownership/delivery
-metadata are rebuilt. Namespaced `ECHO` records restore consumer activity
-timestamps without changing ordinary data semantics.
+The journal is a plain sequence of RESP2 command arrays. For changed keys it
+normally emits `DEL` followed by a deterministic rebuild with `SET`, `RPUSH`,
+`SADD`, `HSET`, `ZADD` and `XADD`; surviving TTLs use absolute `PEXPIREAT`
+deadlines. A plain `XADD` can use a per-entry journal delta, while other stream
+mutations may require a complete stream rebuild. Stream IDs, group cursors,
+consumer objects, pending-entry ownership, delivery counts and delivery times are
+rebuilt. Namespaced `ECHO` records restore consumer activity timestamps without
+changing ordinary data semantics.
 
 ```mermaid
 sequenceDiagram
@@ -110,16 +112,16 @@ Caption: A mutating command is appended before its successful reply is returned.
 
 Mutation, state capture and append run in exclusive transaction order. A bounded
 ordered mutation history of 65,536 entries supplies changed keys; overflow falls
-back to `FLUSHALL` plus a complete deterministic snapshot. Failed or non-mutating
-commands append nothing, and `MULTI`/`EXEC` captures the final batch state. A
-mutation can already be present in memory when its append fails, but the journal
-latches failed so later writes cannot be mistaken for durable writes.
+back to `FLUSHALL` plus a complete deterministic snapshot. Failed or
+non-mutating commands append nothing, and `MULTI`/`EXEC` captures final batch
+state. A mutation can already be present in memory when its append fails, but the
+journal latches failed so later writes cannot be mistaken for durable writes.
 
-TTL state is stored as an absolute Unix-epoch-millisecond deadline and replay uses
-the host wall clock. A backward clock step can therefore make an unobserved
+TTL state is stored as an absolute Unix-epoch-millisecond deadline and replay
+uses the host wall clock. A backward clock step can therefore make an unobserved
 expired key live again; keep clocks synchronised when relying on expiry.
 
-## Integrity, authentication and anchors
+## Integrity, authentication and rollback anchors
 
 Each newly written transaction is followed by a RESP `ECHO` CRC32 marker carrying
 its byte length and digest. A checksum header identifies the segment. Legacy
@@ -128,11 +130,12 @@ append; rewriting compacts them into a checksummed snapshot. CRC32 detects
 accidental corruption, not an editor that recomputes the checksum.
 
 With `--aof-hmac-key-file`, an HMAC-SHA256 chain authenticates transaction content
-and order. The key is loaded once, is not exposed through `CONFIG GET` or `INFO`,
-and does not encrypt the plain RESP file. Enabling it on an existing journal
-requires `--aof-hmac-migrate`, which validates the existing checksummed prefix and
-seals it before serving clients. Without a trusted authentication anchor, startup
-fails closed rather than silently sealing an untrusted prefix.
+and order. The key is loaded once, accepts 16–1024 bytes after one final LF/CRLF
+is stripped, is not exposed through `CONFIG GET` or `INFO`, and does not encrypt
+the plain RESP file. Enabling it on an existing journal requires
+`--aof-hmac-migrate`, which validates the existing checksummed prefix, seals it,
+and syncs it before serving clients. Without a trusted authentication anchor,
+startup fails closed rather than silently sealing an untrusted prefix.
 
 `rillcache-backup anchor` records a verified byte length and chain tag in a
 separately MACed, owner-only file. Starting with `--aof-anchor-file` rejects a
@@ -154,18 +157,18 @@ An append or fsync failure changes the reply to an append-only error and latches
 the journal failed. `SHUTDOWN` and orderly process shutdown flush the journal.
 Signal handling stops listener admission, joins workers and flushes under a
 25-second deadline, but does not guarantee draining idle or incomplete clients,
-blocked commands, or replies exceeding that deadline. Forced termination can lose
-the unsynced tail. `WAITAOF` supports one local acknowledgement and reports zero
-replicas; requesting a local acknowledgement with AOF disabled is an error.
+blocked commands, or replies exceeding that deadline. Forced termination can
+lose the unsynced tail. `WAITAOF` supports one local acknowledgement and reports
+zero replicas; requesting a local acknowledgement with AOF disabled is an error.
 
 ## Startup replay and torn tails
 
 Replay runs into a fresh store before the listener accepts clients. Validation and
 replay are sequential; unknown or failing commands, malformed RESP, a complete
-checksum mismatch, a malformed authentication marker, or replay budget exhaustion
-fails startup with an offset. A corrupt middle section is never skipped. Only a
-torn final transaction or integrity tail is truncated to the previous verified
-boundary.
+checksum mismatch, a malformed authentication marker, allocation/payload-limit
+exhaustion or a rollback-anchor violation fails startup with an offset or error.
+A corrupt middle section is never skipped. Only a torn final transaction or
+integrity tail is truncated to the previous verified boundary.
 
 ```mermaid
 flowchart TD
@@ -205,13 +208,14 @@ Caption: Rewrite slices snapshot work, reconciles concurrent changes, then atomi
 
 The maintenance loop encodes at most 512 keys or 1 MiB per slice and serves
 commands between slices. The final round re-encodes keys changed during the
-snapshot; the short commit gate appends residual state, syncs, renames and
-reopens the replacement. A crash before rename leaves the old journal. A rewrite
-failure removes the temporary file and leaves the live journal serving reads and
-writes. Automatic rewrite is checked about every 100 ms and requires both
+snapshot as whole values; the short commit gate appends residual state, syncs,
+renames and reopens the replacement. A crash before rename leaves the old
+journal. A rewrite failure removes the temporary file and leaves the live journal
+serving reads and writes. Automatic rewrite requires both
 `auto-aof-rewrite-min-size` (default 64 MiB) and growth percentage (default 100%;
-zero disables it). Start pause and total completion time scale with key count;
-the accepted pause tests are workload and host bounds, not capacity promises.
+zero disables it); the maintenance loop checks about every 100 ms. Start pause
+and total completion time scale with key count. The accepted pause tests are
+workload and host bounds, not capacity promises.
 
 ## Offline backup and restore
 
@@ -231,27 +235,27 @@ writer. The versioned archive stores the AOF in 1 MiB chunks with an outer lengt
 and CRC32, has a 16 GiB limit, and uses a mode-0600 temporary file. `verify` and
 `restore` validate the archive and replay a staged journal; they reject a torn
 archive that would be shortened by recovery. `restore` publishes only when the
-destination journal and lock do not already exist, and never overwrites an
-existing output. Authenticated journals require the matching key for HMAC
-validation. This is not online backup, retention automation, replication-based
-snapshotting or point-in-time recovery.
+destination journal and lock do not already exist, never overwrites an existing
+output, and uses an atomic same-filesystem publication. Authenticated journals
+require the matching key for HMAC validation. This is not online backup,
+retention automation, replication-based snapshotting or point-in-time recovery.
 
 ## Fault evidence and release boundaries
 
 The focused fault tests use real filesystem conditions: `ENOSPC` on append and
 rewrite, a kernel short write, failed-state latching and an unwritable startup
-directory. Crash tests run the real binary through `SIGKILL` on host-directory and
-ext4-loop filesystems, with CRC32 and HMAC framing and `always` and `everysec`.
-They assert that `always` recovers every acknowledged write and `everysec` recovers
-a contiguous acknowledged prefix. The published 32-cell matrix observed zero
-lost acknowledged writes and first `PING` recovery between 21.3 and 30.2 ms on
-one development host.
+directory. Crash tests run the real binary through `SIGKILL` on host-directory
+and ext4-loop filesystems, with CRC32 and HMAC framing and `always` and
+everysec. They assert that `always` recovers every acknowledged write and
+`everysec` recovers a contiguous acknowledged prefix. The published 32-cell
+matrix observed zero lost acknowledged writes and first `PING` recovery between
+21.3 and 30.2 ms on one development host.
 
 These are process-kill and page-cache observations, not power-cut guarantees.
 They do not establish device-level `EIO`, power loss, block-device rotation,
 filesystem corruption, or a crash during fsync. There is no distributed lease,
-RDB compatibility, interoperable Redis AOF contract, journal encryption, fork
-rewrite, online/PITR backup or automatic key rotation/keyring.
+RDB compatibility, interoperable Redis AOF contract, journal encryption,
+fork-based rewrite, online/PITR backup or automatic key rotation/keyring.
 
 The durability harness compares matched `set` workloads for AOF-off, `no`,
 `everysec` and `always`, including throughput, batch p99 and `PING` during

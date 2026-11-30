@@ -5,7 +5,7 @@ description: How Rillcache models strings, collections, streams, geospatial valu
 tags: [data-types, collections, streams, geo, hyperloglog, commands]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T20:24:47.149Z
+    at: 2026-11-30T08:08:42.578Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -27,6 +27,8 @@ sources:
     resource: repo://src/engine/data.rs
   - id: openwiki-source-48c84a451bc541a1bb256a33
     resource: repo://src/engine/discovery/mod.rs
+  - id: openwiki-source-54ae9490b4898b60f93b0192
+    resource: repo://src/engine/dispatch/admin.rs
   - id: openwiki-source-3b74da112edce9834b3fe219
     resource: repo://src/engine/dispatch/collections.rs
   - id: openwiki-source-ad8899f1c7d3f26ff3767f9f
@@ -39,14 +41,20 @@ sources:
     resource: repo://src/engine/hll.rs
   - id: openwiki-source-bf29b82edaf42d2255c8c96c
     resource: repo://src/engine/keyspace.rs
+  - id: openwiki-source-ff46390327e8b07fc9fcf698
+    resource: repo://src/engine/scan.rs
   - id: openwiki-source-2d83b8f3eb99936a26e47924
     resource: repo://src/engine/streams.rs
   - id: openwiki-source-8202f4c5abca167cf478c403
     resource: repo://src/engine/string_algorithms.rs
+  - id: openwiki-source-25333cc3d57e3513eb3cde72
+    resource: repo://src/engine/transaction.rs
   - id: openwiki-source-f9ac37fcb58515328264e06d
     resource: repo://src/engine/unsupported.rs
   - id: openwiki-source-bf6cda76234f60dd7eecaa7f
     resource: repo://src/session/mod.rs
+  - id: openwiki-source-7961d265231bc3dc15731437
+    resource: repo://src/session/transaction.rs
   - id: openwiki-source-f85dfcfc55fcd0e8d664a633
     resource: repo://tests/collections.rs
   - id: openwiki-source-e7728f321a4d96d57770bdef
@@ -61,38 +69,37 @@ sources:
     resource: repo://tests/streams.rs
   - id: openwiki-source-752ca826b2e5c2d392344065
     resource: repo://tests/unsupported_surface.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T20:24:47.149Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T08:08:42.578Z" }
 ---
 
 # Data types and commands
 
-Rillcache uses one keyspace. Each `Entry` contains either a string payload, one
-`Collection`, or one `Stream`, alongside payload accounting, key expiry,
-field-level TTLs and mutation/access metadata. Consequently `TYPE`, expiry,
-rename/copy, deletion and accounting operate on the same key lifecycle rather
-than on shadow namespaces. An entry is a string only when both collection and
-stream are absent; string commands return `WRONGTYPE` for the other forms.
+Rillcache has one keyspace. An `Entry` contains either a binary string payload, a
+`Collection`, or a `Stream`, with payload accounting, key expiry, field-level TTLs
+and mutation/access metadata. Key lifecycle operations therefore work across all
+implemented types: `TYPE`, expiry, rename/copy, deletion and accounting do not
+use shadow namespaces. A key is a string only when both collection and stream are
+absent; string commands return `WRONGTYPE` for the other forms.
 
 ## Strings and string-shaped values
 
-A plain string is an arbitrary `Vec<u8>` payload: empty and missing values are
-distinct, and operations remain binary-safe unless a command explicitly parses
-text as a number. Bitmaps are string payloads addressed by MSB-first bit offsets;
-`SETBIT` zero-fills gaps and the bitmap implementation checks the 512 MiB string
-limit and 32-bit offset range before allocating.
+Plain strings are arbitrary `Vec<u8>` payloads: empty and missing values are
+distinct, and commands remain binary-safe unless they explicitly parse a number.
+Bitmaps use MSB-first bit offsets; `SETBIT` zero-fills gaps and checks the 512 MiB
+string limit and 32-bit offset range before allocation.
 
-HyperLogLogs are also string-shaped. The private, versioned `HYLL` payload starts
-as a sorted exact set of 64-bit hashes and promotes after 4,096 distinct hashes
-to 16,384 one-byte registers. `TYPE` therefore reports `string`, while malformed
-or ordinary non-HLL strings are rejected by HLL commands. This is intentionally
-not Redis's sparse/dense encoding: wire-level HLL payload interchange is not
-supported. The implemented diagnostic surface is `PFDEBUG ENCODING`,
-`PFDEBUG GETREG` and `PFSELFTEST`; other diagnostics are explicit errors.
+HyperLogLogs are private string-shaped values. The versioned `HYLL` payload starts
+as a sorted exact set of 64-bit hashes and promotes after 4,096 distinct hashes to
+16,384 one-byte registers. `TYPE` consequently reports `string`, while malformed
+or ordinary strings are rejected by HLL commands. This is not Redis's
+sparse/dense encoding: payload interchange is unsupported. The implemented
+private diagnostics are `PFDEBUG ENCODING`, `PFDEBUG GETREG` and `PFSELFTEST`;
+other diagnostics return explicit errors. HLL promotion and merge are staged
+before admission, so an admission failure cannot publish a partial value.
 
-`MGET` returns null for a non-string key, whereas `MSET` can replace existing
+`MGET` returns null for a non-string key, whereas `MSET` may replace existing
 values. Numeric and floating-point operations reject invalid, overflowing or
-non-finite results without writing. HLL promotion and merge are staged before
-admission, so an admission failure does not publish a partial value.
+non-finite results without writing.
 
 ## Collections
 
@@ -106,35 +113,33 @@ admission, so an admission failure does not publish a partial value.
 | Sorted set | map-backed `ZSet` or ordered `ZSetPack` |
 
 `list-max-listpack-size`, `set-max-intset-entries`, `set-max-listpack-entries`,
-`hash-max-listpack-entries` and `zset-max-listpack-entries`, together with value
-size thresholds, govern representation selection on a subsequent write. A
-configuration change does not transcode an existing value until that value is
-mutated.
+`hash-max-listpack-entries` and `zset-max-listpack-entries`, plus value-size
+thresholds, select the representation on a subsequent write. Changing a
+threshold does not transcode an existing value until it is mutated.
 
-Lists preserve order and implement pushes, pops, range/index operations,
-insertion, removal, trimming, position lookup, multi-pop, moves and blocking
-variants. Sets provide membership, cardinality, algebra and store variants,
-bounded random selection and `SMOVE`. Hashes provide field operations, field
-TTLs, `HSETEX`/`HGETEX`, `HGETDEL` and random fields. Sorted sets provide score
-and lexicographical ranges, rank, algebra, range stores, random members and pops.
-The implementation's stable ordering rules are deliberate: set and hash reads
-sort by raw bytes, while sorted sets sort by score then member. This is not a
-claim that every aggregate iteration order matches Redis.
+Lists support ordered pushes/pops, range and index operations, insertion, removal,
+trimming, position lookup, multi-pop, moves and blocking variants. Sets support
+membership, cardinality, algebra and store variants, bounded random selection and
+`SMOVE`. Hashes support field operations, field TTLs, `HSETEX`/`HGETEX`, `HGETDEL`
+and random fields. Sorted sets support score and lexicographical ranges, rank,
+algebra, range stores, random members and pops. Stable ordering is deliberate:
+set and hash reads sort by raw bytes, while sorted sets sort by score then member;
+this is not a claim that every aggregate iteration order matches Redis.
 
 Collection mutations stage a replacement or mutation, enforce a one-million
 element per-key bound and reserve payload budget before publication. A failed
-admission preserves the old value and TTL. Large map-backed set additions have
-an in-place fast path, but only after admission succeeds; empty collections are
-removed. Accounting covers key and member/field/value bytes, not map capacity,
+admission preserves the old value and TTL. Large map-backed set additions have an
+in-place fast path only after admission succeeds; empty collections are removed.
+Accounting includes key and member/field/value bytes, not map capacity,
 numeric-score overhead or allocator slack.
 
 ## Streams
 
 A stream belongs to its `Entry` and contains a `BTreeMap<StreamId, StreamEntry>`,
 the last generated ID, `entries_added`, a maximum-deleted marker and consumer
-groups. Groups own a last-delivered cursor, optional entries-read count,
-consumers and pending-entry lists. Consumers own pending records containing
-owner and delivery metadata.
+groups. Groups own a last-delivered cursor, optional entries-read count, consumers
+and pending-entry lists. Consumers own pending records containing owner and
+delivery metadata.
 
 ```mermaid
 erDiagram
@@ -146,15 +151,15 @@ erDiagram
     PENDING }o--|| STREAM_ENTRY : references
 ```
 
-This diagram shows the in-memory ownership model; a pending reference can remain
-after its stream entry has been deleted or trimmed.
+This diagram shows in-memory ownership; a pending reference can remain after its
+stream entry has been deleted or trimmed.
 
-The implemented subset includes `XADD` (including `NOMKSTREAM`, generated IDs and
+The implemented stream surface includes `XADD` (generated IDs, `NOMKSTREAM` and
 `MAXLEN`/`MINID` retention), range reads, `XREAD`/`XREADGROUP`, groups, consumers,
 claims, acknowledgements, pending summaries and extended listings, trimming,
 `XSETID` and `XINFO`. IDs are unsigned 64-bit millisecond/sequence pairs.
-`XDEL` removes the message but does not acknowledge it, so its pending reference
-is deliberately retained.
+`XDEL` removes a message but does not acknowledge it, so its pending reference is
+retained deliberately.
 
 Journal replay restores entries and IDs, group cursors, consumers, pending owners,
 delivery counts and timestamps. Deleted or trimmed pending IDs remain reportable
@@ -172,74 +177,87 @@ Geo data is an ordinary sorted set. Its score is a 52-bit interleaved WGS-84
 geohash (26 longitude and 26 latitude bits), so `TYPE`, expiry, `ZADD`/`ZREM`,
 `COPY`, `RENAME` and payload accounting apply directly. `GEOADD` validates every
 coordinate before writing. `GEOPOS`, `GEODIST`, `GEOHASH`, `GEOSEARCH`,
-`GEORADIUS*` and `GEOSEARCHSTORE` share the implemented coordinate checks and
-haversine calculations.
+`GEORADIUS*` and `GEOSEARCHSTORE` share the coordinate checks and haversine
+calculations.
 
 Searches scan the source sorted set linearly, with O(N) complexity in set size;
 there is no native neighbour index. `GEOSEARCHSTORE` replaces its destination
 atomically and clears its TTL; an empty result deletes the destination.
 
+## Scans and administration
+
+`SCAN` uses a decimal cursor over stable item hashes rather than retaining cursor
+state. `HSCAN`, `SSCAN` and `ZSCAN` use the same bounded approach for fields,
+set members and sorted-set members. `MATCH` filters results, `COUNT` defaults to
+10 and is capped at 10,000; `SCAN TYPE`, `HSCAN NOVALUES` and `ZSCAN NOSCORES`
+are implemented options. Mutations cannot shift an unvisited item behind the
+continuation point, although normal scan semantics still do not provide a
+snapshot.
+
+Administrative and discovery commands are separate from data types. `COMMAND`
+metadata supplies arity, flags and static key specs, with special extraction for
+dynamic `XREAD`/`XREADGROUP` stream blocks and counted multi-key forms. The
+server also exposes configuration, `INFO`, statistics, client/session controls,
+ACL and server administration through the admin/session handlers. `CONFIG` and
+collection configuration are validated before publication; unsupported startup
+or persistence changes are rejected rather than silently applied.
+
 ## Command registry, discovery and accounting
 
-The published command registry is assembled from feature-owned groups for
-bitmaps, connections, geo, hashes, HyperLogLogs, keyspace, lists, pubsub, server,
-sets, streams, strings, transactions and sorted sets. It is flattened once,
-sorted strictly by command name and used for `COMMAND` enumeration, case-insensitive
+The published registry is assembled from feature-owned groups for bitmaps,
+connections, geo, hashes, HyperLogLogs, keyspace, lists, pubsub, server, sets,
+streams, strings, transactions and sorted sets. It is flattened once, sorted
+strictly by command name and used for `COMMAND` enumeration, case-insensitive
 lookup, arity, write classification, key-spec extraction and command-statistics
 indices ([`src/engine/commands.rs`](../../src/engine/commands.rs#L21-L112)). The
-registry is therefore an executable contract: an advertised command is not
-proof that an arbitrary option or subcommand is supported.
+registry is an executable metadata contract: an advertised command is not proof
+that every option or subcommand is supported.
 
-Command-level accounting has two distinct layers. Every accepted network
-command increments the sharded processed-command counter; when commandstats is
-enabled, the session records calls, elapsed microseconds, latency buckets and
-failed replies against the registry entry, and separately counts `NOAUTH` and
-`NOPERM` as rejected calls. Queued commands are not counted when they return
-`+QUEUED`; the eventual `EXEC` dispatch is accounted in the session layer
-([`src/session/mod.rs`](../../src/session/mod.rs#L191-L320),
-[`src/engine.rs`](../../src/engine.rs#L841-L879)). Overload-budget rejections
-are recorded as budget rejections before execution and are not store-command
-statistics ([`src/session/mod.rs`](../../src/session/mod.rs#L231-L270)).
+Every accepted network command increments the sharded processed-command counter.
+When commandstats is enabled, the session records calls, elapsed microseconds,
+latency buckets and failed replies against the registry entry, and separately
+counts `NOAUTH` and `NOPERM` as rejected calls. Queued commands are not counted
+when they return `+QUEUED`; `EXEC` rechecks ACLs and replays each queued command
+through the transaction executor and normal engine dispatcher. Overload-budget
+rejections are recorded as budget rejections before execution and are not store
+command statistics ([`src/session/mod.rs`](../../src/session/mod.rs#L241-L320),
+[`src/engine.rs`](../../src/engine.rs#L841-L879),
+[`src/engine/transaction.rs`](../../src/engine/transaction.rs#L113-L151)).
 
 ## Routing and command surface
 
 `ShardExecutor::execute_command` handles `PING` directly. `GET`, `SET` and `ECHO`
 use the hot string path; other store commands pass through disjoint family
 handlers in this order: strings, keyspace, collections, streams, pubsub, then
-admin. The collections handler deliberately puts the extended collection
-handler before the compact handler for shared `ZADD`/`ZRANGE` arms. Each family
-owns its command-name matching, so adding a command normally changes one family
-rather than a central match ([`src/engine/dispatch/mod.rs`](../../src/engine/dispatch/mod.rs#L1-L67), [`src/engine/dispatch/collections.rs`](../../src/engine/dispatch/collections.rs#L1-L24)).
+admin. The collections handler puts the extended collection handler before the
+compact handler for shared `ZADD`/`ZRANGE` arms. The admin handler then handles
+configuration, discovery and explicit unsupported replies. Each family owns its
+command-name matching, so adding a command normally changes one family rather
+than a central match ([`src/engine/dispatch/mod.rs`](../../src/engine/dispatch/mod.rs#L1-L67),
+[`src/engine/dispatch/collections.rs`](../../src/engine/dispatch/collections.rs#L1-L24),
+[`src/engine/dispatch/admin.rs`](../../src/engine/dispatch/admin.rs#L1-L34)).
 
 ```mermaid
 flowchart TD
     PING["PING"] --> DIRECT["direct reply"]
-    STORE["store command"] --> HOT["GET SET ECHO fast path"]
+    STORE["store command"] --> HOT["GET SET ECHO hot path"]
     STORE --> FAMILIES["family router"]
     FAMILIES --> STR["strings"]
     FAMILIES --> KEY["keyspace"]
-    FAMILIES --> COL["collections"]
+    FAMILIES --> COL["collections and scans"]
     FAMILIES --> STM["streams"]
     FAMILIES --> PUB["pubsub"]
-    FAMILIES --> ADM["admin"]
+    FAMILIES --> ADM["admin and unsupported"]
     SESSION["session command"] --> STATE["connection state"]
-    EXEC["EXEC queued store command"] --> FAMILIES
+    EXEC["EXEC transaction batch"] --> FAMILIES
 ```
 
-The diagram distinguishes store routing from session state. `MULTI`, `EXEC`,
+The diagram separates store routing from session state. `MULTI`, `EXEC`,
 `DISCARD`, `WATCH`, `UNWATCH`, blocking waits, subscriptions and client metadata
-need per-connection state and are handled by the session layer; `EXEC` replays
-queued store commands through the normal dispatcher, but its transaction marker
-does not.
-
-`COMMAND` is an advertised surface, not evidence that every option or edge case
-is implemented. `tests/command_matrix.rs` runs the committed matrix in default,
-one-worker and four-worker modes and checks both advertised names and wire
-replies. Focused tests cover collection behaviour (`tests/collections.rs`),
-streams (`tests/streams.rs` and the stream lifecycle suites), geospatial commands
-(`tests/geo.rs`, `tests/georadius.rs`), private HLL semantics
-(`tests/hyperloglog.rs`, `tests/hll_interchange.rs`) and explicit unsupported
-replies (`tests/unsupported_surface.rs`).
+need per-connection state and are handled by the session layer. `EXEC` rechecks
+permissions, then the transaction executor calls the same engine command path for
+each queued command; the transaction marker itself is not routed as a store
+command.
 
 ## Atomicity, limits and unsupported surfaces
 
@@ -253,7 +271,14 @@ Cluster routing, module loading, RDB persistence, replication and serialisation
 commands do not pretend to work: `unsupported.rs` returns bounded capability
 errors or documented fallbacks. `WAIT` reports no replicas, RDB save commands
 return the RDB-disabled error, and `DUMP`, `RESTORE` and `MIGRATE` are rejected.
-This page documents implemented behaviour rather than broad Redis compatibility.
+The command matrix checks the advertised names and exact wire replies in default,
+one-worker and four-worker modes (`tests/command_matrix.rs`). Focused tests cover
+collection behaviour (`tests/collections.rs`), streams (`tests/streams.rs` and
+the stream lifecycle suites), geospatial commands, private HLL semantics and
+explicit unsupported replies (`tests/unsupported_surface.rs`). This page
+documents implemented, bounded and deliberately unsupported behaviour rather than
+broad Redis compatibility.
+
 See [compatibility and production gaps](../boundaries/compatibility-and-production-gaps.md)
 for the wider boundary, [transactions, blocking and pubsub](./transactions-blocking-and-pubsub.md)
 for session-owned behaviour, and [data model and expiry](../storage/data-model-and-expiry.md)

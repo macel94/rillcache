@@ -5,7 +5,7 @@ description: RESP2 and bounded RESP3 negotiation, binary-safe request framing, c
 tags: [protocol, resp, sessions, client, discovery, compatibility]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T20:24:47.149Z
+    at: 2026-11-30T08:08:42.578Z
 sources:
   - id: openwiki-source-b043a13fb5b305282e0ccf86
     resource: repo://docs/client-sessions.md
@@ -41,7 +41,7 @@ sources:
     resource: repo://tests/resp3_client_subset.rs
   - id: openwiki-source-fdf89b772c3fe634921300db
     resource: repo://tests/sessions.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T20:24:47.149Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T08:08:42.578Z" }
 ---
 
 # Client sessions and discovery
@@ -189,6 +189,13 @@ until the pause ends. Existing blocking commands, expiry, eviction and journal
 syncing are not paused. `CLIENT UNBLOCK` is process-local, consumed once, and
 wakes only a currently blocked connection.
 
+`CLIENT REPLY ON|OFF|SKIP` controls command-reply suppression. `OFF` suppresses
+subsequent replies until `ON` (whose acknowledgement is delivered), while `SKIP`
+suppresses exactly the next reply. Suppression also covers paused and blocked
+completion replies; it does not suppress Pub/Sub push frames or `MONITOR` feeds.
+When replies are suppressed, owner deferral is disabled for that session so a
+reply cannot be written from the owner path after the session has moved on.
+
 Only database 0 exists: `SELECT 0` succeeds, other indices fail, and none alias
 zero.
 
@@ -252,8 +259,10 @@ kill behaviour and worker hand-off. `tests/discovery.rs` pins sorted truthful
 metadata, count/list/info behaviour and key extraction across worker modes.
 
 The practical contract is RESP2 plus a deliberately limited RESP3 subset,
-bounded requests, connection-local state, and truthful discovery. It is not full
-Redis RESP3, full tracking support, or command-schema compatibility. See
+bounded requests, connection-local state, and truthful discovery. Supported
+Pub/Sub notifications are the defined asynchronous push case; there are no
+arbitrary server push types or client-tracking invalidation frames. It is not
+full Redis RESP3, full tracking support, or command-schema compatibility. See
 [compatibility and production gaps](../boundaries/compatibility-and-production-gaps.md)
 for the wider boundary and [request lifecycle](../architecture/request-lifecycle.md)
 for execution ownership.

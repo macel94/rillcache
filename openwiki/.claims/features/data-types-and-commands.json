@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:fc03b88dd1481738e5d97f11660265b1567e1e8c82911aacc6e4f4f5971178b5",
+  "pageVersion": "sha256:83214eb234655ad987a911c346f9500df72da6e368f7763ec44374945e3bb715",
   "claims": [
     {
       "id": "claim_8336ce8b64a94ca699d56ed7df75796f",
@@ -313,10 +313,60 @@
           "version": "repo-lines-v1:sha256:b2fdecf15563d2c4019ba2dd406886989ba410742c7cc2bb36c3b7eeed804bbb:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3ZTI1ZGFhOTY0YTk1YTk5YWEwYjY4NDlkM2M5ODQ4ZjU4OWNiMWQzMmFkNDUyMTM1Y2I2ZDJjMTZmYjA0NTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_81239e74b14a455eb75ad87abd2c5554",
+      "statement": "SCAN, HSCAN, SSCAN and ZSCAN use stateless decimal cursors over stable item hashes; MATCH filters results, COUNT defaults to 10 and is capped at 10,000, and the implemented type/value options include SCAN TYPE, HSCAN NOVALUES and ZSCAN NOSCORES.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/scan.rs#L1-L17",
+          "version": "repo-lines-v1:sha256:396cde978ed6a62460eae49fd4f29b1e35b67e152e6e88a0e7dfc77f4bc13aab:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmN2NmNjE3NmUxNWM0MmFmZmIzNzEyNGJkOGVmMjJmODY1M2ZmZjI2ZGQyZjVmZGVmNzhjZmM2NTUwZjQzMGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmZWNlYjNmYzlkMzZjNjZkOGU3NjA0ODAxMmUyODI4NWIxZDA2MmUxNmFmZmEwMzNmZWY2NmIyMDAwMmJmZWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5NzE3NjJkZTM1YmMzZjQ5ZWU1MjRhYzg1YjdkZDI2NmNkN2JiMjUxNGI0NGU3YzhmYzZmMWFmZjc4OWNjYzAifQ"
+        },
+        {
+          "resource": "repo://src/engine/scan.rs#L120-L151",
+          "version": "repo-lines-v1:sha256:acbe2606433d8b598907aa0be78d5b2d02e0e6b5a072f300164bba1c2981b5b8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyZWZkNDM5NjExM2M1ZWE1NDc0ODNiYjBkNGQ0MTVjNWM4MjFmOGRkMzgyMzVmNGVhZmViYTExMzNiNjVmNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4ZTExMzE5MmRkYzE3MWExY2Q5OWUzZmMwNDhhNzU1OTc5ZmQ3YzQ5YjlkMDc4YjRhZmY2NGM1MDAzYjUzMDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwN2M4YWIwOWEzM2E5MGZkNzI1ODY4NzEwM2QyMWJiY2NkNDgyZWZhODU5MmE2MGVmYTM5NWU4ZGI1MTE2M2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwZGFjZGQ0ZTk2NTgyOTI4MmNkYzdhNmIxOWViZWViYzIyYzEzNjE3NDdlMDhmZjQ2Y2Y1ZjcxNDFkNDFiMzMifQ"
+        },
+        {
+          "resource": "repo://src/engine/scan.rs#L24-L74",
+          "version": "repo-lines-v1:sha256:b512466e784127d317f90a37e608dd1df3569d82b0ec215268c10cf5e1890a63:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyZWE3MzM4MDRiOGMxMzBiNTZhZjNmZTI5MWYzODU5YmNkMDdhODlkN2IxYzRjODIxNWRhNWJiN2IzODg4NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmNDAyZDEzMTI0OGVlZTkzODJjY2U2NjZmODkxMjNlNjcwYjM5ZmU2ZjMxYzc0YzI2YWIxNjJjN2U3ZjNiN2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2MGE2YjM4YzNjMmFhNjM4ZGMxNmQyMzI2MzMyYzFkODk3OTIzN2U3MzJjMGY5ZjFlYTAxOTBmNDE1M2UzOWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY4MmNkODU5NmIzYWE5Yzc2ZGExNjJkY2NkMGVlNDA1ZjJhMGEyMGRjZjg2NzRhMjIxZGViZmFhMzVkMzhlZWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_34aef49c390c46d8becaccdf8b4b1edd",
+      "statement": "The admin dispatch layer handles collection configuration, general administration, discovery, and explicit unsupported replies after the data-family handlers; unsupported cluster, module, persistence, replication and serialisation commands therefore have bounded capability responses instead of being silently treated as implemented.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/dispatch/admin.rs#L1-L34",
+          "version": "repo-lines-v1:sha256:a60cfafc5239729be623a25575606cf248f3e4782468734a99caa5f013f50cad:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzYWNlODY5ZDVmOTk5MzkwMzBmYzg0Y2QxYWExOWU3YWUyOWEyM2E0ZGFjMDM4MWU2MWVmOTA0NGY3ZjI4OWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/engine/unsupported.rs#L2-L20",
+          "version": "repo-lines-v1:sha256:500ec026543b889db56a43412b4155007a36cc70403e0abbd4997bae81502f1d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwNjU3MzdlMDcxZjlmYmNkZjU0YjhhZDM4ZTY2ZTRiNmYxZjlmYTFjMDFlZDZhZjlkOTY2NGQyMjJhOTY0MDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoxLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxYzlhZWJkOGNjNGYzYTYxYjlmN2YxZmI4NjkwZGY3OWQ1NmVkYTZiYzY3YWI3NTRkN2NhYjViZTc1ZmZmMTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiNGE5YzE0NWRhNzlhNjRmZTRkNjMxMjk1NDI4NzQwMjNjY2ZmY2ZlYjYwYjVhNzhjNDU1MGMyODAyZWNhY2EifQ"
+        },
+        {
+          "resource": "repo://src/engine/unsupported.rs#L22-L79",
+          "version": "repo-lines-v1:sha256:ab90ed9a9970b5f8333437203261e2bb367db6c7c8b9dd6104813fe39ce93153:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhMzVkMGJlMWIzMGUwMzgzYmEzZDc0MjgzOGMxMzRiMjAwYTRmZjI4Y2Q0MGM5NjliZjI3Mjc2NDVlOWVhMWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3MjI4MzMxMzYyMzVkMGY3YzZhOWNkZTZkZjNiYjYwNGUyMmE3ZGEyZTUyMDRiNjEyOGFiN2ZjZjhlNDM5ZjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk4MTgyMDYwNjAyMTFlMTJmNDJhNGZlYTZiZmUxZDJiMjVjNWJlMmEwZmVmZDg1ZmM5ZWM5MWFiYzg0YzNkNDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiNTE5MWYxNDA1ZDg4M2M4ODY1YWVjOTJmYmZkNjY3YTU2NjE3MTNjM2MyMjBjODlkNDYzNjNkODg1MDMwOWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1f83781ad7fc47a79753fbc2de3862c6",
+      "statement": "Queued transaction commands are authorised again at EXEC and then executed as a transaction batch through the engine command dispatcher, while a watch conflict emits a null array without changing data.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/transaction.rs#L113-L151",
+          "version": "repo-lines-v1:sha256:4e4517b63d95aa214dfc67ed42dddbb4e62f20ab2fbc119f7af81710a5d36b57:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2ZDBjYmQ1NDZlOTYzNWYyYzU0MmIzZTU2YjJlNWU5YmI4OWY0ODEyODZiOTRjMWJjYzY1MDQwZDEwMWM5MzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwZjMwYmM4YWU2YmM1ZGQ3YjkxMTRjMjAwZTFhMjQ1ZTcwYTViODZkNjMwNzAxYzgwZjQwMzVjZDQ0N2QyNTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwYWZmOGIyOWUyNTQwNGE0Mzk0YjZhNTk0ZjkyNWE4MmU4NGYzZGQwMTY4YzQyNThlZjk0ZTY4NWVmYTAyYWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmYWQ0NDhkNGQyZGZiYmQ2ZDM5YmU3OTQ3MjZiYzk4MjZmY2Q5NzVjZjUzYzBlNjRlYzk1MGQ3MTdlNjYyYzQifQ"
+        },
+        {
+          "resource": "repo://src/session/transaction.rs#L36-L112",
+          "version": "repo-lines-v1:sha256:bef85c5b4f4af79e748beab1009d60dcd3d13a5a09ee77867103de50e088fd19:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyMDNkZGFiODhiYzRhNmZiZDVlMWVmMzJkOTllNDM1MzY3OTA3OWFiYjQxYWFlNjU3N2M1NTQyM2IwODY1YzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyNzVhNzU4MDhhMTY3MGM1OWZhZTkzZTgyOGY2ZWFlYjc5ZWQ2YjZlZmViM2IzMmNiZDMzMTgwYmMxMjRjODgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmM2UzN2Y2NzljZDY2NzAyYjcxZjNmOThkN2IyYjYyZTAwMGEzM2FkYjQ4OTE1NDdjNjZhOTJkNDEyNGIxNzkifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T20:24:47.149Z"
+    "at": "2026-11-30T08:08:42.578Z"
   }
 }
