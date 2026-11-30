@@ -159,6 +159,13 @@
       ],
       "jobs": {},
       "non_pr_reason": "Checks Grounded Claim evidence against source on main pushes and weekly; opens/updates an issue when semantic wiki refresh is needed. OpenWiki Pages publishes the checked-in visualizer on main."
+    },
+    "advisory-comparisons.yml": {
+      "events": [
+        "workflow_dispatch"
+      ],
+      "jobs": {},
+      "non_pr_reason": "Opt-in advisory comparison of collection, mixed-traffic and deployment workloads on one dedicated runner. It is never a PR check or release acceptance; the harness refuses partial or invalid rows, and results are uploaded only as an artifact."
     }
   }
 }

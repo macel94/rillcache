@@ -24,7 +24,7 @@ REQUIRE_THREAD_MODES ?= 0
 CONTAINER_ENGINE ?= docker
 CONTAINER_IMAGE ?= rillcache:local
 
-.PHONY: help fmt fmt-check lint test-unit dev-check test test-constrained check release run smoke bench-core bench bench-threads metadata ci package command-matrix competitors compare container container-smoke acceptance-check
+.PHONY: help fmt fmt-check lint test-unit dev-check test test-constrained check release run smoke bench-core bench bench-threads metadata ci package command-matrix competitors compare container container-smoke acceptance-check advisory-test advisory-compare
 # Always validate cached tools: an interrupted linker may leave a truncated file.
 .PHONY: $(CURDIR)/target/competitors/redis-$(REDIS_VERSION)/src/redis-server $(CURDIR)/target/competitors/valkey-$(VALKEY_VERSION)/src/valkey-server
 
@@ -96,6 +96,22 @@ release:
 
 run:
 	$(CARGO) run $(CARGO_FLAGS) --bin rillcache
+
+advisory-test:
+	python3 scripts/test_advisory_comparison.py
+
+# Opt-in advisory comparison: separate from the merge gates and release acceptance.
+advisory-compare: release competitors
+	mkdir -p target/advisory
+	rm -f target/advisory/report.json target/advisory/report.md target/advisory/environment.txt
+	python3 scripts/advisory_comparison.py \
+		--rillcache target/release/rillcache \
+		--redis $(REDIS_SERVER) --valkey $(VALKEY_SERVER) \
+		--cases $(if $(CASES),$(CASES),collections,mixed) \
+		--rounds $(if $(ROUNDS),$(ROUNDS),3) \
+		--seconds $(if $(SECONDS),$(SECONDS),5) \
+		--json target/advisory/report.json \
+		--markdown target/advisory/report.md
 
 acceptance-check:
 	python3 scripts/check_acceptance.py
