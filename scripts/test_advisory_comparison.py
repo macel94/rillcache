@@ -183,6 +183,56 @@ class Rendering(unittest.TestCase):
         self.assertEqual(ac.exit_code(document), 3)
 
 
+class ReplyParsing(unittest.TestCase):
+    class FakeSocket:
+        def __init__(self, payload: bytes):
+            self.payload = payload
+            self.sent = b""
+
+        def recv(self, _size):
+            chunk, self.payload = self.payload, b""
+            return chunk
+
+        def sendall(self, data):
+            self.sent += data
+
+        def settimeout(self, _timeout):
+            pass
+
+        def close(self):
+            pass
+
+    def session(self, payload: bytes):
+        session = ac.Session.__new__(ac.Session)
+        session.sock = self.FakeSocket(payload)
+        session.buf = b""
+        return session
+
+    def test_bulk_string_header_is_not_read_twice(self):
+        session = self.session(b"$8\r\nexpected\r\n")
+        self.assertEqual(session.call("GET", "k"), b"expected")
+
+    def test_mixed_reply_stream_stays_aligned(self):
+        payload = (
+            b"+OK\r\n"
+            b"$14\r\n796053399660-0\r\n"
+            b":3\r\n"
+            b"$-1\r\n"
+            b"*2\r\n$3\r\nfoo\r\n$3\r\nbar\r\n"
+        )
+        session = self.session(payload)
+        self.assertEqual(session.call("SET", "k", "v"), "OK")
+        self.assertEqual(session.call("XADD", "s", "*"), b"796053399660-0")
+        self.assertEqual(session.call("XLEN", "s"), 3)
+        self.assertEqual(session.call("GET", "missing"), b"")
+        self.assertEqual(session.call("MGET", "a", "b"), [b"foo", b"bar"])
+
+    def test_error_reply_is_raised(self):
+        session = self.session(b"-ERR unknown command\r\n")
+        with self.assertRaises(ac.ReplyError):
+            session.call("NOPE")
+
+
 class BinaryResolution(unittest.TestCase):
     def test_relative_paths_are_absolutised(self):
         self.assertIsNone(ac.resolve_binary(None))
