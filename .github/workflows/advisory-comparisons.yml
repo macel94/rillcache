@@ -43,8 +43,15 @@ jobs:
     # recorded environment (nproc/uname) is what the report is scoped to.
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    env:
+      # Keep dispatch settings out of the generated shell source.
+      ADVISORY_CASES: ${{ inputs.cases }}
+      ADVISORY_ROUNDS: ${{ inputs.rounds }}
+      ADVISORY_SECONDS: ${{ inputs.seconds }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install toolchain
         run: |
@@ -62,9 +69,9 @@ jobs:
           mkdir -p target/advisory
           {
             printf 'commit=%s\n' "$GITHUB_SHA"
-            printf 'cases=%s\n' "${{ inputs.cases }}"
-            printf 'rounds=%s\n' "${{ inputs.rounds }}"
-            printf 'seconds=%s\n' "${{ inputs.seconds }}"
+            printf 'cases=%s\n' "$ADVISORY_CASES"
+            printf 'rounds=%s\n' "$ADVISORY_ROUNDS"
+            printf 'seconds=%s\n' "$ADVISORY_SECONDS"
             printf 'runner=%s\n' "$(uname -a)"
             printf 'nproc=%s\n' "$(nproc)"
             cargo --version
@@ -85,9 +92,9 @@ jobs:
             --rillcache target/release/rillcache
             --redis "$redis_bin"
             --valkey "$valkey_bin"
-            --cases "${{ inputs.cases }}"
-            --rounds "${{ inputs.rounds }}"
-            --seconds "${{ inputs.seconds }}"
+            --cases "$ADVISORY_CASES"
+            --rounds "$ADVISORY_ROUNDS"
+            --seconds "$ADVISORY_SECONDS"
             --json target/advisory/report.json
             --markdown target/advisory/report.md
           )
@@ -98,7 +105,7 @@ jobs:
 
       - name: Upload the advisory evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: advisory-comparison-${{ github.run_id }}
           path: |
