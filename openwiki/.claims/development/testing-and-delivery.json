@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:079e4c84425c64e77f9e62e79463c2b676a16073d5a63ac26799f617e89a53c9",
+  "pageVersion": "sha256:615bbc56c53199ea5d90f3960c02df2c0c29585627a8980d0b5508a359b66200",
   "claims": [
     {
       "id": "claim_01d58708d8e143a1a2e3176b7b30b30a",
@@ -1008,19 +1008,19 @@
     },
     {
       "id": "claim_92c3f8c7d38c42e3a74939a155effdea",
-      "statement": "Package-visibility record validation covers exactly the versions listed in CHANGELOG.md and permits unverified rows, whereas --require-public requires public-verified rows with both platform SHA-256 digests, verifier, ISO date and method; the release cutter applies this stricter check only when --publish is used.",
+      "statement": "Package-visibility validation requires exactly one well-formed row for every version in CHANGELOG.md and permits `unverified` in ordinary record mode; the committed record leaves `0.1.0` unverified but records `1.0.0` as `public-verified` with both platform SHA-256 digests, verifier, ISO date and anonymous-pull method. `--require-public` enforces that stricter row shape, and scripts/cut-release.sh invokes it only for `--publish`.",
       "evidence": [
         {
-          "resource": "repo://docs/acceptance/package-visibility.md#L1-L36",
-          "version": "repo-lines-v1:sha256:c06eb0a592bac8b34e87e2cc9b0be9a9fb09fa81d61e390b0693610e5c54df74:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjODcwZWVkMTcwNjdmOWMxM2U5OGNjYjEzZjEwNGEwZjk0MzllYjZjODZhNTE4NTc0NTJkY2UzZWEwMjU0MGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5ZWUxMWJmZDFlNTBlYTU0MWJmM2JjN2U1MWE2NWFjOTZhYTNkMzc3ZmU5Y2IxNjhjNzgwYzExMjc1ZWZjMGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://docs/acceptance/package-visibility.md#L7-L36",
+          "version": "repo-lines-v1:sha256:ef9315c867b29b73a469090d520c680451483763754e309c55c79fa5871c7fcc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyNWM2ZmU2ZGZhMGU5Yzc4NjM0NWNhZTMxYTRlOWRiNzg1MGExOTQ4YzJmNGUyNjAzNjEyMWRlMzZhN2UzYzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5ZWUxMWJmZDFlNTBlYTU0MWJmM2JjN2U1MWE2NWFjOTZhYTNkMzc3ZmU5Y2IxNjhjNzgwYzExMjc1ZWZjMGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyYjkzOWQ0YTVmYWRkYzU0OTM1NzJkMTY5MjBiNTdmNDIyZmNkOWY2MjI2MGJkYjRiZTg5ZjM3MTE4MThlNjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://scripts/check_package_visibility.py#L44-L139",
           "version": "repo-lines-v1:sha256:2e0fe467df10729f1ea6a47dee48874d25317611f845b0bdaa96a6854d1d8f10:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1YmNmNTBkMjZhNmQwOGNlN2Y3MWI5NjFiZDhkNzQzZDZjMDU2ZjdmOTJmMDEzYmM0NDAyYmI0Yzc5Yzg0ZDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliZDI1ZDIzMWI2MThiMTZmOTU4NGEzNjc2NWIzY2Y0MjEzNmQwZjQ2ZDRlY2I3ODJjOTI5NDFhZDEyNGU5ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3OTAzZWUzMjhlNTUzZjE4ODNlMmNiYTc3NTk1NDYzZWNkYzM2ZmQ3OTJjYmI0MWRjMWQ1N2JkYTI2NmYzNDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhMWQ2MzQ1Yzk0MmIzNzE1OWJhNGE2ODU5ZDlhYmUzYTA3NjA3OTZiMWRkYTUyYzJiNjZlZDRkOWQxZGY3ZjMifQ"
         },
         {
-          "resource": "repo://scripts/cut-release.sh#L88-L105",
-          "version": "repo-lines-v1:sha256:8c9fcb473f388b83ae95b9744c9c402ded59b0080d276fd56b2b312cf055c625:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzNWRmM2Y3MjlkZmE3ZWVlNmY5MTc2N2QwNDViOTZiNmQzYWEzYzI4M2ExODRjYzM4OWRiYTQ2OTZkZTE0ZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkNjI4YjZhMjIzMzlhNGQ3ODdlMTRhZTU0ODg2NzQ1YWJiM2RmNjkxODg3MWM2NjhkNDg2NDM4M2Q3NWU3MDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4ZjY1ODBiN2MwOGYyYmY0YzM0ZDc4MzgwY2QzMjBlNGM1M2ExNWQ4MzQ1NTRjMDlhMmU2MmMxYTc5MTk4OTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2ZjA4NWQ4OThmYWQzYjRkMGVjODkzMWEyZDIyZjM4MzdlOTFkNGEzODhkZDU2ZjEwZjQ2NjJlMjhhM2IxMTUifQ"
+          "resource": "repo://scripts/cut-release.sh#L93-L105",
+          "version": "repo-lines-v1:sha256:30c40d1ca19b968153e5ee7c80a57313664b3c912e8a2e1825cc88bdade704ed:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4NzQ2OGE1NTBjMDE3OGY0YTViNGIwNGFkYTIzMGI5OWU1YTg1YzgxMTYwOWI0NTJiMzY1ZmU5ZDViNjAxZDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkNjI4YjZhMjIzMzlhNGQ3ODdlMTRhZTU0ODg2NzQ1YWJiM2RmNjkxODg3MWM2NjhkNDg2NDM4M2Q3NWU3MDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViZjllY2M2M2Y4ZDRlMmNiZTdiYzQ1NTdhNmI1MjU0NjUzMzY0NGJmMmE0MGEyYTNmNDQzOWQzNzljMzFlNDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2ZjA4NWQ4OThmYWQzYjRkMGVjODkzMWEyZDIyZjM4MzdlOTFkNGEzODhkZDU2ZjEwZjQ2NjJlMjhhM2IxMTUifQ"
         },
         {
           "resource": "repo://tests/documentation.rs#L359-L401",
@@ -1059,10 +1059,32 @@
           "version": "repo-lines-v1:sha256:7ae32df7374f89c153024573dbacc25da455943fbb284e73910eb01c68ab1c06:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwMTczMmM0YjUxZmFiNTg2Y2Q3NmJkMDlmOWZiMGNmMTkzMzU5ZTJhNmJiYzkyOGUzMDI1YzM1ZWVhMWYzNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZTQyMDhjZDZmZmI4YzRhMzU0N2IyZjU0YWRhMTk5NzhjM2YzNjVlNzhmOTUwMmVmNTE0NWNkZDJhYTg1NDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViZTg3OWE1MjU1NjMyYTNiNzRjMDAzODRhYjBlODkwNDJiZjk0MmM4NzliYmU0YmRkMzI0ZDk2NjAzZTQ4MzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExZGQ5ZmNjMmM4NDVjODM4ZWI1MWJlMzgxNDU1MWRlZDIxZTNhMmVlNWJkZGFkNWZjZmVjMDAxNzE5MTY1NGIifQ"
         }
       ]
+    },
+    {
+      "id": "claim_fd461688e0aa4742b4cc1c2ae80ba129",
+      "statement": "The canonical production-readiness checklist currently records PRODUCTION READY for its declared profile while retaining explicit compatibility, operational and review limits; the executable readiness checker validates the checklist and evidence paths but never authorises a release.",
+      "evidence": [
+        {
+          "resource": "repo://docs/production-readiness-gaps.md#L1-L18",
+          "version": "repo-lines-v1:sha256:cf1d1cd000af89da8b63cee11300df80436c725d271b00941377e49cb83c3b81:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjZmYyNzZmMTE2Yjg5YmQ2YTU0MjJkMmQ5YzY0MzY5MmJhMGNjODBmOGQ2OWVjNTI4MzRiMzM5MDA2NzA2NWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3OTk5NDg5Mzc2ZTU3YzcxMDBlOTg2YzE3MGY0MjhiZGY5N2I2YmE4ZmFiMGQ1ZjdlYmE1MDk2NDhlMjZiY2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlZTg2MDI3M2FhYjc4OWYzZjJlNzZhZDk3ZjAzM2JmNmQxNWE3NmY1YWI2NzJiODA1N2I2ZTg5ZjI1YjgxZTUifQ"
+        },
+        {
+          "resource": "repo://docs/production-readiness-gaps.md#L24-L44",
+          "version": "repo-lines-v1:sha256:9de77fbe1c5d7405e9b945468494c403f7448587e77c4a09a30c10eee31f5b55:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxMzc3NTg4YTk0NmNhMDZhOTc1OWEwM2NlYjE5Y2JkY2NhNzYyYzAyZmRiYWRiMjI0YWU0YmEyZjE4OGEzOGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViNWE3Y2E2N2NlZTljMzE3ZTRiODVhZDQ4ZmIzYzYxMTcxMGQ5ZDgzN2VmMWU5MWNmMzVlYzliOWIwYjc3MzUifQ"
+        },
+        {
+          "resource": "repo://scripts/production_readiness.py#L2-L9",
+          "version": "repo-lines-v1:sha256:22cbd22b9e79206d7d068fdcf4efb755946972f78ac263ef8c4ea18ded80c64b:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDJhYTZkZWI2ZjQ4N2U4ZjA4ZmRkNjk2MGE1ZTZmOWRhNjAwOWZmY2U5MzQ0N2E4ZGMyOTEyNGVkMzFiYzdiNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjEsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDY4MmNiZGI0YzhiMDc1MThiZjQ4NmM1ODk5MGZjMzkxNzgzYWEyMGE5MTZiZmIyN2FkMjExZWIxZDVjMzY0MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTg2Nzg4ZGM5NTMxYTdmOTE4ZWQ5ZjFkNjc4Njk0YWFhM2ZlZjM3ZTE2MTYwN2JhNDE5ZTNlOGQxYTA2YmM3OCJ9"
+        },
+        {
+          "resource": "repo://scripts/production_readiness.py#L30-L36",
+          "version": "repo-lines-v1:sha256:0bd3eb0f0b8b6f36327b14f67e8a8d3ced1d000eb134dcde23bf4dd8e85c484a:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjk5MWI4NDk3ZTUwM2Q1ZGY2ZTdhMWIwYWE3OTI4MGE4YjM4OWY4YmYyZTMyMzZjNmRhMzdjZmU3ZDI5OTdiNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjY5YTEzOTc1YzI1NmVjODMyMGUyMDE2MDgzYzk2ZGY2MzdjYTNkMzViZWJkZTIzMTRiZWUzYTQ3MTFiNTZjYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjM1MWZhMzY0N2Y2NTgyOWFhZDIxMjIxMTI1M2UzZTEyOTBjNWRkMzFkZWE1ZmFiZGUxYjJjMjI5ZDA1NWZmOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDk4ZGZhMjQyZjY0YTMyMDdmYmQ1ZWVlNDlmNzZkMzhhMTgyODZjODgzMWVmYmI3NzAyNjUxNTk4ZGIzZjg2YiJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-30T23:14:51.557Z"
+    "at": "2026-11-30T23:54:50.855Z"
   }
 }

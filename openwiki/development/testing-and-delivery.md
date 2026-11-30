@@ -5,7 +5,7 @@ description: Repository-specific guidance for selecting local checks, protected 
 tags: [testing, continuous-integration, compatibility, benchmarks, release, pull-requests, security]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T23:14:51.557Z
+    at: 2026-11-30T23:54:50.855Z
 sources:
   - id: openwiki-source-d9332865c23c8b4a4c8af05d
     resource: repo://.github/pr-workflow-gates.json
@@ -53,6 +53,8 @@ sources:
     resource: repo://docs/parallel-pr-delivery.md
   - id: openwiki-source-e600869a83d04cf90374b713
     resource: repo://docs/pr-quality-gate.md
+  - id: openwiki-source-c23acd0ff2503357d054416d
+    resource: repo://docs/production-readiness-gaps.md
   - id: openwiki-source-5f1fe7e7f1592897b27425c0
     resource: repo://docs/release-acceptance.md
   - id: openwiki-source-28994278bc6f0164d51a0632
@@ -131,7 +133,7 @@ sources:
     resource: repo://tests/security_gate.rs
   - id: openwiki-source-b6ada455759c2274aaf2834c
     resource: repo://tests/slo_contract.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T23:14:51.557Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T23:54:50.855Z" }
 ---
 
 # Testing and delivery
@@ -144,11 +146,11 @@ build, package, benchmark or CI result into production approval.
 
 The repository currently has two distinct delivery facts: the Rust crate declares
 `publish = false`, while the container workflow can publish tested OCI images to
-GHCR. The committed package-visibility record still marks both `0.1.0` and
-`1.0.0` as `unverified`; therefore record validation can pass while a real
-`cut-release.sh --publish` remains blocked until anonymous pulls and their digests
-are recorded. Treat the v1.0.0 maintainer acceptance document as a recorded human
-decision, not as evidence that package visibility or independent review exists.
+GHCR. The committed package-visibility record has an `unverified` row for `0.1.0`
+and a `public-verified` row for `1.0.0`, including both platform digests, the
+verifier, date and anonymous-pull method. Record validation and a published image
+are still separate from maintainer acceptance, independent review and production
+readiness.
 
 ## Evidence flow
 
@@ -347,21 +349,28 @@ by maintainer decision. Do not treat either document as an independent review or
 as proof that a new candidate has all five exact-SHA sign-offs.
 
 Package visibility is checked independently. `scripts/check_package_visibility.py --check`
-requires one well-formed row for every version in `CHANGELOG.md`, but
-allows `unverified`; `--require-public` additionally requires `public-verified`,
-two SHA-256 platform digests, a verifier, an ISO date and a method. The release
-cutter invokes that stricter mode only with `--publish`; `--verify-remote` also
-queries GHCR through authenticated `gh` while the recorded digest-pinned pulls
-remain the evidence of anonymous access. `tests/documentation.rs` and
-`scripts/test_check_package_visibility.py` keep the record and fail-closed release
-boundary test-visible.
+requires one well-formed row for every version in `CHANGELOG.md`, but allows
+`unverified`; `--require-public` additionally requires `public-verified`, two
+SHA-256 platform digests, a verifier, an ISO date and a method. The current record
+therefore accepts the `0.1.0` row in ordinary record mode, while `1.0.0` satisfies
+the stricter recorded-public shape. The release cutter invokes that stricter mode
+only with `--publish`; `--verify-remote` additionally queries GHCR through
+authenticated `gh` and requires the selected record row already to be
+`public-verified`. The workflow's `public-pull` job uses an empty Docker
+configuration for the actual anonymous pull and then verifies attestations; this
+is remote registry evidence, not a package-visibility record update. The exact
+record and fail-closed release boundary are regression-tested by
+`tests/documentation.rs` and `scripts/test_check_package_visibility.py`.
 
 `scripts/production_readiness.py --check --check-evidence` validates the canonical
 nine-area inventory, status line, ordering, entry-point links and cited evidence
 paths. Its normal report distinguishes open P0/P1 blockers and explicitly says
-that it does not authorise a release. The canonical checklist currently remains
-**NOT PRODUCTION READY**; a green readiness-document check is therefore not a
-production approval.
+that it does not authorise a release. The canonical checklist currently states
+**PRODUCTION READY** for its declared profile, while retaining exclusions and
+limits such as the absence of independent third-party review and the
+non-reproducible container rebuild boundary. That status is a recorded readiness
+claim, not an unrestricted Redis-compatibility claim and not a substitute for the
+release owner's exact-candidate acceptance and publication gates.
 
 The release cutter validates the version, release notes, support window,
 compatibility, migration/rollback notes, changelog and open-P0 limitations. A
