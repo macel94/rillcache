@@ -1,11 +1,11 @@
 ---
 type: contributor quickstart
 title: Rillcache wiki quickstart
-description: A compact route map for coding agents and maintainers working on Rillcache’s runtime, request path, storage, operations, security, compatibility and delivery evidence. Use it to find the owning page and tested proof without treating repository checks as production approval.
+description: A compact route map for coding agents and maintainers working on Rillcache’s runtime, request path, operations, security, compatibility and delivery evidence. Use it to find the owning page and tested proof without turning acceptance evidence into a broad production or Redis-compatibility claim.
 tags: [quickstart, navigation, architecture, operations, security, delivery, compatibility]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T21:50:54.501Z
+    at: 2026-11-30T23:14:51.557Z
 sources:
   - id: openwiki-source-d9332865c23c8b4a4c8af05d
     resource: repo://.github/pr-workflow-gates.json
@@ -13,6 +13,8 @@ sources:
     resource: repo://.github/workflows/advisory-comparisons.yml
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
+  - id: openwiki-source-b5cb75f58b84021d06bb81f9
+    resource: repo://docs/acceptance/owner-acceptance-v1.0.0.md
   - id: openwiki-source-62efa77c0072f1d3ed3db38f
     resource: repo://docs/advisory-comparisons.md
   - id: openwiki-source-b043a13fb5b305282e0ccf86
@@ -29,6 +31,8 @@ sources:
     resource: repo://docs/production-readiness/acceptance-runbook.md
   - id: openwiki-source-5f1fe7e7f1592897b27425c0
     resource: repo://docs/release-acceptance.md
+  - id: openwiki-source-d14d7037d52021570d76e5ef
+    resource: repo://docs/releases/v1.0.0.md
   - id: openwiki-source-ac7cbaacb6b4f9b0c71806fd
     resource: repo://docs/tls.md
   - id: openwiki-source-012f2c78e3b1446dfc35803f
@@ -53,19 +57,20 @@ sources:
     resource: repo://tests/native_tls.rs
   - id: openwiki-source-46f55b5544267461612a33c1
     resource: repo://tests/report_workflow.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T21:50:54.501Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T23:14:51.557Z" }
 ---
 
 # Rillcache wiki quickstart
 
-Rillcache is early-stage software for development and evaluation. It is **not
-production ready** and is not a drop-in Redis replacement. Use this page as a
-coding-agent and maintainer route map, not as an end-user product guide. Begin
-with [compatibility and production gaps](boundaries/compatibility-and-production-gaps.md)
-for the tested profile, exclusions and readiness limits; the authoritative
-checklist is [`docs/production-readiness-gaps.md`](../docs/production-readiness-gaps.md).
+Rillcache is early-stage software for development and evaluation. This page is a
+coding-agent and maintainer route map, not an end-user product guide. Do not turn
+the maintainer’s v1.0.0 acceptance decision or a passing repository check into a
+blanket production-ready or drop-in Redis claim. Start with [compatibility and
+production gaps](boundaries/compatibility-and-production-gaps.md) for the declared
+profile, exclusions and evidence boundaries; [`docs/production-readiness-gaps.md`](../docs/production-readiness-gaps.md)
+is the canonical readiness checklist.
 
-## First orientation
+## First orientation and local start
 
 Read the repository [README](../README.md), [contribution rules](../CONTRIBUTING.md)
 and [agent instructions](../AGENTS.md). The native binary defaults to
@@ -77,19 +82,22 @@ shutdown deadline. The payload budget is not an RSS or process-memory limit.
 See [configuration and startup](operations/configuration-and-startup.md) for
 precedence, validation, secrets, TLS, health checks and memory-bound options.
 
-A safe local run uses the pinned offline toolchain:
+The required initial entry point for deployment validation is `--check-config`,
+and it must be the first argument. It validates startup options and returns
+without binding, starting workers or opening journal/audit resources. A normal
+local run is:
 
 ```sh
 cargo run --locked --offline --release --bin rillcache
 redis-cli -2 PING
 ```
 
-`--check-config` is validation-only and must be the first argument: it returns
-without binding, starting workers or opening journal/audit resources. A normal run
-installs signal supervision, serves until cancellation, then joins workers; enabled
-journal flushing contributes to the shutdown result. Native TLS 1.3 is an optional,
-distinct listener, so enabling it does not remove plaintext. See [runtime overview](architecture/runtime-overview.md)
-before changing listeners, worker topology, I/O mode or shutdown.
+`src/main.rs` installs signal supervision around `Server::bind` and
+`Server::run_until`; signal shutdown stops admission, joins workers within the
+configured deadline and reports journal-flush failure through the server result.
+Native TLS 1.3 is an optional, distinct listener, so enabling it does not remove
+plaintext. See [runtime overview](architecture/runtime-overview.md) before
+changing listeners, worker topology, I/O mode or shutdown.
 
 ## Route a change
 
@@ -108,9 +116,9 @@ before changing listeners, worker topology, I/O mode or shutdown.
 | Redis/Valkey expectations or deployment claims | [Compatibility and production gaps](boundaries/compatibility-and-production-gaps.md) | [Client sessions and discovery](protocol/client-sessions-and-discovery.md) |
 | Tests, protected CI, benchmarks, release or acceptance | [Testing and delivery](development/testing-and-delivery.md) | [Compatibility and production gaps](boundaries/compatibility-and-production-gaps.md) |
 
-The ownership boundary is the key orientation: `Session` owns connection-local
-protocol, authentication, transaction, subscription, blocking and pause state;
-data work is local or deferred to its stable owner. Follow [request lifecycle](architecture/request-lifecycle.md)
+The key ownership boundary is `Session` for connection-local protocol,
+authentication, transaction, subscription, blocking and pause state. Data work is
+local or deferred to its stable owner. Follow [request lifecycle](architecture/request-lifecycle.md)
 and [ownership and sharding](architecture/ownership-and-sharding.md) for ordering,
 mailbox admission and failure semantics.
 
@@ -136,7 +144,7 @@ sequenceDiagram
 This diagram shows the bounded request route; the linked architecture pages define
 its exact command, ordering and failure rules.
 
-## Safe change and validation loop
+## Safe change and validation ladder
 
 1. **Find the state owner.** Read callers, callees and focused tests around the
    process, transport, session, owner, journal or release gate being changed.
@@ -148,40 +156,46 @@ its exact command, ordering and failure rules.
    and managed server handles; never use fixed sleeps for readiness.
 4. **Widen validation deliberately.** During editing use a filtered locked,
    offline Cargo test or `make dev-check`. After a complete logical change, run
-   `make test`, then `make ci` before review. The exact repository ladder is:
-   `make test` runs the full Cargo suite under worker modes `0`, `1` and `4`;
-   `make check` adds formatting, all-target Clippy, the readiness-loop test, the
-   constrained one-CPU path and opt-in Tokio tests; `make ci` adds release smoke
-   validation and the core benchmark. These are scoped evidence, not production
-   approval.
+   `make test`, then `make ci` before review. `make test` covers worker modes `0`,
+   `1` and `4`; `make check` adds formatting, all-target Clippy, the readiness-loop
+   test, the constrained one-CPU path and opt-in Tokio tests; `make ci` adds release
+   smoke validation and the core benchmark. These are scoped evidence, not
+   production approval.
 5. **Use focused proof where relevant.** `make command-matrix` checks the
    advertised command surface; `make acceptance-check` checks the acceptance
    registry and negative controls; `make test-storage-faults` exercises bounded
-   real storage faults; and `make restore-drill` measures backup/restore. Keep
-   raw failures, benchmark cohorts, environment metadata and candidate identity.
+   real storage faults; and `make restore-drill` measures backup/restore. Keep raw
+   failures, benchmark cohorts, environment metadata and candidate identity.
 
-Protected delivery requires live workflow contexts, policy checks and benchmark
-thresholds. Do not bypass gates, reuse historical passes or convert a CI pass,
-local image or benchmark into deployment readiness. See [testing and delivery](development/testing-and-delivery.md)
+`tests/report_workflow.rs` protects the worker-mode matrix and keeps benchmark
+review inference separate from repository write access. Protected delivery still
+requires live workflow contexts, policy checks and benchmark thresholds. Do not
+bypass gates, reuse historical passes or convert a CI pass, local image or
+benchmark into deployment readiness; see [testing and delivery](development/testing-and-delivery.md)
 and [repository controls](../AGENTS.md).
 
-## Separate evidence lanes
+## Evidence lanes and status boundary
 
 `make advisory-test` checks the offline advisory harness. `make advisory-compare`
-then compares pinned Redis and Valkey builds for matched `collections`, `mixed` or
-`deployment` cases. The harness records case setup, rotated-round medians, binary
-identity, runner details and refusal reasons; unavailable capabilities are
-`not-comparable`, while protocol/state errors or incomplete rounds invalidate the
-run. The manual hosted workflow records the runner and provenance and uploads
-`report.json`, `report.md` and `environment.txt` separately from required checks.
-These comparisons are **advisory only**: they are not PR gates, release acceptance,
-performance sign-offs or production evidence.
+compares pinned Redis and Valkey builds for matched cases and records provenance,
+cohorts and refusal reasons. These comparisons are advisory only: they are not PR
+gates, release acceptance, performance sign-offs or production evidence.
+
+The canonical checklist currently reports no open items for several declared gates,
+while retaining explicit profile exclusions and limits (including the compatibility
+profile’s bounded surface and the geospatial scaling limitation). The v1.0.0 record
+is a maintainer acceptance of named security, performance, recovery, profile and
+release scopes; it explicitly does not claim independent third-party security
+review, penetration testing, external audit or uncontrolled-hardware capacity.
+Read the checklist and [v1.0.0 release record](../docs/releases/v1.0.0.md) together:
+acceptance closes a recorded decision, not a new measurement, and neither document
+makes full Redis compatibility or an unrestricted deployment promise.
 
 The ten-minute readiness timer is operational plumbing, not an acceptance signal:
 its oneshot service invokes the versioned controller, and a timer firing or wake
-never demonstrates readiness. Route changes to that controller through [testing
-and delivery](development/testing-and-delivery.md) and the repository instructions;
-keep the explicit pause/fail-closed behaviour intact.
+never demonstrates readiness. Route controller changes through [testing and
+delivery](development/testing-and-delivery.md) and repository instructions; keep
+explicit pause/fail-closed behaviour intact.
 
 ## Compatibility, security and release boundaries
 
@@ -196,25 +210,21 @@ must not present later writes as durable. Route format and recovery changes to
 
 Native TLS OCSP is operator-provisioned stapling, not automatic status fetching:
 malformed, revoked, unknown, future or stale responses are rejected, and
-`--tls-require-ocsp` fails closed when the required staple is missing. Human TLS
-interoperability and security acceptance remain open. Route certificate, ACL and
-<!-- openwiki: broken internal link [security-and-audit.md] file "security-and-audit.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-audit work to [security and audit](security-and-audit.md).
+`--tls-require-ocsp` fails closed when the required staple is missing. Route
+certificate, ACL and audit work to [security and audit](operations/security-and-audit.md).
 
-Compatibility is tested but bounded to the declared profile and measured cases.
-The repository explicitly excludes or bounds scripting/functions, modules,
-multiple databases, serialization interchange, replication and cluster behaviour.
-The current checklist records remaining acceptance work (including human security
-and release acceptance); it does not authorise deployment. Consult [compatibility
-and production gaps](boundaries/compatibility-and-production-gaps.md) before
-making any Redis/Valkey or production statement.
+Compatibility is tested but bounded to the declared profile. The release profile
+excludes Lua and server-side functions, modules, multiple databases, RDB and
+interoperable AOF, Redis Cluster, Sentinel and replication. Consult
+[compatibility and production gaps](boundaries/compatibility-and-production-gaps.md)
+before making any Redis/Valkey or production statement.
 
-## Release and readiness rule
+## Release rule
 
-`docs/release-lifecycle.md` defines versioning, support, upgrade and rollback
-expectations, but an experimental or pre-release build has no production approval.
-Candidate release acceptance is separate from merge CI and requires the declared
-profile, security, performance, recovery and release scopes for the exact candidate.
-Maintainer or independent human review remains necessary; automated checks are
-supporting evidence only. See [testing and delivery](development/testing-and-delivery.md)
-and [compatibility and production gaps](boundaries/compatibility-and-production-gaps.md).
+`Cargo.toml` identifies the package as version `1.0.0`, but versioning and
+publication do not replace candidate-specific evidence. For an exact candidate,
+check the protected source identity, profile, security, performance, recovery and
+release scopes in [`docs/acceptance/owner-acceptance-v1.0.0.md`](../docs/acceptance/owner-acceptance-v1.0.0.md)
+and [`docs/releases/v1.0.0.md`](../docs/releases/v1.0.0.md). Maintainer or
+independent human review remains necessary; automated checks are supporting
+evidence only.

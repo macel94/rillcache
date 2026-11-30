@@ -1,16 +1,18 @@
 ---
 type: architecture
 title: Runtime overview
-description: Describes Rillcache process startup, configuration materialisation, transport and ownership modes, lifecycle supervision and bounded shutdown. Also records the Cargo/toolchain policy and the distinction between CI evidence and production approval.
+description: Describes Rillcache 1.0.0 process startup, configuration materialisation, transport and ownership modes, lifecycle supervision and bounded shutdown. Also records declared-profile readiness, Cargo/toolchain policy and release boundaries.
 tags: [architecture, runtime, startup, shutdown, transport, delivery]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T21:50:54.501Z
+    at: 2026-11-30T23:14:51.557Z
 sources:
   - id: openwiki-source-651d1fb6c9e49916a916ab51
     resource: repo://Cargo.toml
   - id: openwiki-source-c23acd0ff2503357d054416d
     resource: repo://docs/production-readiness-gaps.md
+  - id: openwiki-source-d14d7037d52021570d76e5ef
+    resource: repo://docs/releases/v1.0.0.md
   - id: openwiki-source-012f2c78e3b1446dfc35803f
     resource: repo://Makefile
   - id: openwiki-source-b7793decf9d7c9ba48e57e0f
@@ -51,7 +53,7 @@ sources:
     resource: repo://tests/shutdown.rs
   - id: openwiki-source-c95390410c68bc05a64b4fb1
     resource: repo://tests/socket_workers.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T21:50:54.501Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T23:14:51.557Z" }
 ---
 
 # Runtime overview
@@ -62,21 +64,22 @@ reporting and Unix signal supervision. Multiple storage owners or socket workers
 change the in-process topology only: they do not provide clustering, replication
 or failover.
 
-> **Production boundary:** passing the runtime test matrix is not production
-> approval. The repository's production-readiness material remains the authority
-> for open acceptance work; CI evidence and local smoke tests are verification,
-> not a release sign-off.
+> **Release boundary:** the repository records `1.0.0` as a published stable
+> release and the readiness checklist as **PRODUCTION READY** for its declared
+> profile. That is profile-scoped evidence and maintainer acceptance, not a claim
+> of full Redis compatibility or independent third-party security review; the
+> release record explicitly preserves those limits.
 
 ## Build and delivery constraints
 
-`Cargo.toml` declares package `rillcache` version `1.0.0-rc.1`, Rust edition 2024,
+`Cargo.toml` declares package `rillcache` version `1.0.0`, Rust edition 2024,
 `rust-version = "1.99"`, `publish = false`, and `default-run = "rillcache"`.
 Application code forbids unsafe code and denies unused `must_use` results. Mio,
 Tokio and core affinity are exact dependency versions; rustls is configured with
-`ring`, `std` and `tls12` features but is not written as an exact-version
-requirement. The checked-in `rust-toolchain.toml` selects channel `1.100.0` with
-minimal profile plus `clippy` and `rustfmt`. Thus the package's declared minimum
-and the repository's reviewed toolchain are distinct constraints.
+`ring`, `std` and `tls12` features at `0.23.46`, but is not written as an
+exact-version requirement. The checked-in `rust-toolchain.toml` selects channel
+`1.100.0` with minimal profile plus `clippy` and `rustfmt`. Thus the package's
+declared minimum and the repository's reviewed toolchain are distinct constraints.
 
 The normal Makefile commands use `cargo --locked --offline`. `make test` runs the
 library and integration suites for worker modes `0`, `1` and `4`; `make check`

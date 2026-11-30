@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b7e6c02bea70afce9c660fd60cea1469ca1238174a8ebca7165379f6ef6836ed",
+  "pageVersion": "sha256:079e4c84425c64e77f9e62e79463c2b676a16073d5a63ac26799f617e89a53c9",
   "claims": [
     {
       "id": "claim_01d58708d8e143a1a2e3176b7b30b30a",
@@ -977,10 +977,92 @@
           "version": "repo-lines-v1:sha256:1b4d895585f71c7d4577b7e8b237d58fb7755e6dad732dc9a7d01d0e739fcda3:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxZjExNmU1ZjU3YTQ1NTIyNTVmNjg0ZTMxNmRlMzYxM2ZmMDQwOWM1NTA3NzU1YThiZDFiM2U2MDUyZjY4OWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlM2Y4MDViYTNjMTE5YWE2OGVmODc5YmY1ZjA3MjFlOTA5MWZlOWVkZGI0M2U4NTc4YjM2NmY2NGI1ODUzZWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyYWEyYzkxYWMxNjI1NzZiYmYwMWM0NTg5MDk2ZGY3MzhmYWIxZGQyMjE3MDcwYzMxZGY3YzYxOGI3YTRmOTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_94f4e0dcb3174befa798cd71e8e082fe",
+      "statement": "The Rust package is intentionally non-publishable through Cargo (`publish = false`), while container delivery is handled separately through the OCI workflow.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/container.yml#L1-L6",
+          "version": "repo-lines-v1:sha256:0f0530e0e57b07eea62ebd3e8d969380999f5728d974963342a96597b4713379:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzY3OTc2MzFmNDA2NzUyOThiNTRmYmY5Y2I4NTYyMzc4MWI4NTgzYzhjNjYxOGE4NzVhNzkyNmM0MzU2M2ViOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDFiMzNlNDdmNTBhYjA3NzUzMzFmYjZjMGY4MTJjNzllYzg3MDAwNzZjYmY0M2Y0ZGRjYjE5Y2FlNjI2ZmI4YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDlkNGZlMzYxMTkzM2EzZWJmN2ZkMTFiNDYxMmFiOTY1NTYyZjc4OWJmNjY3NDE5ZDE0MTI0ZmZkZjM1Y2Y5ZiJ9"
+        },
+        {
+          "resource": "repo://Cargo.toml#L1-L14",
+          "version": "repo-lines-v1:sha256:ff2a8d19dc22adebd50cd4ee894b375f938414564b3024611e51829b928a2752:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhM2NkNWE4MWIzZjlhNjIxYWE0OTNkOTBjNDVmNDJhYjU3MWQ0ZTQyYjhhZTVhZmYzNTFjYjBhMDJkMDZkODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5M2MxODVmYTE0YzRhN2U1YmU4ZDkwMjkxNzMwNGY2OGY3MTliN2UxMzEzNjEzMGNjNTRkYzZlYjljODY0YTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3Yjg2NDMzNTNhYmFlYjgwMjUyYjEwMDY3YjA0YTJhNDgyMjgyYTM5ZjdkM2M4YmQ5NjJlNmQ4YzQwOTZkZTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_21ab4b0e0f864ee397187f45a617a6da",
+      "statement": "The container workflow verifies the candidate, builds native amd64 and arm64 images, runs container smoke tests, exports the exact tested images and SBOMs, publishes SHA-labelled platform images and an OCI index, signs provenance and SBOM attestations, then requires anonymous pulls and verifies the published attestations.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/container.yml#L100-L254",
+          "version": "repo-lines-v1:sha256:2afdf36d418ba4c6c863ed5c3feb3c7b234547a845f9287f92ef006dd11745fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTU1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjZWRhZjVmMjU4MTJjNzA1YjkwODMyMjU3MzlhNTMxY2ZmOTZjODAxNzNlMjEyZjMwM2VmY2I4OWVlNDA3NzcyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3NGZlMzg4YmUzOWJjNjdiYTdlMzc0ZGVjMWY5MDlkYjVlY2ZhMWMyNDY5ZGE5YjdkZDEwNzA0NjdkNjgzMGJjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2MjdlZDExM2UzNjBhMWJiOGQxNzBiZTNiNWFjYTVkNjJhMTdjZDc2ZTI2ZmYyYmVhOTVkZWEzZjA3ZTU4MzFlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwNThjMzY5YWZiNTIzNWUxNzU0YjE0N2Q3MDljNmRkMjA5YjVlNWI3ZmE4ZGE3NjIyYTQzN2NmMjkxNWJmYTIwIn0"
+        },
+        {
+          "resource": "repo://.github/workflows/container.yml#L20-L99",
+          "version": "repo-lines-v1:sha256:b40c919941d6561a270e74d612a80bc49a4a32b27dcf02880bf9887f027a55d4:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhOWMxMTdjZDkzYjk0YTllNDZiNDg2ZDlhMzE3YWU2YjgzODlkODExMzkwY2E1NGY0NjkxNTRhZGI1ZTU5NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljMzc2MDk1MjhhYjFmMDgxZGRhOTkwZDY3ZGNmMDA3NTM5NTk1ODJiYWEwYzI1NDM3ZDlkMzA1OWVmMDRmZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwNWFmZWM5OGQwMzBhYzU4YTkyMzhmMDYxMjFhZTRkNzkwOTdiYjMzMjI5NGM0NzEzNGY5MDZmYTI1ZmYyMjcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_92c3f8c7d38c42e3a74939a155effdea",
+      "statement": "Package-visibility record validation covers exactly the versions listed in CHANGELOG.md and permits unverified rows, whereas --require-public requires public-verified rows with both platform SHA-256 digests, verifier, ISO date and method; the release cutter applies this stricter check only when --publish is used.",
+      "evidence": [
+        {
+          "resource": "repo://docs/acceptance/package-visibility.md#L1-L36",
+          "version": "repo-lines-v1:sha256:c06eb0a592bac8b34e87e2cc9b0be9a9fb09fa81d61e390b0693610e5c54df74:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjODcwZWVkMTcwNjdmOWMxM2U5OGNjYjEzZjEwNGEwZjk0MzllYjZjODZhNTE4NTc0NTJkY2UzZWEwMjU0MGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5ZWUxMWJmZDFlNTBlYTU0MWJmM2JjN2U1MWE2NWFjOTZhYTNkMzc3ZmU5Y2IxNjhjNzgwYzExMjc1ZWZjMGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://scripts/check_package_visibility.py#L44-L139",
+          "version": "repo-lines-v1:sha256:2e0fe467df10729f1ea6a47dee48874d25317611f845b0bdaa96a6854d1d8f10:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1YmNmNTBkMjZhNmQwOGNlN2Y3MWI5NjFiZDhkNzQzZDZjMDU2ZjdmOTJmMDEzYmM0NDAyYmI0Yzc5Yzg0ZDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliZDI1ZDIzMWI2MThiMTZmOTU4NGEzNjc2NWIzY2Y0MjEzNmQwZjQ2ZDRlY2I3ODJjOTI5NDFhZDEyNGU5ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3OTAzZWUzMjhlNTUzZjE4ODNlMmNiYTc3NTk1NDYzZWNkYzM2ZmQ3OTJjYmI0MWRjMWQ1N2JkYTI2NmYzNDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhMWQ2MzQ1Yzk0MmIzNzE1OWJhNGE2ODU5ZDlhYmUzYTA3NjA3OTZiMWRkYTUyYzJiNjZlZDRkOWQxZGY3ZjMifQ"
+        },
+        {
+          "resource": "repo://scripts/cut-release.sh#L88-L105",
+          "version": "repo-lines-v1:sha256:8c9fcb473f388b83ae95b9744c9c402ded59b0080d276fd56b2b312cf055c625:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzNWRmM2Y3MjlkZmE3ZWVlNmY5MTc2N2QwNDViOTZiNmQzYWEzYzI4M2ExODRjYzM4OWRiYTQ2OTZkZTE0ZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkNjI4YjZhMjIzMzlhNGQ3ODdlMTRhZTU0ODg2NzQ1YWJiM2RmNjkxODg3MWM2NjhkNDg2NDM4M2Q3NWU3MDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4ZjY1ODBiN2MwOGYyYmY0YzM0ZDc4MzgwY2QzMjBlNGM1M2ExNWQ4MzQ1NTRjMDlhMmU2MmMxYTc5MTk4OTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2ZjA4NWQ4OThmYWQzYjRkMGVjODkzMWEyZDIyZjM4MzdlOTFkNGEzODhkZDU2ZjEwZjQ2NjJlMjhhM2IxMTUifQ"
+        },
+        {
+          "resource": "repo://tests/documentation.rs#L359-L401",
+          "version": "repo-lines-v1:sha256:7ae32df7374f89c153024573dbacc25da455943fbb284e73910eb01c68ab1c06:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwMTczMmM0YjUxZmFiNTg2Y2Q3NmJkMDlmOWZiMGNmMTkzMzU5ZTJhNmJiYzkyOGUzMDI1YzM1ZWVhMWYzNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZTQyMDhjZDZmZmI4YzRhMzU0N2IyZjU0YWRhMTk5NzhjM2YzNjVlNzhmOTUwMmVmNTE0NWNkZDJhYTg1NDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViZTg3OWE1MjU1NjMyYTNiNzRjMDAzODRhYjBlODkwNDJiZjk0MmM4NzliYmU0YmRkMzI0ZDk2NjAzZTQ4MzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExZGQ5ZmNjMmM4NDVjODM4ZWI1MWJlMzgxNDU1MWRlZDIxZTNhMmVlNWJkZGFkNWZjZmVjMDAxNzE5MTY1NGIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_aba2cb31e1bb406797e7bd5f450c2cbd",
+      "statement": "The committed acceptance sign-off registry is not an exact-candidate complete acceptance set: it records historical-candidate profile and release rows while security, performance and recovery remain unassigned; the v1.0.0 owner document records a separate maintainer decision and explicitly disclaims independent third-party review.",
+      "evidence": [
+        {
+          "resource": "repo://docs/acceptance/owner-acceptance-v1.0.0.md#L1-L31",
+          "version": "repo-lines-v1:sha256:587fdb01aa9b7fe18f5f85c51b8c8e10bb19d40cc1cdd6ed946652ebca201f98:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmMDk0NWZhMmNiYmY5OWM4N2UxZmY3NGMyNGU2MzY5ZWJmYjc5ZjQ0YjM0YzNjY2UxM2IyZDkxNmUxMzM3ODgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4NjU5ODJhMjQzMGIxNDIxZjAxNGI2NDExMmMwNGRiYmMyZTkzZDFkNmQxYjgxYmI3NmE3OTFkZGEyNGQzZjYifQ"
+        },
+        {
+          "resource": "repo://docs/acceptance/signoffs.tsv#L1-L6",
+          "version": "repo-lines-v1:sha256:d67c8c3092749ad48d2d6f9dd704ad3f00bcb9c816a85ae3e39971468ccd4ad4:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmNlNWYwYTYzMDc3MzU4NjM4NzU2MjcxZjIwNzhjMmY1NDUwOWM2OWI1YmE2Y2RlMTJiZDFmZmI5MDkxYzc1OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGFhMzY4NmMwYWI4Mzg2ZjQ2NWQ2ZTBjZTRhMWRjZDNiNWIxNzU0ZDIzYjJkNjQ2NzQ2MjFiYThmNDBlNmJiOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://docs/release-acceptance.md#L75-L131",
+          "version": "repo-lines-v1:sha256:a9d723be0d2b3f4550308ef722b9d3d62d03a50cc9a27e094a89a98c18bc0409:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjMzc1ZDc3NzVkZTkzZDRiOTQ4MDNlZDg1MmRhOTBkOTdjMDk5NjRlYWQxZDU4NmNjZjdmNTkzODVmMDNhNjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5MjA4NzdmNDVkOGJhZmY1YmI2ZjljZGY4NzhjZjAzZDQxMmQxOTg3MTg4NzdmMTIyOTM2M2VlMTdiYzY5MjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3Mzc2YzBhMWIyMWY1MTNmMzVjZjFhYmFhMDEyMzNkZDBjODAwZmU2NDkxM2MxY2VlNWNkMDY5NDNlZjI2NGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9259ca17b79f4c8b935663a316001480",
+      "statement": "The documentation and package-visibility regression tests run the visibility checker and verify that cut-release.sh contains the fail-closed --require-public boundary, while the dedicated Python tests cover malformed, duplicate, unreleased, unverified and invalid-digest records.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/test_check_package_visibility.py#L48-L141",
+          "version": "repo-lines-v1:sha256:87f310a49f79bafa57928b8eb8357b25615f9e4a6e978526e86ae3c65a058e57:eyJzZWxlY3RlZExpbmVDb3VudCI6OTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwNTRjZjRjZGFkN2QwYjE4NDZhZGYzNmJjYjliMjdmOGI3MmNjZmY0YzE0N2IzYjJkYWQzNDQ2NTAwN2MzNGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlOTNkODkzOTA2ZWVhZjJjYWRjYzY1NTg1OTdiZDkzMzBlMmViNjlkZmI2MGE5YzgxNzUyMTg1MjdlNzI2ODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdiNjVkODBjOTgxM2ZlOTg1MjYzOGEzYzFiZDc1NjAwZTMwMTIxY2YwNDJlNGM0YjU0ZTZjODc2YWYyNmQ2YzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/documentation.rs#L359-L401",
+          "version": "repo-lines-v1:sha256:7ae32df7374f89c153024573dbacc25da455943fbb284e73910eb01c68ab1c06:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwMTczMmM0YjUxZmFiNTg2Y2Q3NmJkMDlmOWZiMGNmMTkzMzU5ZTJhNmJiYzkyOGUzMDI1YzM1ZWVhMWYzNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZTQyMDhjZDZmZmI4YzRhMzU0N2IyZjU0YWRhMTk5NzhjM2YzNjVlNzhmOTUwMmVmNTE0NWNkZDJhYTg1NDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViZTg3OWE1MjU1NjMyYTNiNzRjMDAzODRhYjBlODkwNDJiZjk0MmM4NzliYmU0YmRkMzI0ZDk2NjAzZTQ4MzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExZGQ5ZmNjMmM4NDVjODM4ZWI1MWJlMzgxNDU1MWRlZDIxZTNhMmVlNWJkZGFkNWZjZmVjMDAxNzE5MTY1NGIifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-30T21:50:54.501Z"
+    "at": "2026-11-30T23:14:51.557Z"
   }
 }

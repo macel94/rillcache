@@ -5,10 +5,12 @@ description: Authentication, ACL and certificate identity enforcement, secret-fi
 tags: [security, acl, tls, audit, authentication, authorisation]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T21:50:54.501Z
+    at: 2026-11-30T23:14:51.557Z
 sources:
   - id: openwiki-source-f0f3eb987050f57075387e68
     resource: repo://docs/acceptance/findings.tsv
+  - id: openwiki-source-b5cb75f58b84021d06bb81f9
+    resource: repo://docs/acceptance/owner-acceptance-v1.0.0.md
   - id: openwiki-source-2ebd60ec7fcf22573068e5c5
     resource: repo://docs/acceptance/signoffs.tsv
   - id: openwiki-source-5f1fe7e7f1592897b27425c0
@@ -19,8 +21,6 @@ sources:
     resource: repo://docs/security/independent-review.md
   - id: openwiki-source-ac7cbaacb6b4f9b0c71806fd
     resource: repo://docs/tls.md
-  - id: openwiki-source-fe3b2704e0fc84c0566a1b10
-    resource: repo://scripts/check_acceptance.py
   - id: openwiki-source-f26413961a085fc9c6a23b4e
     resource: repo://scripts/security_review_probe.py
   - id: openwiki-source-72728abb32f3fcdc6deb8320
@@ -63,7 +63,7 @@ sources:
     resource: repo://tests/auth.rs
   - id: openwiki-source-decd3d2436e24c1119cf9879
     resource: repo://tests/native_tls.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T21:50:54.501Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T23:14:51.557Z" }
 ---
 
 # Security and audit
@@ -257,8 +257,8 @@ Focused tests cover ACL command/key decisions and transaction revocation
 (`tests/acl.rs`), authentication budgets (`tests/auth_failure_budget.rs`),
 signed records and keyring behaviour (`tests/audit_hmac.rs`), UDP best-effort
 shipping (`tests/audit_syslog.rs`) and TLS 1.3, mTLS, SNI, OCSP, CRL and reload
-behaviour (`tests/native_tls.rs`). Tests are repository evidence, not a security
-sign-off.
+behaviour (`tests/native_tls.rs`). Tests are repository evidence, not an
+independent security review.
 
 Important residual boundaries are absent process/network tenant isolation,
 limited resource quotas, no plugin sandbox, non-distributed lockout,
@@ -266,8 +266,22 @@ unauthenticated and unencrypted UDP shipping, and line-level rather than
 full-chain audit integrity. Native TLS is an implemented transport, not an
 independent approval of every deployment or of an external TLS terminator.
 
-The repository security-review probe is evidence for an independent reviewer,
-not the review itself. The charter and acceptance records must be checked for a
-specific candidate; no page or test should claim that Rillcache has completed an
-independent review or received security release acceptance without the required
-named reviewer, scope, evidence and closed findings ([review charter](../../docs/security/independent-review.md#L1-L38), [release policy](../../docs/release-acceptance.md#L1-L20), [findings](../../docs/acceptance/findings.tsv#L1-L4), [sign-offs](../../docs/acceptance/signoffs.tsv#L1-L6)).
+### Current acceptance disposition
+
+The v1.0.0 maintainer decision records security acceptance of the published
+threat model, automated review, findings and retest commands, and closes F-001
+with the disposition `accepted-by-maintainer-2026-11-30`. This is a maintainer
+risk decision, not a third-party review; the owner-acceptance record expressly
+says that no independent security review, penetration test or external audit was
+performed. The sign-off registry still shows the security row as `unassigned`
+for candidate `b27da3441219514a2e9badb777be3dfbcd0904dd`, so do not describe that
+registry row as an independent or candidate-matched signed review. The acceptance
+policy permits either a named maintainer or independent reviewer, requires an
+exact candidate SHA, review scope, resolvable evidence and closed findings, and
+treats automated output as supporting evidence rather than human sign-off
+([owner decision](../../docs/acceptance/owner-acceptance-v1.0.0.md#L1-L37), [findings](../../docs/acceptance/findings.tsv#L1-L4), [sign-off registry](../../docs/acceptance/signoffs.tsv#L1-L6), [policy](../../docs/release-acceptance.md#L1-L20)).
+
+The repository security-review probe is evidence for a reviewer, not the review
+itself. Whether a future candidate is accepted must be checked against its own
+records; neither focused tests nor the probe establishes independent review,
+completeness of audit evidence or deployment security.
