@@ -1,0 +1,114 @@
+name: Advisory comparisons
+
+# Opt-in, advisory-only comparison of collection, mixed-traffic and deployment
+# workloads. This workflow is never a PR check, never a required context and is
+# not part of release acceptance: it publishes separate evidence under its own
+# artifact, and the harness refuses to publish partial or invalid rows.
+on:
+  workflow_dispatch:
+    inputs:
+      cases:
+        description: 'Comma separated groups or case ids (collections,mixed,deployment)'
+        required: false
+        default: 'collections,mixed'
+      rounds:
+        description: 'Rotated rounds per case and engine (median is reported)'
+        required: false
+        default: '3'
+      seconds:
+        description: 'Measured seconds per round'
+        required: false
+        default: '5'
+      dragonfly_binary:
+        description: 'Optional path to a pinned dragonfly binary (empty = not run)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: advisory-comparisons-${{ github.ref }}
+  # A running comparison is never cancelled by a second dispatch.
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: '1'
+
+jobs:
+  compare:
+    name: Advisory comparison
+    # Standard hosted runner: every engine runs on the same hardware, and the
+    # recorded environment (nproc/uname) is what the report is scoped to.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      # Keep dispatch settings out of the generated shell source.
+      ADVISORY_CASES: ${{ inputs.cases }}
+      ADVISORY_ROUNDS: ${{ inputs.rounds }}
+      ADVISORY_SECONDS: ${{ inputs.seconds }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install toolchain
+        run: |
+          rustup toolchain install --profile minimal
+          rustup show active-toolchain
+
+      - name: Build the candidate
+        run: cargo build --release --locked --bin rillcache
+
+      - name: Build pinned references
+        run: make competitors
+
+      - name: Record the exact tool and binary identities
+        run: |
+          mkdir -p target/advisory
+          {
+            printf 'commit=%s\n' "$GITHUB_SHA"
+            printf 'cases=%s\n' "$ADVISORY_CASES"
+            printf 'rounds=%s\n' "$ADVISORY_ROUNDS"
+            printf 'seconds=%s\n' "$ADVISORY_SECONDS"
+            printf 'runner=%s\n' "$(uname -a)"
+            printf 'nproc=%s\n' "$(nproc)"
+            cargo --version
+            target/release/rillcache --version
+            target/competitors/redis-*/src/redis-server --version
+            target/competitors/valkey-*/src/valkey-server --version
+            sha256sum target/release/rillcache target/competitors/*/src/*-server
+          } > target/advisory/environment.txt
+          cat target/advisory/environment.txt
+
+      - name: Run the advisory comparison
+        env:
+          DRAGONFLY_BINARY: ${{ inputs.dragonfly_binary }}
+        run: |
+          redis_bin=$(ls target/competitors/redis-*/src/redis-server | head -1)
+          valkey_bin=$(ls target/competitors/valkey-*/src/valkey-server | head -1)
+          args=(
+            --rillcache target/release/rillcache
+            --redis "$redis_bin"
+            --valkey "$valkey_bin"
+            --cases "$ADVISORY_CASES"
+            --rounds "$ADVISORY_ROUNDS"
+            --seconds "$ADVISORY_SECONDS"
+            --json target/advisory/report.json
+            --markdown target/advisory/report.md
+          )
+          if [ -n "$DRAGONFLY_BINARY" ] && [ -f "$DRAGONFLY_BINARY" ]; then
+            args+=(--dragonfly "$DRAGONFLY_BINARY")
+          fi
+          python3 scripts/advisory_comparison.py "${args[@]}"
+
+      - name: Upload the advisory evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: advisory-comparison-${{ github.run_id }}
+          path: |
+            target/advisory/
+          if-no-files-found: warn
+          retention-days: 90

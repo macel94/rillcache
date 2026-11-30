@@ -22,7 +22,7 @@ class FakeAPI:
     def __init__(self):
         self.policy = json.loads((ROOT / ".github/main-ruleset.json").read_text())
         self.effective = copy.deepcopy(self.policy["rules"])
-        self.workflows = {"total_count": 12, "workflows": [
+        self.workflows = {"total_count": 13, "workflows": [
             {"path": f".github/workflows/{path}", "state": "active"}
             for path in gate.load_inventory()
         ] + [{"path": "dynamic/dependabot/update-graph", "state": "active"}]}
@@ -42,15 +42,37 @@ class GatePolicyTests(unittest.TestCase):
         for path in ("main-ruleset.json", "pr-workflow-gates.json"):
             shutil.copyfile(ROOT / ".github" / path, root / ".github" / path)
 
-    def test_all_twelve_workflows_six_pr_workflows_and_fourteen_contexts_are_accounted_for(self):
+    def test_all_thirteen_workflows_six_pr_workflows_and_fourteen_contexts_are_accounted_for(self):
         inventory = gate.audit_local()
-        self.assertEqual(12, len(inventory))
+        self.assertEqual(13, len(inventory))
         self.assertEqual(6, len(gate.required_workflows()))
         checks = gate.required_checks()
         self.assertEqual(14, len(checks))
         self.assertTrue(all(c["integration_id"] == 15368 for c in checks))
         self.assertIn({"context": "Valkey 4-CPU performance gate", "integration_id": 15368}, checks)
         self.assertEqual(6, sum(c["context"].startswith("Tcl ") for c in checks))
+
+    def test_advisory_dispatch_keeps_inputs_out_of_shell_source(self):
+        workflow = (ROOT / ".github/workflows/advisory-comparisons.yml").read_text()
+        triggers, jobs = gate.workflow_blocks(workflow)
+        self.assertEqual(["workflow_dispatch"], triggers)
+        self.assertRegex(workflow, r"(?m)^permissions:\n  contents: read\n\n")
+        self.assertEqual(1, len(re.findall(r"(?m)^ *permissions:", workflow)))
+        job = jobs["compare"]
+        self.assertRegex(job, r"(?m)^      - uses: actions/checkout@[a-f0-9]{40}[^\n]*\n"
+                              r"        with:\n          persist-credentials: false$")
+        self.assertRegex(job, r"(?m)^        uses: actions/upload-artifact@[a-f0-9]{40}(?:\s+# [^\n]+)?$")
+        shell_blocks = re.findall(r"(?m)^        run: \|\n((?: {10}[^\n]*\n|\n)+)", job)
+        self.assertTrue(shell_blocks)
+        for block in shell_blocks:
+            self.assertNotIn("${{", block)
+            subprocess.run(["bash", "-n"], input=textwrap.dedent(block), text=True, check=True)
+        bindings = {"ADVISORY_CASES": "cases", "ADVISORY_ROUNDS": "rounds",
+                    "ADVISORY_SECONDS": "seconds", "DRAGONFLY_BINARY": "dragonfly_binary"}
+        self.assertCountEqual([f"{name}: ${{{{ inputs.{field} }}}}" for name, field in bindings.items()],
+                              [line.strip() for line in workflow.splitlines() if "inputs." in line])
+        for variable in bindings:
+            self.assertIn(f'"${variable}"', "\n".join(shell_blocks))
 
     def test_dragonfly_recovery_is_pinned_and_fails_closed(self):
         workflow = (ROOT / ".github/workflows/pr-multicpu-quality.yml").read_text()

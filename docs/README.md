@@ -15,6 +15,7 @@ project's front page.
 | See the draft supported deployment profile | [Production profile](production-profile.md) |
 | Understand remaining production work | [Production readiness](production-readiness.md) |
 | Find every remaining production blocker | [Production readiness gaps](production-readiness-gaps.md) |
+| Understand the persistent readiness-loop controller | [Readiness-loop controller](readiness-loop-controller.md) |
 | Check a release candidate before promotion | [Production acceptance runbook](production-readiness/acceptance-runbook.md) |
 | Verify container package visibility before publishing | [Package visibility record](acceptance/package-visibility.md) |
 | Verify the first protected container publication | [Publication evidence](acceptance/container-publication-e8672bb8.md) |
@@ -67,8 +68,11 @@ configure for the ordinary offline development loop.
 - [Requirements](requirements.md): implemented stories and testable acceptance criteria.
 - [Reference conformance](reference-conformance.md) and [original upstream evidence](upstream-ci.md): what has actually been tested.
 - [Benchmark methodology](benchmarks.md), [dashboard](../benchmarks/README.md) and [reporting](benchmark-reports.md): measurements and publication.
+- [Advisory comparisons](advisory-comparisons.md): the opt-in collection, mixed-traffic and deployment comparison kept separate from the merge gates.
 - [Protected delivery](pr-quality-gate.md), [check inventory](actions-gate-audit.md), [independent PR delivery](parallel-pr-delivery.md) and [parallel work lanes](parallel-work-lanes.md): repository governance.
+- [Readiness-loop controller](readiness-loop-controller.md): versioned prompt, idle wake suppression and timer behavior.
 - [What each merge gate proves](gate-scope.md): the property behind every required context, the production properties no merge gate covers, and where release evidence lives.
+
 
 ### Architecture and research
 

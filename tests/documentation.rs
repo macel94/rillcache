@@ -26,6 +26,22 @@ fn onboarding_pages_links_and_logo_assets_pass_offline_checks() {
 }
 
 #[test]
+fn advisory_comparison_harness_passes_offline_checks() {
+    let output = Command::new("python3")
+        .arg("scripts/test_advisory_comparison.py")
+        .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")))
+        .env("PYTHONDONTWRITEBYTECODE", "1")
+        .output()
+        .expect("Python 3 is required by the existing offline policy checks");
+    assert!(
+        output.status.success(),
+        "{}\n{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
 fn readme_ping_set_get_example_works_without_configuration() {
     let server = Server::bind(Config {
         bind_addr: "127.0.0.1:0".parse().unwrap(),
