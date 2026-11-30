@@ -5,7 +5,7 @@ description: Repository-specific guidance for selecting local checks, protected 
 tags: [testing, continuous-integration, compatibility, benchmarks, release, pull-requests, security]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T18:40:05.049Z
+    at: 2026-11-30T21:50:54.501Z
 sources:
   - id: openwiki-source-d9332865c23c8b4a4c8af05d
     resource: repo://.github/pr-workflow-gates.json
@@ -119,213 +119,243 @@ sources:
     resource: repo://tests/security_gate.rs
   - id: openwiki-source-b6ada455759c2274aaf2834c
     resource: repo://tests/slo_contract.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T15:27:10.583Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T21:50:54.501Z" }
 ---
 
 # Testing and delivery
 
-Rillcache uses layered evidence rather than a single “green build” assertion. Local
-checks, protected CI, pinned upstream compatibility, advisory comparisons,
-acceptance and the readiness loop answer different questions. A passing check is
-evidence for its stated scope; it is not production approval or blanket Redis or
-Valkey compatibility.
+Rillcache uses layered evidence. A local check answers an editing question; a
+protected context answers a merge-policy question; a comparison or benchmark
+bounds a measured workload; acceptance records human decisions; and the readiness
+loop maintains outstanding work. None of these, alone or together, turns a green
+build, package, benchmark or CI result into production approval.
 
-## Validation flow
+## Evidence flow
 
 ```mermaid
 flowchart LR
-    change["Make one logical change"] --> focused["Run focused Rust or script tests"]
-    focused --> offline["Run offline check and command matrix"]
-    offline --> protected["Run required protected checks"]
-    protected --> upstream["Use exact-candidate compatibility evidence"]
-    upstream --> acceptance["Complete acceptance sign-offs"]
-    acceptance --> delivery["Validate delivery and remaining gaps"]
+    change["Logical change"] --> local["Focused local checks"]
+    local --> matrix["Full mode and contract tests"]
+    matrix --> gates["Protected merge contexts"]
+    gates --> drills["Storage, restore and upgrade drills"]
+    drills --> candidate["Exact-candidate evidence"]
+    candidate --> human["Acceptance sign-offs"]
+    human --> publish["Release validation and publication"]
+    publish --> gaps["Readiness gaps remain separately maintained"]
 ```
 
-Caption: this is an evidence-selection order, not a promise that every stage is green or sufficient for production.
+Caption: the flow separates evidence collection, human acceptance and release publication; it is not a production-readiness guarantee.
 
-## Local validation ladder
+## Local checks and focused contracts
 
-The smallest useful editing loop is:
+The editing ladder is deliberately explicit:
 
-```sh
-export PATH="$HOME/.cargo/bin:$PATH"
-make dev-check
-make test
-make ci
-```
-
-| Target | Exact scope |
+| Command | Scope and boundary |
 | --- | --- |
-| `make fmt-check` | Check `cargo fmt --all`. |
-| `make lint` | Run offline, locked Clippy for all targets and features with warnings denied. |
-| `make test-unit` | One offline library-test pass; explicitly not delivery validation. |
-| `make dev-check` | `fmt-check`, `lint` and one `test-unit` pass. |
-| `make test` | Run the full Cargo test graph three times with `RILLCACHE_TEST_THREADS=0`, `1` and `4`. |
-| `make test-constrained` | Run default TCP server tests on one allowed Linux CPU when `taskset` is available; otherwise report that affinity is unavailable and retain portable policy/ownership coverage. |
-| `make test-async` | Opt-in Tokio server, readiness and transport-topology suites, plus a one-CPU Tokio server run when available. |
-| `make check` | `fmt-check`, `lint`, readiness-loop tests, `test`, constrained tests and async tests. |
-| `make ci` | `check`, release smoke (including thread-mode smoke) and `bench-core`. It is fast verification, not release acceptance. |
-| `make command-matrix` | Build a fresh binary and verify the documented command and wire-behaviour matrix. |
-| `make acceptance-check` | Validate the acceptance registry, report outstanding signatures and run checker regression tests. |
-| `make advisory-test` | Run offline policy, case-table, refusal, provenance, rendering and summarising tests for advisory comparisons. |
-| `make advisory-compare` | Opt-in local comparison: build the candidate and pinned competitors, then run selected cases and rotated rounds. It is outside normal offline CI. |
+| `make fmt-check` | Checks `cargo fmt --all`. |
+| `make lint` | Runs locked, offline, all-target/all-feature Clippy with warnings denied. |
+| `make test-unit` | One offline library-test pass; editing feedback only. |
+| `make dev-check` | Formatting, Clippy and one library-test pass. |
+| `make test` | Runs the Cargo graph with `RILLCACHE_TEST_THREADS=0`, `1` and `4`. |
+| `make test-constrained` | Runs the default TCP server on one allowed Linux CPU when `taskset` is available; otherwise reports that affinity is unavailable and retains portable coverage. |
+| `make test-async` | Opt-in Tokio server/readiness/transport suites and a one-CPU Tokio run when available. |
+| `make check` | Formatting, lint, readiness-loop tests, the full matrix, constrained tests and Tokio tests. |
+| `make ci` | `check`, release smoke (including thread modes) and the core benchmark; fast verification, not release acceptance. |
+| `make command-matrix` | Builds a disposable binary and checks the documented command and wire-behaviour matrix. |
+| `make acceptance-check` | Validates the acceptance registry, reports outstanding scopes and runs checker regressions. |
+| `make advisory-test` | Offline tests of advisory case selection, refusal, provenance and rendering. |
+| `make advisory-compare` | Opt-in comparison of the candidate with pinned references; outside merge gates and release acceptance. |
 
-The exact recipes are in `Makefile`: `dev-check` is intentionally smaller than
-`check`; `test` is the worker-mode Cargo matrix; `check` adds readiness, constrained
-and Tokio validation; and `ci` adds smoke and the core benchmark to `check`. The
-optional `bench` additionally runs local microbenchmarks and thread-mode TCP
-benchmarks. None of these commands proves storage-fault handling, isolated restore,
-upgrade/rollback, container behaviour, native-client compatibility or production
-readiness.
+The Makefile also exposes `test-storage-faults` and `restore-drill`; these require
+specialised conditions and are not hidden inside ordinary `make test`. The default
+worker matrix is the proven reactor path, while Tokio is opt-in. The dependency
+policy forbids application `unsafe` code and the crate enables `unsafe_code =
+"forbid"`; this does not remove the need for runtime or failure drills.
 
-Focused contract tests matter alongside the ladder. `tests/config_schema.rs`
-checks documented defaults, precedence, unknown keys and invalid values before a
-listener binds. `tests/security_gate.rs` preserves explicit refusals for excluded
-scripting, replication, cluster and module surfaces. `tests/slo_contract.rs` checks
-the published SLO link and durability floors. `tests/report_workflow.rs` checks
-worker-mode and report-publication boundaries, while `tests/documentation.rs`
-invokes the readiness, advisory and release-contract regression checks. These are
-focused contracts, not substitutes for acceptance or hosted comparative evidence.
+Focused tests preserve boundaries rather than merely increasing count. The
+configuration suite checks documented defaults, precedence, unknown keys and
+invalid values before binding. `tests/security_gate.rs` preserves explicit
+refusals for scripting, replication/failover, cluster and module surfaces.
+`tests/slo_contract.rs` checks the published SLO and durability floors.
+`tests/report_workflow.rs` keeps benchmark inference separate from repository
+write access. `tests/documentation.rs` runs the readiness, advisory, gate-scope,
+release-notes and acceptance-registry controls in the Rust test graph.
 
-## Protected CI and delivery boundary
+## Protected merge contexts
 
-`.github/pr-workflow-gates.json` is the inventory of expected contexts; it is not
-proof that GitHub is enforcing them. The protected PR surface includes `Tests and
-offline CI`, the Valkey performance contexts, container verification, the pinned
-Redis/Valkey Tcl compatibility build and six Tcl suite rows, plus their declared
-matrix dependencies and policy self-tests. The inventory explicitly separates
-non-PR publication, scheduled studies and manual diagnostics. Use
-`python3 scripts/pr_gate_policy.py` and, where access permits,
-`python3 scripts/pr_gate_policy.py --live` to inspect effective policy.
+`.github/pr-workflow-gates.json` is an inventory, not proof that GitHub currently
+enforces the policy. Its PR-triggered surface covers offline CI, the Valkey
+performance contexts, container verification and both native builds, the pinned
+Redis/Valkey compatibility build and six Tcl rows, plus their declared dependent
+matrices and policy self-tests. Scheduled studies, publication jobs and manual
+diagnostics are explicitly outside that inventory. Use
+`python3 scripts/pr_gate_policy.py` and, where permissions allow,
+`python3 scripts/pr_gate_policy.py --live` to inspect effective protection.
 
-The CI workflow makes real storage-fault, isolated restore and upgrade/rollback
-drills prerequisites of `Tests and offline CI` (`.github/workflows/ci.yml`). The
-job runs `make ci`, uploads drill and benchmark evidence even on failure, and only
-packages a successful non-pull-request `main` build. That archive is a tested
-artefact, not release authorisation. The package boundary therefore must not be
-read as production sign-off.
+The ordinary Valkey gate is a narrow, strict comparison: fixed PING/SET/GET and
+conditional-SET workloads, pipelines 1 and 16, fixed clients/keyspace/payload,
+three alternating repetitions and validated native replies. Every one of its 20
+conditions must beat pinned Valkey; incomplete, corrupt, mismatched or losing
+evidence fails. The separate four-CPU gate uses the unchanged official
+`valkey-benchmark`, ten-second samples and five alternating repetitions. A Valkey
+row is a pass only when its median beats Valkey and its bootstrap interval excludes
+parity; an interval containing parity is inconclusive, not a win, and a resolved
+loss fails. Its Dragonfly comparison is diagnostic, not a required merge win.
+These are merge policies for selected workloads, not broad compatibility or
+production SLOs.
 
 ```mermaid
 flowchart TD
-    faults["Storage-fault, restore and upgrade drills"] --> verify["Tests and offline CI"]
-    verify --> smoke["Release smoke and core benchmark"]
-    smoke --> package["Package successful non-PR main build"]
-    package --> signoff["Separate acceptance and production-gap review"]
+    inventory["Tracked gate inventory"] --> live["Live protection inspection"]
+    live --> required["Required PR contexts"]
+    required --> result["Scoped merge result"]
+    result --> boundary["No automatic production approval"]
 ```
 
-Caption: CI produces scoped evidence and, on eligible main runs, a tested package; acceptance and production sign-off remain separate.
+Caption: the inventory and live inspection establish merge-policy evidence; neither is a release sign-off.
 
-The protected performance workflows are hard PR gates with their documented narrow
-workloads and thresholds. By contrast, `.github/workflows/upstream-performance.yml`
-is daily/manual diagnostic evidence, not a PR context, and the workflow below is
-also deliberately advisory.
+## CI drills and artefact boundaries
 
-## Opt-in advisory comparisons
-
-`.github/workflows/advisory-comparisons.yml` is manual-dispatch only. It is **opt-in
-evidence**: never a PR check, required context or release-acceptance step. Its
-inputs select `collections`, `mixed` and optionally `deployment` cases, rotated
-rounds and seconds per round; the default is collections plus mixed, three rounds
-and five seconds. The job builds the candidate and pinned Redis and Valkey
-references on the standard `ubuntu-24.04` hosted runner while recording its runner shape, can accept an explicitly supplied
-Dragonfly binary, records the commit, selected setup, runner, tool versions and
-SHA-256 identities, and uploads only its `target/advisory/` evidence artifact for
-90 days. It does not write reports to the repository or promote a comparison into
-a gate.
-
-`make advisory-compare` is the corresponding local entrypoint. It defaults to
-`collections,mixed`, three rounds and five seconds, writes `target/advisory/report.json`,
-`report.md` and `environment.txt`, and requires the pinned competitor build. The
-collection cases cover hash, list, set, sorted-set and stream operations; mixed
-covers a GET/SET/EXPIRE/MULTI/EXEC workload; deployment cases cover TLS/auth and
-`appendfsync` durability modes. This is broader than the protected PING/SET/GET
-throughput gates but still a selected corpus, not complete command coverage.
-
-Case selection accepts group names or exact case IDs and rejects an empty or unknown selection. Every measured row carries its commands, cardinality, payload, pipeline, clients, durability mode and a comparability key. Engines use matched setup and rotated repeated rounds, with a median and observed range. A capability that an engine cannot provide becomes `not-comparable` with a reason and is never ranked; an engine without a configured binary is `not-run`, not silently substituted. Protocol or state-validation errors, recovery mismatches, missing completed workload evidence and incomplete measured rounds become `invalid`. Ranking is limited to measured rows sharing the same comparability key. The harness records these problems, refuses completed publication and returns a non-zero exit rather than presenting partial evidence as a comparison. JSON and Markdown retain binary digests, versions, configuration, generator identity and runner identity. `scripts/test_advisory_comparison.py` keeps the case-selection, comparability, refusal, provenance, rendering and exit-code rules offline, including the failing-engine end-to-end refusal; `tests/documentation.rs` runs that regression suite in the Rust test graph.
-
-Advisory comparison evidence must therefore be read at its artifact boundary: the
-exact run's raw JSON, Markdown and environment record. It is not the same-run
-pinned compatibility bundle, not the Valkey merge gate, not the separate daily or
-manual upstream-performance study, and not release acceptance. A favourable
-collection or deployment result cannot be extrapolated to broad Redis/Valkey
-compatibility, a universal performance claim or production readiness.
+The CI workflow runs three prerequisites before `Tests and offline CI`: bounded
+real storage-fault tests, an isolated backup/restore drill, and an exact old/new
+upgrade, downgrade, failed-upgrade and rollback drill. Their evidence is retained
+even on failure. The verification job then runs `make ci`; only successful
+non-pull-request `main` runs package Linux binaries and checksums. Benchmark smoke
+output and packages are retained evidence, not release authorisation.
 
 ```mermaid
 sequenceDiagram
-    participant Dispatch as Manual dispatch
-    participant Compare as Advisory compare job
+    participant CI as CI workflow
+    participant Drills as Fault, restore and upgrade drills
+    participant Verify as Tests and offline CI
+    participant Package as Tested package
+    participant Review as Acceptance review
+    CI->>Drills: Run prerequisite drills
+    Drills-->>Verify: Pass or fail with retained evidence
+    Verify->>Verify: Run make ci
+    Verify-->>Package: Package eligible main result
+    Package-->>Review: Provide scoped evidence only
+    Review-->>CI: Human decision remains separate
+```
+
+Caption: CI orders drills before verification and packaging, but the package still requires separate acceptance review.
+
+## Pinned compatibility and performance lanes
+
+The pull-request/manual upstream compatibility workflow first runs lightweight
+harness tests and builds checksum-verified pinned candidate and native tools. It
+shares the exact binaries and original Tcl trees within that run. Profile,
+language-client, replication-exclusion and ACL matrices run before six selected
+Redis/Valkey Tcl rows (string, incr and keyspace). Each Tcl row runs native control
+first, then the unchanged suite against a fresh candidate over TCP; setup or
+native-control failure is evidence failure. The optional `redis-py TLS` job is a
+manual diagnostic, not a PR context. This is exact-candidate declared-scope
+evidence, not general Redis or Valkey approval.
+
+The scheduled/manual upstream-performance lane and the scheduled/manual benchmark
+lane retain raw measurements, environment metadata and failures for diagnostics,
+including fixed-host, matched-baseline and instrumented studies. They are advisory
+and cannot replace protected contexts or acceptance. Do not document generated
+benchmark output, vendor sources or target contents as repository facts.
+
+## Advisory comparisons
+
+`.github/workflows/advisory-comparisons.yml` is manual-dispatch only and never a PR
+check, required context or release-acceptance step. It selects `collections`,
+`mixed` and optionally `deployment` cases, with default three rotated rounds of
+five seconds, on `ubuntu-24.04`; it records commit, runner shape, tool versions
+and binary digests, and uploads a separate evidence artefact for 90 days.
+
+`make advisory-compare` builds the candidate and pinned Redis/Valkey references and
+writes the selected report outside the normal CI graph. Collections cover hash,
+list, set, sorted-set and stream operations; mixed covers GET/SET/EXPIRE/MULTI/EXEC;
+deployment covers TLS/authentication and `appendfsync` modes. This remains a
+selected corpus, not complete command coverage or a production performance claim.
+
+The harness accepts group names or exact case IDs and rejects empty or unknown
+selection. Matched setup, rotated rounds and a median/range are recorded. Missing
+capabilities become `not-comparable`, absent binaries become `not-run`, and
+protocol/state/recovery errors or incomplete rounds become `invalid`. Only rows
+with the same comparability key are ranked. Provenance includes versions,
+digests, configuration, generator and runner identity. Invalid or partial runs
+are refused and return non-zero; `scripts/test_advisory_comparison.py` and
+`tests/documentation.rs` keep these negative controls offline.
+
+```mermaid
+sequenceDiagram
+    participant User as Manual dispatch or local user
+    participant Harness as Advisory harness
     participant Engines as Candidate and pinned engines
-    participant Artifact as Advisory artifact
-    Dispatch->>Compare: Select cases, rounds and duration
-    Compare->>Engines: Matched setup and rotated measurements
-    Engines-->>Compare: Valid, invalid or not-comparable rows
-    Compare->>Artifact: Retain provenance and report
-    Artifact-->>Dispatch: Inspect exact-run evidence only
+    participant Evidence as Separate comparison artefact
+    User->>Harness: Select cases, rounds and duration
+    Harness->>Engines: Matched setup and rotated rounds
+    Engines-->>Harness: Valid, invalid or not-comparable rows
+    Harness->>Evidence: Record provenance and bounded result
+    Evidence-->>User: Inspect this run only
 ```
 
-Caption: the advisory workflow collects and bounds comparison evidence; it does not feed PR gates or release acceptance.
+Caption: advisory comparisons preserve comparability and refusal decisions without feeding merge or release approval.
 
-## Pinned upstream compatibility
+## Acceptance, readiness and release publication
 
-`.github/workflows/upstream-compatibility.yml` runs on every pull request and manual
-dispatch. Its build job runs harness tests, builds the locked candidate and fresh
-native references, and shares the exact binaries and original Tcl trees through a
-same-run bundle. Profile, client, ACL and replication jobs consume that bundle;
-the six required Tcl rows run `unit/type/string`, `unit/type/incr` and
-`unit/keyspace` for each of Redis and Valkey. Native control runs first, followed
-by the unchanged Tcl files and options against a fresh candidate over loopback TCP.
-Setup or native-control failure is evidence failure, not a compatibility pass.
-The optional `redis-py TLS diagnostic` is manual non-PR evidence.
+Acceptance is a human decision recorded by machine-checkable evidence. The five
+scopes are `profile`, `security`, `performance`, `recovery` and `release`. A signed
+row needs the exact full candidate SHA, named reviewer, evidence, review-scope
+statement, ISO date and valid findings; `unassigned` and `withheld` rows remain
+visible and do not count. Security may be accepted by a maintainer or independent
+reviewer, but maintainer acceptance is not independent review. CI, PR approvals
+and automated output support the review; they do not manufacture it.
 
-`ci/upstream/pins.json` fixes Rust `1.100.0`, Redis `8.10.2`, Valkey `9.1.2`,
-revisions, archive SHA-256 values, native `MALLOC=libc`, `BUILD_TLS=no`,
-`OPTIMIZATION=-O3`, the RESP2 generator and action SHAs. Preparation verifies
-cross-file pins and checksums; downstream jobs use the same-run bundle rather than
-an earlier run. These controls make a bounded, reproducible comparison, not broad
-Redis or Valkey support across unseen architectures, TLS/module builds or excluded
-upstream surfaces.
+`make acceptance-check` runs ordinary registry validation, `--outstanding` and
+checker regressions. `--require-all` rejects unassigned/withheld scopes;
+`--candidate` requires all scopes for that exact SHA and rejects stale or duplicate
+rows. `--outstanding` is reporting, not authorisation. The checker and
+`scripts/test_check_acceptance.py` fail closed on malformed rows, missing evidence,
+open findings and omitted human review fields. The documentation tests run both
+acceptance and release-contract regressions, so drift in readiness status, required
+sections, gate scope or exercised drills becomes test-visible.
 
-## Performance, acceptance and sign-off
+`scripts/production_readiness.py --check --check-evidence` validates the canonical
+nine-area inventory, status line, ordering, entry-point links and cited evidence
+paths. Its normal report distinguishes open P0/P1 blockers and explicitly says
+that it does not authorise a release. The canonical checklist currently remains
+**NOT PRODUCTION READY**; a green readiness-document check is therefore not a
+production approval.
 
-`.github/workflows/upstream-performance.yml` retains raw measurements, environment
-metadata and failures for daily, fixed-host, matched baseline/candidate and
-instrumented reactor studies. They are advisory diagnostics, separate from the
-protected PR gates. `.github/workflows/benchmarks.yml` likewise keeps weekly
-comparison and manual soak evidence separate; soak is not a PR check. Use the
-repository SLO and capacity documents for operational interpretation, not these
-runs as a universal throughput or deployment claim.
-
-Acceptance is a separate evidence and sign-off process. `make acceptance-check`
-validates the registry and checker regressions; it does not create an independent
-reviewer signature. Missing or withheld scopes remain visible, and release
-validation does not publish or declare production readiness. The readiness loop
-keeps **NOT PRODUCTION READY** until its owned gaps and exact-current-head evidence
-are resolved. The Pi wake controller and timer are delivery tooling only, not
-acceptance or independent evidence.
-
-## Branch freshness and delivery evidence
+The release cutter validates the version, release notes, support window,
+compatibility, migration/rollback notes, changelog and open-P0 limitations. A
+stable candidate additionally needs a production-ready checklist, all five exact-
+candidate acceptance scopes and a clean checkout. `--publish` adds public package
+visibility and reproducible-clean-rebuild checks, then requires `main`, a new tag,
+`origin/main` identity and the release-owner publication path. Validation without
+`--publish` does not tag; publication is not allowed to convert acceptance evidence
+into a blanket compatibility or production claim.
 
 ```mermaid
-sequenceDiagram
-    participant Main as Protected main
-    participant Updater as Trusted updater
-    participant API as GitHub API
-    participant Checks as Required checks
-    Main->>Updater: Trigger push, schedule or workflow completion
-    Updater->>API: List eligible same-repository PRs
-    Updater->>API: Compare main and PR head SHAs
-    API-->>Updater: Current, ahead, behind or diverged
-    Updater->>API: Update at most one stale branch
-    API-->>Updater: New head or conflict
-    Updater->>Checks: Reconcile exact-head results
-    Checks-->>Updater: Pass, fail, pending or approval-held
-    Updater-->>Main: Retain outcome evidence
+stateDiagram-v2
+    [*] --> Evidence
+    Evidence --> Candidate: exact head and release contract
+    Candidate --> Accepted: five human scopes signed
+    Candidate --> Blocked: readiness or acceptance gap
+    Accepted --> PublishValidation: cutter checks publication gates
+    PublishValidation --> Published: release owner publishes
+    PublishValidation --> Blocked: visibility, rebuild or identity failure
+    Blocked --> Evidence: new evidence or reviewed decision
+    Published --> [*]
 ```
 
-Caption: branch-freshness reconciliation preserves exact-head evidence; it is not an automatic merge or production authorisation.
+Caption: release publication is a gated lifecycle after evidence and human acceptance; readiness blockers remain explicit.
 
-The updater freezes and rechecks SHAs, matches immutable run heads and workflow
-paths, and keeps races, failures and timeouts visible. It does not replace
-protected checks, reviews, acceptance sign-offs or documented production gaps. For
-onboarding commands and the tested default path, see [quickstart](../quickstart.md).
+## Readiness-loop maintenance
+
+The Pi controller is operational tooling only. The root oneshot service is invoked
+by a ten-minute systemd timer. It verifies the pinned tmux pane and process
+identity, waits for an idle completed turn, fingerprints `main`, open pull requests
+and open issues, and suppresses repeated waiting prompts for an hour unless the
+external state changes or a heartbeat is due. It does not merge, sign, bypass
+protection or produce independent acceptance evidence. A pause marker and failed
+identity/idle checks cause a safe skip.
+
+For onboarding and the tested default path, see [quickstart](../quickstart.md).
+Storage and recovery boundaries are described in [persistence and recovery](../storage/persistence-and-recovery.md), while compatibility and production
+exclusions are collected in [compatibility and production gaps](../boundaries/compatibility-and-production-gaps.md).

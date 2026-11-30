@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f068c3a3079e67dcbb8d9c7232e7546169b8120e81915833226e74fab388bc26",
+  "pageVersion": "sha256:3fef75ef2a61a26e16d6816fd0ffd3724a325678357e5cc5c20b1c6bfb38d3e4",
   "claims": [
     {
       "id": "claim_a2d7454873b84dc9b067441f0d5bcc23",
-      "statement": "Rillcache is early-stage software for development and evaluation, not a production-ready or drop-in Redis replacement. The canonical production-readiness checklist remains authoritative; its current gate summary retains open compatibility, security and verification acceptance work, and production claims still depend on the declared profile, durability and recovery evidence, availability boundaries, human security review, resource accounting, realistic performance/SLO evidence and operational runbooks.",
+      "statement": "Rillcache is early-stage software for development and evaluation, not production ready or a drop-in Redis replacement. The canonical checklist remains authoritative; its current gate summary records open compatibility, security and verification acceptance work, and production claims depend on the declared profile, recovery evidence, availability boundaries, human security review, resource accounting, realistic performance/SLO evidence and operational runbooks.",
       "evidence": [
         {
           "resource": "repo://README.md#L43-L52",
@@ -122,19 +122,19 @@
     },
     {
       "id": "claim_5d96616a38d4417ba6f4e81ae6f6651f",
-      "statement": "Protected delivery and release acceptance are separate controls: the quality gate requires its live workflow contexts and benchmark thresholds, while release acceptance requires profile, security, performance, recovery and release scopes. Maintainers or independent reviewers may sign profile, security, performance and recovery; the release owner signs release, and automated output, CI and PR approvals are supporting evidence rather than human sign-off.",
+      "statement": "Protected delivery and release acceptance are separate controls: delivery requires live workflow contexts, policy checks and benchmark thresholds, while candidate release acceptance requires profile, security, performance, recovery and release scopes. Human review remains necessary; automated output, CI and PR approvals are supporting evidence rather than production sign-off.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L5-L15",
-          "version": "repo-lines-v1:sha256:00c89d200180df95536c4390b06f61ce39d65499f6b10d238cabb301dc92f43e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwYTVkZDY1NTI1NDQxNDE0YjkwZGNhYmJiNGVhNDY1Y2ZiZmQyZjM0YTJhYzY1ZTI2YmE5MTUxOTljYjRjM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhYjk2ZjI1ZDUxZjY5YjgyNzg0MmZhZmQ5ZTU5MmU0ODZmZDUwZjFhZTJjMzBhZTFlMjliOGQzZTM3ZmE2ZjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzZjlmNTc3OTE3OTM4Njc3ODA2MTRmMmVkYjE0OTRkYTc2MDlhMzlkMzkzNTY0NjQxMjQ4NWY2MTk5OGY3NDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxNGRlYjQwZDI1YmMwYTFjYmUwNmZlZGQyYjhlODBlNDVlMjEyYjJlNjlkZmI5NTJiMzEyOWM3OTg3M2YwYTAifQ"
+          "resource": "repo://AGENTS.md#L3-L15",
+          "version": "repo-lines-v1:sha256:99c94da3a2e870ec8d3e1a5510ac520a2f38cfcb8d0a4bff6fe19849e9f67261:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhYzYzZjQ1YjU1ZGM5NTI4N2E4MmViZjg3ODY3NjAzZjllMTcwNzU4YWNiZDY3ZTQ1MzI2Yjk5NjhjMmQwNjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhYjk2ZjI1ZDUxZjY5YjgyNzg0MmZhZmQ5ZTU5MmU0ODZmZDUwZjFhZTJjMzBhZTFlMjliOGQzZTM3ZmE2ZjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU3OGY1NjhhMDAwNTY1ZWEyZTVjYzhhNzU4YWM0MzM1YjBkN2RmZjYzMTg4NWU5NGQ5NTI2NTRiZDI5OGFmMzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxNGRlYjQwZDI1YmMwYTFjYmUwNmZlZGQyYjhlODBlNDVlMjEyYjJlNjlkZmI5NTJiMzEyOWM3OTg3M2YwYTAifQ"
         },
         {
           "resource": "repo://docs/pr-quality-gate.md#L12-L42",
           "version": "repo-lines-v1:sha256:8474140947fe94bc358dbd378a1d1a04e9403d2b0f39145da2a32fbd4d5fcf99:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyOTYwMGZjN2JhMTU5ZmFkYjI2YzZhYzMxZTYxNTNlYTViMTA3YTUwNzlmNWFmMTU3ZWJmMzIzNTFhNzYzNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3MmJmNjU2MWE2ZmQ5MGFjNWRjZDU3YjVjZDM3Mzg0ZjIwZDMzOWM4M2ZkMzBhZWFjMWExMmRkMjEyOGJiYTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlZDBhZDhhMTU1ZTViNTAyNmRhODU1M2ZkNjk5MjM1ODEyOTk5ZWM0MWVkYWFjYTQzY2FiZTlkOWRmNWU1OGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhY2NlZDc0YjkxNGRmOTE5ZDNhMWJhNDI2YTIxZDIxNDVhYzhmYzY0OWRiMTM0MmY3MjA1ZDNjYmQxNzIyYWYifQ"
         },
         {
-          "resource": "repo://docs/release-acceptance.md",
-          "version": "repo-file-v1:sha256:4d4c4608cb08a06e60d71da6445b021d2dff8e3b5642af0fd4accd9d57e1b264"
+          "resource": "repo://docs/release-acceptance.md#L7-L31",
+          "version": "repo-lines-v1:sha256:a1d22298ca13d299ef96e9a066b25f1f4b1897ecf3b574977dbbb3e0b00f9431:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwMjgwZDE5MmZkZDk1OTJiYzhiMTIwYjJkYzYxNjYyZGE4NDY5MmRiYTc0MDE3MGYzNmM2NjRiMzZkZjIyOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2NzQ0ZTExYTZjYWI2NTRjNzBlM2I1ZTI4ZWVlOTMyMmM2ZTgzNmJhOGNiNDAyYWNlYjdjMDE5ZGVmZTRhNmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0ZGUzN2IxZjJkM2JiNGUwOGM5NDdhNTQwYzA5MmMzNDVlMzk2Nzk3OTg0ZWU5MWVhYmE1YzY2YmE5YjAzY2MifQ"
         }
       ]
     },
@@ -154,12 +154,8 @@
     },
     {
       "id": "claim_085b8268136143d49aaa1e92eaa36430",
-      "statement": "Native server-certificate OCSP stapling is operator-provisioned rather than automatically fetched: the bounded RFC 6960 parser rejects unsuccessful, wrong-type, malformed, revoked, unknown, future or stale responses; authenticated responses must be issuer-signed and bound to the exact served leaf, and `--tls-require-ocsp` makes a missing staple fail closed for the default or an SNI identity. Human TLS interoperability and security acceptance remain open.",
+      "statement": "Native server-certificate OCSP stapling is operator-provisioned rather than automatically fetched: the bounded parser rejects unsuccessful, wrong-type, malformed, revoked, unknown, future or stale responses, while `--tls-require-ocsp` makes a missing staple fail closed for the default or an SNI identity. Human TLS interoperability and security acceptance remain open.",
       "evidence": [
-        {
-          "resource": "repo://docs/production-readiness-gaps.md#L932-L978",
-          "version": "repo-lines-v1:sha256:645e619262e1948abe6c8c31c56720f55df3e5a802c043f0249c1e88b3aa8c9d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzMzUwYzNkOWUzNmM2MDk5Y2RjNjA3MjA5YmY3Y2E5NDBhMDczNWExNDJhMTg5Y2UwZTJkODlkZDEyYTcyM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5NWY0Zjc0NmI3YTMzMGI4NzA5OThkYzNmOTYzNDkwNTA1NDNjYjg4MjQ4NGU5MGIwNTllYzQ5OWMwNzdmODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwNGY2ZGE5NDJjZTZmZGJiZjdmYTBkNWY0YmI1ODdhZGRjNWNhMGU5Mjk2NWQ0MTQ3MjkxYTQ0ZWY4OGY1ZDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1ZjU0MTgwNDZiODg0NDJiYjdhMDczMmVkOWU4OWU4NmIyNjk5ZmQyNDJmNzA5NzcxYTUwOGEzYWJhM2UxY2MifQ"
-        },
         {
           "resource": "repo://docs/tls.md#L181-L230",
           "version": "repo-lines-v1:sha256:fe70d3bdfa07150d3b467e363f991fd5f0466294d856adc47624d47d945e1e5c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzNDJlZGFkZmNiMTliNzcwM2RiY2E3Nzk2NDg4ZjA3ZWI1YzFkMWVhODJmNDhlYWIxYTNiYmM2NThjODA1OGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxNjU0ZmZiYjM4ZjQ5ZmNkYWVmMzg4OTc1OGFlNWU5NDVjZTdiMmFkMDE0N2Y0ODczYWI2OGVmY2ZjMThlNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0YTMxYTQ1MDI0Nzg2YzJlMzQ1YjIzYzNiYTRkNWIzMjZlM2I4YTVhMjJkNzRlNzQyZjQ0OGJhY2QxMjM1NDAifQ"
@@ -169,14 +165,6 @@
           "version": "repo-lines-v1:sha256:89493acee4a63fb850e28587255f0d3203030fa5e724d605560598b6faabb818:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyZjA5ODA5NGQ0MjZjMjFmYjI5Y2EwNjNiOTMzZmJmNzUyNDBhMTg4NDMxOTJlZmZiYmQzZmNjY2JhMmJkMTA1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmMmZlZmFhYmQzOGZjZWRmYjViYzNhOWJhOGEwNjk5NzEwOGFkNGUzMmY5YWNiOGU3N2Q4MzFmYjNlMjFmMzdiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkYmUyN2ZhMmViZDdiZmQyOTQxNDc4YjdlMTZkMWM0OTM2OGVlMGE2YTYzMDZmMDdmOTMyZTRhNTJmOWRlYWNlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3YmNhYjkyMzM2OThjNDk5NzZhNjFiZTE0ZjRjZmM0YjY5NWIyNjVmMjc5NTAyODAyYWNlNDk1MWVlZTI1NGU5In0"
         },
         {
-          "resource": "repo://src/server/ocsp.rs#L71-L108",
-          "version": "repo-lines-v1:sha256:a06c37d7129a67efa20b526d2ff74a7b1d60f1a6bc3ec8ce4b2b9eb8be52e510:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2YjFkMDIxYjA3MGEzMDFlMmM3NTVkNTJiYWQ2Y2VkZGQwZTMzYmFhOTFjYTQ4N2IxOTJlNzM0NDc1ZTdmMWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzZTQ0YzM3ZTQ0NTAyNGM1ZTU0MzU3ZTkzYzMzN2JlNzZhODVkYjE4Yjg5MTZkOTYyNmM2YzNiYTYwOWY3NDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyNDA2NDFiNjE0MmJmYmIxZTVkNjhlNzcyOTY3MTgzMDkxMDQ1NjUwMDhhNGU3YjE5OWVjYTNmYTFlMGQ3MzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhYzgyMzc0NmUwYmMyMjVkOTgwMzk0YzdjYzMyNTRiYTEyOWM1YzZkODJmMWIxNWU1ZmIyYTlmOTM3NTY0NWUifQ"
-        },
-        {
-          "resource": "repo://src/server/ocsp/authentication.rs#L1-L69",
-          "version": "repo-lines-v1:sha256:9ee50057feb016af26c2826f0f0d02539d5366d38b075fb454f87083298dc0f8:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyOTAzMWI4N2ZiNWZkZTY0MmFhOGEyNDA4YTI2NTNkYjNmYWVhNDU1ZWI2MGMyY2ZmNGQwNjUzNGI1MjdkNjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjYzViZjkyYzE3YThkODk4N2Q3MjBkY2Q5OGYzZjExNzkzM2U0NTc1ZTRhMmI3MTk4ZGI2YjExMTEwMDg3NDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2OTU1MWJlYTVjYzhmYzMxNzNmZTY2ODAxY2I4ZjExZjhiMGMyOTcyNWU4MzUxMTY4MTdiNzYzMTEzNjQwMTAifQ"
-        },
-        {
           "resource": "repo://tests/native_tls.rs#L1775-L1805",
           "version": "repo-lines-v1:sha256:a9390b18501461bd490dcc7918cc238a12f7606d59ef4d3db25dfbf36669ceb9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyNzJkMmUzNWJmMGNkMWZiMWE2MjdlMGE2ZDkxMDNmNWE0MTE4NWM1MDI4ZWY5MGRmYzExMDI2Y2ZkMGZiMTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkNTcyMzU3OWFlMmMyZjJmZWQ3OTA2MGVlOGYwMjgxOWMwYzdlYTdkZDk2MjgwMDRhNjAwZjlhZDljODgwOGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5NmY4Y2IwODNmYTgwMGE0ZGNkMjk2OTcyMmQ3YjkyNjg2YWRkOWViZTM2NTU0OTJmYTY3MmIxYTdjZWQyNDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5OTkxZGVmMTExZGI4MjlmMGViOTZiYjkxZmE2NmQ5MGI4OTJkNWFmNDZjMzdiOGMyYmNiZmY0MDhhMjU0MmIifQ"
         }
@@ -184,7 +172,7 @@
     },
     {
       "id": "claim_1d0095f1754646708c7b1ed922a769ad",
-      "statement": "Release acceptance is candidate-specific and requires profile, security, performance, recovery and release scopes; the registry currently records security, performance and recovery as unassigned, so passing machine checks or CI does not authorise deployment.",
+      "statement": "Candidate release acceptance is exact-candidate evidence rather than a consequence of passing CI: it requires profile, security, performance, recovery and release scopes, and a passing machine check or CI run does not authorise deployment.",
       "evidence": [
         {
           "resource": "repo://docs/production-readiness/acceptance-runbook.md#L20-L24",
@@ -197,50 +185,6 @@
         {
           "resource": "repo://docs/release-acceptance.md#L106-L131",
           "version": "repo-lines-v1:sha256:b181fa224382afb503ed2559447319a94c2762f999a23213dda7f8a7e99d9996:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4MWQ5ZjE0YTc0ZTE5YWZlZDFhMTYxZTMxYmMzYWMwMzRlMWU3N2I2MzkyY2RkMWRlMDRlODYxNjg3NGVmNmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5MjA4NzdmNDVkOGJhZmY1YmI2ZjljZGY4NzhjZjAzZDQxMmQxOTg3MTg4NzdmMTIyOTM2M2VlMTdiYzY5MjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNlODRhZWExNGQyZTBhM2M2OTAyNDljMDc4NWY5MDc5YTI2YmQ3NmJhNzMyNzQzZjgzYWI2ODdkODJhNWYzZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        },
-        {
-          "resource": "repo://docs/release-acceptance.md#L7-L31",
-          "version": "repo-lines-v1:sha256:a1d22298ca13d299ef96e9a066b25f1f4b1897ecf3b574977dbbb3e0b00f9431:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwMjgwZDE5MmZkZDk1OTJiYzhiMTIwYjJkYzYxNjYyZGE4NDY5MmRiYTc0MDE3MGYzNmM2NjRiMzZkZjIyOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2NzQ0ZTExYTZjYWI2NTRjNzBlM2I1ZTI4ZWVlOTMyMmM2ZTgzNmJhOGNiNDAyYWNlYjdjMDE5ZGVmZTRhNmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0ZGUzN2IxZjJkM2JiNGUwOGM5NDdhNTQwYzA5MmMzNDVlMzk2Nzk3OTg0ZWU5MWVhYmE1YzY2YmE5YjAzY2MifQ"
-        }
-      ]
-    },
-    {
-      "id": "claim_21df699b58a54d679ffdd276b0beeac3",
-      "statement": "Readiness-loop maintenance belongs to the versioned controller and persistent prompt, with the packaged systemd service as a oneshot executor and the ten-minute timer as a poller; the controller verifies pane/process identity, an idle completed turn and an empty composer, uses explicit WAITING or CONTINUE markers, suppresses redundant waits with external-state fingerprints and a heartbeat, and fails closed when state cannot be read.",
-      "evidence": [
-        {
-          "resource": "repo://docs/readiness-loop-controller.md#L3-L11",
-          "version": "repo-lines-v1:sha256:10a293fee1f7882fbd5710852997526950191c3a9527ef2b76f4aeeec1f26813:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzc5NTJmYzhmYTQyNDY4NWFkNWEwNTkzMDY4ZjY2YmY5MGM5NGM4MGVhNjRkMDIxYzNjMmRkYTJmNzkxY2FmMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjY0YWQwNWUxMjVjMWFiZjJiYzdjZDBkNGI4OWIxNGM0YTA0ZWNkMzAyMzdjNjk0NGFlZWUwYzUyMWJjMzFjMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjYwZGYxYTJkNGEwOTlhYjliN2RhYjQyYTRmMWEwMjI1ZjVhMzYwNjA5ZjgyZDA0YTRhMzc0N2E2ZDJlODMyNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
-        },
-        {
-          "resource": "repo://ops/systemd/rillcache-pi-wake.service#L1-L10",
-          "version": "repo-lines-v1:sha256:77250307c18c8c28f4c90c5d6170e4df0b29e4e10321390f008b25890446f201:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlNmM2M2NmZjMzYmNmYTNiNmEyZDZkMGM5ZGQxOTUyMWRlZGFhMzUxMTQ2YjFhNjQyZDJiZmM5Y2Y1YTFlMWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5Y2RkYTY1NjM3NTM5OTliNzYwMGMyOTkxYTc2N2IxYTNjZTE3ZTliZTI2MmY3ZmEzMzZkYWY4OGYzMzg1ZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        },
-        {
-          "resource": "repo://ops/systemd/rillcache-pi-wake.timer#L1-L11",
-          "version": "repo-lines-v1:sha256:31198e258cb2eb12e2aadcac6e57074f8378353b04e88b1fb35fcb6699d7daae:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlNmM2M2NmZjMzYmNmYTNiNmEyZDZkMGM5ZGQxOTUyMWRlZGFhMzUxMTQ2YjFhNjQyZDJiZmM5Y2Y1YTFlMWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4MzQ5MDZjNDMzY2NhYjI2ZWMxMzU0MWE1YmM1ZWNjY2I4MzVjYWU1NTIxOTQwNGVlNTNhYzI0ZTQ3NDc1ZWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        },
-        {
-          "resource": "repo://scripts/rillcache_pi_wake.py#L102-L243",
-          "version": "repo-lines-v1:sha256:dbd2037be4c034c0add66ecf3a449908e8b3c74f459e87785ba4337d68555366:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyODc4YmJlMGZlMzA5NWFmOTE0Mzc4MDQyYjY5NmE4Y2U1YjQ4YzY4YTMyZWM0MmRmOTg3ZjJiYWI0YjA3YmMwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxOGU5OTIzMmNkM2EzMDlmNTBjYmQ2ZjY2MjEyN2VlYWFmY2UxZjczNjI5MmRlZmIxMTNkOTgxYTIwYzdkODUyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxYjU4YmJkN2RmZDVjY2JkOGQ4ZDU3ZDY4MzZkMTU1ZjM5ZWNmNDEyNjUxNTFkZmE5NDMwZTA0MzFjMjUwMGY5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
-        }
-      ]
-    },
-    {
-      "id": "claim_6a871683dca243e1a43364f3a53e14e0",
-      "statement": "Wake state is operational state rather than acceptance evidence: a timer firing or a wake does not demonstrate readiness, and the readiness loop remains bounded by the explicit pause switch and the repository's NOT PRODUCTION READY status until independent acceptance evidence is complete.",
-      "evidence": [
-        {
-          "resource": "repo://docs/readiness-loop-controller.md#L3-L11",
-          "version": "repo-lines-v1:sha256:10a293fee1f7882fbd5710852997526950191c3a9527ef2b76f4aeeec1f26813:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzc5NTJmYzhmYTQyNDY4NWFkNWEwNTkzMDY4ZjY2YmY5MGM5NGM4MGVhNjRkMDIxYzNjMmRkYTJmNzkxY2FmMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjY0YWQwNWUxMjVjMWFiZjJiYzdjZDBkNGI4OWIxNGM0YTA0ZWNkMzAyMzdjNjk0NGFlZWUwYzUyMWJjMzFjMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjYwZGYxYTJkNGEwOTlhYjliN2RhYjQyYTRmMWEwMjI1ZjVhMzYwNjA5ZjgyZDA0YTRhMzc0N2E2ZDJlODMyNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
-        },
-        {
-          "resource": "repo://scripts/rillcache_pi_wake.py#L133-L154",
-          "version": "repo-lines-v1:sha256:3daefe5d5bead1f3b44d1344b411aae6925a2e70b582fc1424e8f37b2bc13463:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmM2JiOWQyZTRiNmM3Y2U3ZGVlZjJiOGM3NDdjODQ1ZTA3MDM3YjA3OGU2NWVjOTU4YTE5ZmY5MmUxNTU0ZWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5YjA1YzI1ZDU4MTkzYWNhNTdlYmYwY2Y5NmE0N2UxMGJhMjlkOTQ1N2NjZTZhMWVmZDMyMDhiZTEyNzBjOWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkMThkYjcyM2E1ZjNkYjk3NzIwOWU0NDJhMTJkOTczN2ZlZDc3NThlNTljNjg0M2NiNGNhNTM3MTMxMWI2MDMifQ"
-        },
-        {
-          "resource": "repo://scripts/rillcache_pi_wake.py#L208-L243",
-          "version": "repo-lines-v1:sha256:cc5b820ef9b7eb661324ddde7057122000eb398a7ef492ff3c793f3e639131d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlN2JjZDM2ZWY1M2I0NDUyM2U2NWU5OGQxOTQ0OTkzZTBmZjE3NDZmNTUzNmMxYTUxMTc0NmYzZTAxZTc1NmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4ZTk5MjMyY2QzYTMwOWY1MGNiZDZmNjYyMTI3ZWVhYWZjZTFmNzM2MjkyZGVmYjExM2Q5ODFhMjBjN2Q4NTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllMjBhZTJjNmQ2NDZjNWRhNWMzY2Q2ODNjZDM4ZGE3M2QxNzA3MGI1MGFmNmI1MmRhNjA3MzUyNmZiYzM0MzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -295,6 +239,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-30T18:40:05.049Z"
+    "at": "2026-11-30T21:50:54.501Z"
   }
 }

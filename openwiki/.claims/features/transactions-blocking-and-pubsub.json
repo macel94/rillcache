@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0cd8142ca1c308aac2e99c958a75266f1904a42dce0c764e60f517a2986335bf",
+  "pageVersion": "sha256:49c1d24f632ef45f2f0bd38802b13a199183b5ae56ca1e0c02d136162c6cb9f6",
   "claims": [
     {
       "id": "claim_d70107cc891a4fceb6d508f0245eb2d3",
@@ -525,10 +525,38 @@
           "version": "repo-lines-v1:sha256:949d8d010c1fe10f94de54d8bd1b3fad61a0c83c20ef5e3305598ce441629d08:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzYTI0YjMyODUyZjhlMmJkZDliMzQ4ODE4M2FkOWUyM2Q5ODBjYTllNTkyNTNmNWVkYjljZDU2NjAwZmNlZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5YmE4NTM5MmIyNjVkNzQ2ZDI5ODJmODc4MjI4MGNlY2NiMDcyYmI5MTZhNmU3MGYwYTRmM2NiMmQ2Njk4MzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_8c0d6dcf1cdb41c68eb0606f2b30388f",
+      "statement": "Blocked commands are retried by owner polling at roughly 10 ms intervals rather than being woken by a condition variable or by unrelated eviction; an unrelated eviction leaves a list waiter blocked until its key becomes ready or it times out.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/blocking.rs#L1-L8",
+          "version": "repo-lines-v1:sha256:f5a5d75dc8f591b425e39a7c583784d049a00c5825aa982f677fab08c0d22b84:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWJlNzJkZGY3ZGM0NDY5YWNiYjRjODQyYjdiNTIyMWE2Y2MzMzdlMGYxYzQzZjc0MDk5NTQ2ZWZiMDgwNWY3ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDRhYWIxYmQ3OTVkZmEyYjcwNTI4NWQ5MjhhZDBkMGZhZTM0ZTZmODM0NjYzNTM5YjAxNmRhZGIxNGRhMWZiMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2VjNzlkOWZlNDkyM2Q4NjFiZDQ3YWI0M2ZmODBkMzEyYWY2YjA2OTQzODQ0MmY4ZDVkOGM5ZDc4NTE2NjEzNCJ9"
+        },
+        {
+          "resource": "repo://tests/blocked_clients.rs#L215-L262",
+          "version": "repo-lines-v1:sha256:6cb1261817947907b1a67fa7ebeff33c95c90ac9580429bd6ff931134b797d86:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjllMzkxOTEwYjMwMDczYWY2NzhkN2UxYTQ5MWUyOWY2Mzg2OWQ1ZmRmYzk5NGVkNTExYjJhMzEwYTdiNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJlZDhjYTQyYWIzYjBkNzZjMWIyY2I5Mjc1MTY0M2JmZmU4ZWM1N2ZiMzQyM2JiOGY0NDM3NzA4ZGJhZjM0NWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ea7e3d02313a4785870611b5b0125fe2",
+      "statement": "CLIENT UNBLOCK addresses a specific blocked client: TIMEOUT produces a null reply for the target, ERROR produces the UNBLOCKED error, and attempting to unblock the same client again returns zero.",
+      "evidence": [
+        {
+          "resource": "repo://src/session/blocking.rs#L436-L457",
+          "version": "repo-lines-v1:sha256:19aad4e6d56a17791fb02ce2ee97d6bcd97592eeb7c58c454448984d8dc58e39:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxNzgxMmYyYzZkMmYxNTk3ZWQ3MmI3ZmMxNTViZmRiMTRlOTI0ODAyY2NmNzZjNTBlM2U2ZGE2NzE3MmMxZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4NDBkNzdmZTcwNTcxODM2NWNmMzBlZmM3ZjQyODlkZGI1NjZkODEyN2JiYzk3ZjQ4NDA4ODBmZTBmMGU5M2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlN2UzNzBmMmJlNTJjYmJmNzgyNTA3YWM4OGNkNzkyMWYxMzdkM2RlY2Q2MDNjNTJjYzYzNjYyYzk1NDhjOGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiYzUxNzFjYjNhZjdlMjljYzIxYmYyYzliNjg0MDRiNjljMTlkODk1NDhhODhiNDg5N2MxY2NmNWZlOTVkYjgifQ"
+        },
+        {
+          "resource": "repo://tests/client_unblock.rs#L107-L151",
+          "version": "repo-lines-v1:sha256:834a2df137c9c7924945b4e6149147d0b6a90c1cdff16acd5cbd45341c8c5227:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkOTM0OWY1Mjk0MDZhN2ExN2ZlN2RlYmVkMTc2NDdmMjJjNzgyYWIyNTkyZTZkNWJlZDEzZjFkNmY1MzRmOWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmNjM5ODgxMjcyYzIxMzgyNDgxZjE0NmFlMmZhYzMzNDdhYjhjMGE3M2YzYzRmMjcwODdkYzZjZjlkZDczZGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAwN2YyNWY4MjcwYmFkODliYzcwMTQ5NWRiNDUwMzAwMGJlYTQ3OWMwOWM2MzYwYTdkNjkxYjQwN2VjNDkyYjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkODUzMTZkODNkMTgxN2E4N2RiNDkwM2Q4YzhmZDJhY2ZmZWM1MzUzMWI5MzhlNWQzMTUyNzk2OTA4NmQzOTQifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-30T08:08:42.578Z"
+    "at": "2026-11-30T21:50:54.501Z"
   }
 }

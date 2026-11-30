@@ -5,7 +5,7 @@ description: Reference for the bounded INFO, command and latency accounting, slo
 tags: [observability, metrics, introspection, healthcheck, operations]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T08:08:42.578Z
+    at: 2026-11-30T21:50:54.501Z
 sources:
   - id: openwiki-source-4fa3524567a5716d4731b072
     resource: repo://ci/slo-v1.json
@@ -41,15 +41,21 @@ sources:
     resource: repo://src/healthcheck.rs
   - id: openwiki-source-bf6cda76234f60dd7eecaa7f
     resource: repo://src/session/mod.rs
+  - id: openwiki-source-37f17626b3a21801ddbbcf46
+    resource: repo://src/session/observability_tests.rs
   - id: openwiki-source-fd222562a32f9d03b2eda002
     resource: repo://tests/commandstats.rs
   - id: openwiki-source-62c560bed8d7003365782d31
     resource: repo://tests/observability_contract.rs
   - id: openwiki-source-6abc84868eb7671d62b63495
     resource: repo://tests/persistence_info.rs
+  - id: openwiki-source-80947940e183a54d01f593c5
+    resource: repo://tests/readiness.rs
   - id: openwiki-source-b6ada455759c2274aaf2834c
     resource: repo://tests/slo_contract.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T08:08:42.578Z" }
+  - id: openwiki-source-b07bbc792e3e438bc741cc0a
+    resource: repo://tests/slowlog.rs
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T21:50:54.501Z" }
 ---
 
 # Observability and health
@@ -298,6 +304,37 @@ headroom behaviour. The separate SLO contract checks that stated throughput,
 p50/p99, error, restart and RSS targets are published and tied to a controlled
 host runner; that is evidence of a test plan, not an independently accepted SLO
 or a production-readiness declaration.
+
+## Overload, blocking and shutdown limits
+
+Observation is deliberately subordinate to command admission. When the global or
+per-user command budget rejects a command, the session returns an overload error
+and increments `command_budget_rejections`; the rejected command is not executed,
+slow-logged, latency-recorded or added to command statistics. `AUTH`, `HELLO` and
+`QUIT` remain admissible so an exhausted budget cannot prevent authentication or
+clean disconnect. This ordering is implemented in the session observation
+epilogue ([`src/session/mod.rs`](../../src/session/mod.rs#L239-L276)) and exercised
+with every optional collector combination ([`src/session/observability_tests.rs`](../../src/session/observability_tests.rs#L28-L141)).
+
+Blocking commands are a boundary between client-visible service and observer
+accounting. Command statistics and `LATENCY command` measure the command attempt
+without the blocking wait; SLOWLOG retains the eventual entry with the complete
+wait once the blocked command is released. Queued `MULTI` constituents are not
+recorded individually, whereas `EXEC` is observed as the top-level dispatch. A
+blocked client's live presence is visible through `INFO clients`, but a monitor
+stream or slowlog is not a complete record of every command during overload or
+shutdown.
+
+Readiness and observability also have different shutdown semantics. The health
+probe only succeeds while it can obtain admission, authenticate if requested,
+complete PING and pass selected status checks; the overload contract test proves
+that saturating `max-clients` makes it fail and that releasing a client restores
+success ([`tests/observability_contract.rs`](../../tests/observability_contract.rs#L85-L124)).
+The server's readiness tests separately cover incomplete input, backpressured
+replies, blocked wake-ups and shutdown joining idle, incomplete and blocked
+clients ([`tests/readiness.rs`](../../tests/readiness.rs#L90-L208)). These tests
+show lifecycle behaviour and fail-closed checks; they are not production
+readiness evidence.
 
 ## SLO, durability and performance evidence
 
