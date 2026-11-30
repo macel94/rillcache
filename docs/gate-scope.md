@@ -30,9 +30,10 @@ column, or if this document claims a production pass.
 
 - It does not prove production readiness, and no combination of these contexts does:
   the canonical checklist stays open until its own evidence exists.
-- It does not replace human security review (`S1`) or the candidate-specific
-  acceptance sign-offs (`V3`), and merge approval by a maintainer is not a release
-  sign-off (`docs/release-acceptance.md`).
+- It does not replace the documented human security review or the
+  candidate-specific acceptance sign-offs recorded for a release, and merge
+  approval by a maintainer is not a release sign-off
+  (`docs/release-acceptance.md`).
 - It does not measure controlled hardware: every latency and throughput row comes
   from shared GitHub runners (`P2`, `P5`, `P6`).
 - It does not cover compatibility beyond the selected Tcl files, the differential
@@ -48,12 +49,14 @@ column, or if this document claims a production pass.
 
 ## Production gates still missing
 
-These properties have **no** required merge gate, so they must be produced by the
-release process before any production claim. Each identifier is an open checklist
-item, and the checker fails if one is closed here without being closed there:
+- `C11` — geospatial search retains its documented linear-complexity limitation
+  until a supported profile names geospatial cardinalities and a latency target.
 
-- `S1` — documented human security review of the release profile.
-- `V3` — candidate-specific human acceptance for profile, security, performance, recovery and release.
+The security review and the candidate-specific release acceptance are recorded
+for the 1.0.0 release through the maintainer acceptance decision in
+`docs/acceptance/owner-acceptance-v1.0.0.md`; this section and the checklist must
+stay in agreement. That decision is a maintainer decision and does not claim an
+independent third-party review.
 
 ## Where the production evidence lives
 

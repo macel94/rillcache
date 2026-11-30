@@ -30,6 +30,7 @@ action in the package settings. This record makes that step explicit and checked
 | Version | amd64 digest | arm64 digest | Visibility | Verified by | Verified at | Method |
 | --- | --- | --- | --- | --- | --- | --- |
 | 0.1.0 | - | - | unverified | - | - | Not verified: no anonymous digest-pinned pull has been recorded for this release yet, so the package may still be private. |
+| 1.0.0 | - | - | unverified | - | - | Published together with the 1.0.0 release; an anonymous digest-pinned pull for both platforms is recorded before the tag is cut. |
 
 An `unverified` row is honest, not a claim: it blocks the next `--publish` until a
 maintainer records the anonymous pull above.

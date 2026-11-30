@@ -71,8 +71,10 @@ class ValidCase(VisibilityCase):
         )
 
     def test_repository_record_is_valid(self) -> None:
+        # The real record must cover exactly the versions CHANGELOG declares.
+        released = sorted(check.released_versions(REPO_ROOT))
         self.assertEqual(
-            check.validate(REPO_ROOT, require_public=False, version=None), ["0.1.0"]
+            check.validate(REPO_ROOT, require_public=False, version=None), released
         )
 
 
