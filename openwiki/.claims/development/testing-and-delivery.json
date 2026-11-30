@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:49a35062ce8f7169820cbf3847bf34ce87b95299af36bd406e6d76da941e2cf7",
+  "pageVersion": "sha256:4bff7b613a24a349633c56a77f737256f4c48d09b58e76358a83a85d0260c699",
   "claims": [
     {
       "id": "claim_01d58708d8e143a1a2e3176b7b30b30a",
@@ -886,11 +886,15 @@
     },
     {
       "id": "claim_0cb7486986564e46811bf6e65bdb9595",
-      "statement": "The manual-dispatch advisory-comparisons workflow is opt-in evidence only: it is neither a PR check nor a required context or release-acceptance step, runs selected collections, mixed and optional deployment cases with rotated rounds on matched hardware, records provenance, and uploads evidence under a separate artifact boundary.",
+      "statement": "The advisory-comparisons workflow is manual-dispatch only and opt-in evidence: it is never a PR check, required context, release-acceptance step or production evidence. It runs selected collection, mixed-traffic and optional deployment cases with rotated rounds on the standard ubuntu-24.04 hosted runner, records the runner shape and comparison provenance, and uploads the run's evidence under a separate artifact boundary.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/advisory-comparisons.yml#L1-L106",
-          "version": "repo-lines-v1:sha256:1e72c0e00cc2452f5697a02c8ab185b281f835c73f91a45bb71523834a6b149d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlODVkZTk3ZTUyNTU0ZGY2MGI0YzVlOWE3MGRlNzMyMGIyYTQxZjIyY2ZkYTg3ZmQwNDM1NGFiMDQ0YTUyNjlmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiNjExZjE5YWJiYmQ1MDc4MWIwYzU1MTI0ODcyODJjOWU0YTVkMWQ0MWQ2YjAyNDZiMTIzYzdlOGUwMTAyM2I3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://.github/workflows/advisory-comparisons.yml#L1-L107",
+          "version": "repo-lines-v1:sha256:a7dae3f739f24cd3c6b330411db201b3d9dc17445d6f69e357690d5f2c8ef6ce:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlODVkZTk3ZTUyNTU0ZGY2MGI0YzVlOWE3MGRlNzMyMGIyYTQxZjIyY2ZkYTg3ZmQwNDM1NGFiMDQ0YTUyNjlmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiNjExZjE5YWJiYmQ1MDc4MWIwYzU1MTI0ODcyODJjOWU0YTVkMWQ0MWQ2YjAyNDZiMTIzYzdlOGUwMTAyM2I3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://docs/advisory-comparisons.md#L8-L25",
+          "version": "repo-lines-v1:sha256:28eb7bf9a19ec3f8538164c3172f0dfec972c308271e66a78bedf1d20727f834:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1MjE4Y2Y3YTVjNjhkMjY1NDE0NzI0MmFjNjgxOTI1ZjNmNGJmMzA2MjU2YTBhY2ZhNTVjODVhMmM3MTgzMWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzMzdiYWZiMmZmNzlhMDE5ZTI5ZTkwNjc5NmJkZTM2ZjQ1MDdkODBmYzZmOTUzYjQ0MjNhYmQ2NTkxM2QwODUifQ"
         },
         {
           "resource": "repo://scripts/advisory_comparison.py#L1-L35",
@@ -941,6 +945,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-30T12:55:16.983Z"
+    "at": "2026-11-30T14:49:03.182Z"
   }
 }
