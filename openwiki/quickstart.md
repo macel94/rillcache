@@ -5,7 +5,7 @@ description: A compact task-routing map for coding agents working on Rillcacheâ€
 tags: [quickstart, navigation, architecture, operations, security, delivery, compatibility]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T08:08:42.578Z
+    at: 2026-11-30T12:09:09.279Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -23,14 +23,22 @@ sources:
     resource: repo://docs/production-readiness-gaps.md
   - id: openwiki-source-47a81750a327c234b48484fd
     resource: repo://docs/production-readiness/acceptance-runbook.md
+  - id: openwiki-source-7971e767196d7ecc1b5342c0
+    resource: repo://docs/readiness-loop-controller.md
   - id: openwiki-source-5f1fe7e7f1592897b27425c0
     resource: repo://docs/release-acceptance.md
   - id: openwiki-source-ac7cbaacb6b4f9b0c71806fd
     resource: repo://docs/tls.md
   - id: openwiki-source-012f2c78e3b1446dfc35803f
     resource: repo://Makefile
+  - id: openwiki-source-221aa0ee0d2f1d9c33e74f77
+    resource: repo://ops/systemd/rillcache-pi-wake.service
+  - id: openwiki-source-cbcfb955e1f24231df713eb3
+    resource: repo://ops/systemd/rillcache-pi-wake.timer
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
+  - id: openwiki-source-45a125f1d540c62528d46538
+    resource: repo://scripts/rillcache_pi_wake.py
   - id: openwiki-source-ccfe8cc4504f25c304787a46
     resource: repo://src/engine.rs
   - id: openwiki-source-b55a21a31ede1b56cd31a6a6
@@ -45,7 +53,9 @@ sources:
     resource: repo://src/session/mod.rs
   - id: openwiki-source-decd3d2436e24c1119cf9879
     resource: repo://tests/native_tls.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T08:08:42.578Z" }
+  - id: openwiki-source-46f55b5544267461612a33c1
+    resource: repo://tests/report_workflow.rs
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T12:09:09.279Z" }
 ---
 
 # Rillcache wiki quickstart
@@ -141,21 +151,46 @@ command, ordering and failure rules.
    ports and managed server handles; never use fixed sleeps for readiness.
 4. **Widen validation deliberately.** During editing run a filtered locked,
    offline Cargo test or `make dev-check`; after a logical change run `make test`,
-   then `make ci`. `make test` covers worker modes `0`, `1` and `4`; `make ci`
-   adds constrained and opt-in async checks, release smoke validation and the
-   core benchmark. These are scoped evidence, not production approval. See
-   [testing and delivery](development/testing-and-delivery.md).
+   then `make ci`. `make test` runs the full Cargo suite under worker modes `0`,
+   `1` and `4`. `make check` adds formatting, all-target Clippy, the readiness-loop
+   test, the constrained one-CPU path and opt-in Tokio coverage; `make ci` runs
+   `check`, release smoke validation and the core benchmark. These are scoped
+   evidence, not production approval. See [testing and delivery](development/testing-and-delivery.md).
 5. **Run specialist proof where relevant.** Use `make command-matrix` for the
    advertised command surface, `make acceptance-check` for the acceptance
    registry and negative controls, `make test-storage-faults` for real storage
-   faults and `make restore-drill` for the measured backup/restore drill. Preserve
-   raw failures, benchmark cohorts, environment metadata and exact candidate
-   identity.
+   faults (a privileged, bounded-tmpfs test), and `make restore-drill` for the
+   measured backup/restore drill. `make release` builds release binaries;
+   `make bench` is the broader local benchmark, while `make compare` adds the
+   pinned Redis and Valkey comparison. Preserve raw failures, benchmark cohorts,
+   environment metadata and exact candidate identity.
 
 Protected delivery requires the live workflow contexts, benchmark thresholds and
 policy checks; do not bypass gates, reuse historical passes or convert a CI pass,
 local image or benchmark into a production claim. See [testing and delivery](development/testing-and-delivery.md)
 and [repository controls](../AGENTS.md).
+
+## Readiness-loop maintenance
+
+The ten-minute systemd timer is only a lightweight poller: it invokes the
+oneshot `rillcache-pi-wake.service`, which runs the versioned
+[`scripts/rillcache_pi_wake.py`](../scripts/rillcache_pi_wake.py). Maintain the
+behaviour in that controller and the versioned
+[`scripts/production-readiness-loop-prompt.md`](../scripts/production-readiness-loop-prompt.md),
+not by editing timer activity as if it were acceptance evidence. The controller
+checks the pinned tmux pane and process identity, a completed idle transcript turn
+and an empty composer before sending input. It requires an explicit `WAITING` or
+`CONTINUE` marker; missing markers continue rather than suppressing work.
+
+When waiting, it fingerprints relevant GitHub state, coalesces changes for at
+least one hour, and performs a 24-hour heartbeat. It fails closed when that state
+cannot be read, honours `PAUSE-PI-WAKE`, and atomically stores only operational
+wake state. Run `make test-readiness-loop` (or its underlying Python test) when
+changing this path. Install and enable the packaged units only after verifying
+the intended pane, transcript and process identity; a timer firing or a wake is
+not readiness progress. The [controller design](../docs/readiness-loop-controller.md)
+and [configuration and startup](operations/configuration-and-startup.md) are the
+routing points for operational changes.
 
 ## Current security and readiness watch
 
@@ -207,9 +242,15 @@ for the evidence map, not this quickstart.
 ## Grounded claims
 
 The navigation above is grounded in the current source and evidence at
+[`Makefile`](../Makefile#L25-L127), [`CONTRIBUTING.md`](../CONTRIBUTING.md#L31-L45),
 [`src/main.rs`](../src/main.rs#L31-L32), [`src/server.rs`](../src/server.rs#L191-L260),
 [`src/session/mod.rs`](../src/session/mod.rs#L1-L68), [`src/engine.rs`](../src/engine.rs#L1-L70),
-[`src/lib.rs`](../src/lib.rs#L1-L16), [`docs/production-readiness-gaps.md`](../docs/production-readiness-gaps.md#L62-L70),
+[`docs/readiness-loop-controller.md`](../docs/readiness-loop-controller.md#L3-L11),
+[`scripts/rillcache_pi_wake.py`](../scripts/rillcache_pi_wake.py#L102-L243),
+[`ops/systemd/rillcache-pi-wake.service`](../ops/systemd/rillcache-pi-wake.service#L1-L10),
+[`ops/systemd/rillcache-pi-wake.timer`](../ops/systemd/rillcache-pi-wake.timer#L1-L11),
+[`tests/report_workflow.rs`](../tests/report_workflow.rs#L1-L59),
+[`docs/production-readiness-gaps.md`](../docs/production-readiness-gaps.md#L62-L70),
 [`docs/production-readiness/acceptance-runbook.md`](../docs/production-readiness/acceptance-runbook.md#L2-L24),
 [`docs/release-acceptance.md`](../docs/release-acceptance.md#L7-L31),
 [`docs/tls.md`](../docs/tls.md#L181-L230) and [`tests/native_tls.rs`](../tests/native_tls.rs#L1775-L1805).
