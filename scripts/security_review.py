@@ -12,8 +12,9 @@ degrade into an attestation:
 * every open finding needs a tracking gap id (``S1``/``O1``/``R5``/...),
 * a project sign-off needs a reviewer and date, and
 * an independent sign-off can only be ``signed`` with a named reviewer, a date
-  and a signature reference, otherwise it must be ``outstanding`` with a
-  blocking note. The review document must not claim a completed independent
+  and a signature reference; while no independent review exists it stays
+  ``outstanding`` with a note, which is reported as the optional record rather
+  than as the open human-acceptance requirement. The review document must not claim a completed independent
   review while the registry says the signature is outstanding.
 
 Usage:
@@ -204,11 +205,22 @@ def main(argv: list[str] | None = None) -> int:
     except Invalid as error:
         print(f"Invalid security review registry: {error}", file=sys.stderr)
         return 1
-    signed = [s for s in data["signoffs"] if s["status"] == "signed" and s["kind"] == "independent"]
-    verdict = "independent sign-off recorded" if signed else "independent sign-off outstanding"
+    # The release policy accepts a named maintainer or an independent reviewer for the
+    # human security decision, and records optional independent review separately. A
+    # single wording for both hid which requirement is actually satisfied.
+    independent = [s for s in data["signoffs"] if s["status"] == "signed" and s["kind"] == "independent"]
+    project = [s for s in data["signoffs"] if s["status"] == "signed" and s["kind"] == "project"]
+    if independent:
+        acceptance = "independent reviewer"
+    elif project:
+        acceptance = "maintainer/project record"
+    else:
+        acceptance = "missing"
+    optional = "recorded" if independent else "not obtained"
     print(
         "Security review registry valid: "
-        f"{len(data['threats'])} threats, {len(data.get('findings', []))} findings, {verdict}"
+        f"{len(data['threats'])} threats, {len(data.get('findings', []))} findings, "
+        f"human security acceptance: {acceptance}, optional independent sign-off: {optional}"
     )
     return 0
 
