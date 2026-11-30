@@ -183,6 +183,29 @@ class Rendering(unittest.TestCase):
         self.assertEqual(ac.exit_code(document), 3)
 
 
+class ReplyValidation(unittest.TestCase):
+    def test_hash_set_accepts_integer_replies(self):
+        case = ac.CASE_INDEX["collections/hash/hset"]
+        ac.validate_replies(case, [1, 0, 1])
+
+    def test_hash_set_rejects_an_ok_string(self):
+        case = ac.CASE_INDEX["collections/hash/hset"]
+        with self.assertRaises(AssertionError):
+            ac.validate_replies(case, ["OK"])
+
+    def test_durability_set_requires_ok(self):
+        case = ac.CASE_INDEX["deployment/durability-always"]
+        ac.validate_replies(case, ["OK"])
+        with self.assertRaises(AssertionError):
+            ac.validate_replies(case, [1])
+
+    def test_stream_reply_is_a_bulk_id(self):
+        case = ac.CASE_INDEX["collections/stream/xadd"]
+        ac.validate_replies(case, [b"1-0"])
+        with self.assertRaises(AssertionError):
+            ac.validate_replies(case, [1])
+
+
 class ValidationExpectations(unittest.TestCase):
     def test_hash_rows_keep_the_seeded_cardinality(self):
         case = ac.CASE_INDEX["collections/hash/hset"]
