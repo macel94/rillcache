@@ -5,7 +5,7 @@ description: Repository-specific guidance for selecting local checks, protected 
 tags: [testing, continuous-integration, compatibility, benchmarks, release, pull-requests, security]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T14:49:03.182Z
+    at: 2026-11-30T18:06:34.374Z
 sources:
   - id: openwiki-source-d9332865c23c8b4a4c8af05d
     resource: repo://.github/pr-workflow-gates.json
@@ -119,7 +119,7 @@ sources:
     resource: repo://tests/security_gate.rs
   - id: openwiki-source-b6ada455759c2274aaf2834c
     resource: repo://tests/slo_contract.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T14:49:03.182Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T15:27:10.583Z" }
 ---
 
 # Testing and delivery
@@ -242,16 +242,7 @@ covers a GET/SET/EXPIRE/MULTI/EXEC workload; deployment cases cover TLS/auth and
 `appendfsync` durability modes. This is broader than the protected PING/SET/GET
 throughput gates but still a selected corpus, not complete command coverage.
 
-Every row carries its commands, cardinality, payload, pipeline, clients and
-durability mode. Engines use matched setup and rotated repeated rounds, with a
-median and observed range. A capability that an engine cannot provide becomes
-`not-comparable` with a reason and is never ranked. Reply/state validation errors,
-server errors, missing rounds and other partial evidence become `invalid`; the
-harness refuses completed publication and exits non-zero rather than presenting a
-partial result as a comparison. JSON and Markdown retain binary digests, versions,
-configuration, generator identity and runner identity. `scripts/test_advisory_comparison.py`
-keeps these case, comparability, refusal, provenance, rendering and exit-code rules
-offline; `tests/documentation.rs` runs that regression suite in the Rust test graph.
+Case selection accepts group names or exact case IDs and rejects an empty or unknown selection. Every measured row carries its commands, cardinality, payload, pipeline, clients, durability mode and a comparability key. Engines use matched setup and rotated repeated rounds, with a median and observed range. A capability that an engine cannot provide becomes `not-comparable` with a reason and is never ranked; an engine without a configured binary is `not-run`, not silently substituted. Protocol or state-validation errors, recovery mismatches, missing completed workload evidence and incomplete measured rounds become `invalid`. Ranking is limited to measured rows sharing the same comparability key. The harness records these problems, refuses completed publication and returns a non-zero exit rather than presenting partial evidence as a comparison. JSON and Markdown retain binary digests, versions, configuration, generator identity and runner identity. `scripts/test_advisory_comparison.py` keeps the case-selection, comparability, refusal, provenance, rendering and exit-code rules offline, including the failing-engine end-to-end refusal; `tests/documentation.rs` runs that regression suite in the Rust test graph.
 
 Advisory comparison evidence must therefore be read at its artifact boundary: the
 exact run's raw JSON, Markdown and environment record. It is not the same-run
