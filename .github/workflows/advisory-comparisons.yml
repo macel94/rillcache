@@ -39,8 +39,9 @@ env:
 jobs:
   compare:
     name: Advisory comparison
-    # A dedicated 4-CPU runner keeps every engine on the same hardware.
-    runs-on: ubuntu-24.04-4core
+    # Standard hosted runner: every engine runs on the same hardware, and the
+    # recorded environment (nproc/uname) is what the report is scoped to.
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
