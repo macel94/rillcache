@@ -5,7 +5,7 @@ description: Owner-local entries share one keyspace and account for key and payl
 tags: [storage, expiry, ttl, accounting, eviction, watch]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T08:08:42.578Z
+    at: 2026-11-30T21:50:54.501Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -29,15 +29,23 @@ sources:
     resource: repo://src/engine/keyspace.rs
   - id: openwiki-source-91490506fb475e263ea9c0a2
     resource: repo://src/engine/notify.rs
+  - id: openwiki-source-c705f67bddee0ab9f486f1ec
+    resource: repo://src/engine/process_memory.rs
   - id: openwiki-source-ff46390327e8b07fc9fcf698
     resource: repo://src/engine/scan.rs
   - id: openwiki-source-6e0f976f17448d8c76977167
     resource: repo://src/memory_bound.rs
   - id: openwiki-source-dfa02c19f5d8e4215d36f9c0
     resource: repo://src/server.rs
+  - id: openwiki-source-4f636ae1f06000923f0e6f89
+    resource: repo://tests/hash_field_expiry.rs
   - id: openwiki-source-7d8e5118b8a3765a540ebded
     resource: repo://tests/memory_bound.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T20:24:47.149Z" }
+  - id: openwiki-source-93028ce421de3bbafcd1debd
+    resource: repo://tests/memory_stats.rs
+  - id: openwiki-source-c2771999110ca1c32a1e6b67
+    resource: repo://tests/subkey_stats.rs
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T21:50:54.501Z" }
 ---
 
 # Data model and expiry
@@ -73,9 +81,21 @@ and expiry/eviction counters. There is no second keyspace per data type.
 
 Collection payload is the sum of stored member bytes; hashes count field and
 value bytes, sorted sets count member bytes (their numeric scores are excluded),
-and streams count field and value bytes. Empty collections are not retained. A
-successful mutation records the payload high-water mark and mutation sequence,
-even when the logical value is unchanged.
+and streams count field and value bytes. Empty collections are not retained. The
+key itself is counted once in addition to `payload_len`; expiry maps, collection
+nodes and representation capacity are not. A successful mutation records the
+payload high-water mark and mutation sequence, even when the logical value is
+unchanged.
+
+Accounting is deliberately not a promise that every command has the same
+mutation shape. Large hash/set updates can mutate an existing representation in
+place after admission, while compact representations and many collection
+operations stage a rebuilt candidate. The invariant is the same: compute the
+candidate's final counted payload under the owner lock, admit it, then publish it;
+a rejected operation must not leave a partial value or a changed TTL. See
+[data types and commands](../features/data-types-and-commands.md) for command
+semantics and [ownership and sharding](../architecture/ownership-and-sharding.md)
+for the owner boundary.
 
 ## Collection representations
 
@@ -156,6 +176,26 @@ keys, while `m` and `n` select key misses and newly created keys. `A` enables th
 ordinary data and lifecycle classes but deliberately excludes `m` and `n`.
 A lazy hash-field expiry emits one bounded `hexpired` event per affected key and
 batch, followed by `del` if the hash disappears.
+
+## Collection metadata and keyspace statistics
+
+`Data` maintains metadata counters for live keys with key TTLs, keys with at least
+one field TTL, total field TTLs and the signed sum of absolute key deadlines.
+`INFO keyspace` derives live keys, expiring keys, subexpiry keys and average
+remaining key TTL from those counters. It subtracts already-due entries while
+reporting, so statistics can exclude a logically dead key before the next reap;
+reporting itself does not reclaim that entry. Replacing a hash with a string,
+deleting a key, copying or renaming an entry, and `PERSIST`/`HPERSIST` update the
+corresponding metadata, so old field deadlines cannot resurface on the new value.
+`INFO memory` reports counted payload and its peak separately from process RSS.
+
+A hash field deadline belongs only to that hash entry. `HSET` on an existing
+field removes that field's deadline; `HPERSIST` removes it explicitly; a missing
+field reports no field TTL, and a non-hash key is a wrong-type operation. When a
+lazy pass removes all fields, the hash key itself is deleted. These semantics are
+covered across single-, one-worker and multi-worker modes by
+[`tests/hash_field_expiry.rs`](../../tests/hash_field_expiry.rs) and
+[`tests/subkey_stats.rs`](../../tests/subkey_stats.rs).
 
 ## Mutation, WATCH and journal invariants
 
@@ -240,14 +280,21 @@ identity and there is no restart guarantee.
 
 ## Tests and related contracts
 
-The injected-clock expiry tests cover inclusive deadlines, observed-expiry
-cleanup, conditional TTL preservation and absolute forms. The hash expiry model
-test compares randomised command sequences with an independent absolute-deadline
-map. Eviction tests cover atomic no-eviction OOM, random eviction, persistent-key
-protection, nearest-deadline `volatile-ttl` and mutation-LRU selection. Pause
-integration tests verify that expiry and eviction remain correct while writes are
-paused. Memory-bound tests distinguish the declared RSS bound/headroom from the
-counted payload admission budget.
+The injected-clock tests in [`src/engine/expiry_tests.rs`](../../src/engine/expiry_tests.rs)
+cover inclusive deadlines, observed-expiry cleanup, conditional TTL preservation,
+absolute forms, bounded reaping and payload accounting. The model test in
+[`src/engine/hash_expiry_model_tests.rs`](../../src/engine/hash_expiry_model_tests.rs)
+compares randomised command sequences with an independent absolute-deadline map.
+Integration coverage in [`tests/avg_ttl.rs`](../../tests/avg_ttl.rs),
+[`tests/eviction.rs`](../../tests/eviction.rs) and
+[`tests/expiry_eviction_pause.rs`](../../tests/expiry_eviction_pause.rs) checks
+average TTL, atomic no-eviction OOM, random eviction, persistent-key protection,
+nearest-deadline `volatile-ttl`, mutation-LRU selection, and correctness while
+writes are paused. [`tests/memory_bound.rs`](../../tests/memory_bound.rs) keeps the
+declared RSS bound/headroom distinct from the counted payload admission budget;
+[`tests/memory_stats.rs`](../../tests/memory_stats.rs) and
+[`tests/subkey_stats.rs`](../../tests/subkey_stats.rs) check the reported memory
+and expiry counters.
 
 For persistence and replay implications, see [persistence and recovery](persistence-and-recovery.md).
 For transactions and WATCH usage, see [transactions, blocking and pubsub](../features/transactions-blocking-and-pubsub.md).

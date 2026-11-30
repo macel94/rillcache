@@ -4,7 +4,7 @@ okf_version: "0.2"
 
 # Files
 
-- [Rillcache wiki quickstart](quickstart.md) - A compact task-routing map for coding agents working on Rillcache’s request path, ownership model, protocol, storage, operations, security and delivery evidence. Use it to find the owning page and focused proof without mistaking repository checks for production approval.
+- [Rillcache wiki quickstart](quickstart.md) - A compact route map for coding agents and maintainers working on Rillcache’s runtime, request path, storage, operations, security, compatibility and delivery evidence. Use it to find the owning page and tested proof without treating repository checks as production approval.
 
 # Directories
 

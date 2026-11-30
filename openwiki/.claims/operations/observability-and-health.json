@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:24701aa3541a2be00d3993d3d26880c8acc97251bc72adbccac5bfd8cb0721cf",
+  "pageVersion": "sha256:5b696cb7b05bda4e771deca1674c0c0374c1111383036a3d12c0738efa5f2788",
   "claims": [
     {
       "id": "claim_e37653390082477fbdc6febd834939d7",
@@ -387,10 +387,60 @@
           "version": "repo-lines-v1:sha256:46640c0f8fa5a85d0c0712019741da6e927e75c2e49c1660756de68d58d9e36d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkZGRkOGViNjJkZGQxZThhZDNkZjE4ZDM2NDY5ZTVkMjVmNWE4NzM3ZDBiNzdkNmE3NDBkNzM5NDc1OWI4MDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxOThhOGY1MjBkMTkzMjBiN2Y1OWUzNTdmNTYwZjhmN2Y3M2FkZjQxMTU0NTBhOWRiNTJmNzlhOTJjODU0NzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4MTI3NzVmNDkwMzNkYmIyYmEzYzZhZWFlYjlkMjVlODY5MzgyMjZlNWQ3Yzg1YTI5ZWIzYjAwNGM3ZTAwMGMifQ"
         }
       ]
+    },
+    {
+      "id": "claim_3002af50aa734498852ea08827aa4347",
+      "statement": "Command-budget overload admission precedes execution and observer accounting: rejected commands return an overload error and increment the rejection counter without execution, slowlog, latency or command-stat recording, while AUTH, HELLO and QUIT remain admissible.",
+      "evidence": [
+        {
+          "resource": "repo://src/session/mod.rs#L239-L276",
+          "version": "repo-lines-v1:sha256:592fd82d6afe38bc997468b1eb2688f54138237bba45906c286605c6652d2125:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3MzU2OWVkZGJiMTBiMDkxMTFjNWM2NWYxYTE4MGM4ZjMxNDFiMmU0YzJmOWY3MDAyMTMxOGFkNzczOTU0NzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlNDJkYjNjZTkwYzA1ODU0YTM5YWRjMGIxMzM2ZWZjZTYwODAxYzA3YWNjZjYwODZjNzU5OGJmYTg2OWQ2YjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjMjQ0MzQ0M2RkZTUwNjVmY2VhNDFiZjM5MWExYjZkMDFhYjdmNzg3MWU2OTk5MGIyYTdhNDE1MzkzMjJlYTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkNDM4Y2Y3YjQ5Y2ZiZTg0ZjBkZDc4OWE2YTZiNDY0YzkwNDVmMzQ3MWUwN2NlN2Q2ODRlOWRhMDhkOGU4MmUifQ"
+        },
+        {
+          "resource": "repo://src/session/observability_tests.rs#L28-L141",
+          "version": "repo-lines-v1:sha256:95c1d3c73677b48a8d6ef9cc32c92a2fdd161c87427378f34118acce9bbe8384:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmNDMwNzU4MTdhMjMzMTQ4ZDVmNzUyMGRkMjM1NzliNTVhMDJjMTIwNjI3ZTJjMWQzOTgzYzQzYTQ1M2QyNTE1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiNTQ3ZTY2ZTAwOTA4ZmZhYTgyMzAzYTM3NjEwODMzMTMwMDRkZDg4MmM1YzUxZjE1OTQ1YmVmNjRjYjRlNTg4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_89c903a284ef47fc9df9b147965e7610",
+      "statement": "Blocking and transaction observation has distinct timing semantics: command statistics and command latency exclude blocking wait, SLOWLOG records the complete eventual wait, queued MULTI constituents are not recorded individually, and EXEC is observed as the top-level dispatch.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/slowlog.rs#L70-L104",
+          "version": "repo-lines-v1:sha256:650036f114516244b84ca968c01ed834ee9ddb0d3a7998d0c13dddab2495fd6d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhOTg2NDVkMzI3ZjRiOTEyNDc2M2M0MjBhYWIxMjE5MmM4NjE5MGI1NTg3MTMwZWEyMzdmYzIyNzY1MzMxOGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNjY2E0NzRkMzEyYWVhN2Q0OTcxZmYzOGYzZDc2Y2UyYjY4OTk3Y2NiOGFmZmYzNzE4YjgyOGJhMmY2MTUzMTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwY2JmNjE0ODdkYjQ2YzRhNzJhMjZmNzY2NjI3MTM0M2Q1YzkxNjZhMTZjNGNkODM1NDdjZTJiODgxMGUxNjkifQ"
+        },
+        {
+          "resource": "repo://src/session/mod.rs#L287-L327",
+          "version": "repo-lines-v1:sha256:c20f6a93fa1b4e56b2f53ebec6d05ed858e73d1bb3758bbb2e538b94c3d1f818:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlZTJkYThmYjZmNTQ2ZDMzY2I5MjIxZWM4OTNmMWUyMDk0YThmZjg4NjExNTk5ZDEyYjNlMTcwNzFhYjI2NTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwMWIwMGU2OTc1YzU0MDYzNjFkYjg1YTE2ZTM1YWU1OWEzNTBhMTNjYjMzODU1MGZlMjE0N2E1YWE5YjU0NzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyZjk3Mzg2MzhlMjFhOTZjZGNiY2Q0OGZlYmU1MDdkOTZhOWM1MDE1NjRiNjY0YjMzOTA2MzZiYWIyZDM1Y2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiYjJiNzVlMGU1N2I4OGI1MzkyNzAzMWE4MDE1NmVmMGI5ZDc2ZGUzNTNjM2UwNGNhOWM0Y2Y4NGRmN2FjMjMifQ"
+        },
+        {
+          "resource": "repo://tests/commandstats.rs#L174-L245",
+          "version": "repo-lines-v1:sha256:e2571017f6c32e4b9ef3d31783ef0b8178cf13709257f433a9b6750ef617e35a:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiODUxNmNjMzA5ZDE1ODUyOTFiZDcxMTkyZjYxYWEzOTRhY2ZlM2EwODM2ZWViZDM5YzU0ODZmZGU0MTIyYTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2YWJjZDAzYjg0OTk2OTVhOGJlMWFkMGQ3OWNkZmU5Zjk5OGUyZWQzODNjMmZiNWEyZGNlYzBkNzE5ZjRlNzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyY2ExZmU0Y2NkNzU4ODY3NTljZDI5YzdiZTc3YjRhZTBjZThhN2I2NTRkM2U5OTcxNTRjOGY2ZWQ3YmQ3M2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkYjg4NWRkOTM0YzU4MmRiZDA1NTI1N2IxNjUzMjkxZDJjMDBlYTllM2RmNDMwN2U2MWFkMzI5ZTliY2YxZjgifQ"
+        },
+        {
+          "resource": "repo://tests/slowlog.rs#L320-L350",
+          "version": "repo-lines-v1:sha256:275f892f99e043c8e075e80f6d72f21eab7c05c61a78d4494d8a3c9c525738d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0NTRiYjU3ZDgzNmRhOWYwMDQ1MjAzMDMzNTMyN2Y3ZjRkNTY0N2I2YzMzNDdiNWI2MzdmNDk3YTM4N2M2ZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjMWZkNWI1NDk5ZWQxOWZlM2ZlMjZkYzRjYzE1ODZhODI2NjNlYTFjODg2ZWIyOWUwOGZjMmI1NWIxZjllMTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU3ODliMzA3MDVmM2U2YjU4MThlYTVmYjRiMDBlZDAxNmQ4NmQ3YjU1NWFhNTgxYjFjNjY2MGFhMjY4YjRlOTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5YzIzM2E3YTdlODE1NTMyMjI4Zjg5MjA3ZTNiZTJhNTBlYmQ5ZTFiOTY0ODQzODgzZTgwZGJhZDA4OTJkMWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_81a552e959754cdc899156d9ec0232ca",
+      "statement": "The health probe fails closed when client admission is saturated and recovers after capacity is released, while readiness tests cover incomplete input, backpressure, blocked wake-ups and shutdown with idle, incomplete and blocked clients; these tests establish lifecycle behaviour rather than production readiness.",
+      "evidence": [
+        {
+          "resource": "repo://tests/observability_contract.rs#L85-L124",
+          "version": "repo-lines-v1:sha256:87e9aaf359401f9e5a3983be05d56ee6784e681b0426a5c871355ec3cc0d54c1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNzVjNzBkOTQ2MzYyNWUxMDc5ZmQ4ZmM4ZWU2MmFkMmU5MmM0MmJlYWFiZmQ4NWI3OGQ4ZTBhNDk3OWI5NGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiOTBmMTQ3YjM4NDJhODFkMjkwODVhMzFkOTlhZjU0NjJlMzQzZmY3MmEwYmZjMGVlYWQ1ZjFhYmUwMjVmYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjMDFlNzBmMGE2NTM1MDIxZTg4ZTFmZDk0ZjBkYjQxN2Q0MDNhMzVmNWFiOTQwYTcxMTQ1MmIyNzBlMjFhMTEifQ"
+        },
+        {
+          "resource": "repo://tests/readiness.rs#L90-L208",
+          "version": "repo-lines-v1:sha256:daeef6af15353da843e772eb6e8e3b96e96d2a3136e998ecbc82024bef9ffc35:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzOWRjZmU3ZTc5Y2IwMzg1NmRhZTFkN2U0NmQ2ZGE1NzExYzYzMzRlY2FmYThlOGVhY2MzOTgxODA0NTMwN2M0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-30T08:08:42.578Z"
+    "at": "2026-11-30T21:50:54.501Z"
   }
 }

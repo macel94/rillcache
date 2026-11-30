@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6362011295a78403daf3ee78d5416240ac272dfe350ac2bfc27c113853df03f2",
+  "pageVersion": "sha256:11e4da7c3952b30a92066157bea32e130d19edf1f2aa596b2066671477e7e7b0",
   "claims": [
     {
       "id": "claim_b5cd236f2d98497a8b975d385e0dfae8",
@@ -567,10 +567,52 @@
           "version": "repo-lines-v1:sha256:d4659cbeaf72417b85debcf086b55a4a0850a476488c0fe867106ae03a70f266:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2MzcyNmIwNWQzODllYjA5NzM5NTBhMDk0OWMzZTA4YjA5YWNmZjRiNjg4NzExYzA1YzIyMjMyMDg0YjJjNGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFhMzk2ODQ1ODllMTU4MjMyYjAxN2M4YjA5ZDVhMjczMTZkMTI0ZjhmMjQ0OTRhMzYwYWFlMTMxOWIyMzliZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_235035e7943c4b3da8a00853af21cc4b",
+      "statement": "The canonical readiness checklist currently leaves C11 open because geospatial search and legacy radius aliases scan their source sorted set linearly without a native geohash-neighbour index; closing the gap requires complexity and memory documentation plus benchmarking at the target scale or an accepted latency limit.",
+      "evidence": [
+        {
+          "resource": "repo://docs/production-readiness-gaps.md#L373-L377",
+          "version": "repo-lines-v1:sha256:a526f5a48c1ed510351a2a69f6a6fca4d7007a815618adec71d111b4f2573383:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmQwOWUyYTdmOWVlNmQ0YzY1NTMyODI3ZTg3YmY1MzU3ODA2YWE2YjFkODg3OGUxMDc5ZTgyZTk4NzY2NjRmYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODBhNzdhMGZiNDZkMDhiYTNhMzk4ZWY5NzkwZWIzZDljZmVlNzUxODZkZjQ2MWU4YzA0OTRhNjUxMWY2NGU4ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGIxNDc1ZjVkYWI5NmIyM2YzNGJhYzcxMzc0MDIwODdhMWE2YTIzODQ4ZjhmMTVkODBkM2RlZjRmYWNiOWQ4ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjQyZmQyODYwOTg0NGFhNWU1YzRhMzVhODZjODlkY2I1OWIxZjIwMWRjYzE3YjFhZDRjZWQ4MzRiNGU1YWY5MiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_0ec86984a1c24ab89e97b602f34c56fb",
+      "statement": "The current security and transport gaps are acceptance gaps rather than an absence of all implementation: S1 still requires a named human verdict on the threat model and published security checks, while S5 still requires human TLS interoperability and security acceptance despite the documented native TLS, OCSP, CRL and certificate-rotation controls.",
+      "evidence": [
+        {
+          "resource": "repo://docs/production-readiness-gaps.md#L839-L855",
+          "version": "repo-lines-v1:sha256:43a63eb5d5bb20ff53eca8f5b6566fec0ff994701e095d7aa92321b604fcf50f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjNTIyNmY1NDExZmQyYzBjZjY3OTU1Nzk0NjIyOTcxYzY1ZmY2OTY3Y2VmNTZmODFmMzlmYjA5NmY3YzcxMzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlYTZjYWE1ZGM2ZjE3MzRmYjA2MWY2NjFkZGRjMWI5YjJlMWFlMjY5YTk2YTQ2MjY0YWNjOWVmNGE0M2E5NDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiNGUxYTdkZjNhNzRkNjU4MThhMDI4NzI4MjM3MjYzNzZjNjc4OWI4NTA5MjBmODRlYzM2NGIxY2U5MWYzMzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyYTdjYjA0NzhiOTg4YmMyMzE4M2Y5MzZmNzM0ZGJmNDJiNzQxZmQzNTU3MThjNGI4NGY1YTIxYTk5OWYyMDEifQ"
+        },
+        {
+          "resource": "repo://docs/production-readiness-gaps.md#L932-L955",
+          "version": "repo-lines-v1:sha256:0666a6227808c96c5c66ec1461f2cfc6dcfb95b64b2131fb710eb20070abe2fd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzMzUwYzNkOWUzNmM2MDk5Y2RjNjA3MjA5YmY3Y2E5NDBhMDczNWExNDJhMTg5Y2UwZTJkODlkZDEyYTcyM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExNjRlMDg0YTRkZDVlYWJmZmY0ZTA5YWJjNzNlODJhZDg5ZTY1N2E1MTI4OTdmYTE3MWIxMGQzZDI1NmU4MjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwNGY2ZGE5NDJjZTZmZGJiZjdmYTBkNWY0YmI1ODdhZGRjNWNhMGU5Mjk2NWQ0MTQ3MjkxYTQ0ZWY4OGY1ZDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcxNGJiZDhjNzEyNjU2ZWMzZDdkZDMwZjgxNTUxOGNhMTY2NmIyNDE0NDFhZDlmYWMzMDEzODQ5ODEzMTQ2NWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f0d3244fdc5c41bc97546d15c0ce9477",
+      "statement": "The readiness checklist treats its declared workload SLO and completed evidence gates separately from release acceptance: performance and recovery can have complete evidence while their exact-candidate human signatures remain absent, and V3 stays open until named reviewers record scoped decisions with findings and retest evidence.",
+      "evidence": [
+        {
+          "resource": "repo://docs/acceptance/findings.tsv#L1-L4",
+          "version": "repo-lines-v1:sha256:4255628d4178e867c0d40647c9a9618385cc1b1d858207f7dced97a50d4af1bb:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2VkN2RhMmU5YzcyZDM2NmM3NWE2NTliMGJjYTQ3MDQ4NzIzNTc4ODBlOGIwZmM2MTU1MGIzZDEyNDM4M2JlNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTAyMTE3Zjg0ODFjMTVhODIwZjNhN2QwYjg5Mzc4ZWZhZWJiYmM2NTVlZjk3ODgyZDc2MmZhZjIyOWM4MWFlZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://docs/production-readiness-gaps.md#L1904-L1925",
+          "version": "repo-lines-v1:sha256:fcb3473da05ea4f021a69acf1f44a98e575d2a0509c9dbe72693cf4004ff9645:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5Yjk3ZTY5MjU3ZDZlNjg4OGMyNzcyMjJiNzkxOGU3N2E2Yjk5M2I4MTdlY2E1ZTQxMzYxMmJmOWI5MDc4YmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2NmQ2MzY5MmQwOGI2OGI2ODE1MDA3ZWQ2ZTRlZWE4YmI2NzZjYmJlZTEyODg2ZjFhZDEwNTRiNzZkZDQ5YmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhY2ExNmI4YzhkMjcwYTY5ZTExMGRiNTQ0ZWE2ZTU5ZDBhZTg3NzlmYThiZWMxYThiMzc4NTAwYWI4YTUwN2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQzOGE2ZGVhMTY4MzYyMjI3MGU0ZjJiMzc1YTdjYmYyZGY3ZjA1ZGEzYzg2ODRmMzc4Njk1MjBmNTk1MTAwOTkifQ"
+        },
+        {
+          "resource": "repo://docs/production-readiness-gaps.md#L49-L74",
+          "version": "repo-lines-v1:sha256:0d1b48eab28f57b98781fe66cc2ed167b895b20f80a0ccc8ecde6094164123ae:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3ZGI4ZTc0YmFmNjFkOWIyN2Y4Zjc4NjBhM2M4OWVlNzMzMzYyMDhlYWFhZmU1NjIwZmUzNTk5MDBmN2RjNWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyMDkzYzAyYmI3ZWQxNDU0ZmQ1ZGUwMjdlZjlmNTQ3YTMxYjJlYjIxODIyMGM0YjAwZGZiOWIzOTIzMDg5OWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhMDgxODdhMzFjYmFmN2ZkZTFjN2FjYjY1ODZiNWU5N2JiM2JlNmZkMzU1MTRlMjcwNTExZGM0NjdhOGIzODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyNTNhZGE0NTAwNjM2MzExY2I4N2EwMTMyYWI3NzZjMjZlZjQzMGY3NWRlMTNlNDI3YWYxYzUwMzcyMTViZTAifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-30T08:08:42.578Z"
+    "at": "2026-11-30T21:50:54.501Z"
   }
 }

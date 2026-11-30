@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:15bd9b08fb1c6a42e48b19743aa3baf7f62a12aac74114ee74d7d9227e20856e",
+  "pageVersion": "sha256:2a36ad954f8d97df28b38bfbf9ec990eec0c18c80c79ea2852a2c212460a3628",
   "claims": [
     {
       "id": "claim_9750a9bdf3634aa7a3c993d8ffb91330",
@@ -515,10 +515,106 @@
           "version": "repo-lines-v1:sha256:7842e0bfdff96530ad319beda1bf8a954fcf79a75f156556ae59baa76776d253:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NWQ2ZDMzN2FlODJmY2JjOTY4NTMxMWY2YmQ3YmEwY2U2OWU2YTRkMmIxOTgyYTZkMDBiM2E3OGNkNGJhNmUyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5YTNmMWE1MmE1MTRjMWE4OTMwNDNjZjQ4NTYzYmYxNmM2ZDNhZDg0ZjEzOWI0MDNiZGIwNDM3NWU3MzJjZDQwIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3YjFjODIyM2NlZTYyZDkyNWIzYWU3YTc2NWY4NmJiMzk3NTAxNDZhYWQzZjY5NDZjNDFjYWQzMzU3ZDlmMzhiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlYzQ4NjVkNDdjOWRjNGEwYmYyZDMxYWQ1MzFlNTQxODEwNjk5ZjU2NzU4ZTUxZjVkNjRlYTAxODcyMDBkN2QxIn0"
         }
       ]
+    },
+    {
+      "id": "claim_58e4f76821484a41837035677f17b367",
+      "statement": "Configuration files are expanded at the position of each --config argument; later command-line options or later files override earlier values, and each file is limited to 1 MiB within a 4 MiB per-invocation file-byte budget.",
+      "evidence": [
+        {
+          "resource": "repo://docs/configuration.md#L88-L109",
+          "version": "repo-lines-v1:sha256:a41c20207e647daf736d242de32798ee92ede373ce233e2b9bf6a61deaf25c0a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlZjcxZmZhNzM2NjQ3ZWY4OTE0MmNiOWZhYTI1NDRlYWFiZTFmMzlmODA0YWQ2NjQ2ZTMwNzA3Mjg0ZmI2MjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzYzM3ZTQ3N2IzZDdmMTA4ZjBlOWIzOWVmMTQ5MDI0N2E0ZmI1YWFiOGY0ODJjZmFmYmIxZTMwOWVmYjE1N2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiNGU4YTY2ZGNmNGY3N2ZhNjUzM2NmMGVkMGMwN2IxZTgxNWMyYTAzMWIyMzA5MWY5YWYxY2EzNWE1MWUxOWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgxZTgwMmI2ZTg4Y2Q4MThiZDk5MjZlMGUwOGYzYTM1MDYxMjBmOTRkMWE3Y2I5OWRiNzg0ZWE3ZTdiYzRiZmQifQ"
+        },
+        {
+          "resource": "repo://src/config_file.rs#L9-L97",
+          "version": "repo-lines-v1:sha256:f29e7f61ec21261a41d24d8f374f75dd723366d6a35b6453d948d078b8679c43:eyJzZWxlY3RlZExpbmVDb3VudCI6ODksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxNmE0YjFiNTU4MDA0NmRkNjM5MTI1MTY4ZWM4ODkxYTRkMzQ1ZDNjMGFjNzdlOWNmYWE1OTNjN2E0ZmM2ZDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0MWNkZWZhODk2ZjlkODYwZDY5ZTgwM2I0YWYxZTc1OTAwYTg2MWU1Y2U2NjVkZjE3NDBjZWZkNzIwMTgzZWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlZmIxYmUwZDZlMGQ5NmNmMTJjMDQyOGUzZTllMDkyZjc3YjM5ZDI3ZTdjODlhN2I0OWE5MzhmOGM3MWNjOTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwZjc1Zjg2N2Y0MDQzYzU0YmY1YmZhMzNhNmYwYWE4MzczZjQ1YjEzZWIxYTI0MTQ5MWFkZTc4OWNkMWEyNjUifQ"
+        },
+        {
+          "resource": "repo://src/main.rs#L121-L137",
+          "version": "repo-lines-v1:sha256:a35991caccaf660b37a0a6ef24e71c3b8e13df1132050413da2e06c8d1665838:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWViYjAwOWM4MTMxOWIwNDNiOThjODE2OWY3YWQ4YTE0ZDRmYzJhOWY5MmI0OTkwMzIyZGE4YzE2MzM5MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlOGY4NmQyMWM2ODBkZDlhODhkMGYxNWVhYjRhMDYwNGI2NTY4ODRlZTA4YTczOGQxZWJmZWU1YjYxZDdmYmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyZDQ3NmFlZjFmOTFmNjM3NjYzYmYxYzVjY2NhNjYyNGE0YmM3MzJiMDkzOWRhYTg1YzQxNzFiNWVjZjVkZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkNWU4ZGMwNWFlMTk4ZmU0YzY0OTRlMDcxNjE1YjhlMDgxZDhiNzM1YWMxYjc4OWY5YzFiNzM1MmNmN2QxNzAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7cc7b84287be44668e0ec6e4122d8528",
+      "statement": "--check-config is accepted only as the first argument, validates the merged startup options and configured password-file inputs, returns exit status 2 for invalid options, and does not bind listeners, start workers, or open journal and audit files.",
+      "evidence": [
+        {
+          "resource": "repo://src/main.rs#L830-L865",
+          "version": "repo-lines-v1:sha256:ac1db4a356aaf710a371e3efc8768b176ea439df66b49fdd587b10906cf3fc7c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkNWUxOWFiZjA2YzNmZTRlOGJjNWI3MWIwNGQwYWQ5OTU5MjBkMWI2OGZlMzRiZGEwNWNhYjc3MWIxMDcyYjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNjN2MxZDc2MThkMmQ5NGU0MGMwOGQ4OTcwODNiMjYyN2VmMTZmMzBjYjljY2VjMTEwY2IxZDIwMmY3OWEwMDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiMDYyYjA1ZDcyMTQwODRiNzlhMWU5MGMzZGNkOWQxYmYwYmY3MmE1MzM1MTc3YzJhMjQ0N2M0YzNkNDdmNTUifQ"
+        },
+        {
+          "resource": "repo://tests/config_schema.rs#L29-L132",
+          "version": "repo-lines-v1:sha256:5f933a0dd4a704c62fadf3fe5d58d66957d9f5ed4f119010fea7d4569a368118:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlMjE3ZjliMDI1M2QzM2UyZTAwMjRmZTQwODhmZDNkMDVjMTEzYjU2ZWJiOWYxNTYyZTBhMDk3NjE4MGViMDMyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyOWY2YmM0NjY4MjFiNThhOTAzNzUwMzI0ZjVmODA2MWYwNjRkNzM3NGY1YjY3MGE3NjY1Yzc0ZDMwZTA1MDZkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2OTczZWNlZmEwNDNmYzRmOTAwYjcyMGNjODJkMzJkOGUxNTZjYTg4MDg2NWM1ZjRjMjM5M2QyMmJiNTQ0ZDk3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_bc67176bd0904fedad5fcd05b3af1b65",
+      "statement": "The standalone and library defaults bind plaintext to 127.0.0.1:6379, while the container image entrypoint overrides the bind to 0.0.0.0:6379; the Compose example publishes host loopback and constrains the single container to a read-only filesystem, 256 MiB and one CPU.",
+      "evidence": [
+        {
+          "resource": "repo://Dockerfile#L17-L31",
+          "version": "repo-lines-v1:sha256:d15894eb761f37873725725dae8cff3164c70b1d7790c25b8238fa072daaf87e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkYzZlOWZiMDY1NDI2ODVlOTEyNzJiOTBlY2E2N2FhMjg1YTExNWQ2MTIwYjcyMmM1NzZlNmFlYjVmYmUyNDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhNGVkY2JmMGIxNDJlYmUxMzBhNmI0MDliZmU2NzU1MmNhMWJjZDc3Mjk0NDI2YzQyYzY5MTE4YWYyMTk3NjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxOWVhMDRjOWRjNDY3NTEzYTdiODVkMTE3NDcyOWVlNTU0ZWJhYWI4OGRlMDkwMzA4ZWZiZjU4ZTAyMDgyZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://compose.yaml#L2-L20",
+          "version": "repo-lines-v1:sha256:294d42e5af7be7a42fc31f6c0400b43e5626369faa6ed63be49e65e3f21efd52:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwYTU4YTBhMjA4NTBkNThiM2ZhZWUwMTM0ZjY0ODE4NTVlMTBkZjhkMzhkOWY2NGZiZGE4YWY0YWQxOWU1NmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiNzhmOTk3MjJkMjcwMGM5YzQxMjBkY2E4MTQwYTkzZjg0NjkwN2U4ZjljODY0Y2FkMjE3NDQ3ZGQ5NmNmMzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoxLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhNzNmY2NkYzk5ZWE4MzU5NjdjN2RlZTdlZmJlZDFmM2NhODcyNjBkOTI5MzE4NTBmZGQ2NmRhOGNiMTJmMWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/main.rs#L20-L35",
+          "version": "repo-lines-v1:sha256:7fa913001acff12fe58ac491bace811c9d42c80000466ed161a1820abd8ab2ca:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiYzY2YjkyMDAzMTIwNGZjYWJhYTg3NjRhNWRjYTg0MzFkZmZkNmNjMTA1OWM2ODI2NTFlMjM0M2E0NjJlMjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwNjY5YWFlZWM1MTAzNjQzYzg3MjY5Mjk4Y2EzMzYyMDY5Y2NiYmEwMjI2M2QyYmIwZDE0NWJjYWVkYTYzODgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4MTQ5NzIwMTBiNjljMDM3NGYzZTUzMTc2MDM1OGZlNTlkZjQzZGJkYTEzOWFhN2UxNjE2YjM2NjkyN2U2MTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjZGU4ZTIyMjdlYjNhOTlhY2M4NGRhMTZiNjZmNTYwY2UzNWEwYmY2Yjg0YWRmZTE2YWEwMWMwZWFhZDkzMjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_360bd0d41b5c4df19bfae082b17ccf95",
+      "statement": "The configured max-data-bytes value is a logical key/value payload budget rather than a process RSS limit; an optional declared memory bound and headroom pair is resolved at startup and caps that payload budget, failing closed when it cannot be verified.",
+      "evidence": [
+        {
+          "resource": "repo://docs/getting-started.md#L73-L97",
+          "version": "repo-lines-v1:sha256:a81d1d980d80a2a8454459a34b2bf9a01be0f5c4257d4a839f463ed0ce9e2789:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyMzg0NTJjZDJhY2VlMjI3MGEyMjgxNjZiNjU4YmY5Nzc3NmViZmJkN2Q1MDZlNmU3NzFiYTY2MjlmYTZkY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyM2ZjYjM4OGI5NmMxMmNlYzhmMjk2ZTkyMzJkMTFjMjJhMjkzMzY1YWVmM2EyNDZhMTU2ZDYwOWY5NjNmMDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkZDRhNzhhMmVmZWE4NjIwZWU5ZjU1YjgyMWRkYWI1MjM3YTNmODZmMzVhYWI3ZjExNzQ4NDk4MGM2NTI0M2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZkOTkzMjVlYmYwMjUzOTgzOGNlNGMwMzcwZGJiZmU3Zjg4NTZlNzYwNDk4NTU1YjAxNDU4ZTZiNjJmYmEzMDkifQ"
+        },
+        {
+          "resource": "repo://src/memory_bound.rs#L1-L180",
+          "version": "repo-lines-v1:sha256:4834a8bac356769b75d22e26c075ef8e9ab0ae4df5a9e17241bc43da2c5c62bd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiNDUyNDcwNjBhNGM1MjA5MWJhOTg3NDgzNWE0NDA1M2FlMTAxOWRhOTJkYWNjM2IyOWIxZjIxZmMzOWM2OTJkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlYjQ1NzE3NDRhN2E1NzJhOWU4Yjc3ZjM3ZDRkZTEyZDJmNmYzODU3ODc5ZjU0ODc1ZmViYmQyODkwNmU2MDY5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4ZDM0ODAyN2M2ODIyOTVhNGUyYTBhZDdiNTkwYTA5YjA0OTlmYTc5ZWNhZjg2MWFkOTI1MTRiZDUzM2YwNDEwIn0"
+        },
+        {
+          "resource": "repo://src/server.rs#L468-L559",
+          "version": "repo-lines-v1:sha256:eab920609217c956613602f8452e58edbd36fbe46467be0abd0e76763cf4e082:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4MGVhOWVjZTFjNmUwYWIzNTY5YmZjMGUyNjhhYjU1NjU0MjA0NTJlMTZjOGM5OGJjMWM4NTZmMzFiMGVkYzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhYzVkYWIzNjBhZWFiZTUxYzhjYmRlY2Y3NWQzMDc2ZTczNTEwMTkwNGU0OWIxODBmNTM4YWRhOWY4ZmQ0YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA4NGFiOGM5MjAzNzg2ZmFkZDllZjYyNjdkYWJhYmY1ZjE4ODlmZmUyYzRlNTJiOTMxNDlhZDMwMjAzMGY3N2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMxYmI2M2FjZDBhMjY5ZTNjYjI0Y2QyOTRmZDFkMWFkZDBhNWZlZjdhOTVkZTdjNzAxM2I0YzJmZWUyZTYyMjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_915b6f6ab92342819f38fe1160c7188b",
+      "statement": "Server::bind validates the configuration before loading authentication and journal keys, constructing persistence, audit and TLS state, and binding plaintext and optional TLS listeners; resource, address, journal or credential failures therefore occur after option validation as startup failures.",
+      "evidence": [
+        {
+          "resource": "repo://src/server.rs#L468-L724",
+          "version": "repo-lines-v1:sha256:fdcacf8cf1fb505169bbe17dcb16b24ea255d0d50d50101ca69a7ca18b6f94f9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjU3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyODBlYTllY2UxYzZlMGFiMzU2OWJmYzBlMjY4YWI1NTY1NDIwNDUyZTE2YzhjOThiYzFjODU2ZjMxYjBlZGM5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwODRhYjhjOTIwMzc4NmZhZGQ5ZWY2MjY3ZGFiYWJmNWYxODg5ZmZlMmM0ZTUyYjkzMTQ5YWQzMDIwMzBmNzdlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjMjFjODYzYTg3NzhiNjQyNmM4NzdhMjhjZTY2MGE2N2JlYjI4NzhkZjA2Nzg1MmNmMGI3NzE3MWRiNzBjNmUzIn0"
+        },
+        {
+          "resource": "repo://src/server.rs#L818-L946",
+          "version": "repo-lines-v1:sha256:fec41f05f5e310be2335dbc9ea5e55f0004e5c28a1b92b9c75a9fad34d63c26e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMDkxOTllYjFiMjMzZTk2NGUzNGU4OWZkMjdiMzBjOGEyZjEyN2VhNTVjMjJhM2RlYmM3YTUzY2IzYzU3MDkyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3NDZhZWNkODMzNjY3MWNkNmFhMmIzZWIyOTFmM2Y0YzRjOTg3OTEwNmQwYmJjYzRmYWI1MDhkNTgwYzEwNzBkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1NDNlYWJmZTQyYzY2YjBlNjEwZmIyYjMyN2RiNGI4YWU0ZGZiMzU4OTdjYWIzZWMwMzVmNzM2MGU0MTBjOTVlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0YTcyZGQzZDE2Zjg1ZjBmY2ZhN2RkMTIwMDBkOTk2MWM0NGVkZjMxNDc2OTU2MDkxNjM2MGRiZmFiNTliNTY4In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_6da4eb83ab7d4f5c8ff3ef4bdfd3e867",
+      "statement": "SIGINT/SIGTERM on Unix and Ctrl-C on Windows cause the standalone supervisor to stop admission and wait for worker completion up to shutdown-deadline-ms; expiry forces non-zero termination, while successful graceful shutdown flushes an enabled journal.",
+      "evidence": [
+        {
+          "resource": "repo://src/main.rs#L671-L850",
+          "version": "repo-lines-v1:sha256:0d38f6064ff625c1b269d2c08ed48017a29dcb2f6ba40e612fb389f5351b2376:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2OTQ3MDRiOGFiMzZmZmJiYjZhYjhlY2VmYzhjYjE3MGU5MmViOTg2ZTQzOWU3M2QzYTQwNzIxZjljODZkNmRjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmZGQ3NGNjY2NjZTBjYTAyMmIxZDdhZWI4NmZlZjJlYjE0ZWFjM2JjZWQ3ZWFjOWNjYzA4NTBlZDc3MDhlZGQ0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjZmJhOWZiYmNhZWRiNmY0MzczODM5YWU2MWYyZjZhYjQyMzYxNjRkMmFlMTVlYmM3YmI2MjI5OGUyOTJkNTlhIn0"
+        },
+        {
+          "resource": "repo://src/main.rs#L911-L930",
+          "version": "repo-lines-v1:sha256:f62b0d94c1a0c75f278fafe3ec3df797824a6afa7b46ea4d959aadedf955288e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlZDA5MmJlOWEzMWE1MjQ2MWYyMDIyNmI2MmI3YjlhNjllNGVmMWU4NDM0NGUxMGRhMGNlOWM0NzgxMzVmNDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2MDI2NjM5MWNiNDFmY2JkY2E2N2NhODMyZjJmZjE4NjFjNDFjMzIxNGQ1NTEyYzhjM2Y2NjZlYjlmMmQ3ZDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiZTk5NjVjZTRhMzJmOTdmOWYzM2M1NTM4Y2VmOWQxNDY3OGIxNDRkODg4NWQ2NjI5OGE2ZGUyYzg4NzU2ZTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlMzM2MDc2ZWJhNzlmYjIyMmJlZTIxMDlmMjBmYTA4NDA0OGI0YTY5ODM1OWQ2NWMyYWI1Mjc0NDU2MTBiMTcifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-30T08:08:42.578Z"
+    "at": "2026-11-30T21:50:54.501Z"
   }
 }

@@ -1,11 +1,11 @@
 ---
 type: operations
 title: Configuration and startup
-description: Rillcache turns ordered command-line and bounded configuration-file inputs into a validated startup configuration, then opens authentication, persistence, audit and TLS resources before serving. This page defines defaults, precedence, bounds, secret handling, health probes and shutdown behaviour.
+description: Rillcache merges ordered command-line and bounded configuration-file inputs into a validated startup configuration, then opens authentication, persistence, audit and TLS resources before serving. This page defines precedence, defaults, limits, secret handling, deployment inputs, health probes and shutdown behaviour.
 tags: [configuration, startup, cli, defaults, persistence, tls]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T08:08:42.578Z
+    at: 2026-11-30T21:50:54.501Z
 sources:
   - id: openwiki-source-5f5b95b3d6a215fa02ceb945
     resource: repo://.env.example
@@ -19,6 +19,8 @@ sources:
     resource: repo://docs/configuration.md
   - id: openwiki-source-37d619b6bb7c649a39dcca8f
     resource: repo://docs/containers.md
+  - id: openwiki-source-1453aa758a930efe85c45f2d
+    resource: repo://docs/getting-started.md
   - id: openwiki-source-0117ac68a72ed7ce495ae997
     resource: repo://docs/persistence.md
   - id: openwiki-source-e4e448fbf8cfe93883826d18
@@ -47,12 +49,12 @@ sources:
     resource: repo://tests/runtime_config.rs
   - id: openwiki-source-1da14808bee51dea7172d5c5
     resource: repo://tests/secret_sources.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T08:08:42.578Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T21:50:54.501Z" }
 ---
 
 # Configuration and startup
 
-Rillcache has one startup configuration model. The binary starts with `Config::default()`, consumes arguments in order, validates the merged result, and only then opens credentials, journal, audit and TLS resources. Library callers can construct `Config` directly; `Server::bind` applies the same validation and resource-opening boundary. The supported file is deliberately a small Rillcache schema, not a complete `redis.conf` implementation.
+Rillcache has one startup configuration model. The binary starts with `Config::default()`, consumes arguments in order, validates the merged result, and only then opens authentication, journal, audit and TLS resources. Library callers can construct `Config` directly; `Server::bind` applies the same validation and resource-opening boundary. The supported file is deliberately a small Rillcache schema, not a complete `redis.conf` implementation.
 
 ## Startup flow
 
@@ -72,11 +74,11 @@ flowchart TD
 
 *The binary’s input, validation, resource and shutdown path.*
 
-Normal option parsing errors return status 2. Validation and startup/resource errors return status 1. `--check-config` is recognised only when it is the first argument: it validates the merged options and returns status 2 on failure without binding, starting workers, or opening journal and audit files. It does read configured password files and, when requested, checks secret-file metadata. Its diagnostics deliberately do not echo user-controlled arguments or paths. [`src/main.rs`](../../src/main.rs#L821-L879) and [`tests/config_schema.rs`](../../tests/config_schema.rs#L29-L132)
+Normal option-parsing errors return status 2. Validation and startup/resource errors return status 1. `--check-config` is recognised only when it is the first argument: it parses the merged options, reads configured password files, runs `Config::validate` and returns status 2 on failure without binding, starting workers, or opening journal and audit files. It does not prove that TLS, ACL, HMAC or ordinary journal resources can be opened, nor that a port is available. Its diagnostics intentionally do not echo user-controlled arguments or paths. [`src/main.rs`](../../src/main.rs#L830-L865) and [`tests/config_schema.rs`](../../tests/config_schema.rs#L29-L132)
 
 ## Configuration files, precedence and deployment inputs
 
-`--config PATH` (or `-c PATH`) expands a file exactly where it occurs in the argument stream. Later values override earlier values, so a CLI option after a file overrides that file, while a later file can override an earlier CLI option. Multiple files are applied in written order. There is no environment-variable configuration layer in the binary: `.env.example` is for optional local Copilot review tooling, not server startup configuration. Container and orchestrator arguments are deployment inputs and follow the same CLI precedence rules.
+`--config PATH` (or `-c PATH`) expands a file exactly where it occurs in the argument stream. Later values override earlier values, so a CLI option after a file overrides that file, while a later file can override an earlier CLI option. Multiple files are applied in written order. There is no environment-variable configuration layer in the binary: `.env.example` is for optional local Copilot review tooling, not server startup configuration. Container and service-manager arguments are deployment inputs and follow the same CLI precedence rules.
 
 Each file is capped at 1 MiB and all files in one invocation share a 4 MiB byte budget; repeated paths count each time. Files must be UTF-8 and contain one directive plus one value per line. Blank lines, unquoted `#` comments, `directive value`, `directive=value`, single quotes and double-quoted values with bounded escapes are supported. Directive names use long-option spelling with `_` equivalent to `-`; `maxmemory` aliases `max-data-bytes` and `maxclients` aliases `max-clients`.
 
@@ -95,19 +97,19 @@ dir /var/lib/rillcache
 requirepass-file /run/secrets/rillcache-password
 ```
 
-The standalone binary and library default to the plaintext listener `127.0.0.1:6379`. The image entrypoint supplies its container bind override; inspect the image/deployment rather than assuming that a container listener is private. Plaintext remains enabled when a TLS listener is configured, so expose only the intended interface and firewall or privately bind the other listener. The shipped examples are single-instance deployments; they do not provide replication, failover, backup or a shared journal.
+The standalone binary and library default to the plaintext listener `127.0.0.1:6379`. The image entrypoint appends `--bind 0.0.0.0:6379`, so the container default is not loopback-only; a later `--bind` overrides it. Plaintext remains enabled when a TLS listener is configured. The shipped Compose example publishes host loopback, uses a read-only container filesystem, drops all capabilities, runs as the image’s non-root UID, limits the container to 256 MiB and one CPU, and stops after a five-second grace period. It is a single-process, single-host example with no replication, failover or shared journal; append-only data needs an explicitly mounted writable volume. [`Dockerfile`](../../Dockerfile#L17-L31), [`compose.yaml`](../../compose.yaml#L2-L20) and [`docs/getting-started.md`](../../docs/getting-started.md#L5-L43)
 
 ## Defaults and bounds
 
 | Setting | Default | Important bound or meaning |
 | --- | --- | --- |
-| Bind | `127.0.0.1:6379` | Container deployment may override it |
+| Bind | `127.0.0.1:6379` | The image entrypoint overrides this to `0.0.0.0:6379` |
 | Max clients | `128` | Admission bound, not an OS file-descriptor limit |
 | AUTH failures per connection | `10` | `0` disables this budget; source/global budgets default to `0` |
 | Source/global failure window | `60000` ms | Also the lockout duration |
 | Idle timeout | `30000` ms | Must be positive |
 | Frame assembly timeout | `60000` ms | `0` on the CLI disables it |
-| Write-stall timeout | `30000` ms | `0` disables the separate deadline |
+| Write-stall timeout | `30000` ms | `0` on the CLI disables it |
 | Max data bytes | `67108864` (64 MiB) | Key/value payload only, not RSS |
 | Max bulk argument | `1048576` (1 MiB) | Must fit in the frame |
 | Max request frame | `2097152` (2 MiB) | Validated up to 512 MiB |
@@ -121,19 +123,19 @@ The standalone binary and library default to the plaintext listener `127.0.0.1:6
 | Maxmemory policy | `noeviction` | Eviction is opt-in |
 | TLS and authentication | Off | TLS is an optional TLS 1.3 listener; auth needs a password or ACL file |
 
-The defaults are asserted against `Config::default()` by `tests/config_schema.rs`. `max-data-bytes` is not a process-memory limit: maps, expiry indexes, allocator overhead, stacks, sockets and journal buffers also consume memory. `--memory-bound-bytes` and `--memory-bound-headroom-bytes` must be supplied together; headroom must be positive and smaller than the bound, and the declaration must fit a readable cgroup limit. Startup derives a payload budget that is no greater than the configured payload limit and fails closed if the bound cannot be verified. [`src/server.rs`](../../src/server.rs#L432-L560), [`src/memory_bound.rs`](../../src/memory_bound.rs#L1-L180)
+The defaults are asserted against `Config::default()` by `tests/config_schema.rs`. `max-data-bytes` is not a process-memory limit: maps, expiry indexes, allocator overhead, stacks, sockets and journal buffers also consume memory. `--memory-bound-bytes` and `--memory-bound-headroom-bytes` must be supplied together; headroom must be positive and smaller than the bound, and the declaration must fit a readable cgroup limit. Startup derives a payload budget no greater than the configured payload limit and fails closed if the bound cannot be verified. [`src/server.rs`](../../src/server.rs#L401-L560), [`tests/config_schema.rs`](../../tests/config_schema.rs#L35-L91)
 
 ## Validation versus startup failure
 
-`Config::validate` checks ranges and relationships for listeners, worker counts, clients, payload/frame limits, timeouts, auth and password size, audit settings, memory bounds, journal dependencies and basename, and TLS certificate/SNI/client-certificate mappings. It rejects a non-distinct fixed TLS/plaintext address and, when enabled, strict secret-file metadata. It does not bind sockets or prove that ordinary server resources can be opened. `Server::bind` then resolves the memory bound, loads auth and keys, constructs the journal/audit state and TLS acceptor, and binds the listeners. Therefore an occupied address, unreadable or malformed credential/certificate/key/journal, failed TLS construction, journal ownership conflict or replay/integrity failure is a startup failure after option validation. [`src/server.rs`](../../src/server.rs#L468-L724) and [`src/server.rs`](../../src/server.rs#L818-L946)
+`Config::validate` checks ranges and relationships for listeners, worker counts, clients, payload/frame limits, timeouts, authentication and password size, audit settings, memory bounds, journal dependencies and basename, and TLS certificate/SNI/client-certificate mappings. It rejects a non-distinct fixed TLS/plaintext address and, when enabled, strict secret-file metadata. It does not bind sockets or prove that ordinary server resources can be opened. `Server::bind` then resolves the memory bound, loads auth and keys, constructs journal/audit state and the TLS acceptor, and binds listeners. Therefore an occupied address, unreadable or malformed credential/certificate/key/journal, failed TLS construction, journal ownership or replay/integrity failure is a startup failure after option validation. [`src/server.rs`](../../src/server.rs#L468-L724) and [`src/server.rs`](../../src/server.rs#L818-L946)
 
-Runtime configuration is a separate, smaller surface. `CONFIG SET` validates a complete candidate batch before publishing it; an invalid value or startup-only name rejects the batch and leaves the previous generation unchanged. `CONFIG GET` exposes the supported mutable collection settings. `CONFIG REWRITE` and changes to listeners, TLS, journal, auth sources and other startup directives are unsupported and require restart. [`tests/runtime_config.rs`](../../tests/runtime_config.rs#L105-L183)
+Runtime configuration is a separate, smaller surface. `CONFIG SET` validates a complete candidate batch before publishing it; an invalid value or startup-only name rejects the batch and leaves the previous generation unchanged. `CONFIG GET` exposes the supported mutable collection settings. `CONFIG REWRITE` and changes to listeners, TLS, journal, authentication sources and other startup directives are unsupported and require restart. [`tests/runtime_config.rs`](../../tests/runtime_config.rs#L105-L183)
 
 ## Authentication, ACLs and bounded secret handling
 
 `--requirepass` puts the credential in process arguments, whereas `--requirepass-file` reads a bounded file and strips at most one trailing LF or CRLF. The resulting password must be 1–1024 bytes; empty or oversized input is an error. `--aclfile` is mutually exclusive with `requirepass` and supplies Redis-style users and rules. Keep credentials out of shell history, configuration examples and logs. `Config` debug output redacts the password and password-file path.
 
-`--secure-secret-files` is opt-in and Unix-only. It requires each configured secret source checked by the validator to be a regular file with no group or other permission bits. This includes password and ACL files, audit/AOF key and anchor files, TLS private keys, reload triggers, client-certificate mapping files and SNI private keys. Missing, non-regular or permissive files fail before a listener binds. In strict mode a command-line password must also be at least 16 bytes. The default remains permissive for compatibility; strict mode is the deployment hardening choice. [`src/server.rs`](../../src/server.rs#L624-L724) and [`tests/secret_sources.rs`](../../tests/secret_sources.rs#L51-L126)
+`--secure-secret-files` is opt-in and Unix-only. It requires each configured secret source checked by the validator to be a regular file with no group or other permission bits. This includes password and ACL files, audit/AOF key and anchor files, TLS private keys, reload triggers, client-certificate mapping files and SNI private keys. Missing, non-regular or permissive files fail before a listener binds. In strict mode a command-line password must also be at least 16 bytes. The default remains permissive; strict mode changes the validation policy. [`src/server.rs`](../../src/server.rs#L624-L724) and [`tests/secret_sources.rs`](../../tests/secret_sources.rs#L51-L126)
 
 ## TLS listener and reload boundary
 
@@ -155,7 +157,7 @@ rillcache --healthcheck 127.0.0.1:6379
 
 The probe sends RESP2 `PING` with one end-to-end second deadline and exits 0 only for the expected `PONG`. Authentication, TLS CA verification, journal status, minimum logical payload headroom and a one-byte journal-directory write/sync/remove probe are optional stricter checks. Authentication rejection, denied or malformed/truncated replies, timeout and connection errors exit 1. Missing healthcheck secrets and invalid healthcheck arguments exit 2. The probe is plaintext unless `--healthcheck-tls-ca-file` is supplied; `--healthcheck-server-name` requires that CA option, and an ACL user requires the password-file option. [`src/healthcheck.rs`](../../src/healthcheck.rs#L121-L236) and [`src/main.rs`](../../src/main.rs#L87-L190)
 
-Signals are supervised by the standalone binary: SIGINT/SIGTERM on Unix and Ctrl-C on Windows stop admission and join workers. The shutdown deadline bounds that join; exceeding it forces non-zero termination. A successful graceful stop flushes an enabled journal. Protocol `SHUTDOWN` uses the managed server path. Readiness and shutdown behaviour are covered by [`tests/readiness.rs`](../../tests/readiness.rs#L1-L35) and the signal/shutdown tests.
+Signals are supervised by the standalone binary: SIGINT/SIGTERM on Unix and Ctrl-C on Windows stop admission and join workers. The shutdown deadline bounds that join; exceeding it forces non-zero termination. A successful graceful stop flushes an enabled journal. Protocol `SHUTDOWN` uses the managed server path. [`src/main.rs`](../../src/main.rs#L671-L850)
 
 The project remains **NOT PRODUCTION READY**. These configuration controls and deployment examples do not substitute for the open production-readiness gates, independent operational validation, replication/failover, backup and recovery design, or a complete security review. Treat the image and example manifests as evaluation/development arrangements, not a production guarantee. [`docs/production-profile.md`](../../docs/production-profile.md#L831-L849)
 

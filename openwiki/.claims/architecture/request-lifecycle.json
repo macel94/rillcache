@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:eb0650afa2a54b30be407fbaf877bde51ce9a19351addebabd111a755a7795c9",
+  "pageVersion": "sha256:996bdbf12d3a8e7af42612c30769f2eefcd81ce2707a221df5f3d3fa8d8fadfd",
   "claims": [
     {
       "id": "claim_781d8e19dfb64a53a737bd52b8852132",
@@ -537,10 +537,52 @@
           "version": "repo-lines-v1:sha256:d51d418360de8713da0b41872263c47ba5f896ac593cb6759bd873af2d821220:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMWQ3ODQzMjYzYmI0YjYxNTAyYjdhZTlkOTJhYzdiMTIxYjhkNzBlNGYxNDIxYWZkNzE5YmZmYzVlODk4ZjU1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
+    },
+    {
+      "id": "claim_b198c7b84c024ca5a5eeb9fadc2955b8",
+      "statement": "Session overload admission rejects non-handshake commands before execution, recording, or observation, while AUTH, HELLO, and QUIT remain exempt; reply suppression is still applied to the rejection.",
+      "evidence": [
+        {
+          "resource": "repo://src/session/dispatch.rs#L135-L218",
+          "version": "repo-lines-v1:sha256:ec9aadd996aafdaedaf5325619ad90f18eecb26ec6fef0530ea7fdb926576a77:eyJzZWxlY3RlZExpbmVDb3VudCI6ODQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExYTNjYmZjYmE3ZGRiYjZkMDNlY2EwNmU0ZGM1NTYzZmUwMDFiZDJiYTFiM2UxYzY4YzNiYmM3YjRiYWI0MGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1YmYxYWRjYjcxNWU0NzQ0ODM5NDA3MTY3NjJjNTFiMDEzMzUxNzUwNmFjOGM3OWY3YmU0NTYyYTkxNTE5MmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzNzQyYWExNDE3NDliOWVhZTQ1MTU3ZTBiNzlkZWNjNWU1OTY1MGM4M2UxMjVmOWI3YmQxMTY3YmZmMzUwYTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwYmE5OTBhZTdmZjU1YmY2MWQ4ZjEwMTRiNTQ5ZmUwZWVlMDBjYzBiY2NlN2NhYmI5OTRiNTIyZDgyNzkyMzQifQ"
+        },
+        {
+          "resource": "repo://src/session/mod.rs#L188-L245",
+          "version": "repo-lines-v1:sha256:9d126ef0e7a4bedc18f2fa55d390da261f5925d12051ae9a250ce78567bacf6e:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3YzdmNTYzZjBmZjhkMTQxZDQxZTcwOTZmODA4ODU1YTg5M2Y0YjQ0MDNiNGQwNTE3ZWRmMzVmOTczZDFhMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0YTQyM2M1N2I1MTYxYjA0ODBjYWJhZjA4Njg5Y2ZkYzVjNzc2ZDQ0M2NmMmE3MzQzZWI3MmZlNTAzZDMwMzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkYjhhZDMyNWVjYWU5NDc3NDVlMThkNmI3OTk2MDYzODQ2ZjgwNTAwMmQ0NTQ5OTVhYTBjMDY5NzQ1NTFjNzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwM2JhMDZkYmNlMzE3ODA2OWNhNzViMmI5MTM4MzA4NWI5MDhlYzBjZjM3OTZhZTBjNmIxZTI1OGRkYmVkNjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c68ee6f1a9d847d785a7f88803a4c794",
+      "statement": "Each accepted connection holds an admission permit that is released when the connection is removed, allowing a replacement client after a rejected or closed connection.",
+      "evidence": [
+        {
+          "resource": "repo://src/server/pool.rs#L163-L220",
+          "version": "repo-lines-v1:sha256:343bf34e17c669031c0e02b606250e4b906ecdd8b5929c50b0c4ce214c1716d2:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjM2RhNDc2NmNhM2UxZjE3NWJmODU4MjJhYTJlYWIzYmUzMGY1OWRiZTM5YjgwNjMyYjA1YzMyMjRiZjMwZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwY2EzOWM2M2YxMjBlZDhiMmQ2YmRiZjIzNGIwNmVlYTI0NGZjOGRlMTg1YjkwYjU0NDA0NWM5Nzc3YTk3OTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4M2FmMWNlNWJiYzkyNTAzN2MzMzhkMTMxYjI4NzZjZGY3OTllZTU2YjIxZDEzMDFjMzk5YTRiNjk3NmI3Y2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExZmYyZTg2NDRhZDc0ZmNjMDg1MjNlNzlhYTJkYWRhMmExZDQxMTQxMjA1MWExMWQ3YWU1MjQxNDZhNDA3OGYifQ"
+        },
+        {
+          "resource": "repo://src/server/reactor.rs#L146-L222",
+          "version": "repo-lines-v1:sha256:03238d66129baf723655adee13307125e28c8a244649c805a46eb6f0f0199fcb:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4NDg4MTY1NWFkY2U2MWYwMDNjOGZiOWE2OWY1ODQ2MDdiOTJiZjlkYzU4NDg3ZGU2ZTE5ZGEwNTQzYWUwNzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkMmY0OTFhNDFlODZjZjE3Mzk2NjU0MWJmYTVlNTkyNTRhYzlhMjU0YjFmNmYyMGEyYTIzNGIxN2I2OGZjZTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3MzgyMTgxOTAxNTRlNzNmNjA5ZmRiOTIzZmVkYmUxZmZkZjAwZWJkZjA4NWYzMGNkY2ZjYjI4NDQyYzhmZTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFkMzMwNjk1NzA0MjUyMjQzZGNjNmM4MzhjZjdlZWQzZWRmNmVkMjk2OGM2MmY0MGY5OTEzMTVlMzI5MTY3NGQifQ"
+        },
+        {
+          "resource": "repo://tests/frame_assembly_deadline.rs#L41-L92",
+          "version": "repo-lines-v1:sha256:aacca8a13486d2de01bf0298ac970168d800db50b803508383dc90670edcbbd9:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmNDg0Y2FlMjZlMGZjMjEyOTMxY2Q0NzQxZDI2OTM0MDBkMWE0YmI1MzZjNTdmNjM3MDFkNTQ0MDM4YTE4NDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiYzQwZjk5OTRlZjAwYmNlNzVmMGFlNWM3NDAyMjg5YWNjNjZiZjRlMWUxMDU3ZWI4YjE2ZjU1Y2ZmNGNlMzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiOTA1YmQzMzAzMDNiZDAzMTE2Yzk1NzRhNGZhMTk4ODdkMTlhYjY2ZThlYzhiOGEwZGNmNWM5OGI1MzA4YTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEwODMyODk5NDRmMzA3ZjM3ZDg0ZTY3YTVhY2E3Y2E4OTkwOWNiM2RiODUyMWEzZjU3NDRkMzEwZTU4NTAwOTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7a6f89b647d34ef9ae720c56726d3ac6",
+      "statement": "The protocol property corpus checks complete binary frames at every fragmentation boundary, bounded arbitrary input, inline commands, and exact one-frame consumption; these tests establish parser safety for the implemented protocol rather than general Redis compatibility.",
+      "evidence": [
+        {
+          "resource": "repo://tests/protocol_fuzz.rs#L41-L203",
+          "version": "repo-lines-v1:sha256:47780db16063a5d4e9fd63cb17ce0312055ff536191d373f67604e2bcb66247b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlY2MxMmZmMDU5YmY2NzU0MWI3NmQ0NmMyOTc5N2FlYzYzNGFkZmFhNjJkMmVhNDdjYTZjMWU2ODE2NTAwMGNhIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3MmY3ODJhM2VkNzY5ZmMxZmFjMWVhMGU5YTVjN2EyOTQyNWNhOGMzMDdjNjcxNTljNGM0YTQzY2RhOWUyNzk3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlNTIwY2E2ZTc1MzBmOTQ1MjlhNTNlYjJhZGY3ZDljYWRiZDY0NTA0MDUwNzZiYWIxYjk4MzM0NDZkNDZmYWI5In0"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-30T08:08:42.578Z"
+    "at": "2026-11-30T21:50:54.501Z"
   }
 }
