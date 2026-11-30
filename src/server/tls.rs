@@ -25,9 +25,13 @@ struct StapledIdentity {
 }
 
 impl StapledIdentity {
-    fn load(mut key: CertifiedKey, path: Option<&Path>) -> io::Result<Self> {
+    fn load(
+        mut key: CertifiedKey,
+        path: Option<&Path>,
+        provider: &rustls::crypto::CryptoProvider,
+    ) -> io::Result<Self> {
         let freshness = if let Some(path) = path {
-            let (bytes, window) = read_ocsp_response(path)?;
+            let (bytes, window) = read_ocsp_response(path, &key.cert, provider)?;
             key.ocsp = Some(bytes);
             Some(window)
         } else {
@@ -175,7 +179,7 @@ impl TlsAcceptor {
         let provider = Arc::new(rustls::crypto::ring::default_provider());
         let default_key = CertifiedKey::from_der(certs, key, &provider)
             .map_err(|error| invalid(format!("TLS certificate/key: {error}")))?;
-        let default_key = StapledIdentity::load(default_key, ocsp_file)?;
+        let default_key = StapledIdentity::load(default_key, ocsp_file, &provider)?;
         let mut identities = HashMap::new();
         for identity in sni_certificates {
             let certs = read_certs(&identity.cert_file)?;
@@ -194,7 +198,7 @@ impl TlsAcceptor {
             })?;
             identities.insert(
                 identity.server_name.to_ascii_lowercase(),
-                StapledIdentity::load(certified_key, identity.ocsp_file.as_deref())?,
+                StapledIdentity::load(certified_key, identity.ocsp_file.as_deref(), &provider)?,
             );
         }
         let builder = ServerConfig::builder_with_provider(provider)
@@ -693,7 +697,11 @@ fn unix_now() -> io::Result<u64> {
         .map_err(|error| invalid(format!("system clock before the Unix epoch: {error}")))
 }
 
-fn read_ocsp_response(path: &Path) -> io::Result<(Vec<u8>, super::ocsp::StapleWindow)> {
+fn read_ocsp_response(
+    path: &Path,
+    chain: &[CertificateDer<'_>],
+    provider: &rustls::crypto::CryptoProvider,
+) -> io::Result<(Vec<u8>, super::ocsp::StapleWindow)> {
     let bytes = read_bounded_tls_file(path, "OCSP response")?;
     if !valid_der_sequence(&bytes) {
         return Err(invalid(format!(
@@ -701,19 +709,19 @@ fn read_ocsp_response(path: &Path) -> io::Result<(Vec<u8>, super::ocsp::StapleWi
             path.display()
         )));
     }
-    let freshness = super::ocsp::validate_staple(&bytes, unix_now()?).map_err(|reason| {
-        invalid(format!(
-            "TLS OCSP response {} is not usable: {reason}",
-            path.display()
-        ))
-    })?;
+    let freshness =
+        super::ocsp::validate_staple(&bytes, unix_now()?, chain, provider).map_err(|reason| {
+            invalid(format!(
+                "TLS OCSP response {} is not usable: {reason}",
+                path.display()
+            ))
+        })?;
     Ok((bytes, freshness))
 }
 
 // Validate complete DER TLV framing before the semantic OCSP checks in
 // `crate::server::ocsp`. rustls treats the staple as opaque bytes, so the
-// status/freshness enforcement lives in that module; certificate-identity
-// binding (certID) remains the client's check and is documented in docs/tls.md.
+// status, freshness and certificate-identity checks live in that module.
 fn valid_der_sequence(bytes: &[u8]) -> bool {
     if bytes.first() != Some(&0x30) {
         return false;

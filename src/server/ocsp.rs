@@ -14,10 +14,13 @@
 //!   `nextUpdate` is rejected so the TLS generation fails closed instead of
 //!   serving a staple whose freshness cannot be established.
 //!
-//! What this deliberately does not do: `certID` binding (issuer name/key hash and
-//! serial) needs an X.509 subject/public-key parser, which is outside the reviewed
-//! dependency set. RFC 6960 requires the client to verify that binding, and the
-//! limitation is documented in `docs/tls.md` rather than hidden.
+//! The issuer signature and SHA-256 CertID are verified before serving the
+//! staple. Clients still independently verify the TLS trust chain and status.
+
+use rustls::crypto::CryptoProvider;
+use rustls::pki_types::CertificateDer;
+
+mod authentication;
 
 /// Allowed clock skew for `producedAt`/`thisUpdate` in the future.
 const CLOCK_SKEW_SECONDS: u64 = 300;
@@ -51,8 +54,20 @@ impl StapleWindow {
     }
 }
 
-/// Validate a staple once and return the intersection of its usable time windows.
-pub(super) fn validate_staple(bytes: &[u8], now_unix: u64) -> Result<StapleWindow, String> {
+/// Validate and authenticate a staple before publishing the TLS generation.
+pub(super) fn validate_staple(
+    bytes: &[u8],
+    now_unix: u64,
+    chain: &[CertificateDer<'_>],
+    provider: &CryptoProvider,
+) -> Result<StapleWindow, String> {
+    let basic = parse_envelope(bytes)?;
+    let window = validate_basic_response(basic, now_unix)?;
+    authentication::verify(basic, chain, provider)?;
+    Ok(window)
+}
+
+fn parse_envelope(bytes: &[u8]) -> Result<&[u8], String> {
     let mut outer = Reader::new(bytes, "OCSPResponse");
     let response = outer
         .value(TAG_SEQUENCE)
@@ -73,6 +88,7 @@ pub(super) fn validate_staple(bytes: &[u8], now_unix: u64) -> Result<StapleWindo
     let response_bytes = fields
         .value(TAG_CONTEXT_0)
         .ok_or_else(|| "OCSP successful response carries no responseBytes".to_string())?;
+    fields.finish()?;
 
     let mut wrapping = Reader::new(response_bytes, "ResponseBytes");
     let wrapped = wrapping
@@ -92,7 +108,7 @@ pub(super) fn validate_staple(bytes: &[u8], now_unix: u64) -> Result<StapleWindo
         .ok_or_else(|| "OCSP response OCTET STRING is missing".to_string())?;
     inner.finish()?;
 
-    validate_basic_response(basic, now_unix)
+    Ok(basic)
 }
 
 fn validate_basic_response(bytes: &[u8], now_unix: u64) -> Result<StapleWindow, String> {
@@ -106,8 +122,7 @@ fn validate_basic_response(bytes: &[u8], now_unix: u64) -> Result<StapleWindow, 
     let tbs = fields
         .value(TAG_SEQUENCE)
         .ok_or_else(|| "BasicOCSPResponse has no tbsResponseData".to_string())?;
-    // signatureAlgorithm, then signature; both are only present to prove the
-    // response is well formed. The client verifies the signature over tbs.
+    // The authentication stage verifies the original DER signature over tbs.
     fields
         .value(TAG_SEQUENCE)
         .ok_or_else(|| "BasicOCSPResponse signatureAlgorithm is missing".to_string())?;
@@ -189,7 +204,7 @@ fn validate_response_data(content: &[u8], now_unix: u64) -> Result<StapleWindow,
 
 fn validate_single_response(bytes: &[u8], now_unix: u64) -> Result<StapleWindow, String> {
     let mut fields = Reader::new(bytes, "SingleResponse");
-    // CertID: identifier and its contents are checked by the client (see module docs).
+    // The authentication stage binds CertID to the configured identity.
     fields
         .value(TAG_SEQUENCE)
         .ok_or_else(|| "SingleResponse certID is missing".to_string())?;
@@ -198,9 +213,9 @@ fn validate_single_response(bytes: &[u8], now_unix: u64) -> Result<StapleWindow,
         .ok_or_else(|| "SingleResponse certStatus is missing".to_string())?;
     match status_tag {
         TAG_CERT_STATUS_GOOD => {
-            fields
-                .value(TAG_CERT_STATUS_GOOD)
-                .ok_or_else(|| "certStatus good is malformed".to_string())?;
+            if fields.value(TAG_CERT_STATUS_GOOD) != Some(&[]) {
+                return Err("certStatus good is malformed".into());
+            }
         }
         TAG_CERT_STATUS_REVOKED => {
             return Err(
@@ -246,7 +261,8 @@ fn validate_single_response(bytes: &[u8], now_unix: u64) -> Result<StapleWindow,
     if next_update <= this_update {
         return Err("OCSP nextUpdate is not after thisUpdate".to_string());
     }
-    // SingleResponse extensions, if any, are not needed for the enforced policy.
+    // Do not ignore unimplemented extensions, which may be critical.
+    fields.finish()?;
     Ok(StapleWindow {
         usable_from: this_update.saturating_sub(CLOCK_SKEW_SECONDS),
         expires_at: next_update,
@@ -290,6 +306,11 @@ impl<'a> Reader<'a> {
 
     /// Consume one TLV whose tag must match, returning its content.
     fn value(&mut self, tag: u8) -> Option<&'a [u8]> {
+        self.encoded_and_value(tag).map(|(_, content)| content)
+    }
+
+    fn encoded_and_value(&mut self, tag: u8) -> Option<(&'a [u8], &'a [u8])> {
+        let encoded_start = self.pos;
         if self.peek()? != tag {
             return None;
         }
@@ -297,7 +318,7 @@ impl<'a> Reader<'a> {
         let end = start.checked_add(len)?;
         let content = self.bytes.get(start..end)?;
         self.pos = end;
-        Some(content)
+        Some((&self.bytes[encoded_start..end], content))
     }
 
     /// `Ok(Some(content))` when the tag matches, `Ok(None)` when it is absent.
@@ -354,11 +375,11 @@ fn single_byte_unsigned(bytes: &[u8]) -> Option<u8> {
     }
 }
 
-/// Parse `YYMMDDHHMMSSZ` GeneralizedTime (the form OCSP uses) into Unix seconds.
+/// Parse canonical DER `YYYYMMDDHHMMSSZ` GeneralizedTime into Unix seconds.
 fn parse_generalized_time(bytes: &[u8], field: &str) -> Result<u64, String> {
-    if bytes.len() != 13 || bytes[12] != b'Z' {
+    if bytes.len() != 15 || bytes[14] != b'Z' {
         return Err(format!(
-            "OCSP {field} is not a 13-byte YYMMDDHHMMSSZ GeneralizedTime"
+            "OCSP {field} is not YYYYMMDDHHMMSSZ GeneralizedTime"
         ));
     }
     let digits = |range: std::ops::Range<usize>| -> Result<u64, String> {
@@ -372,18 +393,22 @@ fn parse_generalized_time(bytes: &[u8], field: &str) -> Result<u64, String> {
         }
         Ok(value)
     };
-    let year = 2000 + digits(0..2)?;
-    let month = digits(2..4)?;
-    let day = digits(4..6)?;
-    let hour = digits(6..8)?;
-    let minute = digits(8..10)?;
-    let second = digits(10..12)?;
-    if !(1..=12).contains(&month)
-        || !(1..=31).contains(&day)
-        || hour > 23
-        || minute > 59
-        || second > 59
-    {
+    let year = digits(0..4)?;
+    let month = digits(4..6)?;
+    let day = digits(6..8)?;
+    let hour = digits(8..10)?;
+    let minute = digits(10..12)?;
+    let second = digits(12..14)?;
+    let month_days = match month {
+        2 if year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400)) => {
+            29
+        }
+        2 => 28,
+        4 | 6 | 9 | 11 => 30,
+        1..=12 => 31,
+        _ => 0,
+    };
+    if year < 1970 || !(1..=month_days).contains(&day) || hour > 23 || minute > 59 || second > 59 {
         return Err(format!("OCSP {field} is not a valid calendar time"));
     }
     Ok(days_from_civil(year, month, day) * 86_400 + hour * 3_600 + minute * 60 + second)
@@ -403,13 +428,17 @@ fn days_from_civil(year: u64, month: u64, day: u64) -> u64 {
 
 #[cfg(test)]
 mod tests {
-    use super::validate_staple;
+    use super::{StapleWindow, parse_envelope, validate_basic_response};
+
+    fn validate_staple(bytes: &[u8], now: u64) -> Result<StapleWindow, String> {
+        validate_basic_response(parse_envelope(bytes)?, now)
+    }
 
     const NOW: u64 = 1_800_000_000; // 2027-01-15T08:00:00Z
-    const FRESH: &str = "270115070000Z";
-    const NEXT: &str = "270115090000Z";
-    const EXPIRED: &str = "270114070000Z";
-    const FUTURE: &str = "270115090000Z";
+    const FRESH: &str = "20270115070000Z";
+    const NEXT: &str = "20270115090000Z";
+    const EXPIRED: &str = "20270114070000Z";
+    const FUTURE: &str = "20270115090000Z";
 
     fn tlv(tag: u8, content: &[u8]) -> Vec<u8> {
         let mut out = vec![tag];
@@ -487,7 +516,7 @@ mod tests {
     }
 
     #[test]
-    fn multiple_good_entries_are_accepted() {
+    fn freshness_parser_can_check_multiple_entries_before_authentication() {
         let bytes = response(
             &[
                 single(0x80, FRESH, Some(NEXT)),
@@ -500,8 +529,8 @@ mod tests {
 
     #[test]
     fn window_uses_earliest_expiry_and_latest_lower_bound() {
-        let later_this = "270115075959Z";
-        let earlier_next = "270115080001Z";
+        let later_this = "20270115075959Z";
+        let earlier_next = "20270115080001Z";
         let bytes = response(
             &[
                 single(0x80, FRESH, Some(NEXT)),

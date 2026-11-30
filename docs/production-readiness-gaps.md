@@ -66,7 +66,7 @@ This is checklist state, not a production claim.
 | Compatibility and command surface | Partial | C11 (geospatial complexity/benchmark at a named target scale) |
 | Durability and recovery | No open items; exclusions recorded | None. The exclusions (no RDB or interoperable AOF, no device-level fault or power-loss evidence, cross-platform recovery) are profile decisions, not unchecked work |
 | Availability and topology | No open items; exclusions recorded | None. Replication, cluster and failover remain excluded by reviewed decision; recorded-pair upgrades/rollback are complete |
-| Security and transport | Partial | S1 (human security acceptance), S5 (OCSP responder/certID authentication and TLS review) |
+| Security and transport | Partial | S1 (human security acceptance), S5 (human acceptance of the authenticated native TLS path) |
 | Observability and operations | No open items | None. Payload-only accounting and the absence of an external collector contract remain stated limits |
 | Resource safety and scalability | No open items | None. One-owner default, the measured multi-owner cost and the declared memory bound are documented limits |
 | Performance evidence | No open items for the declared workload | None. Scopes, measured workloads, controlled runs and the stated SLOs are in `docs/benchmarks.md`, `docs/slo-and-capacity.md` and `docs/durability-benchmarks.md`; they are not general capacity promises |
@@ -940,14 +940,9 @@ This is checklist state, not a production claim.
   identity and rotates them atomically with that identity. A bounded client-certificate
   mapping file can now rotate with the TLS generation; invalid/unknown ACL mappings
   retain the last good generation, and established sessions preserve their captured
-  identity. Inline maps remain startup-only. rustls 0.23.46 treats
-  response content as opaque, so the server does not validate response signature,
-  status, certificate identity or freshness. Require an independently
-  operated TLS terminator that validates and refreshes OCSP responses, fails closed
-  when missing/stale, and prevents backend bypass for server-certificate revocation.
-  Exact-name SNI, CRL parsing/revocation and atomic replacement have focused tests;
-  human TLS interoperability/security review remains open. No production-readiness
-  claim is made.
+  identity. Inline maps remain startup-only. The native path checks OCSP at
+  generation load and certificate selection; see the bounded profile below.
+  Human TLS interoperability/security acceptance remains open.
   **Partial (2026-11-27): native staple status and freshness validation on the
   chosen native path.** `src/server/ocsp.rs` parses the bounded RFC 6960 DER
   subset and rejects, at load and at every atomic reload, a staple whose
@@ -966,12 +961,14 @@ This is checklist state, not a production claim.
   identity with no required staple stays supported. Seventeen unit tests in that
   module cover every accepted and rejected case, plus a deterministic
   handshake-time resolution test in `tests/native_tls.rs`.
-  Documented limit, stated in `docs/tls.md`: OCSP signature/responder
-  verification and `certID` binding (issuer name/key hash and serial) require an
-  X.509 subject/public-key parser outside the reviewed dependency set, and RFC
-  6960 assigns that check to the client, so the enforced server contract is
-  "never serve status that is not successfully structured, good and fresh", not
-  "the staple is authoritative". Automatic fetching remains unsupported.
+  `src/server/ocsp/authentication.rs` verifies the leaf's immediate issuer,
+  authenticates the issuer's response with the existing rustls provider and
+  binds the single SHA-256 CertID to the exact leaf. The native profile requires
+  direct issuer signing with `byName`, and rejects extensions and delegated
+  signers. `tests/native_tls.rs` checks signed fixture cases and atomic wrong-leaf
+  rejection; `scripts/ocsp_interop.py` exercises real OpenSSL responses. Operators
+  provision and refresh status as described in `docs/tls.md`. Automatic fetching
+  remains unsupported.
   **Closes when:** server-certificate OCSP response validation and tested
   stale/missing failure policy are implemented or supplied by the reviewed
   external terminator boundary, and the configured human security review is
