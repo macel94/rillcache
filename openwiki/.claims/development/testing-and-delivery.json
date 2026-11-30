@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4bff7b613a24a349633c56a77f737256f4c48d09b58e76358a83a85d0260c699",
+  "pageVersion": "sha256:0a7b7ee278bbd3b53118b3b48589d71dec10c953d55ec18da9b75c4fd78724f4",
   "claims": [
     {
       "id": "claim_01d58708d8e143a1a2e3176b7b30b30a",
@@ -904,19 +904,31 @@
     },
     {
       "id": "claim_225d6023b9514eb0a0ce563d3948d853",
-      "statement": "The advisory comparison harness refuses invalid or partial evidence and does not rank non-comparable setups: each row records its full workload configuration, missing capabilities become not-comparable with a reason, validation or error rows become invalid, repeated rounds are summarised by median and range, and binary/version/runner provenance is retained.",
+      "statement": "The advisory comparison harness accepts named groups or exact case IDs and rejects empty or unknown selections; each measured row records its workload setup and comparability key, missing capabilities become `not-comparable` with a reason, and engines without binaries are `not-run`. Protocol or state-validation errors, recovery mismatches, missing workload results and incomplete measured rounds become `invalid`; only measured rows with the same comparability key are ranked, repeated rounds are summarised by median and observed range, and binary/version/runner provenance is retained. Recorded invalid evidence or run failures make the harness refuse completed publication and return a non-zero exit.",
       "evidence": [
-        {
-          "resource": "repo://scripts/advisory_comparison.py#L1-L35",
-          "version": "repo-lines-v1:sha256:6d5c56575e2558b967fd7ea911b9490d44b619e8cf2d9fa51123d0edd4566cbb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ODJjYmRiNGM4YjA3NTE4YmY0ODZjNTg5OTBmYzM5MTc4M2FhMjBhOTE2YmZiMjdhZDIxMWViMWQ1YzM2NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3NWE3ZDU2NzYyNmIzYjlmZDFiY2JjZDI0MjdlZTJhZTA0YWUzYTZjNTI4YzNhNzExZWQ1MWI3OGEyMjBlZmMifQ"
-        },
         {
           "resource": "repo://scripts/advisory_comparison.py#L141-L205",
           "version": "repo-lines-v1:sha256:74ad1e46fa7a9c9a4bd7d9927e1481be465f5f450181e271cf5dcdd246147a45:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwMmFlMmIyOTczYjdkZTkzZmRjNmVkNTcyNjZlY2Q2OWQ3ZTAxZmQ2N2Q0M2JmM2M1NDI2Y2Q3Y2MwMzI3ZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjZmU3NWM3NTE4Yzk1MjkyOWY5NmM0NjdmMjFlY2JkYmJiOTlmMDIyMWNjYjM0MzM1OGEzZTFmMWE1MDk1YjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU0YWZiNzkwMjI3ZTc5N2RjMGIxYzYwYmI4YzYyMTUzNDY4OTcwMDJkNmMyNTI0NGRkNTBhNTZhM2JkMTIwMzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjNWNjYTZjMWM2ZjZlZjUyZjg5Y2Y4ZDQ4MGUwNjM3MjQyMjM2YTQwZjc5MWEwNDM5OWVmNGMxMGJkODI5MWEifQ"
         },
         {
-          "resource": "repo://scripts/test_advisory_comparison.py#L45-L221",
-          "version": "repo-lines-v1:sha256:57a272789e68469583f3fd8a81787a25fa38c087475bc2b7e4e548b8575bebd9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTc3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0MmEyYzgyNWFmYzYyNzBmZWNiNDU5YWYyZjg3Nzc3MDk1NGM2NmE3NDg3MjNhNmRlZjk2ZDU1NjgwOTQ4MWRkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4N2I5MjI0NGM4NmI0OGNhZGYyMzU5OTMyYTQ1MDNjNDAzZDY2YzAzZWRiNzliMjc1YzhiY2ZiMTUyYTRjODBiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0ZjUxMDIxZWIxMGI3MzIwZmJiODEyN2I3MzdjYjU4ZDQyMGRlNTA3MGI4ZGJhMDQ0YzNhMWE2MmFiOWQ0N2MxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://scripts/advisory_comparison.py#L710-L805",
+          "version": "repo-lines-v1:sha256:9ca1f86c78702fd9ac0745395439de8bca0b2939e80a6175c6beb5f13902da28:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlYTJkODQ1YjkxZTQwNzZjYTk2MGU3M2YxODVlNzY5ZTQzNjZlZTEwYzMxODlmMDMwMzY5ZjEzNTc3N2FmMDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5ZGIwMmNjYjRkYTY2MmRiZTM4ZmY2NGI1MDlmNTRjZTJhNjgyMWM5YTQzMmVmZGRjYThmMmVmNjJjNDhlYTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA4MjY3NmM4ODhjMWE0ZDlmYTc3MmZjZGMzMDJmNzczYmM3MjkwZWViZmY5ZGEzNmEzOWY0NGMzMjExOTgzODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5MTgyOWY4NTdmNjdhN2FkN2QxYzYzN2ViN2NiMWQwZTY3NzdlYzk1OGRlNzFhNjRmNzFiNTc0ZjJlMWFiYmUifQ"
+        },
+        {
+          "resource": "repo://scripts/advisory_comparison.py#L817-L879",
+          "version": "repo-lines-v1:sha256:980e6defdaddb34133d55b68d2f16cf3478b4176a37e0d9da714344263216948:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzOWQxNjUxMGQ4YTZiMWEwZjE5ZmQzM2NjYzRjYTdhNWU3NDQwZDJhMzg1NmI3ZjY2ZjEwMjUzZDg5ZGIyMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmYmQwMDkzMTRiYzI3MDg0MTY3MzRhMDJhZTVmZjM5YTFlNDhhMDUwYmU5MWY0M2IyZmFhOTIwMDJjNjJiZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5ODA0YzgyNTkyMzE5NWJkMzY2NTgxNGNjM2ZjM2VmZGRiNmFiZTc2YTFlY2E4NmY0MzI1YzMxYjI5NWY0OGIifQ"
+        },
+        {
+          "resource": "repo://scripts/advisory_comparison.py#L976-L979",
+          "version": "repo-lines-v1:sha256:13e97287d435c5d48860025be2de6c846328cac8ac50219e57fe9cf3bda94396:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzlhOWQxNjRlMGQ1ZGVlZDUwMjY0MzUxOGY5Njg3ZjQ5ZDgzMjA5NWRmMzA5NTQyZmU2M2UxNTk3YTM1Nzc0ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZhNjc5ZjdjNWE0MmM2ZDE3NWUyMjU4NjkzMjM2YzNkZDgzNzdmY2JjODgxMDBkMzlkNjgwOThjOWZjNjUzYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODJlMDIxNDE4MmMyNmM1YzVhZWE3YzIzMTcyMjEwNjAxYTZlMzJiNmRjYTEwNDYxZWMzZmU2ZDMzZjQxMzU2MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2Q0MTM0MGNjMjM5YTE1OWNlOWI2MDIyZTlmNjMyMjgzMmUyZWFkNzZjYWU5ZTQ3NTRkMjEwZWI4ZmI2ZDVlOCJ9"
+        },
+        {
+          "resource": "repo://scripts/test_advisory_comparison.py#L20-L221",
+          "version": "repo-lines-v1:sha256:0edd76c477b7fd56645f82108a0c468e56b07a4e006bf73ca78ad1b49bf7acc7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3NTJiZjczZDQ0NzI2OWMxYmFjNGQyZDBiMzRiNGQ4ZmNjYWY0Y2Q1OTY0OTJiODQ2ZTk1YTY0NWM1NGYxZjczIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzNGQ2NDc5OTNkMjY5NjYxNTdmNzE2NzczOTcwNWZkZDVjYTFhMmJmYzhiODQ0ZmNkMjE5NWJiZDFhNjBmNzAzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyNzdiOTY1Mzk4OGExMDg5MGVhZjgwNTdhMmVjNDVlMmExN2I3YTVhYzY2OTNlNmRlNjc1OGIxMzI0NDA1NjU2In0"
+        },
+        {
+          "resource": "repo://tests/documentation.rs#L25-L39",
+          "version": "repo-lines-v1:sha256:67ae1ceec040d4568f0f8762a86a3a91a2d1a77f800b6f9da8cab94a166d786f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZTQyMDhjZDZmZmI4YzRhMzU0N2IyZjU0YWRhMTk5NzhjM2YzNjVlNzhmOTUwMmVmNTE0NWNkZDJhYTg1NDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4YjkyMzdhYzA0MjAxNzA0NWQzNTY4ZDE5YzY2NWE1MjlhNmM5ZWU4MmIxMDE3MmU4ZGI1ODllYTA5ODY3ZTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0NDU3MTY0MDY0NDA2MWNkYTA4OGVkNjQ5YjMyODU4NjYxOGYwMmY1NGFhZGQzZjJkNDQ5ODAwYjhlZjc2MTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhMWNkYzM5ZjVhODljMDhmMjczZWM3ODVmYjdiOWNkMzgzNWIwNWU2ODQzMmUzMWQ0YjU1YjZhOTYwNjJjN2YifQ"
         }
       ]
     },
@@ -945,6 +957,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-30T14:49:03.182Z"
+    "at": "2026-11-30T15:27:10.583Z"
   }
 }
