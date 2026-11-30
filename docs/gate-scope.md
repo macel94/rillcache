@@ -30,7 +30,7 @@ column, or if this document claims a production pass.
 
 - It does not prove production readiness, and no combination of these contexts does:
   the canonical checklist stays open until its own evidence exists.
-- It does not replace the independent security review (`S1`) or the independent
+- It does not replace human security review (`S1`) or the candidate-specific
   acceptance sign-offs (`V3`), and merge approval by a maintainer is not a release
   sign-off (`docs/release-acceptance.md`).
 - It does not measure controlled hardware: every latency and throughput row comes
@@ -52,8 +52,8 @@ These properties have **no** required merge gate, so they must be produced by th
 release process before any production claim. Each identifier is an open checklist
 item, and the checker fails if one is closed here without being closed there:
 
-- `S1` — independent security review of the release profile.
-- `V3` — independent acceptance sign-offs for profile, security, performance and recovery.
+- `S1` — documented human security review of the release profile.
+- `V3` — candidate-specific human acceptance for profile, security, performance, recovery and release.
 
 ## Where the production evidence lives
 

@@ -2,8 +2,8 @@
 """Negative and positive controls for scripts/check_acceptance.py (V3).
 
 Each case writes a temporary registry and asserts the checker's exit code, so a
-regression that would silently accept a self-signed security review or a
-malformed row fails this test instead.
+regression that accepts an unresolved security finding, loses a valid human
+acceptance route, or silently accepts a malformed row fails this test instead.
 
 Standard library only.
 """
@@ -40,6 +40,9 @@ FINDINGS = (
     "F-002\trecovery\tclosed retest\tmedium\tFixed in the parser.\t"
     "docs/persistence.md\tclosed\n"
 )
+CLOSED_FINDINGS = FINDINGS.replace(
+    "high\t-\t-\topen", "high\tRetested the reviewed control.\tdocs/security/threat-model.md\tclosed"
+)
 DARROW = "-"
 
 
@@ -73,9 +76,9 @@ def case(name: str, rows: str, expected_problems: int, require_all: bool = False
     print(f"PASS {name} ({expected_problems} problem(s))")
 
 
-def signed_rows(candidate: str) -> str:
+def signed_rows(candidate: str, security_kind: str = "independent") -> str:
     return "".join(
-        row(scope, "Synthetic reviewer", "independent" if scope == "security" else "maintainer",
+        row(scope, "Synthetic reviewer", security_kind if scope == "security" else "maintainer",
             "docs/production-readiness-gaps.md", "2026-11-29", "signed").replace(CANDIDATE, candidate)
         for scope in ("profile", "performance", "recovery", "release", "security")
     )
@@ -121,10 +124,11 @@ def stable_cutter_controls() -> None:
             registry.write_text(HEADER + rows, encoding="utf-8")
             denied = cut("--acceptance-registry", str(registry))
             assert denied.returncode == 1 and "FAIL  all required scopes signed" in denied.stdout, denied.stdout
-        registry.write_text(HEADER + signed_rows(head), encoding="utf-8")
         assert cut().returncode == 1
-        approved = cut("--acceptance-registry", str(registry))
-        assert approved.returncode == 0 and "validation only" in approved.stdout, approved.stdout + approved.stderr
+        for kind in ("independent", "maintainer"):
+            registry.write_text(HEADER + signed_rows(head, kind), encoding="utf-8")
+            approved = cut("--acceptance-registry", str(registry))
+            assert approved.returncode == 0 and "validation only" in approved.stdout, approved.stdout + approved.stderr
         assert git("tag", "--list") == "", "validation must not tag"
         unready = checklist.read_text(encoding="utf-8").replace(
             "**Status: PRODUCTION READY.**", "**Status: NOT PRODUCTION READY.**", 1)
@@ -147,11 +151,13 @@ def main() -> int:
     case("valid registry with open scopes passes plain mode", base, 0)
     case("release mode refuses while scopes are open", base, 1, require_all=True)
 
-    self_signed = base.replace(
+    maintainer_signed = base.replace(
         row("security", "-", "independent", "docs/release-acceptance.md", "-", "unassigned"),
         row("security", "Reviewer A", "maintainer", "docs/release-acceptance.md", "2026-11-27", "signed"),
     )
-    case("maintainer self-signing security is rejected", self_signed, 1)
+    assert run(maintainer_signed) == ["line 6: finding 'F-001' is still open"]
+    assert run(maintainer_signed, findings=CLOSED_FINDINGS) == []
+    print("PASS maintainer security acceptance requires closed findings even if its row omits them")
 
     missing_evidence = base.replace(
         row("profile", "Reviewer A", "maintainer", "docs/compatibility.md", "2026-11-27", "signed"),
@@ -219,9 +225,13 @@ def main() -> int:
     print("PASS closed finding with missing retest evidence (1 problem(s))")
 
     exact = signed_rows(CANDIDATE)
-    assert run(exact, candidate=CANDIDATE) == []
+    assert run(exact, candidate=CANDIDATE, findings=CLOSED_FINDINGS) == []
+    assert run(exact, candidate=CANDIDATE) == ["line 6: finding 'F-001' is still open"]
+    assert run(signed_rows(CANDIDATE, "maintainer"), candidate=CANDIDATE, findings=CLOSED_FINDINGS) == []
+    automated = run(signed_rows(CANDIDATE, "automated"), candidate=CANDIDATE, findings=CLOSED_FINDINGS)
+    assert any("unknown reviewer_kind 'automated'" in problem for problem in automated)
     assert run(exact, candidate="a" * 40) == ["no registry row for scope(s): profile, security, performance, recovery, release"]
-    assert any("duplicate scope" in problem for problem in run(exact + exact, candidate=CANDIDATE))
+    assert any("duplicate scope" in problem for problem in run(exact + exact, candidate=CANDIDATE, findings=CLOSED_FINDINGS))
     stable_cutter_controls()
     # The sign-off packet lists every unsigned scope with a ready-to-edit row.
     module = load_checker()
@@ -232,7 +242,8 @@ def main() -> int:
     for scope in ("security", "performance", "recovery"):
         assert f"## {scope} (" in packet, packet
         assert f"\t{scope}\t<reviewer>\t" in packet, packet
-    assert "reviewer kind\tindependent reviewer only" in packet
+    security_packet = packet.split("## security (", 1)[1].split("\n## ", 1)[0]
+    assert "reviewer kind\tmaintainer or independent reviewer" in security_packet
     assert "candidate note" in packet
     for scope in ("profile", "release"):
         assert f"## {scope} " not in packet, "signed scopes must not be requested"

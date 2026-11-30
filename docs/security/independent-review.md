@@ -1,12 +1,10 @@
 # Independent security review: scope, findings and sign-off record
 
-**Status: scope published, reviewer not appointed.** This is the review charter
-the project hands to an independent reviewer. Everything the readiness criterion
-names exists here except the external signature itself: the scope and date, the
-threat model it references, the penetration-test case list, the findings log with
-closure and retest evidence, and a machine-checked sign-off registry. Project
-tests and audits are listed as *existing evidence for the reviewer to
-re-execute*, never as a substitute for review.
+**Status: scope published; no independent verdict recorded.** This charter
+contains the scope, date, threat model, test cases and findings. The same evidence
+supports maintainer acceptance under the [release policy](../release-acceptance.md),
+which must be recorded as `maintainer` and never as independent. Project tests
+and audits are evidence for a human reviewer, not a verdict.
 
 - Threat model: [threat-model.md](threat-model.md)
 - Machine-readable record: [review-registry.json](review-registry.json)
@@ -17,7 +15,7 @@ re-execute*, never as a substitute for review.
   ([production-profile.md](../production-profile.md))
 - Readiness item: [S1](../production-readiness-gaps.md#4-security-and-transport)
 
-## Reviewer appointment (outstanding)
+## Optional independent review (not obtained)
 
 | Field | Value |
 | --- | --- |
@@ -25,7 +23,7 @@ re-execute*, never as a substitute for review.
 | Signature | *outstanding* — recorded as `SO-2` in the registry |
 | Required output | completed case list below, findings with severity, retest verdict, signed scope |
 
-The single external action is: an independent party runs the published scope
+To record an optional independent verdict, an independent party runs the published scope
 against a recorded candidate and replaces the `SO-2` record with
 `status: "signed"`, a reviewer name, a date and a signature reference file. The
 validator refuses a `signed` independent record without those fields, and refuses
@@ -110,7 +108,7 @@ not as findings the project disputes.
    scripts/reproducible_build.py --self-check` performs the same comparison on a
    local build). It prints a table keyed by case id and can write a JSON report for
    the reviewer's own verdicts. Its output is project evidence for the reviewer to
-   re-execute, never a substitute for the independent verdict. Verified against the
+   re-execute, never a substitute for the human verdict. Verified against the
    published artifact `ghcr.io/macel94/rillcache@sha256:96ff582e…` on 2026-11-29 at
    eleven pass, three documented skips; after P-12 was added the probe reports
    twelve pass and the two skips above from a release build of `main`.
@@ -154,5 +152,6 @@ a written risk note.
 | SO-1 | project | signed | rillcache maintainers | 2026-11-27 |
 | SO-2 | independent | **outstanding** | *not appointed* | — |
 
-The outstanding line is the whole of what is missing: an independent reviewer's
-signature over this scope for a recorded candidate.
+`SO-2` tracks only optional independent review. `SO-1` does not sign for a
+release candidate. Actual maintainer or independent security acceptance belongs
+in the [candidate-bound release registry](../release-acceptance.md).

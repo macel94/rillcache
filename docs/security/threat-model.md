@@ -5,9 +5,10 @@ authoritative threat model for the deployment shape declared in
 [production-profile.md](../production-profile.md)
 (`rillcache-standalone-0.1-draft`). It is an input to readiness item
 [S1](../production-readiness-gaps.md#4-security-and-transport), not a security
-sign-off: the project cannot review itself, and no external reviewer has signed
-this scope yet. The machine-readable record of every threat, finding and sign-off
-lives in [review-registry.json](review-registry.json) and is validated by
+sign-off: no external reviewer has signed this scope. A maintainer can record
+a separate [release acceptance](../release-acceptance.md) without claiming
+independent review. The machine-readable record of threats, findings and
+sign-offs lives in [review-registry.json](review-registry.json) and is validated by
 `python3 scripts/security_review.py --check` in the required CI graph.
 
 ## Assets

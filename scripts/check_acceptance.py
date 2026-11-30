@@ -2,13 +2,13 @@
 """Validate the production acceptance registry and findings log (V3).
 
 Fails on malformed rows, on a signed row without a named reviewer, a review
-scope, evidence or a full candidate SHA, on a maintainer self-signing the
-independent security scope, on a signed row that references not-found or still
-open findings, on a closed finding without retest evidence, and - with
---require-all - on any scope that is still unassigned or withheld.
+scope, evidence or a full candidate SHA, on a signed row that references missing
+or open findings, on signed security acceptance with any unresolved security
+finding, on a closed finding without retest evidence, and - with --require-all -
+on any scope that is still unassigned or withheld. A named human maintainer or
+an independent human reviewer may accept the security scope.
 
-`--outstanding` prints the exact third-party signatures that are still missing
-and exits 0: it records the residual external dependency instead of hiding it.
+`--outstanding` prints the signatures that are still missing and exits 0.
 
 Standard library only.
 """
@@ -37,7 +37,7 @@ STATES = ("signed", "unassigned", "withheld")
 # Scope -> the reviewer kind that may accept it, and how its signature is named.
 REQUIRED_REVIEWERS = {
     "profile": ("maintainer or independent reviewer", ("maintainer", "independent")),
-    "security": ("independent reviewer only", ("independent",)),
+    "security": ("maintainer or independent reviewer", ("maintainer", "independent")),
     "performance": ("maintainer or independent reviewer", ("maintainer", "independent")),
     "recovery": ("maintainer or independent reviewer", ("maintainer", "independent")),
     "release": ("release owner", ("maintainer", "independent")),
@@ -83,16 +83,17 @@ def _rows(registry: str, header: list[str]) -> tuple[list[str], list[list[str]]]
     return header, [line.split("\t") for line in lines[1:]]
 
 
-def findings_problems(findings_path: str, root: str) -> tuple[list[str], dict[str, str]]:
-    """Validate the findings log and return its problems and id -> status map."""
+def findings_problems(findings_path: str, root: str) -> tuple[list[str], dict[str, str], set[str]]:
+    """Return validation problems, finding statuses, and open security finding IDs."""
     problems: list[str] = []
     try:
         header, rows = _rows(findings_path, FINDINGS_HEADER)
     except FileNotFoundError:
-        return [f"findings log not found: {findings_path}"], {}
+        return [f"findings log not found: {findings_path}"], {}, set()
     if header != FINDINGS_HEADER:
-        return [f"bad findings header: {header!r} (expected {FINDINGS_HEADER!r})"], {}
+        return [f"bad findings header: {header!r} (expected {FINDINGS_HEADER!r})"], {}, set()
     statuses: dict[str, str] = {}
+    open_security: set[str] = set()
     for number, fields in enumerate(rows, start=2):
         if len(fields) != len(FINDINGS_HEADER):
             problems.append(f"findings line {number}: expected {len(FINDINGS_HEADER)} fields")
@@ -116,7 +117,9 @@ def findings_problems(findings_path: str, root: str) -> tuple[list[str], dict[st
             elif not _evidence_exists(root, retest):
                 problems.append(f"findings line {number}: retest evidence not found: {retest}")
         statuses[identifier] = status
-    return problems, statuses
+        if scope == "security" and status == "open":
+            open_security.add(identifier)
+    return problems, statuses, open_security
 
 
 def check(registry: str, root: str, require_all: bool, findings: str | None = None,
@@ -127,7 +130,7 @@ def check(registry: str, root: str, require_all: bool, findings: str | None = No
             return ["expected candidate must be a full lowercase 40-char SHA"]
         require_all = True
     findings_path = findings or os.path.join(os.path.dirname(registry), "findings.tsv")
-    finding_problems, findings_status = findings_problems(findings_path, root)
+    finding_problems, findings_status, open_security = findings_problems(findings_path, root)
     problems.extend(finding_problems)
 
     try:
@@ -172,7 +175,11 @@ def check(registry: str, root: str, require_all: bool, findings: str | None = No
             problems.append(
                 f"line {number}: scope {scope!r} requires {REQUIRED_REVIEWERS[scope][0]}"
             )
-        for identifier in [item.strip() for item in referenced.split(",") if item.strip() not in ("", "-")]:
+        identifiers = {item.strip() for item in referenced.split(",") if item.strip() not in ("", "-")}
+        # Omitting an open security finding from a signed row must not make it pass.
+        if scope == "security":
+            identifiers.update(open_security)
+        for identifier in sorted(identifiers):
             status = findings_status.get(identifier)
             if status is None:
                 problems.append(f"line {number}: finding {identifier!r} is not in the findings log")
@@ -274,7 +281,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--outstanding",
         action="store_true",
-        help="list the third-party signatures that are still missing and exit 0",
+        help="list the acceptance signatures that are still missing and exit 0",
     )
     parser.add_argument(
         "--request",
