@@ -40,7 +40,8 @@ about the whole command family.
 
 ## Running it
 
-Hosted, opt-in:
+Hosted, opt-in (standard hosted runner; the report records the CPU shape it ran
+on rather than assuming a larger runner):
 
 ```text
 gh workflow run advisory-comparisons.yml \
