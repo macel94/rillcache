@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:bb7f041a1ab8707d400def59566d805786a2fe982dc8109b167779dc38e5eb05",
+  "pageVersion": "sha256:6fece68bf0f77f68339d3bfc207c55467fd46b9673c1c685e655c7ea082fdfb1",
   "claims": [
     {
       "id": "claim_5f3adbe81d084e55ac2ad6b2ac3ea491",
-      "statement": "The crate is a non-published Rust 2024 package named rillcache with default binary rillcache; application code forbids unsafe code, denies unused must-use results, and declares exact Mio, Tokio and core_affinity versions, while rustls is configured with ring, std and tls12 features but is not an exact-version dependency.",
+      "statement": "The crate is a non-published Rust 2024 package named rillcache at version 1.0.0 with default binary rillcache; application code forbids unsafe code, denies unused must-use results, and declares exact Mio, Tokio and core_affinity versions, while rustls is configured at 0.23.46 with ring, std and tls12 features but is not an exact-version dependency.",
       "evidence": [
         {
           "resource": "repo://Cargo.toml#L1-L22",
-          "version": "repo-lines-v1:sha256:53e732c69bb25eeb5ba2e360798520a80c0a04fcd0c3a4a074076d6b2ed29f05:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhM2NkNWE4MWIzZjlhNjIxYWE0OTNkOTBjNDVmNDJhYjU3MWQ0ZTQyYjhhZTVhZmYzNTFjYjBhMDJkMDZkODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhMzdmOGFjM2VkYjkwYWIxNmUxYTRjYzViN2NkOGM4MmVmODYzMDI5MjNhNjMwMTQ0MThiZDRiNDFhZWVmYjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk4NDZkNzY2YmI5YWMyOWZhNWU0ZDRkNGQ2YjZhN2MwMmE0MzIwYThhMGQ4NTdkNmQxZWJlZTllMTdlMWZlMjEifQ"
+          "version": "repo-lines-v1:sha256:09bbb4b1533045b50967b50823f9d3550d4eefc4cc524012fa5660810b0a0407:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhM2NkNWE4MWIzZjlhNjIxYWE0OTNkOTBjNDVmNDJhYjU3MWQ0ZTQyYjhhZTVhZmYzNTFjYjBhMDJkMDZkODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhMzdmOGFjM2VkYjkwYWIxNmUxYTRjYzViN2NkOGM4MmVmODYzMDI5MjNhNjMwMTQ0MThiZDRiNDFhZWVmYjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk4NDZkNzY2YmI5YWMyOWZhNWU0ZDRkNGQ2YjZhN2MwMmE0MzIwYThhMGQ4NTdkNmQxZWJlZTllMTdlMWZlMjEifQ"
         },
         {
           "resource": "repo://rust-toolchain.toml#L1-L4",
@@ -220,15 +220,23 @@
     },
     {
       "id": "claim_70efc5afef2c4a4f838598fcb786e2b4",
-      "statement": "The canonical readiness checklist explicitly marks Rillcache as NOT PRODUCTION READY and says that no production or drop-in claim is valid until every P0 item is closed or explicitly removed from the declared profile.",
+      "statement": "The canonical readiness checklist now marks Rillcache PRODUCTION READY for a declared deployment profile, while retaining profile-scoped compatibility and operational limits; this status is distinct from a claim of full Redis compatibility or independent third-party review.",
       "evidence": [
         {
-          "resource": "repo://docs/production-readiness-gaps.md#L3-L5",
-          "version": "repo-lines-v1:sha256:34cd765b04b790b2e5a2368ecebb27331600bcd83c87fda7c0324b3da0bf85f2:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2Q0OTZmYTllY2UzOTI2ZTk5NzBjZDI5NzEyNDdmMzQwNWU5NmZmZmYzOTgyMDVmNjU4ZTIzZDRkNTY0MjVmMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjU3NzRhNDUzMmU0NWFjNGQ5MDI1NzlmNmNkYWIxNTIyMGE5M2I4MWJjMGI2NjNkNzdmMmQ1MGMxYTc5ZTE1YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2ZjZDI4NTVlMDAzNWU1YTZhMGFmNWNmMWNlNGZjNzE5ZjNjODJiODE2YzU4YmZiMTgwMDBlZWU1YWU1OTE5MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWM1YjVkYWVlZWM5MDE0YzhiMDdmNjUyNTZmY2IzYmEyNTE5MGVjNThmMjZlYTg4OTIxYzY2MjY5N2YwNWFjMSJ9"
+          "resource": "repo://docs/production-readiness-gaps.md#L1-L5",
+          "version": "repo-lines-v1:sha256:19b79ef2292a27f025841a271bf2228f01a1114908f9db9793f573e7272fe17c:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGNmZjI3NmYxMTZiODliZDZhNTQyMmQyZDljNjQzNjkyYmEwY2M4MGY4ZDY5ZWM1MjgzNGIzMzkwMDY3MDY1ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjU3NzRhNDUzMmU0NWFjNGQ5MDI1NzlmNmNkYWIxNTIyMGE5M2I4MWJjMGI2NjNkNzdmMmQ1MGMxYTc5ZTE1YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWM1YjVkYWVlZWM5MDE0YzhiMDdmNjUyNTZmY2IzYmEyNTE5MGVjNThmMjZlYTg4OTIxYzY2MjY5N2YwNWFjMSJ9"
         },
         {
-          "resource": "repo://docs/production-readiness-gaps.md#L35-L38",
-          "version": "repo-lines-v1:sha256:bdc836b483dc967907e27c1152bdbbd0cfbb40ea87702f5a8df113789628dd93:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQwNWE0NTJhN2VjZjg2MjQ1NTcwY2FjNDU4NDhiYTRmM2ViNzM0MzY1MTMyYWQxODdiMDVjODk1Y2JmYjM4ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjNhYjIyNDQwNGRiNTRjMmFiYTY4OTM3NzYwZTk2ZGI1ZjZkYmIzNmE0NzU4YjRkN2RjYTA3ODU2YjM0ZjI1OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmEyZjFhYWUyZmQyYmMzNmY3ZTRjMTBjY2VjNzI3MDZjZGRiYTgzYjY1YmU0ZWQzNTQ3ZGViNjMxMjEzNzhkNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDgzMjZiZWUyMzU3NWVjZjQ0M2M2OGNmZjM4Y2M3MjQ5MTRkNDgwODAwODAyNDllMGYyM2E5ZGQyNGY5YjZhMiJ9"
+          "resource": "repo://docs/production-readiness-gaps.md#L23-L38",
+          "version": "repo-lines-v1:sha256:f550668d447f05c2527e09a3b57e2646f1fff75878a91d8f0b1c691c4ae2df46:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0ZmQ4NWI5M2IyYTkyYzRiNDNlY2VlMmJiNGM4YWFmZmNkMmI2ZTg1YWQwMWYzYWQ2MDAzZmY1MjBmYWRlNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzYWIyMjQ0MDRkYjU0YzJhYmE2ODkzNzc2MGU5NmRiNWY2ZGJiMzZhNDc1OGI0ZDdkY2EwNzg1NmIzNGYyNTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlNGNkNjA1MTQwOTZiOTYxY2Q5MWE2ZDZjZDFlZWU0ODM5YTUyMjk1Njc3ZGY0Zjc3ZGNkZjE3NGQyOTQzOWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4MzI2YmVlMjM1NzVlY2Y0NDNjNjhjZmYzOGNjNzI0OTE0ZDQ4MDgwMDgwMjQ5ZTBmMjNhOWRkMjRmOWI2YTIifQ"
+        },
+        {
+          "resource": "repo://docs/releases/v1.0.0.md#L1-L12",
+          "version": "repo-lines-v1:sha256:eaf7ba631600503b6f475c9ac4dbe6a98b6135ec7a9c20174353b98bd9dd5f7d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4OTQ3ZGZlMDk2NThiNjk5Y2I0Y2QzNmQ2ZjRjNzU0ZWJkNzk5NDk2ZGNhMjcxZTA4MGE2ZDU3NjIzOTFmNDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiMjA1ZDAxNWI0ZTcyYzI2MDM2NTdmYmVjZWExNmExMTdmZDJkNzExMjA5MjdjODYxYjUxNmU3MTZiMjYzMzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmZjM0YWQxYmVjMGVlOTZhNzNlYjEwNjgzNzczNjg2NGE2NjcyM2QzZjBkMzAxZDM4YjBkZWYyZDUxYjJlYjgifQ"
+        },
+        {
+          "resource": "repo://docs/releases/v1.0.0.md#L72-L79",
+          "version": "repo-lines-v1:sha256:0079dbe1266fbf3eaab8d42c3b6831435edc2f6ab604d4aaefbb0af9fc6f2642:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2JkNWQyM2MzMGYwMWY2NjkxYmNmZWEyNWFjOTUzMzE2YmMzZTU1NzBjN2QyMTU1ZTkzMTQ2ZmQwM2JmNmJhNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODA1MzhiMjQ4N2JmMjA0MzQ5NzBhMmUxNWM0YTIwMWZhMjFmNmFkODUxZjlhZjM0MzM5NTYxNDY5NTMzY2IwOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTFmYWIxOGQyZWUyZjdjN2FjMTk2ZGJkMGZhZDk2ODE0OTJmYzBmODkyOTU1MDdkZTE3YjJmMDlhNTZmYTg0NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGYzNTg1NmFkNDc2NmI5NDdiYmFkNjg5YjhiYzBkN2Q5ZDZmNzBkYTMzMTc0YzYyMzc1MDdiNzc3ODI4OTQyZCJ9"
         }
       ]
     },
@@ -649,10 +657,24 @@
           "version": "repo-lines-v1:sha256:d4580150cd6aec323fffc3d1b193cbbf262855081a3e1fb330c18b7ba8a98dff:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTMyMDRhMDcyMDNmZmI4M2MzYTUwZTgwZjE2YmQ1NTY3YTU2YTIzOTA0NDcwY2U2ODAwMmZiNDQ0MGQzMjM2OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTNhZWUxMzM5ZmM5N2JmMDQ2MWU5YTdjYjYzMDgwNzA5Y2Q2OTg4M2YxMWI4ZGMyNGQ2ODc1ZTlhMTMzNzJkZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         }
       ]
+    },
+    {
+      "id": "claim_5305eb9f5e8a46509aeb28418a56ffb4",
+      "statement": "The v1.0.0 release record identifies version 1.0.0 as a published stable release and records maintainer acceptance for its declared standalone profile, while explicitly stating that maintainer acceptance is not independent security review, penetration testing or an external audit.",
+      "evidence": [
+        {
+          "resource": "repo://docs/releases/v1.0.0.md#L1-L12",
+          "version": "repo-lines-v1:sha256:eaf7ba631600503b6f475c9ac4dbe6a98b6135ec7a9c20174353b98bd9dd5f7d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4OTQ3ZGZlMDk2NThiNjk5Y2I0Y2QzNmQ2ZjRjNzU0ZWJkNzk5NDk2ZGNhMjcxZTA4MGE2ZDU3NjIzOTFmNDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiMjA1ZDAxNWI0ZTcyYzI2MDM2NTdmYmVjZWExNmExMTdmZDJkNzExMjA5MjdjODYxYjUxNmU3MTZiMjYzMzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmZjM0YWQxYmVjMGVlOTZhNzNlYjEwNjgzNzczNjg2NGE2NjcyM2QzZjBkMzAxZDM4YjBkZWYyZDUxYjJlYjgifQ"
+        },
+        {
+          "resource": "repo://docs/releases/v1.0.0.md#L72-L79",
+          "version": "repo-lines-v1:sha256:0079dbe1266fbf3eaab8d42c3b6831435edc2f6ab604d4aaefbb0af9fc6f2642:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2JkNWQyM2MzMGYwMWY2NjkxYmNmZWEyNWFjOTUzMzE2YmMzZTU1NzBjN2QyMTU1ZTkzMTQ2ZmQwM2JmNmJhNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODA1MzhiMjQ4N2JmMjA0MzQ5NzBhMmUxNWM0YTIwMWZhMjFmNmFkODUxZjlhZjM0MzM5NTYxNDY5NTMzY2IwOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTFmYWIxOGQyZWUyZjdjN2FjMTk2ZGJkMGZhZDk2ODE0OTJmYzBmODkyOTU1MDdkZTE3YjJmMDlhNTZmYTg0NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGYzNTg1NmFkNDc2NmI5NDdiYmFkNjg5YjhiYzBkN2Q5ZDZmNzBkYTMzMTc0YzYyMzc1MDdiNzc3ODI4OTQyZCJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-30T21:50:54.501Z"
+    "at": "2026-11-30T23:14:51.557Z"
   }
 }

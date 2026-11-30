@@ -1,11 +1,11 @@
 ---
 type: boundary
-title: Compatibility and production boundaries
-description: Evidence-backed limits of Rillcache’s tested Redis and Valkey protocol surface, deployment profile, operational boundaries and candidate-specific acceptance gaps. It separates compatibility tests, human acceptance and production readiness.
+title: Compatibility and production gaps
+description: Evidence-backed limits of Rillcache’s tested Redis and Valkey protocol surface, declared deployment profile, release acceptance and remaining production boundaries. It separates implemented behaviour, explicit exclusions, measured evidence and maintainer decisions.
 tags: [compatibility, unsupported, production-readiness, redis, boundaries]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T21:50:54.501Z
+    at: 2026-11-30T23:14:51.557Z
 sources:
   - id: openwiki-source-4fa3524567a5716d4731b072
     resource: repo://ci/slo-v1.json
@@ -13,6 +13,8 @@ sources:
     resource: repo://ci/upstream/profile-v1.json
   - id: openwiki-source-f0f3eb987050f57075387e68
     resource: repo://docs/acceptance/findings.tsv
+  - id: openwiki-source-b5cb75f58b84021d06bb81f9
+    resource: repo://docs/acceptance/owner-acceptance-v1.0.0.md
   - id: openwiki-source-2ebd60ec7fcf22573068e5c5
     resource: repo://docs/acceptance/signoffs.tsv
   - id: openwiki-source-1e8733fb319d9fc0ba9c1e2f
@@ -85,40 +87,43 @@ sources:
     resource: repo://tests/stream_pel_tombstones.rs
   - id: openwiki-source-752ca826b2e5c2d392344065
     resource: repo://tests/unsupported_surface.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T21:50:54.501Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T23:14:51.557Z" }
 ---
 
-# Compatibility and production boundaries
+# Compatibility and production gaps
 
-Rillcache implements a tested, growing Redis-wire-protocol subset. It is **not
-production ready**, is not a drop-in Redis or Valkey replacement, and this page
-makes no support promise beyond the declared profile and tests. A passing command,
-probe or benchmark proves only its stated scope; it does not prove other commands,
-client versions, topologies, workloads, durability modes or SLOs.
+Rillcache implements a tested, growing Redis-wire-protocol subset. It is **not a
+drop-in Redis or Valkey replacement**: compatibility is bounded by the published
+profile, tests and exclusions. The canonical readiness checklist now records the
+`v1.0.0` release as **PRODUCTION READY** under that declared profile, following a
+maintainer acceptance decision; that status is not a promise of general Redis
+compatibility, arbitrary workloads or distributed operation (`docs/compatibility.md#L1-L6`,
+`docs/production-readiness-gaps.md#L1-L16`,
+`docs/acceptance/owner-acceptance-v1.0.0.md#L1-L8`).
 
 ## Tested compatibility envelope
 
-The only versioned profile is `rillcache-standalone-0.1`, version `1`, in `draft`
+The only versioned profile is `rillcache-standalone-0.1`, revision `1`, in `draft`
 status. It covers the exact tested head against Redis `8.10.2` and Valkey `9.1.2`,
 with one standalone process, one owner-local data path, database 0 only, optional
 private append-only persistence, and plain TCP or native TLS 1.3. It is an input to
-compatibility gate C1, not a readiness or support approval (`docs/production-profile.md#L1-L20`,
-`ci/upstream/profile-v1.json#L3-L31`).
+compatibility gate C1, not a claim that every Redis feature is supported
+(`docs/production-profile.md#L1-L20`, `ci/upstream/profile-v1.json#L3-L31`).
 
 The current command registry advertises 247 names. Discovery checks that
 `COMMAND COUNT`, the unfiltered `COMMAND LIST` and targeted `COMMAND INFO`
-metadata agree; this is a registry consistency check, not proof of every option or
+metadata agree; this is a registry-consistency check, not proof of every option or
 subcommand. The command matrix compares advertised presence and arity with pinned
-upstream inventories and records absent-command replies and reviewed divergences.
-It runs in default, one-worker and four-worker modes (`docs/compatibility.md#L44-L58`,
+upstream inventories, records absent-command replies and reviewed divergences, and
+runs in default, one-worker and four-worker modes (`docs/compatibility.md#L44-L58`,
 `tests/command_matrix.rs#L8-L59`).
 
 The declared families include strings, bitmaps and string algorithms, lists, sets,
 hashes, sorted sets, geospatial commands, private HyperLogLog, streams and
 consumer groups, transactions, Pub/Sub and notifications, ACLs, TLS, eviction,
 introspection and the optional append-only journal. A family name does not imply
-every command, option or Redis behaviour; the executed rows and area references
-remain authoritative (`docs/compatibility.md#L9-L28`,
+every command, option or Redis behaviour; executed rows and area references remain
+authoritative (`docs/compatibility.md#L9-L28`,
 `docs/production-profile.md#L31-L76`).
 
 The pinned client cases are redis-py `5.2.1`, node-redis `6.4.0` and go-redis
@@ -136,7 +141,7 @@ Optional `redis-cli` interop skips when the CLI is unavailable unless
 reference server (`tests/redis_cli_interop.rs#L5-L20`, `tests/reference.rs#L34-L58`).
 The local differential corpus is deliberately bounded: current accounting records
 201 of 247 advertised names with explicit dispositions for the remainder. This is
-coverage accounting, not a claim of full equivalence (`docs/reference-conformance.md#L70-L82`).
+coverage accounting, not full equivalence (`docs/reference-conformance.md#L70-L82`).
 
 ## Explicit exclusions and delivery boundaries
 
@@ -172,20 +177,28 @@ flowchart TD
     Tests --> Compatibility["Tested compatibility evidence"]
     Matrix --> Compatibility
     Compatibility --> Operations["Separate durability and SLO evidence"]
-    Operations --> Acceptance["Candidate acceptance registry and human review"]
-    Acceptance --> Decision["Production claim only after required gaps close"]
+    Operations --> Acceptance["Candidate acceptance and maintainer review"]
+    Acceptance --> Decision["Profile-scoped release decision"]
 ```
-This flow shows why protocol evidence, operational measurements, human acceptance
-and production readiness cannot silently substitute for one another.
+This flow shows why protocol evidence, operational measurements and human acceptance
+cannot silently substitute for one another.
 
-The canonical checklist is `docs/production-readiness-gaps.md`; it is the only
-remaining-work list and currently says **NOT PRODUCTION READY**. Its gate summary
-has compatibility partial with C11 (geospatial complexity) open, security partial
-with S1 (human security acceptance) and S5 (TLS hardening acceptance) open, and
-verification partial with V3 (human release acceptance) open. Other gates have no
-open item only because their exclusions and limits are recorded
-(`docs/production-readiness-gaps.md#L1-L74`, `docs/production-readiness-gaps.md#L373-L377`,
-`docs/production-readiness-gaps.md#L839-L955`).
+## Canonical readiness status and open limits
+
+`docs/production-readiness-gaps.md` is the authoritative remaining-work checklist.
+Its current gate summary says **PRODUCTION READY**: compatibility remains partial
+because C11 retains the geospatial-complexity benchmark limitation; durability,
+availability, observability, resource safety, performance, distribution and
+verification have no open checklist item for the declared profile, with their
+exclusions and limits recorded (`docs/production-readiness-gaps.md#L1-L16`).
+
+This is a scoped readiness decision, not a claim that every historical planning
+document has been rewritten. In particular, the checklist still records that
+geospatial scaling is limited, that container rebuilds are not claimed
+reproducible, and that no independent third-party security review is claimed.
+Those are boundaries to operate within, not evidence of full Redis equivalence
+(`docs/gate-scope.md#L1-L15`, `docs/gate-scope.md#L45-L67`,
+`docs/releases/v1.0.0.md#L20-L28`, `docs/acceptance/owner-acceptance-v1.0.0.md#L15-L24`).
 
 ## Durability, resources and operations
 
@@ -207,44 +220,48 @@ fixed workers provide no CPU fairness or latency deadline. Multi-process or
 replicated deployments need external controls and are outside the profile
 (`docs/production-profile.md#L17-L30`, `docs/production-profile.md#L181-L280`).
 
-The stated SLO v1 is a declared standalone envelope, not an accepted production
-SLO: 800 mixed-workload operations/second median, p50 at most 5 ms, p99 at most
-150 ms, zero protocol errors, clean restart within 2 seconds and RSS at most
+The stated SLO v1 is a declared standalone envelope, not a general capacity
+promise: 800 mixed-workload operations/second median, p50 at most 5 ms, p99 at
+most 150 ms, zero protocol errors, clean restart within 2 seconds and RSS at most
 256 MiB. Its controlled run passes those checks, but it does not establish TLS or
 persistence performance, multi-host capacity or general production tails
 (`docs/slo-and-capacity.md#L1-L59`, `tests/slo_contract.rs#L7-L49`).
 
-## Acceptance and independent review
+## Security and transport: implementation versus acceptance
 
-A release candidate needs `profile`, `security`, `performance`, `recovery` and
-`release` rows. Signed rows require an exact full candidate SHA, named reviewer,
-existing evidence, ISO date, review scope and closed findings. `unassigned` and
-`withheld` are visible non-accepted states; `--require-all` and exact-candidate
-release validation reject them. Security may be accepted by a maintainer or an
-independent reviewer, but maintainer acceptance is not independent review
-(`docs/release-acceptance.md#L8-L25`, `docs/release-acceptance.md#L37-L91`,
-`scripts/check_acceptance.py#L21-L42`, `scripts/check_acceptance.py#L132-L184`).
+The security and transport implementation is not absent. The declared profile
+includes native TLS 1.3, exact-name SNI selection, OCSP/CRL checks and bounded
+certificate rotation; invalid generations fail closed and established sessions
+retain their captured identity (`docs/production-readiness-gaps.md#L932-L955`).
+The canonical gate summary records security and transport as maintainer-accepted,
+while the detailed S5 text retains human TLS interoperability/security acceptance
+as a scoped residual. No independent review, penetration test or external audit
+is claimed; `SO-2` remains outstanding (`docs/production-readiness-gaps.md#L49-L74`,
+`docs/acceptance/owner-acceptance-v1.0.0.md#L15-L24`).
 
-For candidate `b27da3441219514a2e9badb777be3dfbcd0904dd`, `profile` and `release`
-are signed by the maintainer. `security`, `performance` and `recovery` are
-`unassigned`; findings F-001, F-002 and F-003 remain open. Performance and
-recovery evidence may be complete as evidence, but it is not candidate-specific
-acceptance without signatures (`docs/acceptance/signoffs.tsv#L1-L6`,
+## Candidate acceptance and release scope
+
+A release candidate’s acceptance protocol has five scopes: `profile`, `security`,
+`performance`, `recovery` and `release`. A valid decision is tied to the exact
+candidate, names the reviewer and scope, cites existing evidence and records
+findings and retest evidence. Maintainer acceptance is permitted for the relevant
+scopes but is not independent review (`docs/release-acceptance.md#L8-L25`,
+`docs/release-acceptance.md#L37-L91`).
+
+For `v1.0.0`, the maintainer acceptance record says that `security`, `performance`,
+`recovery`, `profile` and `release` were accepted, F-001, F-002 and F-003 were
+closed with the recorded dispositions, and publication was authorised. It also
+explicitly says that this is not an independent third-party review and does not
+extend the profile’s excluded surfaces (`docs/acceptance/owner-acceptance-v1.0.0.md#L1-L37`,
 `docs/acceptance/findings.tsv#L1-L4`).
 
-The independent-review charter publishes ten threat surfaces and fourteen
-penetration cases, but no independent reviewer is appointed and SO-2 remains
-outstanding. The project-authored probe is repeatable evidence for reviewer
-re-execution, never an independent verdict, third-party review or sign-off
-(`docs/security/independent-review.md#L1-L31`,
-`docs/security/independent-review.md#L102-L153`,
-`scripts/security_review_probe.py#L1-L44`).
-
-The resulting status is **NOT PRODUCTION READY**. Passing tests, benchmarks,
-project probes, CI or partial registry rows do not create a production claim or
-release acceptance. The canonical checklist and exact-candidate human registry
-remain separate authorities (`docs/production-readiness-gaps.md#L1-L16`,
-`docs/production-readiness-gaps.md#L1904-L1925`).
+The checked `docs/acceptance/signoffs.tsv` still displays `unassigned` rows for
+`security`, `performance` and `recovery`, while the owner decision and canonical
+checklist record the later maintainer acceptance. Therefore distinguish the
+human release decision from the registry projection when auditing the repository;
+do not describe the old TSV rows as independent signatures or use partial registry
+state to overturn the recorded maintainer decision (`docs/acceptance/signoffs.tsv#L1-L6`,
+`docs/production-readiness-gaps.md#L1910-L1930`).
 
 ## How to verify a boundary change
 
@@ -256,8 +273,8 @@ remain separate authorities (`docs/production-readiness-gaps.md#L1-L16`,
    native/client jobs only for their declared scope.
 4. Check the relevant area guide, acceptance registry and canonical readiness
    checklist before changing a boundary statement.
-5. Do not turn a stub, plan, local benchmark, project probe or green subset into
-   a production or independent-review claim.
+5. Do not turn a stub, plan, local benchmark, project probe or green subset into a
+   production, drop-in or independent-review claim.
 
 For contributor checks see [testing and delivery](../development/testing-and-delivery.md);
 for security and audit boundaries see [security and audit](../operations/security-and-audit.md);

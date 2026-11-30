@@ -5,7 +5,7 @@ description: Repository-specific guidance for selecting local checks, protected 
 tags: [testing, continuous-integration, compatibility, benchmarks, release, pull-requests, security]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T21:50:54.501Z
+    at: 2026-11-30T23:14:51.557Z
 sources:
   - id: openwiki-source-d9332865c23c8b4a4c8af05d
     resource: repo://.github/pr-workflow-gates.json
@@ -15,6 +15,8 @@ sources:
     resource: repo://.github/workflows/benchmarks.yml
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
+  - id: openwiki-source-d3da66ac58439053884e3d28
+    resource: repo://.github/workflows/container.yml
   - id: openwiki-source-380a394a4ec8e02da4e26a7a
     resource: repo://.github/workflows/openwiki-freshness.yml
   - id: openwiki-source-368ac3b30880c42db49e6dc5
@@ -37,6 +39,12 @@ sources:
     resource: repo://ci/upstream/pins.json
   - id: openwiki-source-f317ee207e1653d2033c81a4
     resource: repo://CONTRIBUTING.md
+  - id: openwiki-source-b5cb75f58b84021d06bb81f9
+    resource: repo://docs/acceptance/owner-acceptance-v1.0.0.md
+  - id: openwiki-source-c63c561f2a586773688cbde6
+    resource: repo://docs/acceptance/package-visibility.md
+  - id: openwiki-source-2ebd60ec7fcf22573068e5c5
+    resource: repo://docs/acceptance/signoffs.tsv
   - id: openwiki-source-796a6be7cd7592c1844f8094
     resource: repo://docs/actions-gate-audit.md
   - id: openwiki-source-62efa77c0072f1d3ed3db38f
@@ -65,6 +73,8 @@ sources:
     resource: repo://scripts/advisory_comparison.py
   - id: openwiki-source-fe3b2704e0fc84c0566a1b10
     resource: repo://scripts/check_acceptance.py
+  - id: openwiki-source-1674f1ed58c7fa46540a227d
+    resource: repo://scripts/check_package_visibility.py
   - id: openwiki-source-55c126a13f356d15861e44e8
     resource: repo://scripts/check_release_notes.py
   - id: openwiki-source-ca5bb0c9dc5f4757dd1eeca3
@@ -89,6 +99,8 @@ sources:
     resource: repo://scripts/test_advisory_comparison.py
   - id: openwiki-source-a940a1d796e3291af6f12314
     resource: repo://scripts/test_check_acceptance.py
+  - id: openwiki-source-419d3b1bf7b7b4d185cc6a16
+    resource: repo://scripts/test_check_package_visibility.py
   - id: openwiki-source-a5f3190cc60ab94a8c1b8e8d
     resource: repo://scripts/test_durability_measure.py
   - id: openwiki-source-f446ca9e5160e3d10de9ed70
@@ -119,7 +131,7 @@ sources:
     resource: repo://tests/security_gate.rs
   - id: openwiki-source-b6ada455759c2274aaf2834c
     resource: repo://tests/slo_contract.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T21:50:54.501Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T23:14:51.557Z" }
 ---
 
 # Testing and delivery
@@ -129,6 +141,14 @@ protected context answers a merge-policy question; a comparison or benchmark
 bounds a measured workload; acceptance records human decisions; and the readiness
 loop maintains outstanding work. None of these, alone or together, turns a green
 build, package, benchmark or CI result into production approval.
+
+The repository currently has two distinct delivery facts: the Rust crate declares
+`publish = false`, while the container workflow can publish tested OCI images to
+GHCR. The committed package-visibility record still marks both `0.1.0` and
+`1.0.0` as `unverified`; therefore record validation can pass while a real
+`cut-release.sh --publish` remains blocked until anonymous pulls and their digests
+are recorded. Treat the v1.0.0 maintainer acceptance document as a recorded human
+decision, not as evidence that package visibility or independent review exists.
 
 ## Evidence flow
 
@@ -223,6 +243,15 @@ even on failure. The verification job then runs `make ci`; only successful
 non-pull-request `main` runs package Linux binaries and checksums. Benchmark smoke
 output and packages are retained evidence, not release authorisation.
 
+The container workflow is a separate delivery lane. Its `verify` job repeats the
+offline checks, each native `amd64` and `arm64` build runs container smoke tests,
+SBOM generation and evidence export, and `publish` consumes only those exact
+artifacts. It pushes SHA-labelled platform images and an OCI index, signs
+provenance and platform SBOMs, then `public-pull` uses an empty Docker
+configuration to require anonymous pulls and verify attestations. This proves the
+tested image and its registry evidence for that run; it does not by itself make a
+GHCR package public or authorise a release.
+
 ```mermaid
 sequenceDiagram
     participant CI as CI workflow
@@ -311,9 +340,21 @@ checker regressions. `--require-all` rejects unassigned/withheld scopes;
 `--candidate` requires all scopes for that exact SHA and rejects stale or duplicate
 rows. `--outstanding` is reporting, not authorisation. The checker and
 `scripts/test_check_acceptance.py` fail closed on malformed rows, missing evidence,
-open findings and omitted human review fields. The documentation tests run both
-acceptance and release-contract regressions, so drift in readiness status, required
-sections, gate scope or exercised drills becomes test-visible.
+open findings and omitted human review fields. The committed sign-off registry
+still contains historical-candidate rows and `unassigned` security,
+performance and recovery scopes; the separate v1.0.0 owner record closes findings
+by maintainer decision. Do not treat either document as an independent review or
+as proof that a new candidate has all five exact-SHA sign-offs.
+
+Package visibility is checked independently. `scripts/check_package_visibility.py --check`
+requires one well-formed row for every version in `CHANGELOG.md`, but
+allows `unverified`; `--require-public` additionally requires `public-verified`,
+two SHA-256 platform digests, a verifier, an ISO date and a method. The release
+cutter invokes that stricter mode only with `--publish`; `--verify-remote` also
+queries GHCR through authenticated `gh` while the recorded digest-pinned pulls
+remain the evidence of anonymous access. `tests/documentation.rs` and
+`scripts/test_check_package_visibility.py` keep the record and fail-closed release
+boundary test-visible.
 
 `scripts/production_readiness.py --check --check-evidence` validates the canonical
 nine-area inventory, status line, ordering, entry-point links and cited evidence

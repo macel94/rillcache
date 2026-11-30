@@ -1,3 +1,3 @@
 # Files
 
-- [Compatibility and production boundaries](compatibility-and-production-gaps.md) - Evidence-backed limits of Rillcache’s tested Redis and Valkey protocol surface, deployment profile, operational boundaries and candidate-specific acceptance gaps. It separates compatibility tests, human acceptance and production readiness.
+- [Compatibility and production gaps](compatibility-and-production-gaps.md) - Evidence-backed limits of Rillcache’s tested Redis and Valkey protocol surface, declared deployment profile, release acceptance and remaining production boundaries. It separates implemented behaviour, explicit exclusions, measured evidence and maintainer decisions.
