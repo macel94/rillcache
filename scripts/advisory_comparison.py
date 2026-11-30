@@ -680,20 +680,33 @@ def measure_case(engine: Engine, case: Case, seconds: float) -> dict:
         shutil.rmtree(workdir, ignore_errors=True)
 
 
+# Exact reply shape per case. Deriving this from a substring of the command
+# documentation is how "HSET ..." was once mistaken for "SET ...".
+REPLY_SHAPE: dict[str, str] = {
+    "collections/hash/hset": "integer",
+    "collections/hash/hget": "bytes",
+    "collections/list/lpush": "integer",
+    "collections/set/sadd": "integer",
+    "collections/zset/zadd": "integer",
+    "collections/stream/xadd": "bytes",
+    "deployment/tls-auth": "bytes",
+    "deployment/durability-always": "ok",
+    "deployment/durability-everysec": "ok",
+}
+
+
 def validate_replies(case: Case, replies: list) -> None:
-    """Reject a silently wrong workload: SET/GET replies must be OK/bytes."""
-    if case.id == "mixed/read-write":
-        for reply in replies:
-            if isinstance(reply, ReplyError):
-                raise reply
-    elif "SET " in case.commands or case.id.startswith("deployment/durability"):
-        for reply in replies:
-            if reply != "OK":
-                raise AssertionError(f"unexpected SET reply {reply!r}")
-    elif case.id.startswith("collections/hash/hset"):
-        for reply in replies:
-            if not isinstance(reply, int) or reply < 0:
-                raise AssertionError(f"unexpected HSET reply {reply!r}")
+    """Reject a silently wrong workload: every reply must have the exact shape."""
+    shape = REPLY_SHAPE.get(case.id, "any")
+    for reply in replies:
+        if isinstance(reply, ReplyError):
+            raise reply
+        if shape == "ok" and reply != "OK":
+            raise AssertionError(f"unexpected SET reply {reply!r}")
+        if shape == "integer" and (not isinstance(reply, int) or reply < 0):
+            raise AssertionError(f"unexpected integer reply {reply!r}")
+        if shape == "bytes" and not isinstance(reply, bytes):
+            raise AssertionError(f"unexpected bulk reply {reply!r}")
 
 
 def durability_metrics(server: Server, case: Case, session: Session) -> dict:
