@@ -527,7 +527,8 @@ fn command_discovery_has_sorted_truthful_resp2_metadata() {
         let info = request(&mut client, &[b"INFO"]);
         let text = std::str::from_utf8(&info).unwrap();
         assert_eq!(info.first(), Some(&b'$'));
-        assert!(text.contains("rillcache_version:0.1.0"));
+        let version = concat!("rillcache_version:", env!("CARGO_PKG_VERSION"));
+        assert!(text.lines().any(|line| line == version));
         assert!(text.contains("rillcache_payload_scope:key_and_value_bytes_not_RSS"));
         assert!(text.contains("db0:keys=0,expires=0"));
         assert!(!text.contains("redis_version:"));

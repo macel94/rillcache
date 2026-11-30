@@ -14,12 +14,21 @@
 use std::io::{Read, Write};
 use std::net::TcpStream;
 use std::process::Command;
+use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use rillcache::protocol::encode_request;
 use rillcache::{Config, Server, ServerHandle};
 
 const MIB: u64 = 1024 * 1024;
+
+fn isolate_rss_fixture() -> MutexGuard<'static, ()> {
+    // The in-process server measures the shared harness RSS. Keep other tests
+    // from allocating multi-MiB request/reply buffers between the test's sample
+    // and Server::bind. The process-level drills keep their own address limits.
+    static RSS_FIXTURES: Mutex<()> = Mutex::new(());
+    RSS_FIXTURES.lock().unwrap_or_else(PoisonError::into_inner)
+}
 
 /// Resident set of the currently running test process, used as the startup
 /// baseline proxy for the in-process server.
@@ -212,6 +221,7 @@ fn check_config_accepts_a_bound_with_payload_room() {
 
 #[test]
 fn info_reports_the_declared_bound_and_the_derived_payload_limit() {
+    let _isolated = isolate_rss_fixture();
     let Some(resident) = resident_bytes() else {
         return;
     };
@@ -283,6 +293,7 @@ fn info_reports_the_declared_bound_and_the_derived_payload_limit() {
 
 #[test]
 fn a_bound_never_below_the_configured_payload_budget_caps_it() {
+    let _isolated = isolate_rss_fixture();
     let Some(resident) = resident_bytes() else {
         return;
     };
@@ -511,6 +522,7 @@ mod process {
 
     #[test]
     fn an_unbounded_process_reports_allocation_failure_without_silent_loss() {
+        let _isolated = isolate_rss_fixture();
         let dir = temp_dir("unbounded");
         let mut server = spawn(&dir, Some(384 * 1024), None);
         let mut stream = connect(&server.addr).expect("connect");
@@ -568,6 +580,7 @@ mod process {
 
     #[test]
     fn a_bounded_process_refuses_writes_and_survives_the_address_space_limit() {
+        let _isolated = isolate_rss_fixture();
         let dir = temp_dir("bounded");
         // A small derived budget keeps the drill short while still proving
         // that the refusal comes from the declared bound.
