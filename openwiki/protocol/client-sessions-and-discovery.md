@@ -5,7 +5,7 @@ description: RESP2 and bounded RESP3 negotiation, binary-safe request framing, c
 tags: [protocol, resp, sessions, client, discovery, compatibility]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T08:08:42.578Z
+    at: 2026-11-30T21:50:54.501Z
 sources:
   - id: openwiki-source-b043a13fb5b305282e0ccf86
     resource: repo://docs/client-sessions.md
@@ -15,6 +15,8 @@ sources:
     resource: repo://src/engine/bridge.rs
   - id: openwiki-source-12ab7a91ef7f9dab50faaff1
     resource: repo://src/engine/collection_commands.rs
+  - id: openwiki-source-a2e0fa8cf10aa5bb38d8c447
+    resource: repo://src/engine/collection_config.rs
   - id: openwiki-source-48c84a451bc541a1bb256a33
     resource: repo://src/engine/discovery/mod.rs
   - id: openwiki-source-a31a862f052d8cfcb4be2916
@@ -41,7 +43,7 @@ sources:
     resource: repo://tests/resp3_client_subset.rs
   - id: openwiki-source-fdf89b772c3fe634921300db
     resource: repo://tests/sessions.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T08:08:42.578Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T21:50:54.501Z" }
 ---
 
 # Client sessions and discovery
@@ -58,9 +60,10 @@ be a drop-in Redis replacement.
 requests must be non-empty arrays of non-null bulk strings; argument slices borrow
 the input buffer. Inline commands are tokenised with whitespace, single or double
 quotes, escapes, and `\xHH` bytes; decoded inline tokens are owned only for the
-callback. A partial frame returns `Ok(None)` and never executes, while malformed
-input returns a protocol error. Pipelined input consumes exactly one request at a
-time.
+callback. Inline lines may end in LF or CRLF, whereas RESP lengths and payloads
+require RESP CRLF framing. A partial frame returns `Ok(None)` and never executes,
+while malformed input returns a protocol error. Pipelined input consumes exactly
+one request at a time.
 
 Default parser limits are:
 
@@ -108,7 +111,10 @@ the default user or username plus password; `HELLO ... AUTH` supplies username
 and password through the same server authentication and source-throttling path.
 Wrong credentials return `WRONGPASS`; missing configured password, connection
 limits, internal failures and throttling have distinct errors. Repeated failures
-can request connection closure according to the configured failure limit.
+can request connection closure according to the configured failure limit. The
+credential, ACL, TLS identity and throttling boundary is described in [security
+and audit](../operations/security-and-audit.md); this page only defines how that
+state is carried by a connection.
 
 RESP3 conversion is frame-aware and recursive: RESP2 null bulk and null array
 frames become `_`, while binary bulk payloads are copied unchanged even if their
@@ -121,7 +127,8 @@ including inside transactions. One command-specific conversion nests
 The profile does not emit general-purpose RESP3 booleans, maps or sets, nor
 attributes, streamed strings, invalidation/redirection frames or arbitrary push
 types. `CLIENT TRACKING` is not implemented; `CLIENT GETREDIR` reports the
-disabled state (`-1`).
+disabled state (`-1`), `CLIENT TRACKINGINFO` reports `flags=["off"]`, redirect
+`-1` and no prefixes, and `CLIENT CACHING` returns the tracking-mode error.
 
 ## Session state and lifecycle
 
@@ -198,6 +205,14 @@ reply cannot be written from the owner path after the session has moved on.
 
 Only database 0 exists: `SELECT 0` succeeds, other indices fail, and none alias
 zero.
+
+Admission is bounded by the live `maxclients` connection limit. `CONFIG GET/SET
+maxclients` reports or changes that positive connection-count limit at runtime;
+lowering it does not evict admitted clients, while new excess sockets are
+rejected until capacity is available. `INFO clients` reports the current admitted
+count, configured limit, rejected-connection counter and blocked-client count.
+`CLIENT NO-EVICT ON|OFF` is accepted for command compatibility but has no
+observable distinction because established clients are never evicted.
 
 ## Command discovery
 

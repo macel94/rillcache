@@ -5,7 +5,7 @@ description: Trace a command from accepted socket bytes through bounded framing,
 tags: [request-path, resp, dispatch, journal, sessions, ownership]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T08:08:42.578Z
+    at: 2026-11-30T21:50:54.501Z
 sources:
   - id: openwiki-source-ccfe8cc4504f25c304787a46
     resource: repo://src/engine.rs
@@ -39,7 +39,9 @@ sources:
     resource: repo://tests/core_dispatch.rs
   - id: openwiki-source-b02c1992776a5de81c5a8eb9
     resource: repo://tests/frame_assembly_deadline.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T08:08:42.578Z" }
+  - id: openwiki-source-0bc71f0932833b3c08525798
+    resource: repo://tests/protocol_fuzz.rs
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T21:50:54.501Z" }
 ---
 
 # Request lifecycle
@@ -93,6 +95,8 @@ sequenceDiagram
     Frontend->>Client: bounded flush or close after drain
 ```
 
+*The sequence separates connection-local session work from owner-executed data work and shows where persistence and notifications become visible.*
+
 The diagram shows the normal boundaries; blocking, paused and subscribed sessions
 also use periodic polling and notification queues rather than a simple read/execute
 turn.
@@ -105,10 +109,12 @@ other platforms retain the non-blocking accept/backoff behaviour
 ([`src/server/accept.rs`](../../src/server/accept.rs#L1-L38)). The reactor accepts a
 bounded quantum, sets accepted streams non-blocking with `TCP_NODELAY`, rejects over-
 limit clients, creates the `Session` and registers the stream for readable interest
-([`src/server/reactor.rs`](../../src/server/reactor.rs#L146-L222)). A pooled frontend
-uses the same `Client` ownership model: input and output are separate, reads are
-limited by the remaining `max_frame_bytes`, and output is written in bounded chunks
-([`src/server/pool.rs`](../../src/server/pool.rs#L79-L159)).
+([`src/server/reactor.rs`](../../src/server/reactor.rs#L146-L222)). Admission is also
+held by a per-client permit, so closing a connection releases capacity for a
+replacement. The pooled frontend uses the same `Client` ownership model: input and
+output are separate, reads are limited by the remaining `max_frame_bytes`, and output
+is written in bounded chunks ([`src/server/pool.rs`](../../src/server/pool.rs#L79-L159),
+[`src/server/pool.rs`](../../src/server/pool.rs#L163-L220)).
 
 There are two serving implementations. The Mio reactor queues ready connections,
 limits each connection pass, registers writable interest only while output is
@@ -147,10 +153,13 @@ implement these rules ([`src/frame_deadline.rs`](../../src/frame_deadline.rs#L1-
 has no transaction, subscription, monitoring, blocking or pause state and the
 store's hot-path gates are clear. It still records the command and applies the
 relevant observer accounting. All other requests enter `execute_inner`, which
-records and monitors the command, checks authentication, authorises ACL command/key/
-keyspace/channel access, enforces RESP2 subscriber restrictions, and then selects
-connection-local or store execution ([`src/session/mod.rs`](../../src/session/mod.rs#L170-L245),
-[`src/session/dispatch.rs`](../../src/session/dispatch.rs#L135-L218)).
+records and monitors the command, applies overload admission (with handshake
+exceptions), checks authentication, authorises ACL command/key/keyspace/channel
+access, enforces RESP2 subscriber restrictions, and then selects connection-local or
+store execution ([`src/session/mod.rs`](../../src/session/mod.rs#L188-L245),
+[`src/session/dispatch.rs`](../../src/session/dispatch.rs#L135-L218)). A rejected
+budget admission returns an overload error without executing, recording or observing
+the command; reply suppression still applies.
 
 This is distinct from the owner-level dispatcher. Once an admitted owner turn exists,
 `ShardExecutor::execute_command` handles PING first, then the GET/SET/ECHO hot string
@@ -245,5 +254,15 @@ responses and closes remaining clients at the configured deadline
   expiry, admission release, buffered commands held by `CLIENT PAUSE`, complete
   requests that outlive the assembly timeout, and all supported frontend modes
   ([`tests/frame_assembly_deadline.rs`](../../tests/frame_assembly_deadline.rs#L1-L203)).
+- `tests/protocol_fuzz.rs` exercises the bounded parser against malformed and
+  arbitrary byte input; it is a parser-safety check, not a claim of general Redis
+  compatibility ([`tests/protocol_fuzz.rs`](../../tests/protocol_fuzz.rs#L1-L220)).
+- `tests/server.rs` covers server-level lifecycle and transport behaviour, while
+  the focused dispatch tests above pin the session/owner boundary and reply forms
+  ([`tests/server.rs`](../../tests/server.rs#L1-L120)).
+
+These tests establish the documented invariants for the implemented paths; passing a
+focused test does not by itself establish compatibility with every Redis command or
+client.
 
 See [ownership and sharding](ownership-and-sharding.md), [client sessions and discovery](../protocol/client-sessions-and-discovery.md) and [persistence and recovery](../storage/persistence-and-recovery.md) for adjacent ownership, negotiation and replay detail.

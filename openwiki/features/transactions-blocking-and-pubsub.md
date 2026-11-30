@@ -5,7 +5,7 @@ description: Session-local transactions, optimistic watches, blocked commands, p
 tags: [transactions, watch, blocking, pubsub, notifications, sessions]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T08:08:42.578Z
+    at: 2026-11-30T21:50:54.501Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -43,6 +43,8 @@ sources:
     resource: repo://tests/blocked_clients.rs
   - id: openwiki-source-b48410a307972d5de7964aac
     resource: repo://tests/blocking.rs
+  - id: openwiki-source-e3f1dc4a877677708b48ab6d
+    resource: repo://tests/client_unblock.rs
   - id: openwiki-source-bdb6200ca6ace0a9eb8c731e
     resource: repo://tests/notifications_reconnect.rs
   - id: openwiki-source-7625d5d5bc504a45e266b479
@@ -51,7 +53,7 @@ sources:
     resource: repo://tests/pubsub.rs
   - id: openwiki-source-231e0f89c89fa04fc6819752
     resource: repo://tests/sharded_pubsub.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T08:08:42.578Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T21:50:54.501Z" }
 ---
 
 # Transactions, blocking and Pub/Sub
@@ -118,12 +120,14 @@ has no deadline; invalid, negative, non-finite or out-of-range timeout values
 are rejected by the relevant parser.
 
 The server polls the continuation rather than registering a condition-variable
-waiter. Each poll retries the owner operation; success or timeout clears the
-session record and produces the reply. `CLIENT UNBLOCK` clears it with either a
-null timeout reply or an `UNBLOCKED` error. Disconnect, reset and shutdown
-cleanup also remove session state. A successful blocking pop commits the
-mutation and its journal work before publishing the pop notification and
-exposing the reply.
+waiter; the owner polls a ready list at roughly 10 ms intervals. Each poll
+retries the owner operation, so an unrelated eviction is not a wake-up event.
+Success or timeout clears the session record and produces the reply. `CLIENT
+UNBLOCK` targets one blocked client and clears it with either a null timeout
+reply or an `UNBLOCKED` error; a second unblock of that client returns zero.
+Disconnect, reset and shutdown cleanup also remove session state. A successful
+blocking pop commits the mutation and its journal work before publishing the
+pop notification and exposing the reply.
 
 ```mermaid
 stateDiagram-v2
@@ -242,21 +246,26 @@ session states; owner reservations/data turns do not make their queues durable.
 ## Focused tests and source map
 
 - Transaction queueing, queue limits, ACL re-checks, watch conflicts and
-<!-- openwiki: broken internal link [../../tests/transaction_tests.rs] file "../../tests/transaction_tests.rs" does not exist. Fix the href or restore the target, then delete this comment. -->
-  no-rollback execution: [transaction tests](../../tests/transaction_tests.rs),
+  no-rollback execution: [reference transaction scenarios](../../tests/reference_baseline.rs),
+  [blocking transaction cases](../../tests/blmpop.rs),
   [`src/session/transaction.rs`](../../src/session/transaction.rs) and
   [`src/engine/transaction.rs`](../../src/engine/transaction.rs).
-- Blocking success, timeout, wrong type, pipeline ordering, unblock and idle
-  behaviour: [blocking tests](../../tests/blocking.rs),
+- Blocking success, timeout, wrong type, pipeline ordering and idle behaviour:
+  [blocking tests](../../tests/blocking.rs),
+  [blocked-client visibility](../../tests/blocked_clients.rs),
+  [unblock tests](../../tests/client_unblock.rs),
   [`src/session/blocking.rs`](../../src/session/blocking.rs) and
   [`src/engine/blocking.rs`](../../src/engine/blocking.rs).
-- Normal and sharded namespace separation, RESP3 framing and queue behaviour:
-  [Pub/Sub tests](../../tests/pubsub.rs),
+- Normal and sharded namespace separation, RESP3 framing, subscriber-mode
+  restrictions and queue capacity: [Pub/Sub tests](../../tests/pubsub.rs),
   [sharded tests](../../tests/sharded_pubsub.rs) and
   [queue tests](../../tests/pubsub_queue.rs).
 - Notification flags, event ordering, blocking-pop publication and reconnect
   loss: [notification tests](../../tests/notifications.rs) and
   [reconnect tests](../../tests/notifications_reconnect.rs).
+- Pause expiry, management exceptions and deferred-command ordering:
+  [pause tests](../../tests/client_pause.rs),
+  [inactive-pause tests](../../tests/inactive_pause.rs).
 
 Related architecture: [ownership and sharding](../architecture/ownership-and-sharding.md),
 [request lifecycle](../architecture/request-lifecycle.md), and

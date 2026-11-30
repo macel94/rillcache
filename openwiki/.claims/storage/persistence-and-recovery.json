@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:44288e85b9328243985d0f4dc64f7a20b93fb022d0b99952e97d0e506939e301",
+  "pageVersion": "sha256:0f8ba729237840538f2dadad525032593e4c5cff40434728d2d66ad407e072ed",
   "claims": [
     {
       "id": "claim_d25febe34a1045029495c9a922322cc7",
@@ -583,10 +583,54 @@
           "version": "repo-lines-v1:sha256:c8dcec570ef292f542ce4c4bcf796207e10c4bb6a212abb1bd057d94bf29cf7e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwOTgxNmVmNDcyMjA5NTkyNjk0ZTBhNWJlYWI4MjljM2RkODE3OGJmYmI1ZWMzMjc1ZDUxNGUzMDRjM2MzODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxNGI4YWZjZDNiOWJkMGY0MWU2MzllMDU0OWVmMWZlMjYxZDY1Y2M3NWQ1MGNjNWM1MDczYzAyMmQwMDZkYjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_db8270441f6c4ff5ac54b9ad4613ce2d",
+      "statement": "The repository's upgrade evidence is an exact-binary drill for the pinned immutable v0.1.0 commit 87752f3424730c7794191b964191f65c4c3a1198 versus HEAD; it preserves the baseline journal and verified archive, compares upgraded and downgraded state including absolute TTLs and accounting, exercises an interrupted upgrade, and performs rollback by restoring into an isolated directory. The drill is evidence for that declared pair, not arbitrary version-skew compatibility or a production-readiness guarantee.",
+      "evidence": [
+        {
+          "resource": "repo://ci/upgrade-pins.json#L1-L18",
+          "version": "repo-lines-v1:sha256:bc2cf68301edae350b36d8606b5fe39d3c8ed340db0ab8d2c28f55e216634d3a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmNzM5YTA2YzFjYmIxMjQ0ZTMzNjNkMzhiY2Y5ZmE1MGNlODRmZWQzOTljMjE5M2EzYzdmMDhkNTk5MThiMmEifQ"
+        },
+        {
+          "resource": "repo://scripts/test_upgrade_drill.py#L55-L76",
+          "version": "repo-lines-v1:sha256:6da7365fc28ff863511093bc7f8d084f02dde52963b07b4483dc94e1529d86f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyNGJkYmZjMTcyYTcxNTk4YTkwMjdmM2RlOTVlOTJjOTIwODQxMGU3ODMxNjYzNzk4NzMxYzgwMDZmOTc1N2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5NzkyNDI5YjQ3MzY5ZWI1MWYwMWNlZjYyNzUyNThmNjNiZDAwODNjMDRlMzVhMzcyOGI1ZDhkNmRiNzIzMmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1YzFhOTA1MjhiOWVhMTk2OGM0MDdhNTBmMmU0Y2RmYmZiZWVhNTY1OTA3M2QxNDI2MjM0MGRiYzdjZWQwNWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUwMjkxODU2Njk5ZTI3MTcyMzhlZGY3NGM0MjljYWUwOWY3Yzc0MDJlNzMwMjkxNGI0N2NlZDY2ZDUxYzVmMGMifQ"
+        },
+        {
+          "resource": "repo://scripts/upgrade_drill.py#L1-L25",
+          "version": "repo-lines-v1:sha256:f177b0931889d4bbbf73a9d94de4f305f3827af58ec156f7a2ea4f4c32318e7a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ODJjYmRiNGM4YjA3NTE4YmY0ODZjNTg5OTBmYzM5MTc4M2FhMjBhOTE2YmZiMjdhZDIxMWViMWQ1YzM2NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU4Njc4OGRjOTUzMWE3ZjkxOGVkOWYxZDY3ODY5NGFhYTNmZWYzN2UxNjE2MDdiYTQxOWUzZThkMWEwNmJjNzgifQ"
+        },
+        {
+          "resource": "repo://scripts/upgrade_drill.py#L150-L181",
+          "version": "repo-lines-v1:sha256:ce389758417dddbdab17b67b5a7a94dbb66c67af3dca95717b485078f8c68d2a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4M2VhZjg4MGFkNjJmOWRhMDcxYTJmNmQyNWRjZGZmYzgwZTlkZjg0OWE1ZGFmMDY1MTJkODljNzU0NTM4NWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhMGQyNDgzMDljNzIxYzZmZTExMzRhYzNhMTc0NzkxMWIxMmVhMTY4MDQyYjJiN2VmYWFjY2M3NmQ3NDYwMjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwNDkwYzZiMjNlOTllNDY5OWEyMjNjNDZkZmEzMTE3MjQ5OWY5YmFlNTE4M2M3OGFhMWYyYjM3ODIxYjk0YjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljODEyZjlhOWI5NTgxZTRiNWViMDYwOGQ4YmM1ZjI1ZDU2MjcyMGFkN2NhZDRkOTU3MDgyYzM1MzNkZmYxMDUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c653b95489914b0c882f1685814a89d9",
+      "statement": "The documented rollback procedure keeps the newer journal, verifies a selected quiescent archive, restores it into a new empty directory, starts with matching journal name and limits, and validates values, absolute expiry deadlines and accounting before traffic cutover; the restore and upgrade drills do not establish deployment RPO, RTO, power-loss behaviour or production readiness.",
+      "evidence": [
+        {
+          "resource": "repo://docs/persistence.md#L397-L463",
+          "version": "repo-lines-v1:sha256:550fbe533264a1ea34f509bd1152999052c14c2dd9c9dc61deb535583933af92:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4M2UyZmI5ZWFkNmExYzMzNzNjODY4ZWViNjRjMTMxZmQzNzlkNDQ2N2EyMGY3OWYyMmRlYzgzODUxMzFkNTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVhOWJlNTZlMTQ1ZmVkZTgxOWM0ZDFlZDliNzkyMjg2YTFmMTdhNDI2NjM1ZmE2NDc5ZGY1ZDVmMWY2OTI0MGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIzMmFjZThmNWJmZDEwY2Y1ODI4MTdmN2E2ZmU4MDBlODg3ZGY1MjdhZWY4YTdmZjVhMDRkZmM4NGI1ZWU4NjAifQ"
+        },
+        {
+          "resource": "repo://docs/persistence.md#L507-L552",
+          "version": "repo-lines-v1:sha256:8603e45c0b018df9fb44546dd9d54a217cc6f1136b85cd2cffe959d0c59a4438:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyYzlkMjcyMzAxOTQ2MjY2N2Q3ODZhNDk1Yjk4MDk2NWIxMDBhZTlkZDRhNjlmZTk0YmQ3Yjk2YWExNmZkNWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1MDdlNjc4OGU2MjVmNTI2ZjM4NDEzYTE4Y2FjZmQxMmNjMjFmNjA5MzEwOGEyODMxZTRiYmZjNWMxZWY0OWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMTNlNWQwMzVlOWJiMzQ0NTM2YWQ5MzEzZWIxYmJlMGU3YThiZGE5NGQyZjI4Y2Q4NzQyMTNhMzU3MDAxMzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2NzM1YzlkNjllNjRhNzY0NTViMWMzMDMxZjM4NDU4NzNlODBlYWE1MTMzZDFhNGU2MzA0NTc2MmI5MmQxYTIifQ"
+        },
+        {
+          "resource": "repo://scripts/restore_drill.py#L1-L30",
+          "version": "repo-lines-v1:sha256:d7e982a5784a86d7579c6019c55a48ddd3d5b57fd8e3b203c34d39e2e42c1498:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ODJjYmRiNGM4YjA3NTE4YmY0ODZjNTg5OTBmYzM5MTc4M2FhMjBhOTE2YmZiMjdhZDIxMWViMWQ1YzM2NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMDJlZmJkMWZkMDg2MWI1NGRmMzU3NWUyOTIxZDJjMjU5ZDJhODM3OWM0ZDVmZmY1Zjg4NDJhMjU1MmMxNDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjMDM5MGI4NGM5NTA1NDdkYmRlNDQzYWIxZjIyNmNmMjI5ZDkwNjFhM2UzZDRjYzJhMjBlOTI4ZmE3YzkzYmEifQ"
+        },
+        {
+          "resource": "repo://tests/aof_backup.rs#L1-L20",
+          "version": "repo-lines-v1:sha256:30b60ad45aa37b2b801a3a7160c9a4537266b0efe56b1672b63355d8c75b7d51:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxZjI5NmZkNDNhZDBlMWVhNTIyZjhkY2QyZTM5YzIzNDZmOWE2MjNkZTIyZjVkZDYzYTEyY2Y2ZDJiNDJiOTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzYWY5N2I3NjIwZjk2NmVmMmViZDJhNGUwNThhMzY0ZTM5MWY5MTVjZjRiNGUzMGY4OTY4NzE0ZGFjZWViOTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-30T08:08:42.578Z"
+    "at": "2026-11-30T21:50:54.501Z"
   }
 }

@@ -5,8 +5,10 @@ description: How Rillcache’s append-only journal records and authenticates mut
 tags: [persistence, journal, aof, recovery, fsync, rewrite, checksum, hmac, backup]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T08:08:42.578Z
+    at: 2026-11-30T21:50:54.501Z
 sources:
+  - id: openwiki-source-00dcc6b01295d2c14ac718cc
+    resource: repo://ci/upgrade-pins.json
   - id: openwiki-source-22a3c0b93000f81a593a9bcb
     resource: repo://docs/durability-benchmarks.md
   - id: openwiki-source-0117ac68a72ed7ce495ae997
@@ -15,8 +17,14 @@ sources:
     resource: repo://docs/recovery-matrix.md
   - id: openwiki-source-42a59452d704ac0058be5dab
     resource: repo://scripts/durability_measure.py
+  - id: openwiki-source-6cedff6d5f86ac1640f361d0
+    resource: repo://scripts/restore_drill.py
   - id: openwiki-source-a5f3190cc60ab94a8c1b8e8d
     resource: repo://scripts/test_durability_measure.py
+  - id: openwiki-source-6c57ef3ba5b213ea200e8af5
+    resource: repo://scripts/test_upgrade_drill.py
+  - id: openwiki-source-904e055a27343805e2d1f496
+    resource: repo://scripts/upgrade_drill.py
   - id: openwiki-source-06147ad000681154d8484755
     resource: repo://src/bin/rillcache-backup.rs
   - id: openwiki-source-48c84a451bc541a1bb256a33
@@ -39,7 +47,7 @@ sources:
     resource: repo://tests/waitaof.rs
   - id: openwiki-source-ffeb9f2d8f9cde98f744eef4
     resource: repo://tests/xadd_journal_delta.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T08:08:42.578Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T21:50:54.501Z" }
 ---
 
 # Persistence and recovery
@@ -239,6 +247,43 @@ destination journal and lock do not already exist, never overwrites an existing
 output, and uses an atomic same-filesystem publication. Authenticated journals
 require the matching key for HMAC validation. This is not online backup,
 retention automation, replication-based snapshotting or point-in-time recovery.
+
+## Upgrade, rollback and restore-drill boundaries
+
+The repository also contains an isolated exact-binary upgrade drill, but it is
+evidence for one pinned pair rather than a compatibility promise. The current
+pin compares the immutable `v0.1.0` commit
+`87752f3424730c7794191b964191f65c4c3a1198` with `HEAD`; its declared expectation
+is that the baseline binary serves the upgraded journal and that a failed upgrade
+leaves the preserved baseline journal and archive restorable by the baseline
+binary. The drill records binary digests, state including absolute TTLs and
+accounting, upgrade and downgrade outcomes, and rollback timings. It preserves
+the baseline journal before the upgrade, kills the new binary after a write to
+exercise interruption, and rolls back by restoring the preserved archive into a
+new isolated directory. It does not establish support for arbitrary version
+skew, nor does it overwrite the preserved recovery artefacts.
+
+```mermaid
+flowchart TD
+    Pin[Read immutable old commit and current binary pin] --> Baseline[Write and validate baseline state]
+    Baseline --> Preserve[Preserve journal and verified archive]
+    Preserve --> Upgrade[Open with new binary and compare state]
+    Upgrade --> Downgrade[Reopen upgraded journal with pinned baseline]
+    Upgrade --> Failure[Kill interrupted upgrade]
+    Failure --> Check[Verify preserved baseline artefacts remain usable]
+    Preserve --> Rollback[Restore archive into new empty directory]
+    Rollback --> Validate[Start isolated instance and validate state and TTLs]
+```
+Caption: The pinned upgrade drill separates upgrade evidence from the traffic-cutover rollback path.
+
+For an operational rollback, stop or quiesce the writer, keep the newer journal,
+verify the selected archive, restore it into a new empty directory, start the
+matching binary with matching journal name and limits, and validate key values,
+absolute expiry deadlines and accounting before switching traffic. A restored
+archive represents its quiescent checkpoint; later acknowledged writes are not
+recoverable from it. The isolated restore and upgrade drills are current test
+boundaries, not guarantees of a deployment's RPO, RTO, power-loss behaviour or
+production readiness.
 
 ## Fault evidence and release boundaries
 

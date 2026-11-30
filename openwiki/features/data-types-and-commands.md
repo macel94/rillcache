@@ -5,7 +5,7 @@ description: How Rillcache models strings, collections, streams, geospatial valu
 tags: [data-types, collections, streams, geo, hyperloglog, commands]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T08:08:42.578Z
+    at: 2026-11-30T21:50:54.501Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -17,6 +17,10 @@ sources:
     resource: repo://docs/production-readiness/command-matrix.md
   - id: openwiki-source-4a2d40aaed8719ef5ea07197
     resource: repo://docs/string-algorithms.md
+  - id: openwiki-source-ca5bb0c9dc5f4757dd1eeca3
+    resource: repo://scripts/command_matrix.py
+  - id: openwiki-source-895aedb7cd9b8cc3b7338a69
+    resource: repo://scripts/test_command_matrix.py
   - id: openwiki-source-ccfe8cc4504f25c304787a46
     resource: repo://src/engine.rs
   - id: openwiki-source-30674e3164247caba35d0590
@@ -69,7 +73,7 @@ sources:
     resource: repo://tests/streams.rs
   - id: openwiki-source-752ca826b2e5c2d392344065
     resource: repo://tests/unsupported_surface.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T08:08:42.578Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T21:50:54.501Z" }
 ---
 
 # Data types and commands
@@ -259,9 +263,31 @@ permissions, then the transaction executor calls the same engine command path fo
 each queued command; the transaction marker itself is not routed as a store
 command.
 
+## Proof-oriented command coverage
+
+The command matrix is a contract test, not a feature claim. `scripts/command_matrix.py`
+loads the pinned Redis/Valkey command inventory, checks both the advertised
+`COMMAND` names and minimum-arity probes for names that are absent, and records
+reply classes rather than volatile payloads. Its offline companion rejects an
+unprobed absent command, an undocumented named exclusion, stale inventory pins,
+unsorted or duplicate rows, and advertised names outside the inventory. The Rust
+integration test runs the live check in default, one-worker and four-worker
+modes; an intentional command-surface change therefore requires updating the
+matrix and its supporting documentation ([`tests/command_matrix.rs`](../../tests/command_matrix.rs#L7-L61),
+[`scripts/command_matrix.py`](../../scripts/command_matrix.py#L1-L18),
+[`scripts/test_command_matrix.py`](../../scripts/test_command_matrix.py#L1-L18)).
+
+Focused tests are the behavioural evidence beneath that name-level proof:
+collection tests exercise type errors, bounds and representation-sensitive
+operations; stream tests cover delivery and pending-entry lifecycle; the HLL
+suites cover private payload interchange; and `unsupported_surface.rs` checks
+that deliberately excluded administration, serialisation, cluster and module
+surfaces return their documented wire responses. A passing matrix does not prove
+options, subcommands or data semantics that those focused suites do not cover.
+
 ## Atomicity, limits and unsupported surfaces
 
-- A failed mutation preserves the old value, TTL and accounting; multi-key operations validate all sources and the final payload before changing keys.
+- A failed target mutation does not publish a partial replacement: the target's existing value and TTL remain unchanged when admission fails; multi-key operations validate all sources and the final payload before changing keys.
 - Collection writes are bounded to one million elements per key; frame, bulk and payload limits are separate from RSS limits.
 - Canonical signed integer parsing is used for indexes and counts; supported negative indexes count from the end.
 - Key lifecycle commands apply uniformly to strings, collections, streams and geo sorted sets because all are `Entry` values.

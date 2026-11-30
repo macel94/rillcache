@@ -5,7 +5,7 @@ description: How Rillcache accepts plaintext RESP and native TLS connections, ch
 tags: [networking, mio, tokio, tls, backpressure]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T08:08:42.578Z
+    at: 2026-11-30T21:50:54.501Z
 sources:
   - id: openwiki-source-dfa02c19f5d8e4215d36f9c0
     resource: repo://src/server.rs
@@ -15,6 +15,8 @@ sources:
     resource: repo://src/server/handoff.rs
   - id: openwiki-source-cee75ed2a6d71c1c027b379c
     resource: repo://src/server/ocsp.rs
+  - id: openwiki-source-6547ad77aa21e207968c77ed
+    resource: repo://src/server/ocsp/authentication.rs
   - id: openwiki-source-826a4ccc1ae5223deb619db9
     resource: repo://src/server/pool.rs
   - id: openwiki-source-c2ebcdb8436eca5e8dd3652a
@@ -33,7 +35,7 @@ sources:
     resource: repo://tests/tls_write_stall.rs
   - id: openwiki-source-5ba236a56b1d53c865b1b6c1
     resource: repo://tests/transport_topology.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T08:08:42.578Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T21:50:54.501Z" }
 ---
 
 # Network frontends
@@ -68,6 +70,8 @@ flowchart TD
     TLSWorkers --> Admit
     Admit --> RESP["Shared RESP session loop"]
 ```
+
+*Figure: bind-time selection of plaintext and TLS frontend execution paths.*
 
 This diagram shows selection and hand-off into the shared protocol layer; it is
 not an availability or fairness guarantee. The Mio policy is established in
@@ -112,6 +116,8 @@ sequenceDiagram
     Data-->>Owner: Reply and session state
     Owner-->>Kernel: Flush under writable readiness
 ```
+
+*Figure: a connection-local command may remain on its reactor, while stateful work is handed to the data owner.*
 
 The sequence describes the ownership boundary, not parallel data execution.
 The non-readiness fallback instead uses managed client workers. On small CPU
@@ -164,9 +170,10 @@ and an unknown name is rejected rather than falling back to the default. A
 fingerprint mapping can attach an enabled ACL user, and a missing or unmapped
 certificate is rejected when mapping is configured. The handshake completes
 before the shared RESP loop and has its own `tls_handshake_timeout`; established
-connections then receive idle and bounded write-stall timeouts
-(`src/server.rs#L1212-L1328`, `src/server/tls.rs#L172-L231`,
-`src/server/tls.rs#L318-L378`, `tests/native_tls.rs#L471-L490`).
+connections then receive idle and bounded write-stall timeouts. The configured
+handshake timeout defaults to 5 seconds; it is an absolute phase deadline,
+including rustls work that can complete from already-buffered bytes
+(`src/server.rs#L431-L445`, `src/server/tls.rs#L318-L358`).
 
 ```mermaid
 sequenceDiagram
@@ -186,6 +193,8 @@ sequenceDiagram
     end
 ```
 
+*Figure: native TLS validation completes before the encrypted stream enters the shared RESP loop.*
+
 The diagram covers handshake failure and successful entry to RESP; it does not
 claim that TLS improves availability or admission fairness.
 
@@ -193,10 +202,16 @@ A reload trigger is checked when a handshake starts. Rillcache builds the full
 certificate, SNI, OCSP and client-mapping generation before atomically publishing
 it. A failed build retains the previous valid generation; established
 connections retain the generation they already captured. Certificate mappings
-are validated against enabled ACL users (`src/server/tls.rs#L279-L371`).
+are validated against enabled ACL users. Configuration accepts at most 128 SNI
+identities and 4,096 certificate-to-user mappings; TLS certificate, key, CA,
+CRL and mapping files are each bounded to 1 MiB
+(`src/server.rs#L500-L550`, `src/server/tls.rs#L69-L91`, `src/server/tls.rs#L279-L371`).
 
-OCSP input is bounded to 1 MiB and must be a successful
-`id-pkix-ocsp-basic` response. Every response must be `good`, have acceptable
+OCSP is read from the configured file; the server does not fetch status from
+an OCSP responder. Input is bounded to 1 MiB and must be a successful
+`id-pkix-ocsp-basic` response. The parser scans at most 256 `SingleResponse`
+entries, although issuer authentication requires exactly one entry matching the
+served leaf and issuer. Every response must be `good`, have acceptable
 `producedAt` and `thisUpdate`, and provide an unexpired `nextUpdate`; malformed,
 revoked, unknown, stale or freshness-indeterminate staples reject the generation.
 `tls-require-ocsp` requires a staple for the default and every SNI identity.
@@ -240,6 +255,8 @@ stateDiagram-v2
     Ready --> Closed: idle timeout or protocol error
     Closed --> [*]
 ```
+
+*Figure: transport-local frame, idle and write-stall states and their close paths.*
 
 The state machine shows transport-local deadlines; it does not promise hard
 real-time scheduling. On Linux the managed fallback installs a 10 ms receive

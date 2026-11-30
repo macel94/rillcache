@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:83214eb234655ad987a911c346f9500df72da6e368f7763ec44374945e3bb715",
+  "pageVersion": "sha256:91598ad52fd417d822ad58e9276bd044d36b957e4910246885026e3a67cd1193",
   "claims": [
     {
       "id": "claim_8336ce8b64a94ca699d56ed7df75796f",
@@ -28,7 +28,7 @@
     },
     {
       "id": "claim_fe223bc5aa784fd1b0d1f21976c08f6f",
-      "statement": "Collection writes enforce a one-million-element per-key bound and reserve payload budget before publishing a replacement or in-place mutation; failed admission preserves the old value and TTL, while empty collections are removed.",
+      "statement": "Collection writes enforce a one-million-element per-key bound and reserve payload budget before publishing a replacement or in-place mutation; if admission fails, the target mutation is not published and its prior value and TTL remain in place, while empty collections are removed.",
       "evidence": [
         {
           "resource": "repo://src/engine/collections.rs#L162-L280",
@@ -39,8 +39,8 @@
           "version": "repo-lines-v1:sha256:e61943fba2f4853f2b96fd9ff074abe46dc263e5583a6f3b7e0b029b4841ff27:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5ZTNhZDQwZTA0ZDRhNDg1ZTk2MjJlMmE0NmJiNDFjNjg4N2FlYjNlYzQ1NDJmYjAxMDdhYjdkMzgwYTBjYzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoxLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkYjNmMzMxODFhYTVhZWM0ZWZjMjE5YjJiNjRhMWQ4NDUxYzE5Zjk5ZTIwY2UzMjk5NWI1Y2NkOWNkNTNlYmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1NjczNzZjOTJkMTMwMGI2M2QxMGU3Mjg4Zjk4NzU1OWM4ZWZmNTNmYTcyZDcxZjJlOTY0MDUwZmYxYzhiNTYifQ"
         },
         {
-          "resource": "repo://src/engine/collections.rs#L600-L630",
-          "version": "repo-lines-v1:sha256:7f4172b6576bee863204b2e115bc056f6ddae0e8114536290a01126c1019a26b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyYjhkODI3YzU3OWM5NDZkMmFkNzc5NGU3ZDAwYzQwNzRlNGFjMjFjODlkMDQ0YzE4NzdiNjU5NTE4ODI1YTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU3M2I0NTk5YTAzNjVjMWM4MWM5MTg0Y2VjZWZmMjVjNDIzMTFkNTMwYWRjODg2OGNkNGU3ZmQ0ODlkYjI0MGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0ODE3ZjlkMWU1NjhhM2UwZTkwMGViMTgxMTcyOTBjYTJjYzk0YWY4NTUwMmI1NGU5MjE2OTZkNDJkNDhkMmYifQ"
+          "resource": "repo://src/engine/data.rs#L947-L1019",
+          "version": "repo-lines-v1:sha256:ae228df7425e6c423f9600bffacb539d43c20c17a6c23d31eab151a25f8200a8:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwZWZjZTY2NGNkNjhlNDcwZWVhOGE3MDA0YzRhYzE1NTZjNzA5NGM0OWRjNTg1MjhhNjU4N2M1ODUzZjI2NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiNjExYTE5MmQzMGY3NjBlZDhmNDNjMGFiOGNlMWE0NWU1ODE3NWI4Yzc2YWY0NGU5NjgwY2MyZmQ2MzcwZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3Njg3M2QyODE4MGNmNjk0NzdhNzk2NmNmYjZjM2VlNTdiNDU2MTgyZjhlZWEyZWI4ZDZiYjM1OWE0NTcyOTYifQ"
         }
       ]
     },
@@ -363,10 +363,54 @@
           "version": "repo-lines-v1:sha256:bef85c5b4f4af79e748beab1009d60dcd3d13a5a09ee77867103de50e088fd19:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyMDNkZGFiODhiYzRhNmZiZDVlMWVmMzJkOTllNDM1MzY3OTA3OWFiYjQxYWFlNjU3N2M1NTQyM2IwODY1YzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyNzVhNzU4MDhhMTY3MGM1OWZhZTkzZTgyOGY2ZWFlYjc5ZWQ2YjZlZmViM2IzMmNiZDMzMTgwYmMxMjRjODgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmM2UzN2Y2NzljZDY2NzAyYjcxZjNmOThkN2IyYjYyZTAwMGEzM2FkYjQ4OTE1NDdjNjZhOTJkNDEyNGIxNzkifQ"
         }
       ]
+    },
+    {
+      "id": "claim_4fc5483a26c149f7b479aabe8eca1ff7",
+      "statement": "The command-matrix proof checks more than advertised names: the live matrix probes minimum-arity replies for absent pinned commands and records reply classes, its offline tests reject unprobed absent commands, undocumented named exclusions, stale or malformed inventory and out-of-inventory advertisements, and the Rust test runs the live check in default, one-worker and four-worker modes.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/command_matrix.py#L1-L18",
+          "version": "repo-lines-v1:sha256:c960bdec35e26db20226e8f507f424ddb78802ecbc169b9cee41f2b76c3deb12:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ODJjYmRiNGM4YjA3NTE4YmY0ODZjNTg5OTBmYzM5MTc4M2FhMjBhOTE2YmZiMjdhZDIxMWViMWQ1YzM2NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzMDNlY2RkNGE0ZDEwZjE5YzczZmQ0MmZkMTI0MzdmZDMzNTRhODI2ODE2MDVkYTUyNTVhOTdhMzkwNjhkYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1YjZlODcwNmI0MzA0N2YyYTZkYjY3ZjEzMjYzODU5NTYwNGU2N2YzNjk2Njg3NmNlMDE1OGYwMDUzZTZiZDEifQ"
+        },
+        {
+          "resource": "repo://scripts/test_command_matrix.py#L1-L18",
+          "version": "repo-lines-v1:sha256:3cf80117ae4d271b9e3f568099ca149dde9613ab6147aa480ed32ae364a855d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ODJjYmRiNGM4YjA3NTE4YmY0ODZjNTg5OTBmYzM5MTc4M2FhMjBhOTE2YmZiMjdhZDIxMWViMWQ1YzM2NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5ZWEwZmVmNmQxNjM2MmJkNDg4NTA0YjM5NjhlMmQzYjhjN2JmNTUyMjc0ZGQ4ZWJkNTc0ZmU0MDk4ODQ5ZWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5Yzk4NTZhOWRkOGY4NzBhZmYzOGQ0NmEwZDI2Y2FmZjFjMjJmNmUwNmJjMTQ5MjIxNTc0YWVlYzY0MjBhZWEifQ"
+        },
+        {
+          "resource": "repo://tests/command_matrix.rs#L7-L61",
+          "version": "repo-lines-v1:sha256:20f3f53418235f91a2d630d2f3d38c9a331b9443333aba6eea6723012f84703f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhMzk4Yzg5NjJmNWY3NTAyMjYzMDM5MzNiODI2NzNmODcwZGQwZWIyZjAyYjZmOTA0NzA3NjE0NDFiOGVmMTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c8b52bd062fe48d39850b5c78078641d",
+      "statement": "Command-surface evidence is deliberately layered: collection, stream, HLL and unsupported-surface integration tests cover behavioural semantics and exact excluded replies, while the name-level command matrix does not establish option, subcommand or data-semantic compatibility by itself.",
+      "evidence": [
+        {
+          "resource": "repo://tests/collections.rs#L1-L100",
+          "version": "repo-lines-v1:sha256:08738af652e33c9d8ab3d923b57a547cdb53b936b455d21fc602242592aa3549:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMWQ3ODQzMjYzYmI0YjYxNTAyYjdhZTlkOTJhYzdiMTIxYjhkNzBlNGYxNDIxYWZkNzE5YmZmYzVlODk4ZjU1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlMjQxYTcwMzY3NmQ3YTMxZjA4ZDY3ZjA0NmE5OWU2MWEzNTc2MmU5YzlkNTRjZjc0NTRmNTA2YWIyYWY4Njk1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzNjJmMDM1Nzg5NDUxZTg4N2M1NzlkMDI1ZDEyZTkwYmU2M2Q3N2YwMWE3ZTU5NTMzYTZmYjE4YzFhYTZkN2EwIn0"
+        },
+        {
+          "resource": "repo://tests/command_matrix.rs#L42-L61",
+          "version": "repo-lines-v1:sha256:314c0606efd22f075c010ff289092b98c14a1c3f5472dd54159d0f87d35fc60c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxNmNlNjA0ZjQzYTQxZWJlMzE2NDZjNjYzOTk5OTZjN2NmM2IyNmM0NWZlZGFhNTE2OTc1YWJhNTgwZDQ3ZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/hll_interchange.rs#L1-L80",
+          "version": "repo-lines-v1:sha256:c2ceff1b245a0072c6c0a46f6f7c6fb62cada841563b9448b76d2302e5629667:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiYWYwOTcwNDIwYTgwMTA3Y2U1MjM3YWY5Y2Y2NmFhMjM3NDAyOWZmN2QxY2I1Y2U3MDI3YjE1MzU0ZmJiY2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMzIwMjQ2MGFmOWY5ZTJlNDM3Yjc2ZWZmYTkxNTVhZDU5NmRjNTdlOTgwNGIxZWE1YzhlYjdjZDZjYjVlMzAifQ"
+        },
+        {
+          "resource": "repo://tests/streams.rs#L1-L80",
+          "version": "repo-lines-v1:sha256:3a92cf4ed9d4dfbd78c8c741998e5e13b592cf2f7ff5d32cbe61433805a48cf1:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5YmM3M2EzZWM1NmYwNzQ5MGFkNDE2N2U0NmU0MGQxOTkyMWYzMmFlZmM2YjQ0ZTVhYWZjYWFmODgwNDE1ZDkifQ"
+        },
+        {
+          "resource": "repo://tests/unsupported_surface.rs#L80-L180",
+          "version": "repo-lines-v1:sha256:9cfa33aa537ed3bdc46e8689183e2b3986f86aff7a17a77d5df522fa3ebc79af:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2MjU1OWFkMzQ3YjAxMzA0NzhmMmJlODViNjgwYzNiOGJjMDcyMmU4MzdhNjlhOTc2NjZmM2NjNTcyMDUxNmIyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyMGY2ZTFhNWNmZjI0YzQ1YzU0NTIxZThkMWUzMWU2MjdlM2MyNDRmODc0Yzc5YWI4ZDE1ODQ3ZDcxNzg3ZWFmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhMDY3ZDlhNjEyNjcxZjA1NDBhYmQzMjg2NWUwZGJlMGRkYzAxOThkYjRiODkwM2JiM2JkZDI4MmE4ZDRhM2UwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1ODUwZDk0ZTZkNTIzYWI1ZmZmZTJkOGM4ZThmNzNiYjk3NGVlOTMyNTlkZjJhOGMyMTdiNTQxOTEwOTg3YmMyIn0"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-30T08:08:42.578Z"
+    "at": "2026-11-30T21:50:54.501Z"
   }
 }
