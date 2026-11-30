@@ -1,0 +1,106 @@
+name: Advisory comparisons
+
+# Opt-in, advisory-only comparison of collection, mixed-traffic and deployment
+# workloads. This workflow is never a PR check, never a required context and is
+# not part of release acceptance: it publishes separate evidence under its own
+# artifact, and the harness refuses to publish partial or invalid rows.
+on:
+  workflow_dispatch:
+    inputs:
+      cases:
+        description: 'Comma separated groups or case ids (collections,mixed,deployment)'
+        required: false
+        default: 'collections,mixed'
+      rounds:
+        description: 'Rotated rounds per case and engine (median is reported)'
+        required: false
+        default: '3'
+      seconds:
+        description: 'Measured seconds per round'
+        required: false
+        default: '5'
+      dragonfly_binary:
+        description: 'Optional path to a pinned dragonfly binary (empty = not run)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: advisory-comparisons-${{ github.ref }}
+  # A running comparison is never cancelled by a second dispatch.
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: '1'
+
+jobs:
+  compare:
+    name: Advisory comparison
+    # A dedicated 4-CPU runner keeps every engine on the same hardware.
+    runs-on: ubuntu-24.04-4core
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          rustup toolchain install --profile minimal
+          rustup show active-toolchain
+
+      - name: Build the candidate
+        run: cargo build --release --locked --bin rillcache
+
+      - name: Build pinned references
+        run: make competitors
+
+      - name: Record the exact tool and binary identities
+        run: |
+          mkdir -p target/advisory
+          {
+            printf 'commit=%s\n' "$GITHUB_SHA"
+            printf 'cases=%s\n' "${{ inputs.cases }}"
+            printf 'rounds=%s\n' "${{ inputs.rounds }}"
+            printf 'seconds=%s\n' "${{ inputs.seconds }}"
+            printf 'runner=%s\n' "$(uname -a)"
+            printf 'nproc=%s\n' "$(nproc)"
+            cargo --version
+            target/release/rillcache --version
+            target/competitors/redis-*/src/redis-server --version
+            target/competitors/valkey-*/src/valkey-server --version
+            sha256sum target/release/rillcache target/competitors/*/src/*-server
+          } > target/advisory/environment.txt
+          cat target/advisory/environment.txt
+
+      - name: Run the advisory comparison
+        env:
+          DRAGONFLY_BINARY: ${{ inputs.dragonfly_binary }}
+        run: |
+          redis_bin=$(ls target/competitors/redis-*/src/redis-server | head -1)
+          valkey_bin=$(ls target/competitors/valkey-*/src/valkey-server | head -1)
+          args=(
+            --rillcache target/release/rillcache
+            --redis "$redis_bin"
+            --valkey "$valkey_bin"
+            --cases "${{ inputs.cases }}"
+            --rounds "${{ inputs.rounds }}"
+            --seconds "${{ inputs.seconds }}"
+            --json target/advisory/report.json
+            --markdown target/advisory/report.md
+          )
+          if [ -n "$DRAGONFLY_BINARY" ] && [ -f "$DRAGONFLY_BINARY" ]; then
+            args+=(--dragonfly "$DRAGONFLY_BINARY")
+          fi
+          python3 scripts/advisory_comparison.py "${args[@]}"
+
+      - name: Upload the advisory evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: advisory-comparison-${{ github.run_id }}
+          path: |
+            target/advisory/
+          if-no-files-found: warn
+          retention-days: 90
