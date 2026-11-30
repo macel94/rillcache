@@ -238,3 +238,55 @@ class EndToEndRefusal(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class FakeSocket:
+    def __init__(self, payload: bytes):
+        self.payload = payload
+
+    def recv(self, size: int) -> bytes:
+        chunk, self.payload = self.payload[:size], self.payload[size:]
+        return chunk
+
+    def sendall(self, data: bytes) -> None:
+        pass
+
+    def close(self) -> None:
+        pass
+
+
+class ReplyStream(unittest.TestCase):
+    """A misaligned bulk header desynchronises every later reply."""
+
+    def session(self, payload: bytes) -> ac.Session:
+        session = object.__new__(ac.Session)
+        session.sock = FakeSocket(payload)
+        session.buf = b""
+        return session
+
+    def test_mixed_reply_stream_stays_aligned(self):
+        session = self.session(
+            b"+OK\r\n"
+            b"$5\r\nhello\r\n"
+            b":42\r\n"
+            b"$-1\r\n"
+            b"*2\r\n$3\r\nfoo\r\n:7\r\n"
+        )
+        self.assertEqual(session._reply(), "OK")
+        self.assertEqual(session._reply(), b"hello")
+        self.assertEqual(session._reply(), 42)
+        self.assertEqual(session._reply(), b"")
+        self.assertEqual(session._reply(), [b"foo", 7])
+
+    def test_bulk_payload_that_looks_like_a_header_is_not_parsed_as_one(self):
+        # Regression: a `$` reply previously consumed the header and then read the
+        # payload as a second header (e.g. `xpected`, `796053399769-0`).
+        session = self.session(b"$7\r\n$9\r\nabc\r\n:1\r\n")
+        self.assertEqual(session._reply(), b"$9\r\nabc"[:7])
+        self.assertEqual(session._reply(), 1)
+
+    def test_error_reply_raises_without_desynchronising(self):
+        session = self.session(b"-ERR bad\r\n+OK\r\n")
+        with self.assertRaises(ac.ReplyError):
+            session._reply()
+        self.assertEqual(session._reply(), "OK")
