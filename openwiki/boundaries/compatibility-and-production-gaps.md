@@ -5,7 +5,7 @@ description: Evidence-backed limits of Rillcache’s tested Redis and Valkey pro
 tags: [compatibility, unsupported, production-readiness, redis, boundaries]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T00:39:10.817Z
+    at: 2026-11-30T08:08:42.578Z
 sources:
   - id: openwiki-source-4fa3524567a5716d4731b072
     resource: repo://ci/slo-v1.json
@@ -85,7 +85,7 @@ sources:
     resource: repo://tests/stream_pel_tombstones.rs
   - id: openwiki-source-752ca826b2e5c2d392344065
     resource: repo://tests/unsupported_surface.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T00:39:10.817Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T08:08:42.578Z" }
 ---
 
 # Compatibility and production boundaries
@@ -180,11 +180,11 @@ flowchart TD
 This flow shows why protocol evidence, operational measurements, human acceptance
 and production readiness cannot silently substitute for one another.
 
-The canonical readiness checklist is authoritative for remaining work. Its
-current gate summary marks compatibility partial with C11 open, security and
-transport partial with S1 and S5 open, and verification partial with V3 open;
-other gates have no open item only with their exclusions and limits recorded
-(`docs/production-readiness-gaps.md#L35-L80`).
+The canonical readiness checklist is authoritative for the current gate state,
+not a roadmap promise. Its gate summary marks compatibility partial with C11 open,
+security and transport partial with S1 and S5 open, and verification partial with
+V3 open; other gates have no open item only with their exclusions and limits
+recorded (`docs/production-readiness-gaps.md#L49-L74`).
 
 ## Durability and operational limits
 

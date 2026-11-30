@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:262108b2cdbae78a3ebc6c45f9b9cc7236b27e8747d536845e5af4c4278e4b9f",
+  "pageVersion": "sha256:6362011295a78403daf3ee78d5416240ac272dfe350ac2bfc27c113853df03f2",
   "claims": [
     {
       "id": "claim_b5cd236f2d98497a8b975d385e0dfae8",
@@ -542,7 +542,7 @@
       "evidence": [
         {
           "resource": "repo://docs/production-readiness-gaps.md",
-          "version": "repo-file-v1:sha256:a9593e42dffc7ca8ea956373499ac58498a6f9986c291a22aca4eb6169704821"
+          "version": "repo-file-v1:sha256:1313826bb50e67de1d8c4c4149dc05fdef8e741b95ad9a20d3cec606876bbff6"
         }
       ]
     },
@@ -571,6 +571,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-30T00:39:10.817Z"
+    "at": "2026-11-30T08:08:42.578Z"
   }
 }

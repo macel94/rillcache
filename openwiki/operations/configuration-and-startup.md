@@ -5,7 +5,7 @@ description: Rillcache turns ordered command-line and bounded configuration-file
 tags: [configuration, startup, cli, defaults, persistence, tls]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T20:24:47.149Z
+    at: 2026-11-30T08:08:42.578Z
 sources:
   - id: openwiki-source-5f5b95b3d6a215fa02ceb945
     resource: repo://.env.example
@@ -47,7 +47,7 @@ sources:
     resource: repo://tests/runtime_config.rs
   - id: openwiki-source-1da14808bee51dea7172d5c5
     resource: repo://tests/secret_sources.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T20:24:47.149Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T08:08:42.578Z" }
 ---
 
 # Configuration and startup
@@ -76,9 +76,9 @@ Normal option parsing errors return status 2. Validation and startup/resource er
 
 ## Configuration files, precedence and deployment inputs
 
-`--config PATH` (or `-c PATH`) expands a file exactly where it occurs in the argument stream. Later values override earlier values, so a CLI option after a file overrides that file, while a later file can override an earlier CLI option. There is no environment-variable configuration layer in the binary: `.env.example` is for optional local Copilot review tooling, not server startup configuration. Container and orchestrator arguments are deployment inputs and follow the same CLI precedence rules.
+`--config PATH` (or `-c PATH`) expands a file exactly where it occurs in the argument stream. Later values override earlier values, so a CLI option after a file overrides that file, while a later file can override an earlier CLI option. Multiple files are applied in written order. There is no environment-variable configuration layer in the binary: `.env.example` is for optional local Copilot review tooling, not server startup configuration. Container and orchestrator arguments are deployment inputs and follow the same CLI precedence rules.
 
-Each file is capped at 1 MiB and all files in one invocation share a 4 MiB byte budget. Files must be UTF-8 and contain one directive plus one value per line. Blank lines, unquoted `#` comments, `directive value`, `directive=value`, single quotes and double-quoted values with bounded escapes are supported. Directive names use long-option spelling with `_` equivalent to `-`; `maxmemory` aliases `max-data-bytes` and `maxclients` aliases `max-clients`.
+Each file is capped at 1 MiB and all files in one invocation share a 4 MiB byte budget; repeated paths count each time. Files must be UTF-8 and contain one directive plus one value per line. Blank lines, unquoted `#` comments, `directive value`, `directive=value`, single quotes and double-quoted values with bounded escapes are supported. Directive names use long-option spelling with `_` equivalent to `-`; `maxmemory` aliases `max-data-bytes` and `maxclients` aliases `max-clients`.
 
 `config-version 1` is optional for compatibility but, when present, must be the first directive in that file. A future, repeated or misplaced marker fails. Unknown directives, multi-value directives, `include`, `CONFIG REWRITE` and unsupported Redis settings fail closed. A marker-only or empty file is invalid. The parser does not perform live reload. [`src/config_file.rs`](../../src/config_file.rs#L1-L181) and [`docs/configuration.md`](../../docs/configuration.md#L7-L48)
 
@@ -125,7 +125,7 @@ The defaults are asserted against `Config::default()` by `tests/config_schema.rs
 
 ## Validation versus startup failure
 
-`Config::validate` checks ranges and relationships for listeners, worker counts, clients, payload/frame limits, timeouts, auth and password size, audit settings, memory bounds, journal dependencies and basename, and TLS certificate/SNI/client-certificate mappings. It rejects a non-distinct fixed TLS/plaintext address and, when enabled, strict secret-file metadata. It does not bind sockets or prove that ordinary server resources can be opened. `Server::bind` then resolves the memory bound, loads auth and keys, constructs the journal/audit state and TLS acceptor, and binds the listeners. Therefore an occupied address, unreadable or malformed credential/certificate/key/journal, failed TLS construction, journal ownership conflict or replay/integrity failure is a startup failure after option validation. [`src/server.rs`](../../src/server.rs#L468-L724), [`src/server.rs`](../../src/server.rs#L818-L946)
+`Config::validate` checks ranges and relationships for listeners, worker counts, clients, payload/frame limits, timeouts, auth and password size, audit settings, memory bounds, journal dependencies and basename, and TLS certificate/SNI/client-certificate mappings. It rejects a non-distinct fixed TLS/plaintext address and, when enabled, strict secret-file metadata. It does not bind sockets or prove that ordinary server resources can be opened. `Server::bind` then resolves the memory bound, loads auth and keys, constructs the journal/audit state and TLS acceptor, and binds the listeners. Therefore an occupied address, unreadable or malformed credential/certificate/key/journal, failed TLS construction, journal ownership conflict or replay/integrity failure is a startup failure after option validation. [`src/server.rs`](../../src/server.rs#L468-L724) and [`src/server.rs`](../../src/server.rs#L818-L946)
 
 Runtime configuration is a separate, smaller surface. `CONFIG SET` validates a complete candidate batch before publishing it; an invalid value or startup-only name rejects the batch and leaves the previous generation unchanged. `CONFIG GET` exposes the supported mutable collection settings. `CONFIG REWRITE` and changes to listeners, TLS, journal, auth sources and other startup directives are unsupported and require restart. [`tests/runtime_config.rs`](../../tests/runtime_config.rs#L105-L183)
 
@@ -135,17 +135,17 @@ Runtime configuration is a separate, smaller surface. `CONFIG SET` validates a c
 
 `--secure-secret-files` is opt-in and Unix-only. It requires each configured secret source checked by the validator to be a regular file with no group or other permission bits. This includes password and ACL files, audit/AOF key and anchor files, TLS private keys, reload triggers, client-certificate mapping files and SNI private keys. Missing, non-regular or permissive files fail before a listener binds. In strict mode a command-line password must also be at least 16 bytes. The default remains permissive for compatibility; strict mode is the deployment hardening choice. [`src/server.rs`](../../src/server.rs#L624-L724) and [`tests/secret_sources.rs`](../../tests/secret_sources.rs#L51-L126)
 
-## TLS listener
+## TLS listener and reload boundary
 
 `--tls-bind` creates a distinct native TLS 1.3 listener and requires a certificate chain and private key. The plaintext listener remains the `--bind` listener. Optional client CA enables required mTLS; CRL, OCSP, exact DNS SNI identities and certificate-fingerprint-to-ACL-user mappings have explicit dependency checks. SNI is bounded to 128 unique identities. A mapping file requires the client CA and reload trigger and cannot be combined with inline mappings.
 
-A reload trigger is an operator-controlled bounded token file. After replacement files are staged and the token changes, the server validates and publishes the TLS identities and client-certificate mapping as one generation. Existing sessions retain their handshake-time identity; a rejected candidate retains the last valid generation and is not retried until a different token is published. [`docs/tls.md`](../../docs/tls.md#L20-L42), [`docs/tls.md`](../../docs/tls.md#L103-L140)
+A reload trigger is an operator-controlled bounded token file. After replacement files are staged and the token changes, the server validates and publishes the TLS identities and client-certificate mapping as one generation. Existing sessions retain their handshake-time identity; a rejected candidate retains the last valid generation and is not retried until a different token is published. The trigger is therefore a TLS-material reload boundary, not general configuration reload: listeners, authentication, journal, audit and other startup directives still require restart. [`docs/tls.md`](../../docs/tls.md#L20-L42) and [`docs/tls.md`](../../docs/tls.md#L103-L140)
 
 ## Persistence, audit and ownership
 
 Append-only persistence is startup configuration. With `--appendonly yes`, `--dir` must be usable when resources open and `--appendfilename` cannot contain `/`, `\\`, `.` or `..`. Startup claims a local advisory journal lock containing the owner PID and kernel start time; a live second owner fails, while a stale lock is reclaimable only when its owner is demonstrably gone. This is not a distributed lease or shared-filesystem coordination mechanism.
 
-`--aof-hmac-key-file` enables an HMAC-SHA256 journal chain. Migration seals an existing checksummed journal once and requires the key; a rollback anchor adds an external authenticated boundary and also requires append-only mode. Audit output is optional: denials can go to a bounded rotating file or best-effort UDP syslog, with an optional HMAC key or keyring. Keep all keys and anchors outside logs and redact them from operational output. [`src/server.rs`](../../src/server.rs#L730-L818), [`src/server.rs`](../../src/server.rs#L946-L990)
+`--aof-hmac-key-file` enables an HMAC-SHA256 journal chain. Migration seals an existing checksummed journal once and requires the key; a rollback anchor adds an external authenticated boundary and also requires append-only mode. Audit output is optional: denials can go to a bounded rotating file or best-effort UDP syslog, with an optional HMAC key or keyring. Keep all keys and anchors outside logs and redact them from operational output. [`src/server.rs`](../../src/server.rs#L730-L818) and [`src/server.rs`](../../src/server.rs#L946-L990)
 
 ## Healthcheck and lifecycle
 
@@ -153,7 +153,7 @@ Append-only persistence is startup configuration. With `--appendonly yes`, `--di
 rillcache --healthcheck 127.0.0.1:6379
 ```
 
-The probe sends RESP2 `PING` with one end-to-end second deadline and exits 0 only for the expected `PONG`. Authentication, TLS CA verification, journal status, minimum logical payload headroom and a one-byte journal-directory write/sync/remove probe are optional stricter checks. Authentication rejection, denied or malformed/truncated replies, timeout and connection errors exit 1. Missing healthcheck secrets and invalid healthcheck arguments exit 2. The probe is plaintext unless `--healthcheck-tls-ca-file` is supplied; `--healthcheck-server-name` requires that CA option. [`src/healthcheck.rs`](../../src/healthcheck.rs#L121-L236), [`src/main.rs`](../../src/main.rs#L87-L190)
+The probe sends RESP2 `PING` with one end-to-end second deadline and exits 0 only for the expected `PONG`. Authentication, TLS CA verification, journal status, minimum logical payload headroom and a one-byte journal-directory write/sync/remove probe are optional stricter checks. Authentication rejection, denied or malformed/truncated replies, timeout and connection errors exit 1. Missing healthcheck secrets and invalid healthcheck arguments exit 2. The probe is plaintext unless `--healthcheck-tls-ca-file` is supplied; `--healthcheck-server-name` requires that CA option, and an ACL user requires the password-file option. [`src/healthcheck.rs`](../../src/healthcheck.rs#L121-L236) and [`src/main.rs`](../../src/main.rs#L87-L190)
 
 Signals are supervised by the standalone binary: SIGINT/SIGTERM on Unix and Ctrl-C on Windows stop admission and join workers. The shutdown deadline bounds that join; exceeding it forces non-zero termination. A successful graceful stop flushes an enabled journal. Protocol `SHUTDOWN` uses the managed server path. Readiness and shutdown behaviour are covered by [`tests/readiness.rs`](../../tests/readiness.rs#L1-L35) and the signal/shutdown tests.
 
