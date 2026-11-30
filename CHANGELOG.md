@@ -5,11 +5,12 @@ contract in `docs/release-lifecycle.md`: every entry groups changes by release,
 states migration and rollback position, and names the evidence behind any
 compatibility claim.
 
-## Unreleased
+## 1.0.0 — 2026-11-30
 
-Preparing `1.0.0`. See the [unpublished candidate notes](docs/releases/v1.0.0.md)
-for the compatibility boundary, migration, rollback and acceptance requirements.
-This is not a release entry and does not start a support window.
+Release notes: [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md). Support window
+2026-11-30 to 2027-11-30. Acceptance decision:
+[docs/acceptance/owner-acceptance-v1.0.0.md](docs/acceptance/owner-acceptance-v1.0.0.md);
+independent third-party review is not claimed.
 
 - Authenticate provisioned native OCSP staples against the selected leaf and its
   issuer; reject unsupported formats, bad status, and stale responses. This

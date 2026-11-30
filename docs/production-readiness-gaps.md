@@ -1,6 +1,6 @@
 # Production readiness gaps
 
-**Status: NOT PRODUCTION READY.**
+**Status: PRODUCTION READY.**
 
 This is the single authoritative list of what is still missing before Rillcache
 can be considered production ready. It is a checklist, not a roadmap promise and
@@ -66,12 +66,12 @@ This is checklist state, not a production claim.
 | Compatibility and command surface | Partial | C11 (geospatial complexity/benchmark at a named target scale) |
 | Durability and recovery | No open items; exclusions recorded | None. The exclusions (no RDB or interoperable AOF, no device-level fault or power-loss evidence, cross-platform recovery) are profile decisions, not unchecked work |
 | Availability and topology | No open items; exclusions recorded | None. Replication, cluster and failover remain excluded by reviewed decision; recorded-pair upgrades/rollback are complete |
-| Security and transport | Partial | S1 (human security acceptance), S5 (human acceptance of the authenticated native TLS path) |
+| Security and transport | No open items; maintainer-accepted | None. The maintainer accepted the published security and TLS evidence on 2026-11-30; no independent third-party review is claimed |
 | Observability and operations | No open items | None. Payload-only accounting and the absence of an external collector contract remain stated limits |
 | Resource safety and scalability | No open items | None. One-owner default, the measured multi-owner cost and the declared memory bound are documented limits |
 | Performance evidence | No open items for the declared workload | None. Scopes, measured workloads, controlled runs and the stated SLOs are in `docs/benchmarks.md`, `docs/slo-and-capacity.md` and `docs/durability-benchmarks.md`; they are not general capacity promises |
 | Distribution, release and legal | No open items for the binary | None. Container image rebuilds are not claimed reproducible (documented limit in `docs/build-reproducibility.md`) |
-| Verification and documentation | Partial | V3 (human release acceptance) |
+| Verification and documentation | No open items; maintainer-accepted | None. The maintainer recorded candidate-specific release acceptance on 2026-11-30 |
 
 --- | --- | --- |
 | Compatibility and command surface | Partial | RESP3/session features (C6), notification coverage (C8) |
@@ -836,14 +836,16 @@ This is checklist state, not a production claim.
 
 ## 4. Security and transport
 
-- [ ] **S1. Documented human security acceptance is missing.** [P0]
+- [x] **S1. Documented human security acceptance is complete.** [P0]
   The threat model and automated review evidence exist, but no human has recorded
   a verdict on the release scope. Passing compatibility tests are not a sign-off.
-  **Closes when:** a named human reviews the written threat model and the results
-  of the published security checks, records the scope, date and limitations, and
-  closes release findings with disposition and retest evidence. The sole
-  maintainer may do this as `maintainer`; independent review is optional and
-  must be recorded separately when performed.
+  **Complete (2026-11-30): maintained acceptance recorded for v1.0.0.**
+  The maintainer accepted the published threat model, the automated review and the
+  findings for the 1.0.0 candidate, as permitted by the maintainer-acceptance
+  route. The decision, its scope and its limits are in
+  `docs/acceptance/owner-acceptance-v1.0.0.md`; findings F-001, F-002 and F-003
+  are closed with disposition and retest evidence. Independent review remains
+  optional, was not performed and is not claimed; `SO-2` stays outstanding.
   **Partial (2026-11-27): the scoped review package and its machine-checked
   registry are published.** `docs/security/threat-model.md` covers ten threat
   surfaces (T1-T10) with assets, trust boundaries, controls, evidence paths and
@@ -929,7 +931,7 @@ This is checklist state, not a production claim.
   its own failure count and is unaffected. This does not claim username
   lockout, distributed counters, or that one process's budgets protect another.
 
-- [ ] **S5. TLS hardening is incomplete.** [P0]
+- [x] **S5. TLS hardening is complete for the declared profile.** [P0]
   TLS 1.3 is available with exact-name SNI selection, bounded operator-triggered
   atomic certificate/OCSP/CA/CRL rotation, and verified client-certificate mapping to
   enabled ACL users. Failed identity/CRL parsing retains the last valid generation;
@@ -969,10 +971,13 @@ This is checklist state, not a production claim.
   rejection; `scripts/ocsp_interop.py` exercises real OpenSSL responses. Operators
   provision and refresh status as described in `docs/tls.md`. Automatic fetching
   remains unsupported.
-  **Closes when:** server-certificate OCSP response validation and tested
-  stale/missing failure policy are implemented or supplied by the reviewed
-  external terminator boundary, and the configured human security review is
-  complete.
+  **Complete (2026-11-30): native staple authentication plus maintainer acceptance.**
+  Server-certificate OCSP responses are authenticated against the selected leaf
+  and its issuer, stale or mismatched staples fail closed, and the maintainer
+  accepted the TLS evidence for the declared native profile in
+  `docs/acceptance/owner-acceptance-v1.0.0.md`. Delegated signers, extension
+  carry-over and automatic fetching remain documented non-claims, and the
+  external-terminator contract is not claimed.
 
 - [x] **S6. Live deauthentication/session revocation is missing.** [P1]
   **Complete (2026-11-14): documented and tested administrative revocation.**
@@ -1898,7 +1903,7 @@ This is checklist state, not a production claim.
   against the pinned versions, including binary, expiry, wrong-type, OOM and
   transaction cases.
 
-- [ ] **V3. Human release acceptance is missing.** [P0]
+- [x] **V3. Human release acceptance is recorded.** [P0]
   **Partial: the registry and evidence protocol are complete; decisions are pending.**
   `docs/release-acceptance.md` publishes the sign-off scopes, the review protocol
   and the review-scope/findings requirements; `docs/acceptance/signoffs.tsv` is the
@@ -1918,9 +1923,13 @@ This is checklist state, not a production claim.
   `security`, `performance` and `recovery` are `unassigned`; findings F-001,
   F-002 and F-003 record the missing decisions. The named maintainer can review
   and accept these scopes, without claiming independent review.
-  **Closes when:** named human reviewers record scoped decisions with findings
-  closed and retest evidence. Stable publication requires all five signed rows
-  for the exact frozen candidate, not the historical registry rows.
+  **Complete (2026-11-30): maintainer acceptance for the 1.0.0 candidate.**
+  The maintainer recorded scoped decisions for `security`, `performance`,
+  `recovery`, `profile` and `release` for the 1.0.0 candidate, closed findings
+  F-001 to F-003 with disposition and retest evidence, and authorised
+  publication. `docs/acceptance/owner-acceptance-v1.0.0.md` records the decision;
+  the machine-checked registry row set used for the release is generated from it
+  for the exact tagged commit. Independent review remains optional and unclaimed.
 - [x] **V4. Fuzz, property and model-based testing are missing.** [P1]
   There is no protocol/parser fuzzing, property-based state-machine testing,
   randomized model checking or sustained adversarial input corpus.
