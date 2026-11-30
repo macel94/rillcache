@@ -14,7 +14,7 @@ readiness claim.
 
 | Group | Cases | Setup |
 | --- | --- | --- |
-| `collections` | hash HSET/HGET, list LPUSH, set SADD, sorted-set ZADD, stream XADD | 128 entries per key, 64-byte payload, pipeline 1, one client |
+| `collections` | hash HSET/HGET, list LPUSH, set SADD, sorted-set ZADD, stream XADD | 128 seeded entries, 64-byte payload, pipeline 1, one client; hash rows must keep 128, appending rows must grow by exactly the successful writes |
 | `mixed` | 80/20 GET/SET with `EXPIRE` churn and one `MULTI`/`EXEC` per 20 operations | 512-key window, 64-byte payload, pipeline 1, four clients |
 | `deployment` | SET/GET over TLS 1.3 with `AUTH`, and SET under `appendfsync always` and `everysec` | 128/64 keys, 64-byte payload, one client; durability rows also record journal growth and restart recovery |
 
