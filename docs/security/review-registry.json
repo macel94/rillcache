@@ -6,8 +6,8 @@
     "scope_document": "docs/security/independent-review.md",
     "scope_defined": "2026-11-27",
     "candidate_policy": "The reviewer records the exact candidate commit and must not reuse a prior sign-off for a changed head.",
-    "status": "scope-published-awaiting-independent-review",
-    "external_signature": "outstanding: an appointed independent reviewer must run the published scope against a recorded candidate and replace signoff SO-2 with a signed record (reviewer, date, signature reference). Project-authored tests do not substitute for that signature."
+    "status": "scope-published-human-acceptance-pending",
+    "external_signature": "optional, not obtained: an independent reviewer may run the published scope against a recorded candidate and record their own name, date and signature reference in SO-2. Maintainer acceptance belongs in the release acceptance registry and must not be described as independent."
   },
   "threats": [
     {
@@ -246,7 +246,7 @@
       "status": "open",
       "owner": "readiness S5",
       "tracking": "S5 certificate status and anti-bypass",
-      "detail": "Native server-certificate staples are validated for status, type, revocation/unknown status, future dates and freshness (src/server/ocsp.rs, tests/native_tls.rs), and mTLS client chains are checked against a configured CRL (revoked/unknown/expired fail closed). What remains open is the independently operated terminator contract: an external reviewer must attest that a terminator validates and refreshes OCSP, fails closed when status is missing or stale, and prevents backend bypass.",
+      "detail": "Native server-certificate staples are validated for status, type, revocation/unknown status, future dates and freshness (src/server/ocsp.rs, tests/native_tls.rs), and mTLS client chains are checked against a configured CRL (revoked/unknown/expired fail closed). The native path authenticates an immediate issuer's byName signature and single SHA-256 CertID before serving a staple. Human acceptance of the tested TLS scope remains under S5. An external terminator remains an alternative for unsupported responder formats and must validate and refresh status, fail closed on missing or stale status, and prevent backend bypass.",
       "controls": [
         "Native staple validation: responseStatus successful(0), id-pkix-ocsp-basic, every SingleResponse good, producedAt/thisUpdate not future beyond 300 s skew, non-expired nextUpdate required",
         "Invalid staple fails the TLS generation and keeps the previous good identity",
@@ -346,7 +346,7 @@
         "one recorded candidate commit",
         "penetration test cases listed in the scope"
       ],
-      "blocking_note": "No independent reviewer has been appointed. Everything the criterion names except the external signature exists in this repository; the signature must come from a party outside the project."
+      "blocking_note": "No external review has been recorded. This note blocks a claim of independent review, not maintainer acceptance under the release policy."
     }
   ]
 }

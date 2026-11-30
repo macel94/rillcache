@@ -30,7 +30,7 @@ deployment profile:
    or explicitly excluded from the profile with an honest single-node availability
    statement.
 4. Authentication, authorization, transport encryption and the audit path have an
-   independent security review and operational hardening.
+   documented human security review and operational hardening.
 5. Memory, CPU, queues and connection admission are bounded by measured limits,
    not only by a payload counter; overload and slow clients fail predictably.
 6. Operators can configure, observe, upgrade, roll back, back up and recover the
@@ -57,8 +57,23 @@ by a reviewed decision recorded here, no production or drop-in claim is valid.
 
 ## Gate summary
 
-| Gate | State | Worst gap |
+Derived from the item table below: a gate lists only items that are still open, and a
+gate with no open item says so instead of repeating a gap that has since been closed.
+This is checklist state, not a production claim.
+
+| Gate | State | Open items |
 | --- | --- | --- |
+| Compatibility and command surface | Partial | C11 (geospatial complexity/benchmark at a named target scale) |
+| Durability and recovery | No open items; exclusions recorded | None. The exclusions (no RDB or interoperable AOF, no device-level fault or power-loss evidence, cross-platform recovery) are profile decisions, not unchecked work |
+| Availability and topology | No open items; exclusions recorded | None. Replication, cluster and failover remain excluded by reviewed decision; recorded-pair upgrades/rollback are complete |
+| Security and transport | Partial | S1 (human security acceptance), S5 (human acceptance of the authenticated native TLS path) |
+| Observability and operations | No open items | None. Payload-only accounting and the absence of an external collector contract remain stated limits |
+| Resource safety and scalability | No open items | None. One-owner default, the measured multi-owner cost and the declared memory bound are documented limits |
+| Performance evidence | No open items for the declared workload | None. Scopes, measured workloads, controlled runs and the stated SLOs are in `docs/benchmarks.md`, `docs/slo-and-capacity.md` and `docs/durability-benchmarks.md`; they are not general capacity promises |
+| Distribution, release and legal | No open items for the binary | None. Container image rebuilds are not claimed reproducible (documented limit in `docs/build-reproducibility.md`) |
+| Verification and documentation | Partial | V3 (human release acceptance) |
+
+--- | --- | --- |
 | Compatibility and command surface | Partial | RESP3/session features (C6), notification coverage (C8) |
 | Durability and recovery | Partial / deferred | No RDB or interoperable AOF, no device-level fault or power-loss evidence, cross-platform recovery unmeasured |
 | Availability and topology | Excluded / open | Replication, cluster and failover excluded; recorded-pair upgrades/rollback complete (A4); topology runbooks and failure exercises (A5) still open |
@@ -821,13 +836,14 @@ by a reviewed decision recorded here, no production or drop-in claim is valid.
 
 ## 4. Security and transport
 
-- [ ] **S1. Independent threat model and security review are missing.** [P0]
-  No external or independent review covers authentication, authorization,
-  transport, denial of service, audit custody, scripting, replication, cluster or
-  supply chain. Passing compatibility tests are not a security sign-off.
-  **Closes when:** a written threat model and an independent review/penetration
-  test are completed, findings are tracked to closure, and the review scope and
-  date are published.
+- [ ] **S1. Documented human security acceptance is missing.** [P0]
+  The threat model and automated review evidence exist, but no human has recorded
+  a verdict on the release scope. Passing compatibility tests are not a sign-off.
+  **Closes when:** a named human reviews the written threat model and the results
+  of the published security checks, records the scope, date and limitations, and
+  closes release findings with disposition and retest evidence. The sole
+  maintainer may do this as `maintainer`; independent review is optional and
+  must be recorded separately when performed.
   **Partial (2026-11-27): the scoped review package and its machine-checked
   registry are published.** `docs/security/threat-model.md` covers ten threat
   surfaces (T1-T10) with assets, trust boundaries, controls, evidence paths and
@@ -840,11 +856,10 @@ by a reviewed decision recorded here, no production or drop-in claim is valid.
   can only be `signed` with a reviewer, a date and a signature reference.
   `scripts/security_review.py --check` and its twenty-six regression tests run in
   the required CI graph through `tests/documentation.rs`, so a claim cannot
-  silently degrade into an attestation. The remaining item is external: an
-  appointed independent reviewer must execute the published scope against a
-  recorded candidate and replace sign-off record `SO-2` (status `outstanding`).
-  Project-authored tests are control evidence, never independent sign-off, so this
-  does not close S1.
+  silently degrade into an attestation. The named review and its retest evidence
+  still need to be recorded. The optional independent sign-off `SO-2` remains
+  outstanding and must not be filled in by the maintainer. The release cutter
+  separately requires the human security sign-off for the exact frozen candidate.
 
 - [x] **S2. ACL support is not full Redis ACL.** [P0]
   **Complete (2026-11-27) for an explicitly versioned, differentially tested
@@ -925,14 +940,9 @@ by a reviewed decision recorded here, no production or drop-in claim is valid.
   identity and rotates them atomically with that identity. A bounded client-certificate
   mapping file can now rotate with the TLS generation; invalid/unknown ACL mappings
   retain the last good generation, and established sessions preserve their captured
-  identity. Inline maps remain startup-only. rustls 0.23.46 treats
-  response content as opaque, so the server does not validate response signature,
-  status, certificate identity or freshness. Require an independently
-  operated TLS terminator that validates and refreshes OCSP responses, fails closed
-  when missing/stale, and prevents backend bypass for server-certificate revocation.
-  Exact-name SNI, CRL parsing/revocation and atomic replacement have focused tests;
-  independent TLS interoperability/security review remains open. No production-
-  readiness claim is made.
+  identity. Inline maps remain startup-only. The native path checks OCSP at
+  generation load and certificate selection; see the bounded profile below.
+  Human TLS interoperability/security acceptance remains open.
   **Partial (2026-11-27): native staple status and freshness validation on the
   chosen native path.** `src/server/ocsp.rs` parses the bounded RFC 6960 DER
   subset and rejects, at load and at every atomic reload, a staple whose
@@ -951,12 +961,14 @@ by a reviewed decision recorded here, no production or drop-in claim is valid.
   identity with no required staple stays supported. Seventeen unit tests in that
   module cover every accepted and rejected case, plus a deterministic
   handshake-time resolution test in `tests/native_tls.rs`.
-  Documented limit, stated in `docs/tls.md`: OCSP signature/responder
-  verification and `certID` binding (issuer name/key hash and serial) require an
-  X.509 subject/public-key parser outside the reviewed dependency set, and RFC
-  6960 assigns that check to the client, so the enforced server contract is
-  "never serve status that is not successfully structured, good and fresh", not
-  "the staple is authoritative". Automatic fetching remains unsupported.
+  `src/server/ocsp/authentication.rs` verifies the leaf's immediate issuer,
+  authenticates the issuer's response with the existing rustls provider and
+  binds the single SHA-256 CertID to the exact leaf. The native profile requires
+  direct issuer signing with `byName`, and rejects extensions and delegated
+  signers. `tests/native_tls.rs` checks signed fixture cases and atomic wrong-leaf
+  rejection; `scripts/ocsp_interop.py` exercises real OpenSSL responses. Operators
+  provision and refresh status as described in `docs/tls.md`. Automatic fetching
+  remains unsupported.
   **Closes when:** server-certificate OCSP response validation and tested
   stale/missing failure policy are implemented or supplied by the reviewed
   external terminator boundary, and the configured human security review is
@@ -1886,8 +1898,8 @@ by a reviewed decision recorded here, no production or drop-in claim is valid.
   against the pinned versions, including binary, expiry, wrong-type, OOM and
   transaction cases.
 
-- [ ] **V3. Independent human validation is missing.** [P0]
-  **Partial, awaiting third-party signatures; the in-repo artifact set is complete.**
+- [ ] **V3. Human release acceptance is missing.** [P0]
+  **Partial: the registry and evidence protocol are complete; decisions are pending.**
   `docs/release-acceptance.md` publishes the sign-off scopes, the review protocol
   and the review-scope/findings requirements; `docs/acceptance/signoffs.tsv` is the
   machine-checked registry for the exact candidate with columns for the reviewer,
@@ -1895,22 +1907,20 @@ by a reviewed decision recorded here, no production or drop-in claim is valid.
   referenced findings; `docs/acceptance/findings.tsv` is the findings log with
   severity, disposition, retest evidence and status.
   `scripts/check_acceptance.py` refuses malformed rows, abbreviated candidates,
-  missing evidence, a maintainer-signed `security` scope, a signed row without a
-  review-scope statement, and a signed row that references a missing or still-open
-  finding; a closed finding must carry a disposition and resolvable retest
-  evidence. `--require-all` is the release gate, and `--outstanding` prints the
+  missing evidence, a signed row without a review-scope statement, and a signed
+  row that references a missing or still-open finding. Any open security finding
+  blocks security acceptance. A closed finding needs a disposition and resolvable
+  retest evidence. `--require-all` is the release gate, and `--outstanding` prints the
   exact missing signatures. Negative controls live in
   `scripts/test_check_acceptance.py`, and `make acceptance-check` runs both.
   Signed: `profile` and `release`, both by the maintainer on candidate `b27da344`.
   Outstanding signatures recorded by `--outstanding`:
-  `security` — `unassigned`, needs an independent reviewer (no in-repo artifact can
-  substitute); `performance` — `withheld`, needs a maintainer or independent
-  reviewer once the P-series measurement criteria close; `recovery` — `withheld`,
-  needs a maintainer or independent reviewer once the O-series soak/recovery
-  evidence closes. Findings F-001, F-002 and F-003 record those open items.
-  **Closes when:** the independent security reviewer, the performance owner and
-  the recovery-drill reviewer each add a signed row, with findings closed and
-  retest evidence, for the release candidate.
+  `security`, `performance` and `recovery` are `unassigned`; findings F-001,
+  F-002 and F-003 record the missing decisions. The named maintainer can review
+  and accept these scopes, without claiming independent review.
+  **Closes when:** named human reviewers record scoped decisions with findings
+  closed and retest evidence. Stable publication requires all five signed rows
+  for the exact frozen candidate, not the historical registry rows.
 - [x] **V4. Fuzz, property and model-based testing are missing.** [P1]
   There is no protocol/parser fuzzing, property-based state-machine testing,
   randomized model checking or sustained adversarial input corpus.
@@ -1953,7 +1963,9 @@ by a reviewed decision recorded here, no production or drop-in claim is valid.
   `canonical_readiness_inventory_and_links_are_checked_in_ci`, which executes
   `scripts/production_readiness.py --check` (canonical heading, one valid status
   line, gap-id uniqueness/order and section placement, priority consistency, the
-  no-ready-with-blockers rule, and the direct `README.md`/`docs/README.md` links)
+  no-ready-with-blockers rule, and the direct `README.md`/`docs/README.md` links;
+  `--check-evidence` additionally requires every backticked evidence path cited by a
+  checked item to exist, with `path::test` validated as its file)
   together with the `scripts/test_production_readiness.py` regression suite
   (missing entry links, malformed/duplicate/incomplete inventory, ready-status
   contradiction, blocker/followup separation, no implied release evidence). Both

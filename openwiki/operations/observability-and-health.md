@@ -5,7 +5,7 @@ description: Reference for the bounded INFO, command and latency accounting, slo
 tags: [observability, metrics, introspection, healthcheck, operations]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T13:56:47.521Z
+    at: 2026-11-30T08:08:42.578Z
 sources:
   - id: openwiki-source-4fa3524567a5716d4731b072
     resource: repo://ci/slo-v1.json
@@ -15,8 +15,16 @@ sources:
     resource: repo://docs/observability.md
   - id: openwiki-source-87b43b9ea0e6d6fda3d9563a
     resource: repo://docs/slo-and-capacity.md
+  - id: openwiki-source-72728abb32f3fcdc6deb8320
+    resource: repo://src/bin/rillcache-audit-collector.rs
   - id: openwiki-source-ccfe8cc4504f25c304787a46
     resource: repo://src/engine.rs
+  - id: openwiki-source-dcedc59bb75342f3fd4dfb6b
+    resource: repo://src/engine/acl_log.rs
+  - id: openwiki-source-422879bcd26a517422fa714b
+    resource: repo://src/engine/audit_syslog.rs
+  - id: openwiki-source-eb3011597a053fe1616e8f54
+    resource: repo://src/engine/audit.rs
   - id: openwiki-source-48c84a451bc541a1bb256a33
     resource: repo://src/engine/discovery/mod.rs
   - id: openwiki-source-ec63893b3c530e2d112f1b96
@@ -41,7 +49,7 @@ sources:
     resource: repo://tests/persistence_info.rs
   - id: openwiki-source-b6ada455759c2274aaf2834c
     resource: repo://tests/slo_contract.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T13:56:47.521Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T08:08:42.578Z" }
 ---
 
 # Observability and health
@@ -50,7 +58,11 @@ Rillcache exposes bounded, process-local operational state. Most counters and
 histories reset on restart; relaxed atomic snapshots can lag concurrent work.
 The surface is diagnostic rather than a billing ledger. It has no Prometheus
 endpoint, tracing pipeline, structured log schema, alerting or dashboard, so
-missing fields are omissions rather than zero measurements.
+missing fields are omissions rather than zero measurements. The INFO section
+selection and field rendering are implemented at the discovery boundary
+([`src/engine/discovery/mod.rs`](../../src/engine/discovery/mod.rs#L1120-L1318));
+network-session accounting and observer timing are applied around dispatch
+([`src/session/mod.rs`](../../src/session/mod.rs#L181-L308)).
 
 ## INFO and accounting
 
@@ -85,7 +97,10 @@ index, thread, socket and shared pages), plus cgroup current/limit observations
 when readable. These observations are not allocator statistics and do not
 replace payload admission or eviction policy. A memory-bound service can also
 report the derived RSS bound, baseline, cgroup limit, payload limit and its
-payload-admission enforcement scope.
+payload-admission enforcement scope. `/proc/self/status` and cgroup reads are
+observational only ([`src/engine/process_memory.rs`](../../src/engine/process_memory.rs#L1-L58));
+the INFO renderer labels the derived bound as not a hard RSS cap
+([`src/engine/discovery/mod.rs`](../../src/engine/discovery/mod.rs#L1145-L1180)).
 
 `INFO keyspace` reports `db0:keys`, `expires`, exact mean remaining `avg_ttl` for
 live keys with deadlines (zero if none), and `subexpiry`, the number of live hash
@@ -121,10 +136,12 @@ INFO commandstats
 
 It lists only commands with recorded network dispatches in Redis-shaped lines
 such as `cmdstat_set:calls=...,usec=...,usec_per_call=...,rejected_calls=...,failed_calls=...`.
-`calls` counts session dispatches; constituents queued by `MULTI` are not counted
-separately and `EXEC` counts once. Dispatch timing excludes blocking wait, while
-`failed_calls` counts top-level error replies and `rejected_calls` counts the
-`NOAUTH`/`NOPERM` subset. Unknown commands are not tracked and subcommands use
+`calls` counts recorded top-level network dispatches: `MULTI` and its queued
+constituents are not recorded as executed command statistics, while `EXEC` counts
+once for the batch. The separate overall dispatch counter still counts the
+queueing commands. Dispatch timing excludes blocking wait, while `failed_calls`
+counts top-level error replies and `rejected_calls` counts the `NOAUTH`/`NOPERM`
+subset. Unknown commands are not tracked and subcommands use
 their top-level name. Enabling after being disabled starts an empty table;
 disabling leaves values readable until reset or re-enable.
 
@@ -186,12 +203,33 @@ enabled it reports current size (when available), write and last-rewrite status,
 start/finish timestamps. Disabled AOF deliberately omits AOF size and rewrite
 fields. RDB, fork, backlog and background-I/O fields are absent.
 
+## Audit collector integration
+
+ACL denials can be retained in the bounded in-memory `ACL LOG`, written as
+newline-delimited redacted records to the configured append-only audit file, and
+sent best-effort to the optional UDP syslog sink. `INFO stats` exposes separate
+`audit_log_write_failures` and `audit_syslog_write_failures` counters; a sink
+failure does not make the denied command succeed or turn the audit path into a
+transactional command log. Audit records contain bounded reason/context tokens
+and hexadecimal username/object fields, never the key or value. An optional
+per-line HMAC authenticates the record body; it does not provide transport
+confidentiality.
+
+The `rillcache-audit-collector` accepts bounded UDP datagrams, optionally checks
+one active HMAC key or a keyring (up to eight keys), appends to a mode-0600 output
+file and keeps one rotated generation. It can reject oversized, invalid or
+wrong-key datagrams and reports accepted/rejected counts on exit. UDP can lose,
+duplicate or reorder datagrams, so the local audit file remains the authoritative
+configured evidence path; bind the collector to loopback or a private network.
+The collector is an integration boundary, not a replacement for durable metrics
+or a complete audit trail.
+
 Journal rewrite is owned cooperatively by the command-serving engine: it advances
 in bounded slices between commands rather than using a background fork. The
 status therefore describes journal ownership and rewrite progress, not a claim
 that persistence latency is measured or that a rewrite is independent of command
-work. AOF write failures are surfaced through the status and the audit failure
-counters where applicable.
+work. AOF write failures are surfaced through the persistence status; they are
+not conflated with audit-sink failures.
 
 ## Healthcheck and readiness
 
@@ -203,7 +241,28 @@ The probe allocates one overall deadline (one second for the normal CLI path)
 across TCP connect, optional TLS handshake, authentication, PING write and reply
 read. It sends canonical RESP2 PING and requires the exact `+PONG\r\n`; refusal,
 timeout, truncation, wrong reply or any failed status check exits non-zero and
-reports an error, while an ordinary successful probe is quiet.
+reports an error, while an ordinary successful probe is quiet. The shared deadline
+is applied to socket I/O, including TLS handshake loops, in
+[`src/healthcheck.rs`](../../src/healthcheck.rs#L75-L119), and the request/status
+sequence is in [`src/healthcheck.rs`](../../src/healthcheck.rs#L181-L249).
+
+Optional `INFO` responses are accepted only as bounded RESP2 bulk strings of at most 16 KiB; malformed framing or unrecognised status is a failure rather than a permissive success.
+
+```mermaid
+flowchart TD
+    Start["start one second deadline"] --> Connect{"TCP and optional TLS connect"}
+    Connect -- "failure or timeout" --> Fail["exit non-zero"]
+    Connect -- "connected" --> Auth{"credentials supplied"}
+    Auth -- "yes: AUTH succeeds" --> Ping["send RESP2 PING"]
+    Auth -- "no or AUTH fails" --> Fail
+    Ping --> Pong{"exact +PONG reply"}
+    Pong -- "no or timeout" --> Fail
+    Pong -- "yes" --> Status{"optional status checks"}
+    Status -- "INFO or write probe fails" --> Fail
+    Status -- "all requested checks pass" --> Pass["exit zero"]
+```
+
+This flow shows the probe's fail-closed branches, including optional status checks.
 
 ```mermaid
 sequenceDiagram
@@ -223,9 +282,10 @@ sequenceDiagram
 This sequence shows the probe's fail-closed request and optional status checks.
 
 Optional checks make the probe stricter: `--healthcheck-require-aof` fails when
-AOF is not enabled; minimum payload-headroom validation fails when the reported
-headroom is insufficient; and the AOF write probe checks that a temporary file can
-be written, synced and removed. TLS uses the configured CA and server name. A
+AOF is not enabled or its reported write/rewrite status is not `ok`; minimum
+payload-headroom validation fails when the reported logical headroom is
+insufficient; and the AOF write probe checks that a temporary file can be
+written, synced and removed. TLS uses the configured CA and server name. A
 server at its client limit can reject the probe, so supervisors need admission
 headroom. The probe checks request service and selected status, not replication,
 capacity, recovery correctness or general production readiness.

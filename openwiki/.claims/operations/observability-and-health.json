@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:84b62a0af9ab00bbce90fac376635f41d88602f00f59e9c110663e70b0d5e13d",
+  "pageVersion": "sha256:24701aa3541a2be00d3993d3d26880c8acc97251bc72adbccac5bfd8cb0721cf",
   "claims": [
     {
       "id": "claim_e37653390082477fbdc6febd834939d7",
@@ -259,10 +259,138 @@
           "version": "repo-lines-v1:sha256:96ba38553069fbc05855b7cad3670f430c90cfced8d818b6dc119a93e748a128:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NzhlZmQ5ZDViNWQ4MjFmYjM1M2ZmMjkwMGU2M2UyYjlkMzEwNjlhYzE0ZWE2MzUyYTMxZDRkMjY5NTAzNmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxZjViZTFlYTQzNmY5NDViNjg1YjBkYjJiOTEwMjAzNGM3YWQ1MmNmNDQzZDFmMTE4ZDczYTU3YTBlZjYyNzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzM2QxMzJlZTQ3YTFmODcwZmE1NWU4MzNjNjQ0ZGQ5ZmU3MzFmYjJlZDIzMDRiYzc2ZmZiNDI4YWE3ODMzMDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiYzFjNmJjMjc3NmMxNTg5Y2M4NWU2NzJjMDA5MDA5ODRjYWUwOGNhOGQ3NmQwNTYxOWVlYjQzOTUzMmQ4ODkifQ"
         }
       ]
+    },
+    {
+      "id": "claim_b98877481bca4841958171c0402792b7",
+      "statement": "Command statistics record executed top-level network dispatches rather than MULTI queueing constituents: queued commands are not recorded individually and EXEC is recorded once for the batch, while the separate overall dispatch counter includes queueing commands.",
+      "evidence": [
+        {
+          "resource": "repo://docs/observability.md#L73-L94",
+          "version": "repo-lines-v1:sha256:3648ce8d423181790d0019583768ce84904b90278fc040b531825478d8e8112d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MGRlYTNlMDJmODNkY2NkYjYxODFkYzFkZGYyZjNjMDNhNTQxMmMzMjM5ZjQ5NDc1NTJlODUyMDA1Mzk1N2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiNjA0Y2FjODA1MWZmMjVhNDkyYmJmNDFiYzJkOTkxZDBiNmFjNzQ5MTZjZDYyNzI2MzEwYTJkZjUyNTI0MmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVhN2MxZmI0MjJlZGJlNjAzOTVlMTRmZGI3NTY3MmQxNjk1N2ZkMzYwYTU4MzExOGYxNjhhYTRhZTZmMGU0ODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExOWNjY2JhN2M5YTU1ZGRiODkzMDMwMDY4NmJjYjA0NzhjNjI5ZWExZTNmZWNmMTM3NTc2ZmMyNWJkZGY1MGYifQ"
+        },
+        {
+          "resource": "repo://src/session/mod.rs#L270-L312",
+          "version": "repo-lines-v1:sha256:6683811e745efba612f0cd36e837ea27dc7ed4ff931aa72bec254d7e0abc100e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3YWM0OTA1ZTZkMGM4YTI1ZDUxYTk2OGNjYjVmZGUxZGY5ZjhkZDc4NTllY2ZkN2U1MWRlMjY2NTU5NGYxOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxZWYwYWY4MTEyM2NhMWM4Nzg3OTRkYWRiNzI2MTBjNGEwZGIzOWZmMDViYjcwODQ1MGI1ZDZhNWZiM2NkN2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkNzkyMmZjODk5ZmYxY2VmN2MwNzJjNzVmN2ZmMDQ5MzQ2NzE2NjIxOTQ4ODQ4ZjJhZDE0MGMyZDhmOWIxMzEifQ"
+        },
+        {
+          "resource": "repo://tests/commandstats.rs#L199-L249",
+          "version": "repo-lines-v1:sha256:e02a8c0d6643d39e27682a80f5b2c6b947e9c7067f09563f57b253bc134c0cad:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhMzExZDljZDY3MTA5MzFmYTg0MjFhYzY0NTA5YTNhN2JlMjA2MzMyMjE1MGIxZGUyNGVjODE5NWVkYjgwOTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNzVjNzBkOTQ2MzYyNWUxMDc5ZmQ4ZmM4ZWU2MmFkMmU5MmM0MmJlYWFiZmQ4NWI3OGQ4ZTBhNDk3OWI5NGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmMTA1YmJkYzI2NTgyODE4YTExYzdlZjdlZGUxNzcxNmE3Y2NhMDU2ZTRmYTA3Zjg3MGRlNzc3MWRiNzlhOTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1NjJmZGU3ZGQ3NDIwYzIwNWMzMjAyMWYwNTBmZjNkMWUzMDI1YzU2MmYzNGRiNWFjMDRkZTVmNzAwMzRiNGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5875ec7936864f9594ebfc692ca67cba",
+      "statement": "ACL denials are retained in a bounded in-memory ACL log and can be emitted to a bounded rotating local audit file and an optional best-effort UDP sink; failures of those sinks increment separate INFO stats counters without changing the denied command result.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/acl_log.rs#L21-L83",
+          "version": "repo-lines-v1:sha256:2e681fd72649f5edd491722f4ec10281968b8a37ed3011b61bd62ff878e7b343:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjYjMyNzRiNzUyNmYzYzRmMTNlOGEzMDIwZTgyMjQ2YThkNWQ1YjJmMGY1MjA3YmVkMGEzZTJlZTYyZmI2NWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk4OGQ5NDZiNjc1NDVlYTQyZWIwODQ4OWNmNTFmMzE2M2Q4MmI3M2JlNWMzY2I0Y2QzMWRlOWFhMGQ0ZmE0ZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiOTFmNzM0ZDQ3NjI3YzAzMmM1M2FjZTY5MmQwOGIzZTY3YWFhMTljMWI0NjQwMmE3OTExMWQ3ZmQ4ODUwZTQifQ"
+        },
+        {
+          "resource": "repo://src/engine/audit.rs#L18-L105",
+          "version": "repo-lines-v1:sha256:888f446ff38d43dbbef300359670bee6250e7537c25112a990c48c4d62553d87:eyJzZWxlY3RlZExpbmVDb3VudCI6ODgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1N2Q5ZDg0MTE0MTM2ZDA4NzhjYWQ1NTI5ZGM0MDQyNjExZDgxYjMzNDA0N2ZmMWJmZWY3NWQ3ZDQzNWRlN2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwNzFjNmU5MjJkNjRlM2MyZDEyZDFiNDAwODRjMzFjYzRlNzgwN2ZiNDJlN2Y3MjI5Y2M4ODYwNWU3ZmM4YjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjYmRjMjZlMTFiZjUwZWI2NmNlYTlmMTc1NmYzMDNkNmMxODg1NmY1NGZiOWI3NDIyYTM2NmIxODI0OWY0MzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUifQ"
+        },
+        {
+          "resource": "repo://src/engine/discovery/mod.rs#L1206-L1228",
+          "version": "repo-lines-v1:sha256:21c556e054d30f22f0f8ab4d95dd69877c156b9b0f645ff45343abe01b7cd8ae:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmY2RiMTgyMzJlYzcxOWY0ZmE2NDliMTE1YmQ0YzIzMzY4MTZkMTMwZTlhZDZlNzZiMDA0YjY0ZjhiZmE3N2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5OGY3MjVlNjRhNzYxMDdiNDNmYTUwMjdhMWViOTM4Yzc1MjNmMGU2MzU4NWU3OWUwZWY0MDYxZTk5NTM5MGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkwODRhMWE5MzMzODNmMzliMGYwZTlmODE2NDI0NmYwMjUxYWJmOGE4ZTEwYzY2MzRmZjE2ZDQxOTcwZTNiZjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fbaa65d034434b83811b490df9bc9dbc",
+      "statement": "The rillcache-audit-collector accepts bounded UDP audit datagrams, optionally verifies an HMAC key or keyring, appends to a mode-0600 output file with one rotated generation, and may lose, reject, duplicate, or reorder delivery because UDP is best-effort.",
+      "evidence": [
+        {
+          "resource": "repo://src/bin/rillcache-audit-collector.rs#L1-L24",
+          "version": "repo-lines-v1:sha256:59f2f017f51df4a4773f728ee4dcd3dda54c3981c1b84a3c47a78e2007315389:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZlZTUyZjhlYmYxMzcyNGYyN2E5NjI3YjgxNjFkYThiM2ZiYWRiNDIzYjU4MWNmY2ExNWRkZTI4ZTM4MzExZmUifQ"
+        },
+        {
+          "resource": "repo://src/bin/rillcache-audit-collector.rs#L130-L235",
+          "version": "repo-lines-v1:sha256:c81f89ef4569580cebf3bcdab834b59456a2620b7a0de3d07eae7f2fcf60524b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmMDU2MDYwNmI4ZTUxZWUyMmE3NTlmN2VkYjZkOTRkY2I1NDUzYTExYWI4ZDUxYWZiYzI0MWYzZTM1NGZkMWUyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJkMmVmMTgwZGI2YWY5NzBmNDNhNTYzYWU5N2ViZGRlODdjMWI3YTc0ZjlkNTcyMTY0MGQ3OGIxN2ZlZmFhY2M0IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0NzRjMzQ1YjMzYzBjMWNkODAwNzRlNjc0MTNhMWUzMWVmNmNmM2FiOTVhYTcxY2E2ZTViYjEzODJlMjFhZTc5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlODg2NGNmMGQwMzU4NDExN2VlMTVlNjI2Mjg2NjI1NzFkN2FkMThiNWQ3MjRlZmEwNWMyNzI5ZmNlM2EwNmE1In0"
+        },
+        {
+          "resource": "repo://src/bin/rillcache-audit-collector.rs#L267-L318",
+          "version": "repo-lines-v1:sha256:6adf7e1981a2c06d3005e9c81200aaa569e60639c5949b9ea783d196b12a8e46:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwZWY0ZDE1ODU3OTc0MDc4Y2YzYTBhNDY4M2M4N2Y1ZDMzZjc5YmMyYThjYWViZjk4NTg4NTM1NDJiMmJkNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4MWEyNzNhZTMwNTkxNmMwOGI5NzhmMWMyN2I0MjRhYTNlNWRiZjY3NDJkNmVkZDVjYjg3OWE1MDVmMTNlZTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFhYTFiZWVmZDY2NGJkOTEwYWI2YTI3ZTYzOTdmMGE4YTA1NmRmYjM4ZjU4ODkwY2ZmM2MzOTQwZDYyNjI5NWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxNDBiZDFjODI0ZjllZDM2Nzk1M2I4OWIzNjYzMWU1Yjc1NDAzZTI3YTI4MmUzODg2NGQwMTdkYmRjYWFhMmMifQ"
+        },
+        {
+          "resource": "repo://src/engine/audit_syslog.rs#L1-L41",
+          "version": "repo-lines-v1:sha256:eab12ceb2b6354e3f4f3fc022bb931ff635ac1c574ba2c2bac9bc95483fff935:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3ODYwMmU1YWE3Yzk2YTdlZTkzOWJlN2JmZWVlNTBlYTU3MWE3N2I2NDk4N2I5NjI2YmJhNDFiMjkwYzNjMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_84f0252581224beead32b27eabe48dfe",
+      "statement": "INFO section selection and field rendering are owned by the engine discovery boundary, while network-session dispatch applies command accounting and observer timing around client execution.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/discovery/mod.rs#L1119-L1328",
+          "version": "repo-lines-v1:sha256:1897c209224a231d8a5e7fce96a5cdea98e38f13476ff4bf214058c5c4d551bd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1NmVjOTMyMzc0YWE3NjAzODg1MjJjYTMyMmQ3ZDkyNGQxNjU3NDhjNjM1ZDkxYWJiNjdkMGQzMzkzOWJiODNkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyOTZmMTc1YjRhNzI2ZGFhN2RkYzI1NTEzZDkwYTNlNTU0NTIwY2RiNmJlMThlOGVlOTgzNjU4ZmYzZGM4NTlkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0ZmFmMDE3NWJiNzE5N2RiMzJlOThiM2ZjNmE1NzY0Y2RkMjkxNjZjNDk0YjZmYzNjZWM4MWI4NjQzMDFkMzNhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiMzM5ZTMzODA4NTc1OGFkY2U5N2VlYjIxMjA5NDIxYjFmOTE4ZjUxMjA0MTc2NGFmMDg0ODAzYjhlZWQ2M2RlIn0"
+        },
+        {
+          "resource": "repo://src/session/mod.rs#L181-L308",
+          "version": "repo-lines-v1:sha256:0f7922ad83e842e08febfb751f53666e55ede6cb5dc819b00ce7d224b2cd50da:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwOWNjNjJkZGJlNmFlNWEzMDZhMWIyZDEwNjg1ZTY4YThiMjIzZThjY2QxNzRlZjM4MmEwYjgxYWZlZmI5ZGM2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2Zjk4MWU2NjIyODY2OWQ5YTZiNWFiMjE2ODM1Nzc1MjllN2RkNThmNDg5NmVhMzYxY2JhMjM1ZWIxOGYxN2YyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyMDdkYWFjNTBiYWQ1NDEzZDcyY2RjMGQ0MjU5NWE5MjA5YTVhOWM0ZjIzYTdiMzhjM2JhYjQ5MWMwYTYyMTAyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1YjdiNTI3ZDBjZWQ5MzU1ZmNkODMyNmVkOTM3MDZlNmY4YTVjMDRhOTU5YmVhMTIzZDAxZGU0ZGU5ZGU4ZGY4In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_4c21ab15afcf4a978ead908af4cbd3bb",
+      "statement": "The healthcheck uses one shared one-second deadline across connection, TLS, authentication, PING and optional status checks, applying the remaining budget to underlying socket I/O and rejecting non-exact PONG or invalid bounded INFO replies.",
+      "evidence": [
+        {
+          "resource": "repo://src/healthcheck.rs#L181-L249",
+          "version": "repo-lines-v1:sha256:9de2836824091ad7982e6bbb7390185b520682c68320ee680b6d35624b2d3d79:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4YTc3ZGJhZTY5MmQwNmYwNzQwNTE2OTZhMjEwZTA3ZmVmOTJmYTNmZWE3YzczOTRhNjYwNDkwYmE3ZjgzMzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhZTRjNGI0MmE4NDMxNjI2MGQ3ZDI0ZDgzZTYzYWUwYjRkODI0NjM5Zjc5YTM2MDRmZmY1ZWM3ZGU0MTM3YTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2OGU2ZTVjYmI5MGE3M2QzMGIyNmJkMWVjMjM3Yzc1MWFlZGNkOGZlNmFmNGZmZmZmZmU4NTg5MzdjNTQ5YjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxNjNkNGNmNmIyZDNhOGY0NDc0NmJjZjZhMmIyMmFiYWMyYWM2YzFkMDQzODQwNjk5NjJlZjQwNTEyYjc3ZGMifQ"
+        },
+        {
+          "resource": "repo://src/healthcheck.rs#L321-L424",
+          "version": "repo-lines-v1:sha256:4783800562a6325fdb777705f7ef0a6178a042f5e45a7dbb1fe2797a60730cbf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiZDg5ZGJhZWMyNDUxZDVhNzk2YmQzZTYzMTMwZjhiM2RiNWI0MWI1YzUwMzI5OTQyMzliYjJhMmEyMDBjMzZkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0ZDk4NWEyZjQyN2RkYTgzMjIyYzM0YmIzZGY4OWQ4OTFkNTFlOWRhYjg0MTU4ZjdiNjkyYjM1YTliNTA3OGM1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzNWY2ZjQ2NmU1OWNmYzMwNzAzYzQ1ZjcyYWY2NWRlNTRhYzM2M2QzNTRjYzFhMzMzMDM1MGFjZDQ1MjQzNGM0In0"
+        },
+        {
+          "resource": "repo://src/healthcheck.rs#L75-L119",
+          "version": "repo-lines-v1:sha256:911c580a29c133074f1869b05d1cbe92421c3f74723a618ef4792f270ca6ab93:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjZjkwYzVmOTYzODYzOTc2YjZkYjhlMDkxZDVhN2U3OWY2OTlhYWMxNDc3MGYwZDZjNzgwNWUzM2E2NGY0Y2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjN2U2NzRiNzNjODc5NTZlM2VhMmE5YzhmZmFlNTYwZWNmMzIxM2JlMTI3Mzk3YWNkN2I3N2JhZGI1NjM5NjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllOGFlYTlmZWZmODU5MmY3ZDBiYmY5MmUzYjMzNjFkMGMyODVkMjY3YjdmNmI1MmE0MzcwM2UxZTAyNTJjYjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxMmFjYWE1YTAxZGI1YTQ1MzQwMWE5MTM2MDkzZjMxMGVlMWYxMzFkN2E3Mzk2N2JmNDBjMTkxOTIwZjliNDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a084e56b551e4ac284980b9a123e04aa",
+      "statement": "Process RSS and cgroup memory readings are observational only; payload admission remains based on logical key/value accounting, and any derived memory bound is explicitly not a hard RSS cap.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/discovery/mod.rs#L1145-L1180",
+          "version": "repo-lines-v1:sha256:ec319704e52ec8d1b50e27f32c00783fe943fa7eca192e4f1021ecd34d2327c5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmNjkwYTVkYjBiMzBiNmJjNWY2MDA3ZjBjNjM2YThmNWVkY2NiZDExNThkOThiYmJjZGRhZjlmYWEyZGRkNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyZmU2OGFmYzViMDAyYThlYmMzNWFlYzIyNDZkY2NmNjY2M2NmMDM2MGM3ODcxMzIzYmRhYzc0YTViNDFhM2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIwNWRkNGFjNTU1ZjY1NDMzY2E4NDNhODYxYjhhMGNkYjE0ZTE2YWJjYzAxNzk1YjgxNGQxNzBkNWNjYjJjYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0Y2E1N2I5Y2ZkMzZjMzZlY2Q4ODMwNzdkMDY3ZDA5MTEzYmRhNDQwZWEzM2U0YWEzN2NkM2I4OWE3NjUxNmYifQ"
+        },
+        {
+          "resource": "repo://src/engine/process_memory.rs#L1-L58",
+          "version": "repo-lines-v1:sha256:75a89234e66e172b89c4c56e4fc1bb1cdf55b57335b8d6e318df848f2a5aaa64:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiZDVmMjBjMDg3NGQxMGJjN2VmZmQ4ZTg0ZTFhZGI2NTdkYzI1NWE2Yjc1YjQzZTFjODI3MDkyZDA5NDIxZTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3NTNmZjI0ZTgyZWExMGE3MTAwNmU4MGU3N2U2ZjAzZDRlMDYzM2UyMTg2NWMzOTU0MzJlODQ5ZjU1MmFiOTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0MzVhZTVjZTllNmY3NWEzOGI2MzlmNmQ2YzJjNjJjMWU5NGFlNThkNzRkZDYwMmU5YjUzMDMxZGRiMTkzZmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f96f4978c52049a88d71f410a9f77586",
+      "statement": "The healthcheck bounds optional INFO status replies to RESP2 bulk payloads of at most 16 KiB and fails closed on malformed framing or unrecognised persistence or payload-headroom status.",
+      "evidence": [
+        {
+          "resource": "repo://src/healthcheck.rs#L347-L389",
+          "version": "repo-lines-v1:sha256:f02b3828836fa8beac05dd0b8c5d5e600f6872546feec01b589195b28061e2cf:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0OWE2ODE3ZGVmMzk4NTIwNDNhMTcyM2QwNTBkYmMwYTcyMzljMGU2YzMxYjk3ZWIxOWYyYzBkNTQwODA2MTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1ZWU5YzFhODdkMzMyZjVkMmEzMDQwZjZlYzQwYjVjYjJjZDU5YjdhZjE3MzI3MDRmMzFhNjZiNGY1MDgyNmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhNTQwMjJmZDU3NjNmNmNiOWFhZThiYmFiNDEwNTQwZDc1OTEyZWNiYzY0YmUxMzdhZTBhY2ViNDAzYzQ2NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwYTEwNjBjZTFkNTQ1NGFmMDU5ZTU1MzBlYjQyZGI5NjRlNTQzZmExNTFhMTU3Y2Y2NDBiOWY2ZTQwYjZjMGEifQ"
+        },
+        {
+          "resource": "repo://src/healthcheck.rs#L391-L442",
+          "version": "repo-lines-v1:sha256:46640c0f8fa5a85d0c0712019741da6e927e75c2e49c1660756de68d58d9e36d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkZGRkOGViNjJkZGQxZThhZDNkZjE4ZDM2NDY5ZTVkMjVmNWE4NzM3ZDBiNzdkNmE3NDBkNzM5NDc1OWI4MDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxOThhOGY1MjBkMTkzMjBiN2Y1OWUzNTdmNTYwZjhmN2Y3M2FkZjQxMTU0NTBhOWRiNTJmNzlhOTJjODU0NzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4MTI3NzVmNDkwMzNkYmIyYmEzYzZhZWFlYjlkMjVlODY5MzgyMjZlNWQ3Yzg1YTI5ZWIzYjAwNGM3ZTAwMGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e43470b2df0c4c69ad0fca91f9641726",
+      "statement": "Healthcheck journal validation requires loading:0, AOF enabled and both last-write and last-rewrite statuses to be ok; the optional payload-headroom check requires the explicitly logical key-and-value scope and a numeric value meeting the configured minimum.",
+      "evidence": [
+        {
+          "resource": "repo://src/healthcheck.rs#L391-L442",
+          "version": "repo-lines-v1:sha256:46640c0f8fa5a85d0c0712019741da6e927e75c2e49c1660756de68d58d9e36d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkZGRkOGViNjJkZGQxZThhZDNkZjE4ZDM2NDY5ZTVkMjVmNWE4NzM3ZDBiNzdkNmE3NDBkNzM5NDc1OWI4MDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxOThhOGY1MjBkMTkzMjBiN2Y1OWUzNTdmNTYwZjhmN2Y3M2FkZjQxMTU0NTBhOWRiNTJmNzlhOTJjODU0NzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4MTI3NzVmNDkwMzNkYmIyYmEzYzZhZWFlYjlkMjVlODY5MzgyMjZlNWQ3Yzg1YTI5ZWIzYjAwNGM3ZTAwMGMifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T13:56:47.521Z"
+    "at": "2026-11-30T08:08:42.578Z"
   }
 }

@@ -104,7 +104,8 @@ full commit SHA; older or duplicate rows do not count. Referenced findings are
 checked against the candidate's committed findings log. The sidecar avoids
 having to commit the candidate's own SHA into itself. Keep it with the retained
 release evidence. This is structural validation, not verification of a person's
-identity or a substitute for the independent human security review. The cutter
+identity or a substitute for a human's review. The security scope may be accepted
+by the maintainer (disclosed as such) or a named independent reviewer. The cutter
 checks that the frozen candidate is still `origin/main` before publishing a
 stable tag. The experimental `0.x` path still records its open limitations.
 

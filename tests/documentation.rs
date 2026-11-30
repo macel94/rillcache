@@ -65,7 +65,11 @@ fn readme_ping_set_get_example_works_without_configuration() {
 fn canonical_readiness_inventory_and_links_are_checked_in_ci() {
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
     let check = Command::new("python3")
-        .args(["scripts/production_readiness.py", "--check"])
+        .args([
+            "scripts/production_readiness.py",
+            "--check",
+            "--check-evidence",
+        ])
         .current_dir(manifest)
         .env("PYTHONDONTWRITEBYTECODE", "1")
         .output()
@@ -234,8 +238,13 @@ fn production_acceptance_registry_is_machine_checked() {
     let doc = std::fs::read_to_string(manifest.join("docs/release-acceptance.md"))
         .expect("acceptance process documentation");
     assert!(
-        doc.contains("independent reviewer only"),
-        "security scope must stay independent"
+        doc.lines().any(|line| line.starts_with("| `security` |")
+            && line.ends_with("maintainer or independent reviewer |")),
+        "security scope must name both human review routes"
+    );
+    assert!(
+        doc.contains("Maintainer acceptance is not independent review"),
+        "maintainer acceptance must not claim independence"
     );
 }
 

@@ -1,24 +1,18 @@
 ---
 type: contributor quickstart
 title: Rillcache wiki quickstart
-description: A task-routing map for changing Rillcache safely, covering startup, request ownership, TLS, persistence, benchmarks, release acceptance and production boundaries. It points to focused wiki pages and the repository evidence that must be checked before a change is called ready.
-tags: [quickstart, navigation, architecture, operations, delivery, compatibility]
+description: A compact task-routing map for coding agents working on Rillcache’s request path, ownership model, protocol, storage, operations, security and delivery evidence. Use it to find the owning page and focused proof without mistaking repository checks for production approval.
+tags: [quickstart, navigation, architecture, operations, security, delivery, compatibility]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T13:56:47.521Z
+    at: 2026-11-30T08:08:42.578Z
 sources:
-  - id: openwiki-source-a1df48dc3e1e0da5b9487e78
-    resource: repo://.github/workflows/benchmarks.yml
+  - id: openwiki-source-8037e2358a2c4f9b2c722a11
+    resource: repo://AGENTS.md
   - id: openwiki-source-f317ee207e1653d2033c81a4
     resource: repo://CONTRIBUTING.md
-  - id: openwiki-source-bb1ebe868e35e9e500714501
-    resource: repo://Dockerfile
   - id: openwiki-source-b043a13fb5b305282e0ccf86
     resource: repo://docs/client-sessions.md
-  - id: openwiki-source-491734283c0612f21b1858f0
-    resource: repo://docs/compatibility.md
-  - id: openwiki-source-37d619b6bb7c649a39dcca8f
-    resource: repo://docs/containers.md
   - id: openwiki-source-1453aa758a930efe85c45f2d
     resource: repo://docs/getting-started.md
   - id: openwiki-source-0117ac68a72ed7ce495ae997
@@ -27,171 +21,197 @@ sources:
     resource: repo://docs/pr-quality-gate.md
   - id: openwiki-source-c23acd0ff2503357d054416d
     resource: repo://docs/production-readiness-gaps.md
+  - id: openwiki-source-47a81750a327c234b48484fd
+    resource: repo://docs/production-readiness/acceptance-runbook.md
   - id: openwiki-source-5f1fe7e7f1592897b27425c0
     resource: repo://docs/release-acceptance.md
-  - id: openwiki-source-0459bddad56312b433da4cce
-    resource: repo://docs/release-lifecycle.md
+  - id: openwiki-source-ac7cbaacb6b4f9b0c71806fd
+    resource: repo://docs/tls.md
   - id: openwiki-source-012f2c78e3b1446dfc35803f
     resource: repo://Makefile
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
   - id: openwiki-source-ccfe8cc4504f25c304787a46
     resource: repo://src/engine.rs
-  - id: openwiki-source-b156f0c5004fc1ca4c6d7464
-    resource: repo://src/engine/data.rs
-  - id: openwiki-source-ed8bf05e307c6278442542c2
-    resource: repo://src/lib.rs
   - id: openwiki-source-b55a21a31ede1b56cd31a6a6
     resource: repo://src/main.rs
   - id: openwiki-source-dfa02c19f5d8e4215d36f9c0
     resource: repo://src/server.rs
+  - id: openwiki-source-cee75ed2a6d71c1c027b379c
+    resource: repo://src/server/ocsp.rs
+  - id: openwiki-source-6547ad77aa21e207968c77ed
+    resource: repo://src/server/ocsp/authentication.rs
   - id: openwiki-source-bf6cda76234f60dd7eecaa7f
     resource: repo://src/session/mod.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T13:56:47.521Z" }
+  - id: openwiki-source-decd3d2436e24c1119cf9879
+    resource: repo://tests/native_tls.rs
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T08:08:42.578Z" }
 ---
 
 # Rillcache wiki quickstart
 
-Rillcache is an early-stage, safe-Rust Redis-compatible server for development and
-evaluation. It is **not production ready** and is not a drop-in Redis replacement.
-Use this page as a routing map, not as a second implementation manual: find the
-owning boundary, read its focused page and tests, then verify the exact behaviour
-against the repository before changing it.
+Rillcache is early-stage software for development and evaluation: it is **not
+production ready** and is not a drop-in Redis replacement. Treat this page as a
+coding-agent route map, not a product guide. Start with [compatibility and
+production gaps](boundaries/compatibility-and-production-gaps.md) for the tested
+profile, exclusions and readiness evidence; the canonical checklist is
+[`docs/production-readiness-gaps.md`](../docs/production-readiness-gaps.md).
 
-## Choose the right domain
+## Orient yourself
 
-| Task | Start here |
-| --- | --- |
-| Process startup, listeners, workers, signals, TLS or shutdown | [Runtime overview](architecture/runtime-overview.md) and [Configuration and startup](operations/configuration-and-startup.md) |
-| Trace bytes to a reply, including admission and side effects | [Request lifecycle](architecture/request-lifecycle.md) |
-| Change socket accept, TLS handshake/reload, OCSP or write stalls | [Network frontends](architecture/network-frontends.md) |
-| Change the journal, replay, compaction, backup or recovery | [Persistence and recovery](storage/persistence-and-recovery.md) |
-| Change authentication, ACLs, secret files, certificates or denial records | [Security and audit](operations/security-and-audit.md) |
-| Change health probes, SLO evidence or operational signals | [Observability and health](operations/observability-and-health.md) |
-| Run tests, benchmarks or delivery checks | [Testing and delivery](development/testing-and-delivery.md) |
-| Decide whether a Redis feature or deployment claim is supported | [Compatibility and production boundaries](boundaries/compatibility-and-production-gaps.md) |
+Read the repository [README](../README.md), [contribution rules](../CONTRIBUTING.md)
+and [agent instructions](../AGENTS.md). The native binary defaults to
+`127.0.0.1:6379`; authentication and append-only persistence are off by default.
+Important defaults include 128 clients, a 64 MiB key/value payload budget, 1 MiB
+bulk and 2 MiB frame limits, 30-second idle and write-stall timeouts, a 60-second
+incomplete-frame deadline and a 25-second shutdown deadline. The payload budget is
+not an RSS or process-memory limit. Use [configuration and startup](operations/configuration-and-startup.md)
+for precedence, validation, secrets, TLS and healthchecks.
 
-For command, session, data-model and ownership details, follow the links from the
-request-lifecycle and runtime pages rather than duplicating those inventories here.
-
-## The change loop
-
-1. **Locate ownership.** Identify the process, transport, session, execution owner,
-   journal or release gate that owns the behaviour. Read its callers, state owner
-   and focused tests; do not infer ownership from a similarly named option.
-2. **State the boundary.** Record binary data, limits, ordering, concurrency,
-   failure and compatibility expectations before editing. A passing command test
-   does not establish a production SLO or a Redis support claim.
-3. **Make a small change and test its edges.** Add unit and wire-level coverage,
-   including invalid arguments, limits, fragmented input, slow clients and
-   failure paths where relevant. Use ephemeral ports and managed server handles;
-   do not use fixed sleeps for readiness.
-4. **Run evidence in widening circles.** Start with a focused test, then run the
-   complete local matrix and the domain-specific durability, recovery, acceptance
-   or benchmark checks. Preserve exact-head identity, raw cohorts and losses.
-5. **Review delivery evidence.** A local pass, image, artifact or benchmark win is
-   not by itself release acceptance or production readiness. Check the live policy,
-   candidate commit, required workflows and acceptance registry before making a
-   claim.
-
-The repository requires branch-only work: keep `main` untouched, update it with
-fast-forward-only pulls, and use the pinned offline toolchain. A useful editing
-sequence is:
-
-```sh
-git fetch --prune origin
-git status --short
-git pull --ff-only
-cargo fmt --all -- --check
-make dev-check
-make test
-make ci
-```
-
-`make dev-check` is editing feedback. `make test` exercises the supported execution
-modes; `make ci` adds constrained/async checks, release smoke and core benchmark
-checks. Focused checks are not delivery evidence.
-
-## Startup and operations map
-
-The native binary starts on `127.0.0.1:6379`; authentication, TLS and persistence
-are off by default. `--check-config` validates startup options without binding a
-socket. A normal run constructs the server, installs signal supervision, reports
-plain and optional TLS addresses, runs until a stop signal, then joins workers and
-reports whether the enabled journal was flushed. See [configuration and
-startup](operations/configuration-and-startup.md) for parsing, bounded config files,
-validation ordering, secret handling, healthchecks and deployment entrypoints.
-
-Current defaults include 128 clients, a 64 MiB key/value payload budget, 1 MiB bulk
-and 2 MiB frame limits, a 30-second idle timeout, a 60-second incomplete-plaintext
-frame deadline, a 30-second pending-write stall deadline and a 25-second shutdown
-deadline. The payload budget is **not** an RSS or process-memory limit; metadata,
-indexes, buffers, threads and sockets also consume memory. A declared memory bound
-is a separate opt-in configuration. These defaults are defined by `Config::default`
-and the startup documentation, not by container resource limits.
+A safe first run is loopback-only and uses the pinned offline toolchain:
 
 ```sh
 cargo run --locked --offline --release --bin rillcache
 redis-cli -2 PING
-
-# Validate configuration without binding a socket
-rillcache --check-config --bind 127.0.0.1:6380
-
-# Optional native TLS 1.3 and append-only persistence
-rillcache --tls-bind 127.0.0.1:6381 --tls-cert-file server.pem --tls-key-file server.key
-rillcache --appendonly yes --dir /data --appendfsync always
 ```
 
-TLS is a distinct native TLS 1.3 listener. Certificate chains, keys, optional
-OCSP staples, SNI identities, client CA/CRL checks, certificate-to-user mappings
-and reload triggers have their own security and frontend boundaries; mount secret
-files read-only and do not assume that enabling TLS makes plaintext safe to expose.
+`--check-config` is the validation-only path: it must be the first argument and
+returns without binding, starting workers or opening journal/audit resources. A
+normal run installs signal supervision, serves until cancellation, then joins
+workers; enabled journal flushing contributes to the shutdown result. Native TLS
+1.3 is an optional distinct listener, so enabling it does not remove plaintext.
+See [runtime overview](architecture/runtime-overview.md) before changing
+listeners, workers, I/O mode or shutdown, and [request lifecycle](architecture/request-lifecycle.md)
+for transport-to-session flow.
 
-## Durability and recovery map
+## Route a change
 
-Append-only mode writes a private RESP command journal under `--dir`; `appendfsync`
-is `always`, `everysec` or `no`. Authenticated journals use HMAC-SHA256 and an
-anchor is required for authenticated rollback/truncation. Replay ignores only a
-torn final group and fails on committed corruption. Append or sync failure is
-surfaced and prevents later writes being presented as durable. Rewrite is
-synchronous/cooperative rather than background or forked. `rillcache-backup`
-provides offline verification, backup and restore.
+| If you are changing… | Read this first | Then check |
+| --- | --- | --- |
+| Process startup, workers, runtime modes or shutdown | [Runtime overview](architecture/runtime-overview.md) | [Configuration and startup](operations/configuration-and-startup.md) |
+| Socket acceptance, framing, TLS, OCSP or bounded I/O | [Network frontends](architecture/network-frontends.md) | [Request lifecycle](architecture/request-lifecycle.md) |
+| RESP parsing, sessions, authentication, dispatch or replies | [Request lifecycle](architecture/request-lifecycle.md) | [Client sessions and discovery](protocol/client-sessions-and-discovery.md) |
+| Owners, shards, mailboxes, reservations or concurrency | [Ownership and sharding](architecture/ownership-and-sharding.md) | [Transactions, blocking and Pub/Sub](features/transactions-blocking-and-pubsub.md) |
+| Commands, collections, atomicity or unsupported commands | [Data types and commands](features/data-types-and-commands.md) | [Data model and expiry](storage/data-model-and-expiry.md) |
+| Expiry, payload accounting, eviction or memory bounds | [Data model and expiry](storage/data-model-and-expiry.md) | [Observability and health](operations/observability-and-health.md) |
+| Transactions, blocking, pause, notifications or Pub/Sub | [Transactions, blocking and Pub/Sub](features/transactions-blocking-and-pubsub.md) | [Ownership and sharding](architecture/ownership-and-sharding.md) |
+| Append-only journal, fsync, replay, rewrite or backup | [Persistence and recovery](storage/persistence-and-recovery.md) | [Configuration and startup](operations/configuration-and-startup.md) |
+| Authentication, ACLs, certificates, CRLs, OCSP or audit | [Security and audit](operations/security-and-audit.md) | [Network frontends](architecture/network-frontends.md) |
+| Metrics, command statistics, latency, health or readiness | [Observability and health](operations/observability-and-health.md) | [Configuration and startup](operations/configuration-and-startup.md) |
+| Redis/Valkey expectations or deployment claims | [Compatibility and production gaps](boundaries/compatibility-and-production-gaps.md) | [Client sessions and discovery](protocol/client-sessions-and-discovery.md) |
+| Tests, benchmarks, release or acceptance | [Testing and delivery](development/testing-and-delivery.md) | [Compatibility and production gaps](boundaries/compatibility-and-production-gaps.md) |
 
-The supported boundary remains narrower than a durable system of record: there is
-no RDB format or Redis AOF interchange, no replication/failover/cluster topology,
-and stream consumer pending state is not restored after restart. Run
-`make test-storage-faults` for bounded ENOSPC/short-write/rewrite faults and
-`make restore-drill` for the measured restore exercise when changing durability.
-Route detailed format, ownership and failure semantics to [persistence and
-recovery](storage/persistence-and-recovery.md).
+The normal request path keeps connection-local policy separate from owner
+execution: `Session` owns protocol and session state, while local or deferred
+work reaches a data owner. Follow [request lifecycle](architecture/request-lifecycle.md)
+and [ownership and sharding](architecture/ownership-and-sharding.md) for ordering,
+mailbox admission and failure semantics.
 
-## Benchmark, acceptance and release map
+```mermaid
+sequenceDiagram
+    participant Client
+    participant Frontend
+    participant Session
+    participant Owner
+    Client->>Frontend: RESP bytes
+    Frontend->>Session: frame and connection policy
+    Session->>Session: auth, transaction and command state
+    alt connection-local command
+        Session-->>Frontend: reply bytes
+    else data command
+        Session->>Owner: local or deferred execution
+        Owner-->>Session: result and ordering signal
+        Session-->>Frontend: encoded reply
+    end
+    Frontend-->>Client: RESP reply
+```
 
-Use `make bench` for local microbenchmarks and `make compare` only with the pinned
-competitor setup and retained environment metadata. The comparative workflow
-first runs `make check`, measures each fsync policy and rewrite pause, then records
-rotated-order cohorts for default, pipeline and separated server/client CPU
-budgets. Its optional mixed-workload soak is manually dispatched and is evidence,
-not a pull-request gate. Never select the fastest sample, discard losses or turn a
-shared-runner comparison into a universal SLO.
+This diagram shows the bounded request path; the owning pages define exact
+command, ordering and failure rules.
 
-For delivery, use `make command-matrix` and `make acceptance-check` where relevant.
-The release cutter requires the exact candidate head, version and changelog,
-release notes with compatibility and rollback limits, and the required workflow
-state. Release acceptance is separate: the five scopes are profile, security,
-performance, recovery and release; security requires an independent reviewer, and
-unassigned or withheld rows do not count as acceptance. See [testing and
-delivery](development/testing-and-delivery.md) and the repository's [release
-acceptance](../docs/release-acceptance.md) and [release lifecycle](../docs/release-lifecycle.md).
+## Safe change loop
 
-## Compatibility and production boundary
+1. **Find the state owner.** Read callers, callees and focused tests around the
+   process, transport, session, owner, journal or release gate you will change.
+2. **Record the boundary.** Before editing, note limits, wire formats, ordering,
+   concurrency, persistence and failure semantics. Do not turn a local test into
+   a broader compatibility claim.
+3. **Test edges first.** Cover invalid arguments, fragmented input, limits, slow
+   readers, persistence failures and shutdown paths as relevant. Use ephemeral
+   ports and managed server handles; never use fixed sleeps for readiness.
+4. **Widen validation deliberately.** During editing run a filtered locked,
+   offline Cargo test or `make dev-check`; after a logical change run `make test`,
+   then `make ci`. `make test` covers worker modes `0`, `1` and `4`; `make ci`
+   adds constrained and opt-in async checks, release smoke validation and the
+   core benchmark. These are scoped evidence, not production approval. See
+   [testing and delivery](development/testing-and-delivery.md).
+5. **Run specialist proof where relevant.** Use `make command-matrix` for the
+   advertised command surface, `make acceptance-check` for the acceptance
+   registry and negative controls, `make test-storage-faults` for real storage
+   faults and `make restore-drill` for the measured backup/restore drill. Preserve
+   raw failures, benchmark cohorts, environment metadata and exact candidate
+   identity.
 
-The canonical checklist says **NOT PRODUCTION READY**. It still records gaps in
-compatibility breadth, durability and recovery evidence, availability topology,
-independent security review, resource accounting, realistic performance/SLO
-evidence and operational runbooks. The current experimental `v0.1.0` release is
-not production approval; `latest` and `main` container tags carry no stability
-promise. Do not promote a benchmark result, passing CI run, container image or
-published binary into a production claim. Use [Compatibility and production
-boundaries](boundaries/compatibility-and-production-gaps.md) for the current
-profile, exclusions and readiness checklist.
+Protected delivery requires the live workflow contexts, benchmark thresholds and
+policy checks; do not bypass gates, reuse historical passes or convert a CI pass,
+local image or benchmark into a production claim. See [testing and delivery](development/testing-and-delivery.md)
+and [repository controls](../AGENTS.md).
+
+## Current security and readiness watch
+
+Native TLS is TLS 1.3 only and remains a separate listener. The server supports
+exact-name SNI, operator-triggered atomic certificate/OCSP/CA/CRL rotation and
+verified client-certificate-to-ACL mapping. OCSP is **stapling**, not automatic
+status fetching: `src/server/ocsp.rs` rejects unsuccessful, wrong-type, malformed,
+revoked, unknown, future or stale responses, and
+`src/server/ocsp/authentication.rs` binds an issuer-signed SHA-256 response to the
+served leaf. `--tls-require-ocsp` makes a missing staple fail closed for the
+default or SNI identity. See [security and audit](operations/security-and-audit.md),
+[`docs/tls.md`](../docs/tls.md) and the focused [`tests/native_tls.rs`](../tests/native_tls.rs).
+Human TLS interoperability/security acceptance remains open in S5; do not describe
+native TLS as independently approved.
+
+The readiness checklist currently records S5 (human TLS/security acceptance) and
+V3 (human release acceptance) as open. The release acceptance contract requires
+candidate-specific `profile`, `security`, `performance`, `recovery` and `release`
+scopes; maintainers or independent reviewers may sign the first four and the
+release owner signs `release`. CI, PR approval and machine checkers are supporting
+evidence, not sign-off. Check the [acceptance runbook](../docs/production-readiness/acceptance-runbook.md),
+[release acceptance registry](../docs/release-acceptance.md) and
+[`docs/acceptance/findings.tsv`](../docs/acceptance/findings.tsv) for the current
+candidate state. A passing preflight or `make acceptance-check` does not authorise
+deployment.
+
+## Compatibility and storage boundaries
+
+Append-only mode is private RESP journal storage under `--dir`, with `always`,
+`everysec` and `no` fsync policies, checksums and optional HMAC-SHA256
+authentication. Replay accepts only a torn final group and rejects committed
+corruption. Rewrite is cooperative or synchronous, not background or forked; the
+backup tool supports offline verification, backup and restore. There is no RDB
+format or Redis AOF interchange, replication/failover/cluster topology, or
+restored stream consumer pending state. Journal append or sync failure must not
+present later writes as durable. Route format and recovery changes to
+[persistence and recovery](storage/persistence-and-recovery.md).
+
+Compatibility is tested but bounded. Check the commands, protocol dialect and
+client behaviour an application actually uses; do not generalise from one command
+test. The declared profile excludes or bounds scripting/functions, modules,
+multiple databases, serialization interchange, replication and cluster behaviour.
+The canonical checklist remains **not production ready**: production claims also
+depend on the declared profile, recovery and durability evidence, availability
+boundaries, human security review, resource accounting, realistic performance/SLO
+evidence and operational runbooks. Use [compatibility and production gaps](boundaries/compatibility-and-production-gaps.md)
+for the evidence map, not this quickstart.
+
+## Grounded claims
+
+The navigation above is grounded in the current source and evidence at
+[`src/main.rs`](../src/main.rs#L31-L32), [`src/server.rs`](../src/server.rs#L191-L260),
+[`src/session/mod.rs`](../src/session/mod.rs#L1-L68), [`src/engine.rs`](../src/engine.rs#L1-L70),
+[`src/lib.rs`](../src/lib.rs#L1-L16), [`docs/production-readiness-gaps.md`](../docs/production-readiness-gaps.md#L62-L70),
+[`docs/production-readiness/acceptance-runbook.md`](../docs/production-readiness/acceptance-runbook.md#L2-L24),
+[`docs/release-acceptance.md`](../docs/release-acceptance.md#L7-L31),
+[`docs/tls.md`](../docs/tls.md#L181-L230) and [`tests/native_tls.rs`](../tests/native_tls.rs#L1775-L1805).
+These paths and tests are authoritative when this map conflicts with a generated
+summary or an older design note.

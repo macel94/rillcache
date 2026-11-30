@@ -5,12 +5,18 @@ description: Owner-local entries share one keyspace and account for key and payl
 tags: [storage, expiry, ttl, accounting, eviction, watch]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T10:44:47.088Z
+    at: 2026-11-30T08:08:42.578Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
   - id: openwiki-source-b1fffd486916f9c015825d3d
     resource: repo://docs/eviction.md
+  - id: openwiki-source-14edd632e05711377b527b45
+    resource: repo://docs/keyspace.md
+  - id: openwiki-source-a2e0fa8cf10aa5bb38d8c447
+    resource: repo://src/engine/collection_config.rs
+  - id: openwiki-source-30674e3164247caba35d0590
+    resource: repo://src/engine/collections.rs
   - id: openwiki-source-b156f0c5004fc1ca4c6d7464
     resource: repo://src/engine/data.rs
   - id: openwiki-source-bd650e00cd7b5e0604f48bac
@@ -21,11 +27,17 @@ sources:
     resource: repo://src/engine/hash_expiry_model_tests.rs
   - id: openwiki-source-bf29b82edaf42d2255c8c96c
     resource: repo://src/engine/keyspace.rs
+  - id: openwiki-source-91490506fb475e263ea9c0a2
+    resource: repo://src/engine/notify.rs
   - id: openwiki-source-ff46390327e8b07fc9fcf698
     resource: repo://src/engine/scan.rs
+  - id: openwiki-source-6e0f976f17448d8c76977167
+    resource: repo://src/memory_bound.rs
   - id: openwiki-source-dfa02c19f5d8e4215d36f9c0
     resource: repo://src/server.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T10:44:47.088Z" }
+  - id: openwiki-source-7d8e5118b8a3765a540ebded
+    resource: repo://tests/memory_bound.rs
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T20:24:47.149Z" }
 ---
 
 # Data model and expiry
@@ -60,9 +72,36 @@ sequence/epoch state, bounded journal and lifecycle queues, field-expiry counts,
 and expiry/eviction counters. There is no second keyspace per data type.
 
 Collection payload is the sum of stored member bytes; hashes count field and
-value bytes, sorted sets count member bytes, and streams count field and value
-bytes. Empty collections are not retained. A successful mutation updates the
-payload high-water mark and mutation sequence, even when the value is unchanged.
+value bytes, sorted sets count member bytes (their numeric scores are excluded),
+and streams count field and value bytes. Empty collections are not retained. A
+successful mutation records the payload high-water mark and mutation sequence,
+even when the logical value is unchanged.
+
+## Collection representations
+
+The logical collection type is independent of its physical representation. Lists
+start as compact listpacks and promote to quicklists when the configured
+`list-max-listpack-size` limit is exceeded. Sets use an integer set when all
+members are integers and the count is within `set-max-intset-entries`; otherwise
+they may use a compact set pack while count and member length remain within
+`set-max-listpack-entries` and `set-max-listpack-value`, or a normal set. Hashes
+and sorted sets similarly use packs while their entry-count and value/member
+limits hold, then promote to hash-table representations. The thresholds are
+runtime `CONFIG` settings (the legacy `*-ziplist-*` names are accepted aliases).
+Promotion changes representation, not the logical key, TTL, or counted payload;
+mutations stage or rebuild the candidate before payload admission where needed.
+
+```mermaid
+flowchart LR
+    Logical["logical collection"] --> Compact{"within configured compact limits"}
+    Compact -->|yes| Packed["listpack, set pack, intset, or hash/zset pack"]
+    Compact -->|no| Expanded["quicklist, set, hash, or zset table"]
+    Packed --> Admission["count key plus member or field bytes"]
+    Expanded --> Admission
+    Admission --> Publish["publish only after budget admission"]
+```
+
+This shows that representation promotion is an implementation detail inside the same payload-admission boundary.
 
 ## Absolute key and field deadlines
 
@@ -111,7 +150,12 @@ Expiry and eviction enqueue bounded lifecycle state and publish it after the
 command that observed the removal. Key expiry and eviction increment their
 respective counters; field expiry increments `expired_subkeys`. Notification
 classes control delivery, and queues are bounded rather than an unbounded audit
-log.
+log. `K` and `E` select keyspace and key-event channels; data-type classes include
+`g`, `$`, `l`, `s`, `h`, `z` and `t`; `x` and `e` select expired and evicted
+keys, while `m` and `n` select key misses and newly created keys. `A` enables the
+ordinary data and lifecycle classes but deliberately excludes `m` and `n`.
+A lazy hash-field expiry emits one bounded `hexpired` event per affected key and
+batch, followed by `del` if the hash disappears.
 
 ## Mutation, WATCH and journal invariants
 
@@ -144,6 +188,15 @@ key bytes + stream field/value bytes
 It excludes map and node capacity, spare vector capacity, allocator slack,
 expiry/version indexes, metadata, thread stacks, sockets, network buffers and
 journal buffers. It is therefore an exact counted-payload budget, not RSS.
+
+An optional `--memory-bound-bytes` plus `--memory-bound-headroom-bytes` is a
+different operational guard. At startup the process checks the cgroup limit and
+resident-set baseline, then derives `bound - headroom - baseline` and caps the
+payload budget at that value. Headroom covers non-payload resident memory and the
+cgroup remains the kernel backstop; this is a bounded RSS design, not a hard RSS
+cap. If the resident set cannot be read, or the bound/headroom is invalid, startup
+fails closed. `INFO memory` reports both the counted payload limit and the
+memory-bound derivation.
 
 Admission computes the complete candidate final payload under the owner lock. If
 it does not fit, due keys are reaped first. `noeviction` then returns `OOM`; an

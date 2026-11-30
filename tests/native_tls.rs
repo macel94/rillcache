@@ -305,27 +305,29 @@ fn ocsp_staples_follow_the_selected_default_or_sni_identity_and_absence_is_compa
     std::fs::create_dir_all(&directory).unwrap();
     let default_ocsp = directory.join("default.ocsp.der");
     let alternate_ocsp = directory.join("alternate.ocsp.der");
-    let default_response = staple(0x80, 0x00, 3_600);
-    let alternate_response = staple(0x80, 0x01, 3_600);
+    let default_chain = write_ocsp_chain(directory.join("default.pem"), "server");
+    let alternate_chain = write_ocsp_chain(directory.join("alternate.pem"), "alternate");
+    let default_response = staple(0x80, "server", 3_600);
+    let alternate_response = staple(0x80, "alternate", 3_600);
     std::fs::write(&default_ocsp, &default_response).unwrap();
     std::fs::write(&alternate_ocsp, &alternate_response).unwrap();
 
     let mut config = Config {
         bind_addr: "127.0.0.1:0".parse().unwrap(),
         tls_bind_addr: Some("127.0.0.1:0".parse().unwrap()),
-        tls_cert_file: Some(fixture("server.crt")),
+        tls_cert_file: Some(default_chain.clone()),
         tls_key_file: Some(fixture("server.key")),
         tls_ocsp_file: Some(default_ocsp.clone()),
         tls_sni_certificates: vec![
             rillcache::TlsSniCertificate {
                 server_name: "localhost".into(),
-                cert_file: fixture("server.crt"),
+                cert_file: default_chain,
                 key_file: fixture("server.key"),
                 ocsp_file: Some(default_ocsp),
             },
             rillcache::TlsSniCertificate {
                 server_name: "alt.test".into(),
-                cert_file: fixture("alternate.crt"),
+                cert_file: alternate_chain,
                 key_file: fixture("alternate.key"),
                 ocsp_file: Some(alternate_ocsp),
             },
@@ -503,9 +505,9 @@ fn tls_reload_trigger_rotates_new_handshakes_and_keeps_last_valid_config_on_fail
     let key_file = directory.join("server.key");
     let trigger = directory.join("generation");
     let ocsp_file = directory.join("server.ocsp.der");
-    let response_one = staple(0x80, 0x00, 3_600);
-    let response_two = staple(0x80, 0x01, 3_600);
-    std::fs::copy(fixture("server.crt"), &cert_file).unwrap();
+    let response_one = staple(0x80, "server", 3_600);
+    let response_two = staple(0x80, "alternate", 3_600);
+    write_ocsp_chain(cert_file.clone(), "server");
     std::fs::copy(fixture("server.key"), &key_file).unwrap();
     std::fs::write(&ocsp_file, &response_one).unwrap();
     std::fs::write(&trigger, b"generation-1").unwrap();
@@ -534,7 +536,7 @@ fn tls_reload_trigger_rotates_new_handshakes_and_keeps_last_valid_config_on_fail
 
     let cert_next = directory.join("server.crt.next");
     let key_next = directory.join("server.key.next");
-    std::fs::copy(fixture("alternate.crt"), &cert_next).unwrap();
+    write_ocsp_chain(cert_next.clone(), "alternate");
     std::fs::copy(fixture("alternate.key"), &key_next).unwrap();
     std::fs::rename(cert_next, &cert_file).unwrap();
     std::fs::rename(key_next, &key_file).unwrap();
@@ -638,8 +640,12 @@ fn invalid_sni_key_does_not_partially_publish_tls_staples() {
     let sni_ocsp = directory.join("sni.der");
     let sni_key = directory.join("sni.key");
     // Distinct, freshly stapled identities so the OCSP policy accepts both.
-    let first = staple(0x80, 0x00, 3_600);
-    let second = staple(0x80, 0x01, 3_600);
+    let first = staple(0x80, "server", 3_600);
+    let second = staple(0x80, "alternate", 3_600);
+    let first_refresh = staple(0x80, "server", 3_700);
+    let second_refresh = staple(0x80, "alternate", 3_700);
+    let default_chain = write_ocsp_chain(directory.join("default.pem"), "server");
+    let sni_chain = write_ocsp_chain(directory.join("sni.pem"), "alternate");
     std::fs::write(&default_ocsp, &first).unwrap();
     std::fs::write(&sni_ocsp, &second).unwrap();
     std::fs::copy(fixture("alternate.key"), &sni_key).unwrap();
@@ -647,13 +653,13 @@ fn invalid_sni_key_does_not_partially_publish_tls_staples() {
     let server = Server::bind(Config {
         bind_addr: "127.0.0.1:0".parse().unwrap(),
         tls_bind_addr: Some("127.0.0.1:0".parse().unwrap()),
-        tls_cert_file: Some(fixture("server.crt")),
+        tls_cert_file: Some(default_chain),
         tls_key_file: Some(fixture("server.key")),
         tls_ocsp_file: Some(default_ocsp.clone()),
         tls_reload_trigger: Some(trigger.clone()),
         tls_sni_certificates: vec![rillcache::TlsSniCertificate {
             server_name: "alt.test".into(),
-            cert_file: fixture("alternate.crt"),
+            cert_file: sni_chain,
             key_file: sni_key.clone(),
             ocsp_file: Some(sni_ocsp.clone()),
         }],
@@ -684,8 +690,8 @@ fn invalid_sni_key_does_not_partially_publish_tls_staples() {
         std::fs::write(&next, token).unwrap();
         std::fs::rename(next, &trigger).unwrap();
     };
-    std::fs::write(&default_ocsp, &second).unwrap();
-    std::fs::write(&sni_ocsp, &first).unwrap();
+    std::fs::write(&default_ocsp, &first_refresh).unwrap();
+    std::fs::write(&sni_ocsp, &second_refresh).unwrap();
     std::fs::write(&sni_key, b"invalid SNI private key fixture").unwrap();
     publish(b"invalid");
     observe(None, first.clone());
@@ -693,8 +699,14 @@ fn invalid_sni_key_does_not_partially_publish_tls_staples() {
 
     std::fs::copy(fixture("alternate.key"), &sni_key).unwrap();
     publish(b"repaired");
-    observe(None, second.clone());
-    observe(Some("alt.test"), first.clone());
+    observe(None, first_refresh.clone());
+    observe(Some("alt.test"), second_refresh.clone());
+
+    std::fs::write(&sni_ocsp, &first).unwrap();
+    std::fs::write(&default_ocsp, &first).unwrap();
+    publish(b"wrong-leaf");
+    observe(None, first_refresh);
+    observe(Some("alt.test"), second_refresh);
     ping(&mut established);
     server.shutdown().unwrap();
     std::fs::remove_dir_all(directory).unwrap();
@@ -1418,9 +1430,10 @@ fn client_certificate_mapping_reload_publishes_atomic_generation_and_preserves_s
     let mapping = directory.join("client-users.map");
     let ocsp = directory.join("server.ocsp.der");
     let trigger = directory.join("generation");
-    let response_one = staple(0x80, 0x00, 3_600);
-    let response_two = staple(0x80, 0x01, 3_600);
-    let response_three = staple(0x80, 0x02, 3_600);
+    let response_one = staple(0x80, "server", 3_600);
+    let response_two = staple(0x80, "server", 3_700);
+    let response_three = staple(0x80, "server", 3_800);
+    let chain = write_ocsp_chain(directory.join("server.pem"), "server");
     let fingerprint = "c25150ac1267bf09e754f1c1ccbd783c6a49aaaab4c66fe1f0b2e2178bdd8e0c";
     std::fs::write(
         &acl,
@@ -1433,7 +1446,7 @@ fn client_certificate_mapping_reload_publishes_atomic_generation_and_preserves_s
     let config = Config {
         bind_addr: "127.0.0.1:0".parse().unwrap(),
         tls_bind_addr: Some("127.0.0.1:0".parse().unwrap()),
-        tls_cert_file: Some(fixture("server.crt")),
+        tls_cert_file: Some(chain),
         tls_key_file: Some(fixture("server.key")),
         tls_client_ca_file: Some(fixture("ca.crt")),
         tls_ocsp_file: Some(ocsp.clone()),
@@ -1633,10 +1646,19 @@ fn invalid_tls_configuration_fails_before_listening() {
     assert!(Server::bind(duplicate_name).is_err());
 }
 
-/// Build a valid, freshly stapled `id-pkix-ocsp-basic` response. `cert_serial`
-/// distinguishes identities; `next_update_offset` is relative to the current
-/// clock so the freshness policy can be exercised in both directions.
-fn staple(status: u8, cert_serial: u8, next_update_offset: i64) -> Vec<u8> {
+fn write_ocsp_chain(path: PathBuf, leaf: &str) -> PathBuf {
+    let mut chain = std::fs::read(fixture(&format!("{leaf}.crt"))).unwrap();
+    chain.extend(std::fs::read(fixture("ca.crt")).unwrap());
+    std::fs::write(&path, chain).unwrap();
+    path
+}
+
+fn staple(status: u8, leaf: &str, next_update_offset: i64) -> Vec<u8> {
+    signed_staple(status, leaf, next_update_offset, "ca.key")
+}
+
+/// Generate canonical DER with a signature from the checked-in synthetic CA.
+fn signed_staple(status: u8, leaf: &str, next_update_offset: i64, signer: &str) -> Vec<u8> {
     fn tlv(tag: u8, content: &[u8]) -> Vec<u8> {
         let mut out = vec![tag];
         let len = content.len();
@@ -1660,26 +1682,54 @@ fn staple(status: u8, cert_serial: u8, next_update_offset: i64) -> Vec<u8> {
     let this_update = generalized_time(now.saturating_sub(60));
     let next_update =
         generalized_time((now as i64 + next_update_offset.max(-(now as i64) + 1)) as u64);
+    let hex = |input: &str| -> Vec<u8> {
+        (0..input.len())
+            .step_by(2)
+            .map(|i| u8::from_str_radix(&input[i..i + 2], 16).unwrap())
+            .collect()
+    };
+    // Cross-checked with `openssl ocsp -issuer ca.crt -sha256 -cert server.crt -req_text`.
+    let issuer = hex("301c311a301806035504030c1152696c6c63616368652054657374204341");
+    let name_hash = hex("ea9b34c12dd3257a416484b084d20b572b4ce52eefa1a418f460ae35ab94d8f9");
+    let key_hash = hex("fde20e02620b0fd3e77aa5ec82636ea437028fcca0deec339a624f99ca72bec0");
+    let serial = hex(match leaf {
+        "server" => "79c6f7966ace354da83c1fb9793aebb078d3c28b",
+        "alternate" => "2740cb04063c551938cbe950303fc26b5213c3c7",
+        _ => panic!("no OCSP fixture for {leaf}"),
+    });
     let single = seq(&[
         seq(&[
-            tlv(0x06, &[0x2b, 0x0e, 0x03, 0x02, 0x1a]),
-            tlv(0x04, &[1; 20]),
-            tlv(0x04, &[2; 20]),
-            tlv(0x02, &[cert_serial]),
+            seq(&[tlv(
+                0x06,
+                &[0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x01],
+            )]),
+            tlv(0x04, &name_hash),
+            tlv(0x04, &key_hash),
+            tlv(0x02, &serial),
         ]),
         tlv(status, &[]),
         tlv(0x18, this_update.as_bytes()),
         tlv(0xa0, &tlv(0x18, next_update.as_bytes())),
     ]);
     let tbs = seq(&[
-        seq(&[tlv(0x31, &tlv(0x02, &[0x01]))]),
+        tlv(0xa1, &issuer),
         tlv(0x18, this_update.as_bytes()),
         seq(&[single]),
     ]);
+    let key = PrivateKeyDer::from_pem_file(fixture(signer)).unwrap();
+    let signing_key = rustls::crypto::ring::default_provider()
+        .key_provider
+        .load_private_key(key)
+        .unwrap();
+    let signer = signing_key
+        .choose_scheme(&[SignatureScheme::ECDSA_NISTP256_SHA256])
+        .unwrap();
+    let mut signature = vec![0];
+    signature.extend(signer.sign(&tbs).unwrap());
     let basic = seq(&[
         tbs,
         seq(&[tlv(0x06, &[0x2a, 0x86, 0x48, 0xce, 0x3d, 0x04, 0x03, 0x02])]),
-        tlv(0x03, &[0x00, 0xaa, 0xbb]),
+        tlv(0x03, &signature),
     ]);
     seq(&[
         tlv(0x0a, &[0x00]),
@@ -1712,8 +1762,8 @@ fn generalized_time(unix: u64) -> String {
     let m = if mp < 10 { mp + 3 } else { mp - 9 };
     let year = if m <= 2 { y + 1 } else { y };
     format!(
-        "{:02}{:02}{:02}{:02}{:02}{:02}Z",
-        year % 100,
+        "{:04}{:02}{:02}{:02}{:02}{:02}Z",
+        year,
         m,
         d,
         seconds / 3_600,
@@ -1734,17 +1784,27 @@ fn stale_unsuccessful_or_revoked_ocsp_staples_fail_closed() {
     ));
     std::fs::create_dir_all(&directory).unwrap();
 
+    let chain = write_ocsp_chain(directory.join("server.pem"), "server");
+    let mut corrupt = staple(0x80, "server", 3_600);
+    *corrupt.last_mut().unwrap() ^= 1;
     for (label, bytes, expected) in [
-        ("stale", staple(0x80, 0x00, -7_200), "stale"),
-        ("revoked", staple(0x81, 0x00, 3_600), "revoked"),
-        ("unknown", staple(0x82, 0x00, 3_600), "unknown"),
+        ("stale", staple(0x80, "server", -7_200), "stale"),
+        ("revoked", staple(0x81, "server", 3_600), "revoked"),
+        ("unknown", staple(0x82, "server", 3_600), "unknown"),
+        ("wrong-leaf", staple(0x80, "alternate", 3_600), "CertID"),
+        ("invalid-signature", corrupt, "signature"),
+        (
+            "untrusted-signer",
+            signed_staple(0x80, "server", 3_600, "client.key"),
+            "signature",
+        ),
     ] {
         let path = directory.join(format!("{label}.ocsp.der"));
         std::fs::write(&path, &bytes).unwrap();
         let config = Config {
             bind_addr: "127.0.0.1:0".parse().unwrap(),
             tls_bind_addr: Some("127.0.0.1:0".parse().unwrap()),
-            tls_cert_file: Some(fixture("server.crt")),
+            tls_cert_file: Some(chain.clone()),
             tls_key_file: Some(fixture("server.key")),
             tls_ocsp_file: Some(path),
             ..Config::default()
@@ -1764,15 +1824,38 @@ fn stale_unsuccessful_or_revoked_ocsp_staples_fail_closed() {
     }
 
     let fresh = directory.join("fresh.ocsp.der");
-    std::fs::write(&fresh, staple(0x80, 0x00, 3_600)).unwrap();
+    std::fs::write(&fresh, staple(0x80, "server", 3_600)).unwrap();
     let config = Config {
         bind_addr: "127.0.0.1:0".parse().unwrap(),
         tls_bind_addr: Some("127.0.0.1:0".parse().unwrap()),
-        tls_cert_file: Some(fixture("server.crt")),
+        tls_cert_file: Some(chain),
         tls_key_file: Some(fixture("server.key")),
         tls_ocsp_file: Some(fresh),
         ..Config::default()
     };
+    let mut no_issuer = config.clone();
+    no_issuer.tls_cert_file = Some(fixture("server.crt"));
+    assert!(
+        Server::bind(no_issuer)
+            .err()
+            .unwrap()
+            .to_string()
+            .contains("PEM chain")
+    );
+    let mut wrong_issuer = config.clone();
+    let mut wrong_chain = std::fs::read(fixture("server.crt")).unwrap();
+    wrong_chain.extend(std::fs::read(fixture("client.crt")).unwrap());
+    let bad_chain = directory.join("wrong-issuer.pem");
+    std::fs::write(&bad_chain, wrong_chain).unwrap();
+    wrong_issuer.tls_cert_file = Some(bad_chain);
+    assert!(
+        Server::bind(wrong_issuer)
+            .err()
+            .unwrap()
+            .to_string()
+            .contains("did not sign")
+    );
+
     let server = Server::bind(config).unwrap().spawn().unwrap();
     let responses = Arc::new(Mutex::new(Vec::new()));
     let mut stream = connect_capturing_ocsp(&server, "localhost", Arc::clone(&responses));
