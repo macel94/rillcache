@@ -40,6 +40,7 @@ project's front page.
 - [Overload and slow-reader policy](overload-policy.md): enforced thresholds and what clients see when they cross one.
 - [Security threat model](security/threat-model.md) and the [independent review scope](security/independent-review.md): scoped threats, findings, retest evidence and the sign-off registry for the draft profile.
 - [Persistence](persistence.md): the optional journal, replay, compaction and durability boundaries.
+- [Offline AOF migration](migration.md): import a standard Redis/Valkey AOF with checkpoints and an explicit fidelity matrix.
 - [Eviction](eviction.md): payload budgets and memory policies.
 - [Observability](observability.md) and [runtime introspection](introspection.md): counters, logs, latency and logical memory reporting.
 - [Client sessions](client-sessions.md) and [discovery](discovery.md): protocol negotiation, connection controls and supported metadata.
