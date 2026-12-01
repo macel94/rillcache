@@ -603,24 +603,30 @@ an RDB-unsupported error, `LASTSAVE` reports `0`, and `DUMP`/`RESTORE`/`MIGRATE`
 return one explicit capability error that names the supported alternatives. Do
 not point a Redis/Valkey `DUMP` payload or an RDB file at this profile.
 
-The supported migration path is a bounded **offline** conversion of an exported
-DB 0 string dataset, followed by a verified checkpoint before first start:
+The supported migration path is the bounded **offline** import of a standard
+single-file RESP AOF, followed by verification before first start:
 
-1. export one RESP `SET key value` (or `SET key value PXAT unix-ms`) record per
-   value, with absolute expirations and binary bulk strings;
-2. run `scripts/import_string_journal.py snapshot.resp /isolated/appendonly.aof`
-   on a stopped, empty, trusted staging directory (limits: 16 MiB total, 2 MiB
-   per frame, 1 MiB per bulk argument; only `SET` records; an existing journal is
-   never overwritten and a rejected record publishes nothing);
+1. stop the source server and retain its append-only file;
+2. run `rillcache-migrate import --input appendonly.aof --dir /isolated` on a
+   stopped, empty, trusted staging directory. The tool replays supported
+   database-0 write commands, including strings, hashes, lists, sets, sorted
+   sets, streams and absolute TTL commands, and keeps a CRC-checked resume
+   checkpoint. It rejects read-only, administrative and database-wide
+   destructive commands. See [offline migration](migration.md);
 3. run `rillcache-backup create --dir ... --output ...` and
-   `rillcache-backup verify --input ...`, then start the server on the verified
-   journal and compare strings, expirations and counts with the source.
+   `rillcache-backup verify --input ...` when a portable checkpoint is wanted,
+   then start the server on the imported journal and compare keys, values,
+   expirations and counts with the source.
 
-`tests/migration_path.rs` executes that documented sequence with the real tools
-and boots the resulting journal, asserting binary values, absolute expiry and
-key count, plus fail-closed rejection of a non-`SET` record and an occupied
-target. Live cutover from a running source, native AOF/RDB conversion, non-string
-types and other databases are not supported.
+`tests/migration.rs` exercises that import with the real binary, restarts the
+server on the destination and checks binary values, collections, expiry and
+counts; it also covers checkpoint resume and fail-closed rejection. The legacy
+`scripts/import_string_journal.py` remains available for a deliberately
+exported DB 0 string snapshot, but it is not required for a standard AOF.
+
+Not claimed: RDB conversion, multipart AOF with an RDB preamble, modules,
+functions, multiple logical databases, live cutover, byte-identical
+Redis-internal encodings, or a cryptographic source signature.
 
 ## Explicit exclusions
 
@@ -689,8 +695,10 @@ references, so an excluded capability cannot silently start succeeding.
 - A full `redis.conf` language, `CONFIG REWRITE`, includes and live reload (C13,
   O5).
 - Language-client conformance beyond the three pinned clients and the declared case set (C7).
-- Any durability RPO/RTO, independent security review, true RSS enforcement,
-  cross-process observability or production SLO (D1–D11, S1–S9, O1–O9).
+- Multi-node or topology RPO/RTO, independent security review, true RSS
+  enforcement, cross-process observability or production SLO (D1–D11, S1–S9,
+  O1–O9). The single-node statement is bounded in the
+  [availability contract](availability.md); it is not a service-level objective.
 
 ## Non-production experiment modes
 
@@ -739,7 +747,10 @@ window; with `no`, the operating system decides. A torn final transaction is
 discarded to the last verified boundary. RDB, online backup, point-in-time
 recovery and multi-process journal ownership are excluded. Operators must use
 local storage and the documented backup/restore tool; shared or network
-filesystems are unsupported.
+filesystems are unsupported. The operator duties, per-policy recovery point,
+measured restart/restore time and the executed drill matrix are in the
+[single-node availability contract](availability.md) and its
+[recovery runbook](runbooks/single-node-recovery.md).
 
 The supported recovery path is a quiescent copy only: an online copy is refused
 by `rillcache-backup create`, there is no point-in-time recovery, and the

@@ -445,31 +445,39 @@ before switching traffic, and retain verified archives per the rule above. The
 drill asserts the refusal of an online copy so the exclusion cannot silently
 regress into an unsafe partial feature.
 
-## Import a bounded offline string journal
+## Import a standard AOF or a bounded string journal
 
-For a deliberately exported DB 0 string dataset, `scripts/import_string_journal.py`
-converts RESP arrays of bulk strings to a legacy Rillcache journal. Supply one
-`SET key value` or `SET key value PXAT unix-ms` record per exported value; an
-initial `SELECT 0` is optional. Use binary bulk strings for keys and values and
-absolute (not relative) expirations. This tool does not extract a snapshot from
-a running server or read a native multipart AOF, RDB preamble, other database,
-transaction, or non-string records. Do not point it at a live source or target.
+`rillcache-migrate import` is the supported offline path for a standard
+Redis/Valkey single-file AOF. It replays supported database-0 write commands
+(strings, hashes, lists, sets, sorted sets, streams, deletes and TTL commands)
+through the normal engine, records a CRC-checked resume checkpoint and rejects
+read-only, administrative, scripting and `FLUSHALL`/`FLUSHDB`/`SWAPDB`/`MOVE`/
+`SORT` commands. The destination journal keeps its exclusive ownership lock, so
+a live server cannot share it. The complete procedure, fidelity matrix and
+resume semantics are in [offline migration](migration.md).
 
 ```sh
-python3 scripts/import_string_journal.py snapshot.resp /isolated/appendonly.aof
+rillcache-migrate import --input /backup/appendonly.aof --dir /isolated
 rillcache-backup create --dir /isolated --output /checkpoints/import.rcb
 rillcache-backup verify --input /checkpoints/import.rcb
 ```
 
-Use a stopped, empty, trusted staging directory and a local filesystem that
-supports hard links. The tool accepts at most 16 MiB total, 2 MiB per frame and
-1 MiB per bulk argument. It stages the complete output beside the target and
-never overwrites an existing journal. A `PXAT` record becomes `SET` followed by
-`PEXPIREAT`; records replay in order. Keep the source and verified checkpoint,
-compare exact strings, expirations and counts with the source, and test
-recovery before allowing traffic. The destination must not be started until
-validation succeeds. Full native AOF interchange, power-loss durability of
-publication, and live cutover are not established by this conversion.
+For a deliberately exported DB 0 string dataset only, the legacy
+`scripts/import_string_journal.py` converts RESP arrays of bulk strings to a
+legacy Rillcache journal. Supply one `SET key value` or
+`SET key value PXAT unix-ms` record per exported value; an initial `SELECT 0` is
+optional. Use binary bulk strings and absolute expirations. This script does not
+extract a snapshot from a running server or read a native multipart AOF, RDB
+preamble, other database, transaction, or non-string records. The tool accepts
+at most 16 MiB total, 2 MiB per frame and 1 MiB per bulk argument, stages the
+complete output beside the target and never overwrites an existing journal.
+
+For either path, use a stopped, empty, trusted staging directory and a local
+filesystem that supports the required operations. Keep the source and verified
+checkpoint, compare exact keys, values, expirations and counts with the source,
+and test recovery before allowing traffic. The destination must not be started
+until validation succeeds. Full RDB conversion, live cutover and power-loss
+durability of publication are not established by these tools.
 
 ## Offline backup and restore
 
@@ -540,7 +548,10 @@ by `create` or `restore` and does not change restore's publication path.
 
 This is offline copy, not online backup, point-in-time recovery, rotation or
 retention. The archive contains only the AOF—not ACL files or server configuration.
-RPO/RTO are deployment-specific and are not claimed here. CRC32 detects accidental
+The single-node RPO/RTO bound for this path is stated and measured in the
+[availability contract](availability.md) and executed by the
+[recovery runbook](runbooks/single-node-recovery.md); it is not a service-level
+objective. CRC32 detects accidental
 corruption but does not authenticate an archive or protect against malicious
 modification. Keep archives on trusted storage with separate access controls.
 

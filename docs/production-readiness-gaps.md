@@ -363,7 +363,8 @@ This is checklist state, not a production claim.
   absent. The profile states that the payload is not interchangeable: `DUMP`,
   `RESTORE` and `MIGRATE` return the bounded capability error, `SAVE`/`BGSAVE`
   return the RDB-unsupported error, and the supported offline migration imports
-  only DB 0 `SET` records, so HLL values cannot be moved in or out;
+  only supported database-0 write commands and does not convert Redis-internal
+  HLL payloads, so HLL values cannot be moved byte-for-byte;
   `PFDEBUG ENCODING|GETREG` and `PFSELFTEST` are private diagnostics. Evidence:
   `tests/hll_interchange.rs` runs in default, fixed-one and four-worker modes and
   pins exact encoding/count below the limit, the `*16384` register array, the
@@ -446,10 +447,12 @@ This is checklist state, not a production claim.
   fixed-one and four-worker modes by `tests/boundaries.rs` and
   `tests/unsupported_surface.rs`. The supported migration path is the bounded
   offline DB 0 string import documented in
-  [persistence](persistence.md#import-a-bounded-offline-string-journal) and
-  [the profile](production-profile.md#migration-and-interchange):
-  `scripts/import_string_journal.py`, then `rillcache-backup create`/`verify`,
-  then a controlled first start. Evidence: `tests/migration_path.rs`
+  [offline migration](migration.md), [persistence](persistence.md#import-a-standard-aof-or-a-bounded-string-journal)
+  and [the profile](production-profile.md#migration-and-interchange):
+  `rillcache-migrate import`, then `rillcache-backup create`/`verify`, then a
+  controlled first start. The legacy `scripts/import_string_journal.py` remains
+  the bounded string-only path. Evidence: `tests/migration.rs` covers the
+  standard-AOF import, resume and rejection paths, and `tests/migration_path.rs`
   `documented_import_verify_and_start_path_preserves_strings_and_expiry` runs
   that exact sequence with the real tools and asserts a binary value, an absolute
   expiry and the key count on the booted server, while
