@@ -4,6 +4,7 @@
 //! PEM files; clients speak ordinary RESP over the TLS stream. ALPN is left
 //! empty because Redis clients do not use HTTP/2 or HTTP/3.
 
+use crate::engine::OcspRefreshOutcome;
 use rustls::pki_types::pem::{Error as PemError, PemObject};
 use rustls::pki_types::{CertificateDer, CertificateRevocationListDer, PrivateKeyDer};
 use rustls::server::{ClientHello, ResolvesServerCert, WebPkiClientVerifier};
@@ -82,6 +83,39 @@ impl ResolvesServerCert for SniResolver {
     }
 }
 
+/// How often the refresher re-checks the cached staple window.
+const OCSP_REFRESH_TICK: Duration = Duration::from_secs(30);
+/// Upper bound on a published staple cache file (same bound as the reader).
+const MAX_STAPLE_BYTES: usize = 1024 * 1024;
+
+/// Opt-in periodic OCSP refresh for the default server identity (issue #869).
+///
+/// Only the default identity is refreshed. SNI identities keep their
+/// operator-provisioned staples because each one has its own certificate and
+/// issuer, and a refresh loop that guessed which responder belongs to which
+/// identity would be a second, unreviewed policy.
+#[derive(Clone, Debug)]
+pub(crate) struct OcspRefreshPlan {
+    pub(crate) url: String,
+    pub(crate) timeout: Duration,
+    pub(crate) attempts: u32,
+    pub(crate) refresh_margin: Duration,
+}
+
+struct OcspRefresher {
+    stop: Arc<AtomicBool>,
+    handle: Option<std::thread::JoinHandle<()>>,
+}
+
+impl Drop for OcspRefresher {
+    fn drop(&mut self) {
+        self.stop.store(true, Ordering::Relaxed);
+        if let Some(handle) = self.handle.take() {
+            let _ = handle.join();
+        }
+    }
+}
+
 const MAX_TLS_FILE_BYTES: usize = 1024 * 1024;
 const MAX_CLIENT_CERT_USERS: usize = 4096;
 const MAX_RELOAD_TOKEN_BYTES: usize = 64;
@@ -101,6 +135,7 @@ pub(crate) struct TlsSettings<'a> {
     pub(crate) client_crl_file: Option<&'a Path>,
     pub(crate) sni_certificates: &'a [crate::server::TlsSniCertificate],
     pub(crate) reload_trigger: Option<&'a Path>,
+    pub(crate) ocsp_refresh: Option<&'a OcspRefreshPlan>,
     pub(crate) client_cert_users: Option<&'a ClientCertUsers>,
     pub(crate) client_cert_users_file: Option<&'a Path>,
     pub(crate) services: Arc<crate::engine::ServerServices>,
@@ -127,10 +162,141 @@ pub(crate) struct TlsAcceptor {
     handshake_timeout: Duration,
     idle_timeout: Duration,
     write_stall_timeout: Option<Duration>,
+    ocsp_refresher: Option<OcspRefresher>,
+}
+
+/// One refresh pass: keep a current staple, or fetch, validate and publish one.
+///
+/// Publication is two atomic renames: the staple first, then the trigger token.
+/// A crash between them republishes the same staple on the next pass, and the
+/// server never observes a half-written file.
+#[allow(clippy::too_many_arguments)]
+fn refresh_staple(
+    ocsp_file: &Path,
+    trigger: &Path,
+    endpoint: &super::ocsp::OcspFetchEndpoint,
+    limits: super::ocsp::OcspFetchLimits,
+    chain: &[CertificateDer<'static>],
+    provider: &rustls::crypto::CryptoProvider,
+    refresh_margin: Duration,
+    token_counter: &mut u64,
+) -> OcspRefreshOutcome {
+    let now = match unix_now() {
+        Ok(now) => now,
+        Err(error) => return OcspRefreshOutcome::Failed(error.to_string()),
+    };
+    let margin = refresh_margin.as_secs();
+    if let Ok(bytes) = read_bounded_tls_file(ocsp_file, "OCSP response")
+        && let Ok(window) = super::ocsp::validate_staple(&bytes, now, chain, provider)
+        && window.expires_at > now.saturating_add(margin)
+    {
+        return OcspRefreshOutcome::Current {
+            expires_at: window.expires_at,
+        };
+    }
+    let request = match super::ocsp::build_ocsp_request(chain, provider) {
+        Ok(request) => request,
+        Err(error) => return OcspRefreshOutcome::Failed(error),
+    };
+    let response = match super::ocsp::fetch_ocsp(endpoint, &request, limits) {
+        Ok(response) => response,
+        Err(error) => return OcspRefreshOutcome::Failed(error),
+    };
+    let window = match super::ocsp::validate_staple(&response, now, chain, provider) {
+        Ok(window) => window,
+        Err(error) => return OcspRefreshOutcome::Failed(error),
+    };
+    if let Err(error) = publish_atomically(ocsp_file, &response) {
+        return OcspRefreshOutcome::Failed(format!("cannot publish the staple: {error}"));
+    }
+    *token_counter = token_counter.wrapping_add(1);
+    let token = format!("ocsp-{now}-{token_counter}");
+    if let Err(error) = publish_atomically(trigger, token.as_bytes()) {
+        return OcspRefreshOutcome::Failed(format!("cannot publish the reload trigger: {error}"));
+    }
+    OcspRefreshOutcome::Refreshed {
+        expires_at: window.expires_at,
+    }
+}
+
+/// Write a bounded file next to its destination, sync it and rename it into place.
+fn publish_atomically(path: &Path, contents: &[u8]) -> std::io::Result<()> {
+    if contents.is_empty() || contents.len() > MAX_STAPLE_BYTES {
+        return Err(invalid(format!(
+            "refusing to publish {} bytes to {}",
+            contents.len(),
+            path.display()
+        )));
+    }
+    let parent = path.parent().unwrap_or_else(|| Path::new("."));
+    let name = path
+        .file_name()
+        .ok_or_else(|| invalid(format!("{} has no file name", path.display())))?;
+    let staged = parent.join(format!(
+        ".{}.refresh-{}",
+        name.to_string_lossy(),
+        std::process::id()
+    ));
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create(true).truncate(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    let mut file = options.open(&staged)?;
+    {
+        use std::io::Write;
+        file.write_all(contents)?;
+        file.sync_all()?;
+    }
+    drop(file);
+    std::fs::rename(&staged, path)?;
+    if let Ok(directory) = std::fs::File::open(parent) {
+        let _ = directory.sync_all();
+    }
+    Ok(())
 }
 
 impl TlsAcceptor {
     pub(crate) fn from_files(settings: TlsSettings<'_>) -> io::Result<Self> {
+        // Warm a cold or stale staple before the TLS generation is built: a
+        // server that must serve a staple cannot start on bytes it would refuse
+        // to publish, and failing here is the fail-closed alternative to starting
+        // without a usable status.
+        if let Some(plan) = settings.ocsp_refresh
+            && let Some(ocsp_file) = settings.ocsp_file
+            && let Some(trigger) = settings.reload_trigger
+        {
+            let chain = read_certs(settings.cert_file)?;
+            if chain.is_empty() {
+                return Err(invalid("TLS certificate file contains no certificates"));
+            }
+            let provider = rustls::crypto::ring::default_provider();
+            let endpoint = super::ocsp::parse_ocsp_endpoint(&plan.url)
+                .map_err(|error| invalid(format!("OCSP fetch endpoint: {error}")))?;
+            let limits = super::ocsp::OcspFetchLimits {
+                timeout: plan.timeout,
+                attempts: plan.attempts,
+            };
+            let mut token_counter = 0u64;
+            let outcome = refresh_staple(
+                ocsp_file,
+                trigger,
+                &endpoint,
+                limits,
+                &chain,
+                &provider,
+                plan.refresh_margin,
+                &mut token_counter,
+            );
+            settings.services.record_ocsp_refresh(&outcome);
+            if let OcspRefreshOutcome::Failed(reason) = outcome {
+                return Err(invalid(format!(
+                    "OCSP fetching is configured but no usable staple could be published at                      startup: {reason}. Provide a fresh staple file, or restore responder                      reachability, or stop configuring --tls-ocsp-fetch"
+                )));
+            }
+        }
         let config = Self::build_config(
             settings.cert_file,
             settings.key_file,
@@ -140,7 +306,7 @@ impl TlsAcceptor {
             settings.sni_certificates,
         )?;
         let reload_token = settings.reload_trigger.map(read_reload_token).transpose()?;
-        Ok(Self {
+        let mut acceptor = Self {
             generation: RwLock::new(Arc::new(TlsGeneration {
                 config,
                 client_cert_users: settings.client_cert_users.cloned(),
@@ -160,7 +326,94 @@ impl TlsAcceptor {
             handshake_timeout: settings.handshake_timeout,
             idle_timeout: settings.idle_timeout,
             write_stall_timeout: settings.write_stall_timeout,
-        })
+            ocsp_refresher: None,
+        };
+        acceptor.start_ocsp_refresher(settings.ocsp_refresh)?;
+        Ok(acceptor)
+    }
+
+    /// Start the opt-in OCSP refresh thread for the default identity.
+    ///
+    /// A refresh publishes only a response that the same validator accepts at
+    /// load time, so a revoked, unknown, stale, malformed or unreachable answer
+    /// leaves the previous generation in place. Once that generation's window
+    /// passes, certificate selection refuses new handshakes: the deployment fails
+    /// closed instead of serving an unrevoked-looking certificate.
+    fn start_ocsp_refresher(&mut self, plan: Option<&OcspRefreshPlan>) -> io::Result<()> {
+        let Some(plan) = plan.cloned() else {
+            return Ok(());
+        };
+        let ocsp_file = self
+            .ocsp_file
+            .clone()
+            .ok_or_else(|| invalid("OCSP fetching requires --tls-ocsp-file"))?;
+        let trigger = self
+            .reload_trigger
+            .clone()
+            .ok_or_else(|| invalid("OCSP fetching requires --tls-reload-trigger"))?;
+        let endpoint = super::ocsp::parse_ocsp_endpoint(&plan.url)
+            .map_err(|error| invalid(format!("OCSP fetch endpoint: {error}")))?;
+        let cert_file = self.cert_file.clone();
+        let services = Arc::clone(&self.services);
+        let stop = Arc::new(AtomicBool::new(false));
+        let thread_stop = Arc::clone(&stop);
+        let handle = std::thread::Builder::new()
+            .name("ocsp-refresh".into())
+            .spawn(move || {
+                let chain = match read_certs(&cert_file) {
+                    Ok(chain) if !chain.is_empty() => chain,
+                    Ok(_) => {
+                        eprintln!("OCSP refresh: certificate file contains no certificates");
+                        return;
+                    }
+                    Err(error) => {
+                        eprintln!("OCSP refresh: cannot read the certificate file: {error}");
+                        return;
+                    }
+                };
+                let provider = rustls::crypto::ring::default_provider();
+                let limits = super::ocsp::OcspFetchLimits {
+                    timeout: plan.timeout,
+                    attempts: plan.attempts,
+                };
+                let mut token_counter = 0u64;
+                loop {
+                    if thread_stop.load(Ordering::Relaxed) {
+                        return;
+                    }
+                    let outcome = refresh_staple(
+                        &ocsp_file,
+                        &trigger,
+                        &endpoint,
+                        limits,
+                        &chain,
+                        &provider,
+                        plan.refresh_margin,
+                        &mut token_counter,
+                    );
+                    services.record_ocsp_refresh(&outcome);
+                    match outcome {
+                        OcspRefreshOutcome::Refreshed { .. } => {}
+                        OcspRefreshOutcome::Current { .. } => {}
+                        OcspRefreshOutcome::Failed(reason) => {
+                            eprintln!("OCSP refresh failed: {reason}");
+                        }
+                    }
+                    // Sleep in slices so shutdown does not wait a full tick.
+                    for _ in 0..OCSP_REFRESH_TICK.as_secs().max(1) {
+                        if thread_stop.load(Ordering::Relaxed) {
+                            return;
+                        }
+                        std::thread::sleep(Duration::from_secs(1));
+                    }
+                }
+            })
+            .map_err(|error| invalid(format!("cannot start the OCSP refresh thread: {error}")))?;
+        self.ocsp_refresher = Some(OcspRefresher {
+            stop,
+            handle: Some(handle),
+        });
+        Ok(())
     }
 
     fn build_config(
@@ -1017,5 +1270,59 @@ mod tests {
         assert!(later_read < first_read, "read budget did not shrink");
         assert!(later_write < first_write, "write budget did not shrink");
         drop(peer);
+    }
+}
+
+#[cfg(test)]
+mod ocsp_refresh_tests {
+    use super::*;
+
+    /// A failed pass must never replace the published staple or the reload token.
+    #[test]
+    fn failed_refresh_keeps_the_published_staple_and_token() {
+        let work = std::env::temp_dir().join(format!(
+            "rillcache-ocsp-refresh-unit-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = std::fs::remove_dir_all(&work);
+        std::fs::create_dir_all(&work).expect("work dir");
+        let staple = work.join("staple.der");
+        let trigger = work.join("token");
+        std::fs::write(&staple, b"validated-bytes").expect("staple");
+        std::fs::write(&trigger, b"seed").expect("token");
+
+        let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/tls");
+        let mut pem = std::fs::read(fixtures.join("server.crt")).expect("leaf");
+        pem.extend_from_slice(&std::fs::read(fixtures.join("ca.crt")).expect("issuer"));
+        let chain: Vec<CertificateDer<'static>> = CertificateDer::pem_slice_iter(&pem)
+            .collect::<Result<Vec<_>, _>>()
+            .expect("chain");
+        let provider = rustls::crypto::ring::default_provider();
+        // A closed port makes every attempt fail before any publication.
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+        let addr = listener.local_addr().expect("addr");
+        drop(listener);
+        let endpoint =
+            super::super::ocsp::parse_ocsp_endpoint(&format!("http://{addr}/ocsp")).expect("url");
+        let mut token_counter = 0;
+        let outcome = refresh_staple(
+            &staple,
+            &trigger,
+            &endpoint,
+            super::super::ocsp::OcspFetchLimits {
+                timeout: Duration::from_millis(100),
+                attempts: 1,
+            },
+            &chain,
+            &provider,
+            Duration::from_secs(300),
+            &mut token_counter,
+        );
+        assert!(matches!(outcome, OcspRefreshOutcome::Failed(_)));
+        assert_eq!(std::fs::read(&staple).expect("staple"), b"validated-bytes");
+        assert_eq!(std::fs::read(&trigger).expect("token"), b"seed");
+        assert_eq!(token_counter, 0);
+        let _ = std::fs::remove_dir_all(&work);
     }
 }

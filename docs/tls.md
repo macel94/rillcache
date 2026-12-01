@@ -22,7 +22,7 @@ remains `unsafe_code = "forbid"`.
   select distinct certificate chains at startup. When mappings are configured,
   an unknown SNI name is rejected; there is no wildcard matching or fallback to
   the default identity for an unknown name. Optional operator-triggered atomic
-  reload is available. A DER CRL can fail closed for verified client certificates. Native servers authenticate supported issuer-signed OCSP staples at load and reload and enforce their freshness at certificate selection (see [stapled status validation](#stapled-status-validation)).
+  reload is available. A DER CRL can fail closed for verified client certificates. Native servers authenticate supported issuer-signed OCSP staples at load and reload and enforce their freshness at certificate selection (see [stapled status validation](#stapled-status-validation)). An opt-in bounded fetch keeps the default identity's staple current from one operator-configured responder (see [refreshing the default staple](#refreshing-the-default-staple)).
 - Plaintext and TLS listeners can run together. Put the TLS listener on the
   exposed interface and bind the plaintext listener to loopback/private space, or
   firewall the plaintext port.
@@ -34,7 +34,11 @@ remains `unsafe_code = "forbid"`.
 | `--tls-bind ADDRESS` | Native TLS listener; must differ from `--bind` |
 | `--tls-cert-file PATH` | PEM server certificate followed by intermediates |
 | `--tls-key-file PATH` | Unencrypted PEM private key |
-| `--tls-ocsp-file PATH` | Optional DER OCSP response stapled with the default identity |
+| `--tls-ocsp-file PATH` | Optional DER OCSP response stapled with the default identity; also the cache a fetch refreshes |
+| `--tls-ocsp-fetch URL` | Opt-in periodic refresh of the default identity's staple from one `http://` responder; requires `--tls-ocsp-file` and `--tls-reload-trigger` |
+| `--tls-ocsp-fetch-timeout-ms N` | Per-attempt connect/read/write deadline (default 2000; 100..=10000) |
+| `--tls-ocsp-fetch-attempts N` | Attempts per refresh pass with bounded backoff (default 3; 1..=5) |
+| `--tls-ocsp-refresh-margin-seconds N` | Fetch when the cached staple expires within this margin (default 300; max 86400) |
 | `--tls-require-ocsp[=yes\|no]` | Require a provisioned OCSP response for the default and every SNI identity; CLI flag defaults to `yes` when present, setting defaults to off |
 | `--tls-client-ca-file PATH` | Optional client CA; enables required mTLS |
 | `--tls-client-crl-file PATH` | Optional DER CRL; requires the client CA and rejects revoked, unknown or expired client status |
@@ -183,12 +187,13 @@ test keys.
   a staple that fails it rejects the TLS generation, so a stale or unusable
   staple is never served. The server checks issuer authorization, the signed
   response and its exact certificate binding. It does not fetch status.
-  Operators must obtain each response from a trusted PKI workflow, keep it
-  current, and renew/stage it with the matching certificate and key. Clients must
-  request and independently validate stapled status according to their policy;
-  clients may ignore a missing or unusable staple. Stapling is not a substitute
-  for client-side CRL policy or an external TLS terminator's security review.
-  Server-certificate CRL checking and automatic OCSP fetching remain unsupported.
+  Operators must obtain each response from a trusted PKI workflow or let the
+  opt-in fetch below do it, keep it current, and renew/stage it with the matching
+  certificate and key. Clients must request and independently validate stapled
+  status according to their policy; clients may ignore a missing or unusable
+  staple. Stapling is not a substitute for client-side CRL policy or an external
+  TLS terminator's security review. Server-certificate CRL checking is
+  unsupported and no point-in-time revocation state is retained.
 
 ### Stapled status validation
 
@@ -234,6 +239,53 @@ build the server and run `python3 scripts/ocsp_interop.py target/debug/rillcache
 The drill uses OpenSSL to issue and independently verify both responses, checks
 verified TLS PING for the correct staple, and rejects the other leaf's staple.
 
+### Refreshing the default staple
+
+`--tls-ocsp-fetch URL` opts the default identity into a bounded refresh loop. It
+is the native answer to "revocation depends on operators rotating staples by
+hand" and it reuses the validation above: a fetched response is accepted only if
+the same load-time validator accepts it.
+
+- **Request**: one unsigned RFC 6960 `OCSPRequest` with a single SHA-256 `CertID`
+  built from the configured chain (issuer-name hash, issuer-key hash, leaf
+  serial), no nonce, no requestor name and no extensions. The responder is never
+  derived from the certificate or from `AIA`; only the operator's exact URL is
+  contacted.
+- **Transport**: `http://` only. `https://` is refused with an actionable error
+  instead of being half-supported. No userinfo, query, fragment or redirect;
+  connect/read/write deadlines per attempt; at most 5 attempts with bounded
+  backoff; responses capped at 1 MiB and parsed as `Content-Length` or chunked.
+- **Chain**: the certificate file must hold the served leaf followed by its
+  issuer, as the staple validator requires. A leaf-only file fails startup with
+  that reason.
+- **Publication**: a validated response is written to `--tls-ocsp-file` and a new
+  `--tls-reload-trigger` token is published immediately, both by atomic rename.
+  The reload path then republishes the TLS generation; established sessions keep
+  their handshake-time identities.
+- **Refresh margin**: a pass keeps the cached staple while it is inside
+  `--tls-ocsp-refresh-margin-seconds` of expiry, otherwise it fetches. The loop
+  ticks every 30 seconds off the data path.
+- **Failure is closed, not degraded**: a revoked, unknown, expired, malformed,
+  oversized, timed-out or unreachable answer publishes nothing. The previous
+  generation keeps its own window; once that window passes, certificate
+  selection refuses new handshakes. Startup runs one pass before the generation
+  is built, so a server that must serve a staple never starts on bytes it would
+  refuse to publish.
+- **SNI identities are not refreshed**: each SNI name has its own certificate and
+  issuer, and guessing which responder belongs to which identity would be a
+  second unreviewed policy. Keep those staples operator-provisioned, or run one
+  reviewed terminator per identity.
+- **Observability**: `INFO stats` and the metrics endpoint expose
+  `ocsp_refresh_attempts`, `ocsp_refresh_successes`, `ocsp_refresh_failures` and
+  `ocsp_staple_expires_at` with fixed cardinality; failures are also written to
+  stderr.
+
+The opt-in path does not authenticate the responder's identity beyond the issuer
+signature over `ResponseData`, does not pin the responder URL to the certificate,
+and keeps no historical revocation state. It is a bounded local fetch, not a
+PKI-validated distribution service, and it does not replace the independent
+review tracked as S5.
+
 ### Non-production rotation acceptance drill
 
 Use a disposable instance and copies of the committed test-only fixtures, never
@@ -250,7 +302,7 @@ existing connection still exchanges RESP. Restore a valid pair, advance the toke
 again, and verify recovery. The automated `tls_reload_trigger_rotates_new_handshakes_and_keeps_last_valid_config_on_failure` and client-CRL handshake tests cover the repeatable parts; this drill is not a production certification.
 
 - At certificate selection, a configured staple outside its validated clock window rejects the new TLS handshake, even if it was fresh at load time. There is no downgrade to an unstapled certificate or another SNI identity. A failed reload retains the previous generation, but it cannot keep serving an expired staple. Established sessions are not disconnected. Use `--tls-require-ocsp` (startup file: `tls-require-ocsp yes`) to reject missing staple configuration for the default or any SNI identity. Without that option an identity configured without a staple remains supported.
-- The operator refreshes authenticated staples before expiry. When using the external terminator alternative, it must validate and refresh status and prevent backend bypass. Native CRLs apply only to client certificates during mTLS.
+- The operator refreshes authenticated staples before expiry, or opts into the bounded fetch for the default identity. SNI identity staples stay operator-managed. When using the external terminator alternative, it must validate and refresh status and prevent backend bypass. Native CRLs apply only to client certificates during mTLS.
 - There is no ALPN or PROXY protocol.
 - TLS connections use the per-client blocking worker path. The fixed
   worker-pool setting continues to govern plaintext connections; TLS connections
@@ -263,7 +315,20 @@ again, and verify recovery. The automated `tls_reload_trigger_rotates_new_handsh
 ```sh
 cargo test --locked --offline --lib handshake_deadline_shrinks_read_and_write_budgets
 cargo test --locked --offline --test native_tls
+cargo test --locked --offline --test ocsp_fetch
+python3 scripts/ocsp_interop.py target/debug/rillcache
 ```
+
+The executed result for the tested candidate is recorded in
+[acceptance/ocsp-fetch-6c33042d](acceptance/ocsp-fetch-6c33042d.md).
+
+`tests/ocsp_fetch.rs` starts the real server against a local responder serving
+OpenSSL-produced responses: the fetched staple is published and stapled to a TLS
+client in every worker mode, a stale cache is repaired, and revoked, unknown,
+malformed and unreachable answers refuse startup. The stale-staple and
+missing/expired rules stay covered by the validator unit tests in
+`src/server/ocsp.rs`, because `openssl ocsp` refuses to mint an already-expired
+response.
 
 The tests cover TLS 1.3 RESP in all execution modes, plaintext coexistence, TLS
 1.2 rejection, absent HTTP ALPN, required client certificates, exact SNI

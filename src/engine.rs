@@ -248,6 +248,10 @@ pub struct Stats {
     pub command_budget_rejections: u64,
     pub audit_log_write_failures: u64,
     pub audit_syslog_write_failures: u64,
+    pub ocsp_refresh_attempts: u64,
+    pub ocsp_refresh_successes: u64,
+    pub ocsp_refresh_failures: u64,
+    pub ocsp_staple_expires_at: u64,
 }
 
 /// Aggregated keyspace accounting used by INFO/MEMORY/STATS. Each owner computes
@@ -318,6 +322,17 @@ struct CommandBudgetWindow {
 
 const COMMAND_BUDGET_USER_CAP: usize = 1024;
 
+/// Result of one OCSP refresh pass, recorded for INFO and metrics.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum OcspRefreshOutcome {
+    /// A validated response was published and the reload trigger was bumped.
+    Refreshed { expires_at: u64 },
+    /// The cached staple is still inside its refresh margin.
+    Current { expires_at: u64 },
+    /// Nothing was published; the previous staple keeps its own window.
+    Failed(String),
+}
+
 pub struct ServerServices {
     #[cfg(test)]
     owner_events: std::sync::Mutex<Vec<(&'static str, std::thread::ThreadId)>>,
@@ -330,6 +345,11 @@ pub struct ServerServices {
     payload_committed: std::sync::atomic::AtomicUsize,
     /// Set once a multi-owner router (not a single local owner) serves requests.
     multi_owner: std::sync::atomic::AtomicBool,
+    /// OCSP refresh counters for `INFO stats` and the metrics endpoint.
+    ocsp_refresh_attempts: std::sync::atomic::AtomicU64,
+    ocsp_refresh_successes: std::sync::atomic::AtomicU64,
+    ocsp_refresh_failures: std::sync::atomic::AtomicU64,
+    ocsp_staple_expires_at: std::sync::atomic::AtomicU64,
     dataset_override: std::sync::Mutex<Option<DatasetStats>>,
     /// Declared resident-memory bound resolved at bind time, for INFO reporting.
     memory_bound: std::sync::RwLock<Option<crate::memory_bound::MemoryBound>>,
@@ -453,6 +473,26 @@ impl std::ops::Deref for ShardExecutor {
 }
 
 impl ServerServices {
+    /// Record one OCSP refresh pass for `INFO stats` and the metrics endpoint.
+    pub fn record_ocsp_refresh(&self, outcome: &OcspRefreshOutcome) {
+        use std::sync::atomic::Ordering;
+        self.ocsp_refresh_attempts.fetch_add(1, Ordering::Relaxed);
+        match outcome {
+            OcspRefreshOutcome::Refreshed { expires_at } => {
+                self.ocsp_refresh_successes.fetch_add(1, Ordering::Relaxed);
+                self.ocsp_staple_expires_at
+                    .store(*expires_at, Ordering::Relaxed);
+            }
+            OcspRefreshOutcome::Current { expires_at } => {
+                self.ocsp_staple_expires_at
+                    .store(*expires_at, Ordering::Relaxed);
+            }
+            OcspRefreshOutcome::Failed(_) => {
+                self.ocsp_refresh_failures.fetch_add(1, Ordering::Relaxed);
+            }
+        }
+    }
+
     /// Publish one coherent cross-owner dataset aggregate for the duration of an
     /// informational command; `None` clears it again.
     pub(crate) fn publish_dataset(&self, stats: Option<DatasetStats>) {
@@ -499,6 +539,10 @@ impl ServerServices {
             max_payload_bytes: std::sync::atomic::AtomicUsize::new(max_payload_bytes),
             payload_committed: std::sync::atomic::AtomicUsize::new(0),
             multi_owner: std::sync::atomic::AtomicBool::new(false),
+            ocsp_refresh_attempts: std::sync::atomic::AtomicU64::new(0),
+            ocsp_refresh_successes: std::sync::atomic::AtomicU64::new(0),
+            ocsp_refresh_failures: std::sync::atomic::AtomicU64::new(0),
+            ocsp_staple_expires_at: std::sync::atomic::AtomicU64::new(0),
             dataset_override: std::sync::Mutex::new(None),
             memory_bound: std::sync::RwLock::new(None),
             error_dialect: RwLock::new(ErrorDialect::default()),
@@ -1133,6 +1177,10 @@ impl ServerServices {
             pubsub_queue_full_drops,
             audit_log_write_failures: self.audit_log_write_failures.load(Ordering::Relaxed),
             audit_syslog_write_failures: self.audit_syslog_write_failures.load(Ordering::Relaxed),
+            ocsp_refresh_attempts: self.ocsp_refresh_attempts.load(Ordering::Relaxed),
+            ocsp_refresh_successes: self.ocsp_refresh_successes.load(Ordering::Relaxed),
+            ocsp_refresh_failures: self.ocsp_refresh_failures.load(Ordering::Relaxed),
+            ocsp_staple_expires_at: self.ocsp_staple_expires_at.load(Ordering::Relaxed),
         }
     }
 
