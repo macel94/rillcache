@@ -44,9 +44,24 @@ For a write with a candidate final payload:
 A write that reaches admission therefore succeeds rather than leaving a partial
 eviction. Multi-key writes evict only other keys and admit the entire final
 payload. Eviction removes an entry completely, including its TTL index, and
-records a WATCH conflict/version change; existing append-only journals capture the
-deletion through the normal changed-key snapshot. There is no background eviction
-or asynchronous deleter.
+records a WATCH conflict/version change; append-only journals capture the
+deletion through the normal changed-key snapshot.
+
+## Background reclamation
+
+The owner maintenance tick (`--maintenance-interval-ms`, default 100 ms, in the
+reactor, multi-owner and Tokio loops and the fallback accept loop) expires due keys, then evicts down to the payload budget
+when the store is above it. Idle eviction happens in an owner turn, so it journals
+one `DEL` per evicted key before publishing the `evicted` events; replay therefore
+lands on exactly the survivors the eviction left behind instead of resurrecting
+keys from earlier records. Lowering `maxmemory` at runtime uses the same journaling
+path rather than a bare budget enforcement.
+
+A `noeviction` or volatile policy that cannot find an eligible key still leaves the
+store above budget and later writes are rejected with `OOM`; the tick does not
+invent candidates. Eviction remains synchronous under the store write lock; the
+tick bounds how long an over-budget idle store stays over budget, it is not a
+latency or fairness guarantee.
 
 ## Candidate selection limits
 
@@ -72,8 +87,9 @@ or asynchronous deleter.
 - Eviction is process-local; replicated/cluster policies and persistence of
   eviction policy are absent. The CLI policy must be supplied again after restart;
   `CONFIG SET` is runtime-only.
-- Evictions are immediate and blocking under the store write lock; there is no
-  background reclaimer, latency SLO or fairness guarantee under sustained pressure.
+- Evictions are immediate and blocking under the store write lock. The 100 ms
+  maintenance tick reclaims an idle store, but there is no latency SLO, fairness
+  guarantee or asynchronous deleter under sustained pressure.
 
 ## Evidence
 

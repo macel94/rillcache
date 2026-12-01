@@ -1841,6 +1841,56 @@ impl ShardExecutor {
         }
     }
 
+    /// Evict down to the payload budget during an idle owner turn.
+    ///
+    /// Write-path eviction is journaled by the command turn's own capture, but an
+    /// idle server has no turn to piggyback on: without this, an over-budget store
+    /// would either stay above the bound or evict keys that replay would resurrect.
+    /// The removals are journaled as `DEL` records for exactly the evicted keys.
+    pub(crate) fn evict_over_budget(&self) -> usize {
+        use std::sync::atomic::Ordering;
+        let limit = self.max_payload_bytes.load(Ordering::Relaxed);
+        if limit == 0 {
+            return 0;
+        }
+        let now = self.clock.now_ms().max(0);
+        let (records, lifecycle, count) = {
+            let Ok(mut data) = self.data.try_borrow_mut() else {
+                return 0;
+            };
+            if data.payload_bytes <= limit {
+                return 0;
+            }
+            let before = data.evicted_keys;
+            data.enforce_budget(limit);
+            let count = data.evicted_keys.saturating_sub(before) as usize;
+            let lifecycle = data.drain_lifecycle();
+            let mut records = Vec::new();
+            if self.journal.is_some() && count > 0 {
+                let budget = self
+                    .journal_limits
+                    .max_frame_bytes
+                    .saturating_sub(4096)
+                    .clamp(1024, CHUNK_BUDGET);
+                // A removed key encodes as a bare `DEL`, so replay drops the same
+                // survivors instead of resurrecting them from earlier records.
+                for key in &lifecycle.evicted {
+                    encode_key(&data, key, now, budget, &mut records);
+                }
+            }
+            (records, lifecycle, count)
+        };
+        if !records.is_empty()
+            && let Some(journal) = self.journal.as_ref()
+            && let Ok(mut journal) = journal.lock()
+            && let Err(error) = journal.append(&records)
+        {
+            let _ = error;
+        }
+        self.publish_lifecycle(lifecycle);
+        count
+    }
+
     pub(super) fn publish_lifecycle(&self, lifecycle: Lifecycle) {
         for key in lifecycle.expired {
             self.notify_event("expired", &key, NotifyCategory::Expired);

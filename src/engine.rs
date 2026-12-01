@@ -1781,13 +1781,12 @@ impl ShardExecutor {
     /// A noeviction or volatile policy may leave the store above the new budget;
     /// subsequent admissions then fail rather than deleting ineligible keys.
     pub fn set_payload_limit(&self, limit: usize) -> bool {
-        self.refresh_data_config();
         self.max_payload_bytes.store(limit, Ordering::Relaxed);
         self.bump_config();
-        self.data.try_borrow_mut().is_ok_and(|mut data| {
-            data.enforce_budget(limit);
-            true
-        })
+        // Evict through the journaling path: a plain `enforce_budget` here would
+        // remove keys without a DEL record, so replay would resurrect them.
+        self.evict_over_budget();
+        true
     }
 }
 
