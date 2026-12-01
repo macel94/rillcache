@@ -5,7 +5,7 @@ description: Evidence-backed limits of Rillcache’s tested Redis and Valkey pro
 tags: [compatibility, unsupported, production-readiness, redis, boundaries]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T16:55:32.373Z
+    at: 2026-12-01T18:38:11.769Z
 sources:
   - id: openwiki-source-4fa3524567a5716d4731b072
     resource: repo://ci/slo-v1.json
@@ -25,6 +25,8 @@ sources:
     resource: repo://docs/compatibility.md
   - id: openwiki-source-22a3c0b93000f81a593a9bcb
     resource: repo://docs/durability-benchmarks.md
+  - id: openwiki-source-333ab6197d938918b7da1534
+    resource: repo://docs/migration.md
   - id: openwiki-source-0117ac68a72ed7ce495ae997
     resource: repo://docs/persistence.md
   - id: openwiki-source-e4e448fbf8cfe93883826d18
@@ -71,6 +73,8 @@ sources:
     resource: repo://tests/durability_crash.rs
   - id: openwiki-source-e1b9a63022b9e84ddc8bdf84
     resource: repo://tests/durability_faults.rs
+  - id: openwiki-source-4a20a701ca5a8f135e07d2be
+    resource: repo://tests/migration.rs
   - id: openwiki-source-26f7552c4be3cb3adc2d2112
     resource: repo://tests/redis_cli_interop.rs
   - id: openwiki-source-fbeacbafb7704906bae36231
@@ -89,17 +93,17 @@ sources:
     resource: repo://tests/stream_pel_tombstones.rs
   - id: openwiki-source-752ca826b2e5c2d392344065
     resource: repo://tests/unsupported_surface.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T16:55:32.373Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T18:38:11.769Z" }
 ---
 
 # Compatibility and production gaps
 
 Rillcache implements a tested, growing Redis-wire-protocol subset. It is **not a
 drop-in Redis or Valkey replacement**: compatibility is bounded by the published
-profile, tests and exclusions. The canonical readiness checklist now records the
-`v1.0.0` release as **PRODUCTION READY** under that declared profile, following a
-maintainer acceptance decision; that status is not a promise of general Redis
-compatibility, arbitrary workloads or distributed operation (`docs/compatibility.md#L1-L6`,
+profile, tests and exclusions. The repository's compatibility guide describes the
+software as early-stage and not a production-ready drop-in replacement; a
+maintainer acceptance record cannot widen that tested boundary or establish
+independent operational assurance (`docs/compatibility.md#L1-L6`,
 `docs/production-readiness-gaps.md#L1-L16`,
 `docs/acceptance/owner-acceptance-v1.0.0.md#L1-L8`).
 
@@ -173,9 +177,18 @@ replication, promotion or failover; cluster commands fail closed and `WAIT`
 returns zero without replicas. Modules, Lua scripts and Redis Functions are not
 loadable or executable. Non-zero `SELECT`, `MOVE`, `SWAPDB` and non-zero `COPY`
 database targets are rejected. `SAVE` and `BGSAVE` reject RDB persistence, while
-`DUMP`, `RESTORE` and `MIGRATE` reject Redis serialization interchange. These are
-explicit profile decisions, not dormant implementations (`docs/unsupported.md#L1-L49`,
-`docs/compatibility.md#L60-L104`, `tests/unsupported_surface.rs#L91-L220`).
+`DUMP`, `RESTORE` and `MIGRATE` reject Redis serialization interchange with one
+capability error. These are explicit profile decisions, not dormant
+implementations (`docs/unsupported.md#L1-L49`, `docs/compatibility.md#L60-L104`,
+`tests/unsupported_surface.rs#L91-L220`).
+
+The supported migration route is offline `rillcache-migrate import` from a bounded
+standard Redis/Valkey AOF command stream into the private journal. It accepts the
+supported write surface and database 0, checkpoints and verifies the input prefix,
+then the operator must verify a backup and perform a controlled first start. It is
+not live cutover, native RDB conversion, private-journal interchange or a claim of
+transactional import (`docs/migration.md#L1-L18`, `docs/migration.md#L42-L60`,
+`docs/migration.md#L76-L103`, `tests/migration.rs#L102-L220`).
 
 RESP3 is a bounded subset: `HELLO 3` and documented Pub/Sub push frames work, but
 full map, set, boolean, double, big-number, attribute, streaming-string and client
@@ -206,20 +219,19 @@ flowchart TD
 This flow shows why protocol evidence, operational measurements and human acceptance
 cannot silently substitute for one another.
 
-## Canonical readiness status and open limits
+## Checklist status and open limits
 
-`docs/production-readiness-gaps.md` is the authoritative remaining-work checklist.
-Its current gate summary says **PRODUCTION READY**: compatibility remains partial
-because C11 retains the geospatial-complexity benchmark limitation; durability,
-availability, observability, resource safety, performance, distribution and
-verification have no open checklist item for the declared profile, with their
-exclusions and limits recorded (`docs/production-readiness-gaps.md#L1-L16`).
+`docs/production-readiness-gaps.md` is the authoritative remaining-work checklist,
+but this page does not turn its maintainer-controlled status into a production
+claim. The current gate table leaves compatibility partial because C11 retains a
+geospatial-complexity benchmark limitation; the other gates record no open item
+for the declared profile while retaining their exclusions and evidence limits
+(`docs/production-readiness-gaps.md#L1-L16`).
 
-This is a scoped readiness decision, not a claim that every historical planning
-document has been rewritten. In particular, the checklist still records that
-geospatial scaling is limited, that container rebuilds are not claimed
-reproducible, and that no independent third-party security review is claimed.
-Those are boundaries to operate within, not evidence of full Redis equivalence
+The checklist is not evidence of full Redis equivalence or independent assurance.
+It still records geospatial scaling as limited, container rebuilds as not claimed
+reproducible, and no independent third-party security review (`SO-2`). These are
+boundaries to operate within, alongside the tested profile and its exclusions
 (`docs/gate-scope.md#L1-L15`, `docs/gate-scope.md#L45-L67`,
 `docs/releases/v1.0.0.md#L20-L28`, `docs/acceptance/owner-acceptance-v1.0.0.md#L15-L24`).
 
@@ -233,7 +245,9 @@ contiguous prefix, and drills cover ENOSPC, short writes and rewrite failure.
 This is not a system-of-record or generic power-loss guarantee; RDB/interoperable
 AOF, online or incremental backup, point-in-time recovery, distributed writer
 coordination, device EIO, power loss and filesystem corruption remain outside the
-profile (`docs/persistence.md#L371-L415`, `tests/durability_crash.rs#L7-L20`,
+profile. The supported migration boundary is an offline standard-AOF command
+import, not native RDB or private-journal interchange (`docs/persistence.md#L371-L415`,
+`docs/migration.md#L1-L18`, `tests/durability_crash.rs#L7-L20`,
 `tests/durability_faults.rs#L5-L29`, `docs/production-readiness-gaps.md#L470-L648`).
 
 The deployment boundary remains one process, one owner-local data path and Linux

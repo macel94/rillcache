@@ -5,7 +5,7 @@ description: How Rillcache assigns mutable data to thread-confined owners, route
 tags: [ownership, sharding, mailboxes, concurrency, atomicity, blocking]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T16:55:32.373Z
+    at: 2026-12-01T18:38:11.769Z
 sources:
   - id: openwiki-source-ccfe8cc4504f25c304787a46
     resource: repo://src/engine.rs
@@ -37,7 +37,7 @@ sources:
     resource: repo://tests/journal_ownership.rs
   - id: openwiki-source-231e0f89c89fa04fc6819752
     resource: repo://tests/sharded_pubsub.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T16:55:32.373Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T18:38:11.769Z" }
 ---
 
 # Ownership and sharding
@@ -93,6 +93,7 @@ sequenceDiagram
     Coordinator-->>Lease: return complete client
     Lease-->>Worker: restore socket ownership
 ```
+This sequence shows temporary client lending; the `Data` instance remains on its original owner.
 
 This is temporary socket processing, not migration of owner-local data.
 
@@ -119,6 +120,7 @@ flowchart LR
     Partition --> Placement["partition modulo owner count"]
     Placement --> Data["owner-local Data"]
 ```
+This flow shows the immutable placement decision from binary key to owner-local state.
 
 Each key resolves to one owner in one process layout. Commands whose keys span
 owners must not be reduced to independent single-owner calls.
@@ -162,6 +164,7 @@ sequenceDiagram
     Actor-->>Caller: owned reply
     Caller->>Budget: release retained credit
 ```
+This sequence shows all-or-nothing mailbox admission and the owner turn that consumes the retained work.
 
 ## Deferred work and ordering
 
@@ -210,6 +213,7 @@ stateDiagram-v2
     Applied --> Failed: release failure
     Failed --> [*]
 ```
+This state machine shows the owner-side reservation fence and its fail-stop path.
 
 The owner-side lifecycle is shown here; DATA is disabled from `Granted` through
 `Applied`.

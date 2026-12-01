@@ -5,7 +5,7 @@ description: A compact route map for coding agents and maintainers working on Ri
 tags: [quickstart, navigation, architecture, operations, security, delivery, compatibility]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T16:55:32.373Z
+    at: 2026-12-01T18:38:11.769Z
 sources:
   - id: openwiki-source-d9332865c23c8b4a4c8af05d
     resource: repo://.github/pr-workflow-gates.json
@@ -21,6 +21,8 @@ sources:
     resource: repo://docs/client-sessions.md
   - id: openwiki-source-1453aa758a930efe85c45f2d
     resource: repo://docs/getting-started.md
+  - id: openwiki-source-333ab6197d938918b7da1534
+    resource: repo://docs/migration.md
   - id: openwiki-source-0117ac68a72ed7ce495ae997
     resource: repo://docs/persistence.md
   - id: openwiki-source-e600869a83d04cf90374b713
@@ -47,6 +49,8 @@ sources:
     resource: repo://src/engine.rs
   - id: openwiki-source-b55a21a31ede1b56cd31a6a6
     resource: repo://src/main.rs
+  - id: openwiki-source-b138603b71267515f1605cc6
+    resource: repo://src/protocol.rs
   - id: openwiki-source-dfa02c19f5d8e4215d36f9c0
     resource: repo://src/server.rs
   - id: openwiki-source-cee75ed2a6d71c1c027b379c
@@ -57,7 +61,7 @@ sources:
     resource: repo://tests/native_tls.rs
   - id: openwiki-source-46f55b5544267461612a33c1
     resource: repo://tests/report_workflow.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T16:55:32.373Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T18:38:11.769Z" }
 ---
 
 # Rillcache wiki quickstart
@@ -115,6 +119,7 @@ topology, I/O mode or shutdown.
 | Expiry, accounting, eviction or memory bounds | [Data model and expiry](storage/data-model-and-expiry.md) | [Observability and health](operations/observability-and-health.md) |
 | Transactions, blocking, pause, notifications or Pub/Sub | [Transactions, blocking and Pub/Sub](features/transactions-blocking-and-pubsub.md) | [Ownership and sharding](architecture/ownership-and-sharding.md) |
 | Append-only journal, fsync, replay, rewrite or backup | [Persistence and recovery](storage/persistence-and-recovery.md) | [Configuration and startup](operations/configuration-and-startup.md) |
+| Importing a Redis/Valkey AOF offline | [`docs/migration.md`](../docs/migration.md) | [Persistence and recovery](storage/persistence-and-recovery.md) |
 | Authentication, ACLs, certificates, CRLs, OCSP or audit | [Security and audit](operations/security-and-audit.md) | [Network frontends](architecture/network-frontends.md) |
 | Metrics, command statistics, latency, health or readiness | [Observability and health](operations/observability-and-health.md) | [Configuration and startup](operations/configuration-and-startup.md) |
 | Redis/Valkey expectations or deployment claims | [Compatibility and production gaps](boundaries/compatibility-and-production-gaps.md) | [Client sessions and discovery](protocol/client-sessions-and-discovery.md) |
@@ -207,10 +212,12 @@ Append-only mode is private RESP journal storage under `--dir`, with `always`,
 `everysec` and `no` fsync policies, checksums and optional HMAC-SHA256
 authentication. Replay accepts only a torn final group and rejects committed
 corruption; rewrite is cooperative or synchronous rather than background/forked.
-There is no RDB format or Redis AOF interchange, replication/failover/cluster
-topology, or restored stream-consumer pending state. Journal append or sync failure
-must not present later writes as durable. Route format and recovery changes to
-[persistence and recovery](storage/persistence-and-recovery.md).
+There is no RDB format, runtime Redis AOF interchange, replication/failover/cluster
+topology, or restored stream-consumer pending state. A separate
+[`rillcache-migrate import`](../docs/migration.md) tool can convert a bounded
+Redis/Valkey AOF offline into the private journal; it is not replication or online
+backup. Journal append or sync failure must not present later writes as durable.
+Route format and recovery changes to [persistence and recovery](storage/persistence-and-recovery.md).
 
 Native TLS OCSP is operator-provisioned stapling, not automatic status fetching:
 malformed, revoked, unknown, future or stale responses are rejected, and

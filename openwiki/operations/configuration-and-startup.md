@@ -5,7 +5,7 @@ description: Rillcache merges ordered command-line and bounded configuration-fil
 tags: [configuration, startup, cli, defaults, persistence, tls]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T16:55:32.373Z
+    at: 2026-12-01T18:38:11.769Z
 sources:
   - id: openwiki-source-5f5b95b3d6a215fa02ceb945
     resource: repo://.env.example
@@ -51,7 +51,7 @@ sources:
     resource: repo://tests/runtime_config.rs
   - id: openwiki-source-1da14808bee51dea7172d5c5
     resource: repo://tests/secret_sources.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T16:55:32.373Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T18:38:11.769Z" }
 ---
 
 # Configuration and startup
@@ -76,7 +76,7 @@ flowchart TD
 
 *The binary’s input, validation, resource and shutdown path.*
 
-The CLI has finite help, version, healthcheck, check-config and run modes. Unknown or malformed options, missing values and malformed healthcheck addresses return status 2 before a server is started. `--check-config` is recognised only as the first argument: it parses the merged options, reads configured password files, runs `Config::validate` and returns status 2 on failure without binding, starting workers, or opening journal and audit files. It does not prove that TLS, ACL, HMAC or ordinary journal resources can be opened, nor that a port is available. Its diagnostics intentionally do not echo user-controlled arguments or paths. [`src/main.rs`](../../src/main.rs#L1-L190), [`src/main.rs`](../../src/main.rs#L821-L919) and [`tests/config_schema.rs`](../../tests/config_schema.rs#L29-L132)
+The CLI has help, version, healthcheck, check-config and run modes. Unknown or malformed options, missing values and malformed healthcheck addresses return status 2 before a server is started. `--check-config` is recognised only when it is the first argument: it parses the merged options (including any bounded configuration files), reads password-file values, runs `Config::validate` and returns status 2 on failure without binding or starting workers. With `--secure-secret-files`, validation may inspect secret-file metadata; the command still does not open listeners or ordinary journal, audit or TLS runtime resources. It therefore does not prove that those resources can be opened or that a port is available. Its diagnostics intentionally do not echo user-controlled arguments or paths. [`src/main.rs`](../../src/main.rs#L1-L190), [`src/main.rs`](../../src/main.rs#L821-L919), [`src/server.rs`](../../src/server.rs#L468-L724) and [`tests/config_schema.rs`](../../tests/config_schema.rs#L29-L132)
 
 ## Configuration files, precedence and deployment inputs
 
@@ -130,7 +130,7 @@ The defaults are asserted against `Config::default()` by `tests/config_schema.rs
 
 ## Validation versus startup failure
 
-`Config::validate` checks ranges and relationships for listeners, worker counts, clients, payload/frame limits, timeouts, authentication and password size, audit settings, memory bounds, journal dependencies and basename, metrics loopback binding, and TLS certificate/SNI/client-certificate mappings. It rejects a non-distinct fixed TLS/plaintext address and, when enabled, strict secret-file metadata. It does not bind sockets or prove that ordinary server resources can be opened. `Server::bind` then resolves the memory bound, loads auth and keys, constructs journal/audit state and the TLS acceptor, and binds plaintext, optional metrics and optional TLS listeners. Therefore an occupied address, unreadable or malformed credential/certificate/key/journal, failed TLS construction, journal ownership or replay/integrity failure is a startup failure after option validation. [`src/server.rs`](../../src/server.rs#L468-L724), [`src/server.rs`](../../src/server.rs#L827-L946)
+`Config::validate` checks ranges and relationships for listeners, worker counts, clients, payload/frame limits, timeouts, authentication and password size, audit settings, memory bounds, journal dependencies and basename, metrics loopback binding, and TLS certificate/SNI/client-certificate mappings. It rejects a non-distinct fixed TLS/plaintext address and, when enabled, checks strict secret-file metadata. It does not bind sockets or prove that ordinary server resources can be opened. `Server::bind` then resolves the memory bound, loads authentication and HMAC keys, constructs journal and audit state, verifies certificate-to-ACL mappings, builds the TLS acceptor, and binds plaintext, optional metrics and optional TLS listeners. Therefore an occupied address, unreadable or malformed credential/certificate/key/journal, failed TLS construction, journal ownership or replay/integrity failure is a startup failure after option validation. [`src/server.rs`](../../src/server.rs#L468-L724), [`src/server.rs`](../../src/server.rs#L827-L946)
 
 Runtime configuration is a separate, smaller surface. `CONFIG SET` validates a complete candidate batch before publishing it; an invalid value or startup-only name rejects the batch and leaves the previous generation unchanged. `CONFIG GET` exposes the supported mutable collection settings. `CONFIG REWRITE` and changes to listeners, TLS, journal, authentication sources and other startup directives are unsupported and require restart. [`tests/runtime_config.rs`](../../tests/runtime_config.rs#L1-L183)
 
@@ -152,7 +152,7 @@ A reload trigger is an operator-controlled bounded token file. On a changed toke
 
 Append-only persistence is startup configuration. With `--appendonly yes`, `--dir` must be usable when resources open and `--appendfilename` cannot contain `/`, `\\`, `.` or `..`. Startup claims a local advisory journal lock containing the owner PID and kernel start time; a live second owner fails, while a stale lock is reclaimable only when its owner is demonstrably gone. This is not a distributed lease or shared-filesystem coordination mechanism.
 
-`--aof-hmac-key-file` enables an HMAC-SHA256 journal chain. Migration seals an existing checksummed journal once and requires the key; a rollback anchor adds an external authenticated boundary and also requires append-only mode. Audit output is optional: denials can go to a bounded rotating file or best-effort UDP syslog, with an optional HMAC key or keyring. Keep all keys and anchors outside logs and redact them from operational output. [`src/server.rs`](../../src/server.rs#L730-L818) and [`src/server.rs`](../../src/server.rs#L946-L990)
+`--aof-hmac-key-file` enables an HMAC-SHA256 chain over journal transactions. `--aof-hmac-migrate` is a one-time migration/seal path for an existing checksummed journal, requires that key and cannot be combined with a rollback anchor; authenticated startup can instead verify an external rollback anchor. These options require append-only mode. Audit output is optional: denials can go to a bounded rotating file or best-effort UDP syslog, with an optional HMAC key or keyring. Keep all keys and anchors outside logs and redact them from operational output. [`src/engine/journal.rs`](../../src/engine/journal.rs#L164-L239), [`src/server.rs`](../../src/server.rs#L530-L558), [`src/server.rs`](../../src/server.rs#L866-L895)
 
 ## Healthcheck and lifecycle
 

@@ -5,7 +5,7 @@ description: Trace a command from accepted socket bytes through bounded framing,
 tags: [request-path, resp, dispatch, journal, sessions, ownership]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T16:55:32.373Z
+    at: 2026-12-01T18:38:11.769Z
 sources:
   - id: openwiki-source-ccfe8cc4504f25c304787a46
     resource: repo://src/engine.rs
@@ -41,7 +41,7 @@ sources:
     resource: repo://tests/frame_assembly_deadline.rs
   - id: openwiki-source-0bc71f0932833b3c08525798
     resource: repo://tests/protocol_fuzz.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T16:55:32.373Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T18:38:11.769Z" }
 ---
 
 # Request lifecycle
@@ -200,12 +200,20 @@ command parsing, polls the owner or cold executor, and flushes any resulting rep
 pub/sub notification queues are polled independently. This is why a blocked client
 can be woken by another connection's mutation ([`src/session/dispatch.rs`](../../src/session/dispatch.rs#L315-L366), [`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L705-L733), [`tests/network_modes.rs`](../../tests/network_modes.rs#L177-L216)).
 
-For a journaled mutation, the owner captures the reply and effects, appends
- deterministic RESP records under the journal boundary, marks versions only after a
-successful append, then publishes lifecycle and keyspace notifications. A missing or
-poisoned journal lock yields an internal journal error; an append failure yields an
-append-only write error and does not publish captured events
-([`src/engine/journal.rs`](../../src/engine/journal.rs#L1702-L1888)).
+For a mutation with journalling enabled, the owner records the pre-turn journal and
+flush sequence, captures changed keys (or a full sorted key image after a flush), and
+encodes bounded deterministic RESP records. It appends those records before marking
+eligible collection versions as journalled and before publishing the captured keyspace
+or lifecycle events. A data-borrow or poisoned/missing journal lock replaces the
+reply with `-ERR internal journal error`; an append failure replaces it with an
+append-only write error and suppresses publication. With notifications but no journal,
+there is no append or journal-version mark: notification capture and publication still
+run. A successful command reply therefore means the journal append succeeded when
+journalling is enabled, but it means durable storage only when the configured fsync
+policy has established that guarantee (`always` per append; `everysec` or `no` do not).
+Idle eviction is a separate maintenance path: it attempts to append its `DEL` records
+but does not replace a client reply when that append fails
+([`src/engine/journal.rs`](../../src/engine/journal.rs#L1686-L1870), [`src/engine/journal.rs`](../../src/engine/journal.rs#L203-L285)).
 
 ## Reply conversion, suppression and shutdown
 
