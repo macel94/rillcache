@@ -1037,3 +1037,35 @@ fn bind_failure_is_reported_with_a_nonzero_status() {
     assert!(output.stdout.is_empty());
     assert!(!output.stderr.is_empty());
 }
+
+#[test]
+fn metrics_bind_is_loopback_only_and_accepts_config_directive() {
+    let valid = Command::new(env!("CARGO_BIN_EXE_rillcache"))
+        .args(["--check-config", "--metrics-bind", "127.0.0.1:0"])
+        .output()
+        .unwrap();
+    assert!(valid.status.success(), "{valid:?}");
+
+    let non_loopback = Command::new(env!("CARGO_BIN_EXE_rillcache"))
+        .args(["--check-config", "--metrics-bind", "0.0.0.0:9123"])
+        .output()
+        .unwrap();
+    assert_eq!(non_loopback.status.code(), Some(2));
+
+    let nonce = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let path = std::env::temp_dir().join(format!(
+        "rillcache-metrics-config-{}-{nonce}.conf",
+        std::process::id()
+    ));
+    std::fs::write(&path, "metrics-bind 127.0.0.1:0\n").unwrap();
+    let configured = Command::new(env!("CARGO_BIN_EXE_rillcache"))
+        .args(["--check-config", "--config"])
+        .arg(&path)
+        .output()
+        .unwrap();
+    std::fs::remove_file(&path).unwrap();
+    assert!(configured.status.success(), "{configured:?}");
+}
