@@ -183,7 +183,6 @@ impl Responder {
     fn url(&self) -> String {
         format!("http://{}/ocsp", self.addr)
     }
-
 }
 
 impl Drop for Responder {
