@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:584da86fd856c7f8a3160a3b6a7021a09a2e79891eef62575622c0b72e45747d",
+  "pageVersion": "sha256:1b99a4659b87ce0f680ee4868ed0def04d4eda9355fba3342005e4766839a70f",
   "claims": [
     {
       "id": "claim_9750a9bdf3634aa7a3c993d8ffb91330",
@@ -399,7 +399,7 @@
       "statement": "The project explicitly remains NOT PRODUCTION READY; configuration and deployment examples do not constitute a production guarantee or provide replication, failover, backup/recovery completeness or independent operational validation.",
       "evidence": [
         {
-          "resource": "repo://docs/production-profile.md#L837-L855",
+          "resource": "repo://docs/production-profile.md#L842-L860",
           "version": "repo-lines-v1:sha256:5efb59302d0d0c75fca248979a793fbfa6823a707049b745882278218d46fc12:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzMmFlZDE5Y2I5ZjZkNWZiNmRmNTQzZWYyOWVlZTBjZjg0NjlhOWVhM2Y1MDExMDc5ZWNjYmFhMjVjZDVjMjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiODI3OTJiNDRhODU1NGRjNjJjMmEzYzM3NjVlZGQzOTdlZGY4MWFlZjExZDU4ZjUyNWFlNGNlZDgzNTNjMGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiNmU3Y2Q3ZjVjM2I2ZDNhN2M0Yjg0N2JlM2YzMGM0NDY2ZjcwOTMzZDQ5NjhiOGYxZTQyNGYwZGVmZTU4YTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
@@ -591,10 +591,104 @@
           "version": "repo-lines-v1:sha256:db93ffb2d8263e1527b51733e081ca4a96e48826b1b1b400129debdf3689ad0b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmZmMyYmI5NGQxOGVlMDJmNGZlMDc0NGUyYzk4YjNkYTJhZTlhNjc4OTc4ODQyNzkyY2Q5YmRiNTA4NzE4ZmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxODZlOWRiZTk2Y2MxYTRiNTc0MGEyZGZmZGU0NTQ3NTQ0MjQ3MjhmODRkZTE3MjBiOGVlODI3YjY0MTI0MzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmMzNiZjNlNTExOTQ2NDg5NmY2YWIyMjA3YjA3Yzc2YTM1NzMzYzBkM2E5MjhkMjQxM2M2ZjJlODJmMTI1ZmYifQ"
         }
       ]
+    },
+    {
+      "id": "claim_12c22a3a29b64f658f4826fb3e489538",
+      "statement": "Configuration is not a high-availability control plane: no startup flag supplies replication, fencing, quorum, election, failover or split-brain avoidance, and `--storage-owners`, `--threads` and `--socket-workers` provide only local execution or scheduling choices rather than availability guarantees or a service-level objective.",
+      "evidence": [
+        {
+          "resource": "repo://docs/availability.md#L1-L15",
+          "version": "repo-lines-v1:sha256:7e2f435fa488c3d7cedc7d740932f6552c7c6ae139ebd39edc6f4198fc5987b4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1OTFmMzNkYWE5NDIyMGNmNmQxNTgwYjJjNmMwNWUzY2U5Yjg0NTg5MmQ4OGI5MTg0MWViMmMzNWFkZjgwYTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3OWI1YWFjOThiN2RkNzI0NzkxY2M1MDk1NWE5ZGNiYjA0Y2ZlOTUxY2UwOWMxMzI1YmE1NTRmMWEyMTk4YTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2YTUxMmMwYTE1MWMxMmEzNmU5NmJmZThhODBiODQwNDkwYWExMWU0ZGYwZmU2YjZlOWY3NmM5NGU2NzRmODMifQ"
+        },
+        {
+          "resource": "repo://docs/availability.md#L100-L125",
+          "version": "repo-lines-v1:sha256:269ac7089ee767c35d37319e3b32244b8b88e4daf614e4c2e608f544ce776b90:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyMGJkNjZhZjk3OWVjNjk2NWRkOWE4NDQzMDFjZmYxMDViYzA4NTBmNTE1YWVjM2QxYjlkNGFhNzUzMDNiNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiOGZiNzZmZjNlN2VjMzJiZWM1MjEzZjhlOWIwM2E1MWEzODRkMjE3OTZmMzVlMDAyYzU5MDUwZjkxNjQ5YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5MWNhY2U5N2IwYWNiNTFmODM1MzhjYzRiNDgyNjgwYjg1ZjVkMmMxNTE2MDQwZmJmYjkzNjlmZjA1YTNkMGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3NWFlMzE1ZTY4YTljODA1MTcwZWExOGMwYzJlNTE0ODY5MGUxZmExMGU3Y2Q3NTEyY2FjZmEyMjgzMmZkZDgifQ"
+        },
+        {
+          "resource": "repo://docs/production-profile.md#L1-L23",
+          "version": "repo-lines-v1:sha256:46a1a75a5e843044866552cf74b8705597453ccecc8ba9663611102fac0f21e0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MGM3NjA4NTU2OGI4ZDE2NjEyNjlkNzJkNTljNjVhZjBhNzVjM2IzMGY0ZWYyZTRkOGQyYzI3NTk2OWQyZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzZjA2MjUxZTc3YzIyOWM0ODdhMDUxODNiMjY1ZDllODU5NWUwMzE2YjkxNzMwYTdiMzdhNzIwOTc0N2U0OTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwZGZmYjg2ZmFiNjVhM2Q5YzgxNjlhYmNkZWEyNWY1MDljNjdhZTUyZTdiOGQwZjI0ZTVkMzQyYTJmMzM0M2IifQ"
+        },
+        {
+          "resource": "repo://src/main.rs#L1-L32",
+          "version": "repo-lines-v1:sha256:14f8e8bfb9e0d52b088d3dd6f1352c1462ebad7ff764a29b5aff4ee969d9025d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyNjk5ODQyZWExMDcxNDJlOTAwYmZkMjQ0YWMwYTBiZGI0ZDM5Yzc1ZDQ4YmZkOGU4OWJlNWQ2ZmE3Mzg5Y2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1YTVmOTM2OTg1YTQ2MTVhNDBiZTIxN2U3ZWU0NmU0MWI1YjljZjc5ZDFhMzRkNmQ0NjhiMjA0ZjZkNTJkZGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7a61778690c54d86ba9661ce7d094642",
+      "statement": "The documented single-node journal deployment requires a local filesystem that honours file and directory fsync, exactly one writer per data directory, and a supervisor that does not run two replicas against one volume; the journal ownership lock is local advisory coordination rather than a distributed lease.",
+      "evidence": [
+        {
+          "resource": "repo://docs/availability.md#L20-L47",
+          "version": "repo-lines-v1:sha256:1b98662a3fa71f5ced7457e40c8b4b289f62c063416070010f678e1784db5866:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4NjJiZjQ4ZWRlYjM3NDQxNmY3OTdmNGIwOGJmYzJmMjRjMTU3NDI1YzAyZjEzMjQyMWUzZDk0ZTFiYjM5NWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkNDMyZDhlNTlkNTZmNjk4NmE5Y2JhMTAwNTM1ZWU4MDY5ZDE1OTljNDhkNTc0NmYzYzc0YmE0NDBhZTgyMGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0OGY0ZjUwMDZmNWY5ZmQ3N2ZhZDRmMWQ5OGU3YjRhN2NlYzg4NGU4ZTEzNGJkY2U4MWYwOTZiZjA2MjExNWYifQ"
+        },
+        {
+          "resource": "repo://docs/runbooks/single-node-recovery.md#L15-L31",
+          "version": "repo-lines-v1:sha256:159305e29d68ae21b45f46aeab42cd8dc254aceed3a70a37c93008c3a3589122:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyYWIwMzJkZGEyNTJmZTcxOGEzZGFjYTY0NjhjZTg1MTFkOTc5NGI1YTVhNTkzY2M2ZDUyNjUzMjIzNzRmZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1MzQxYTRkZTBjZGE2MjVlNjE4OWQ2NGUxZmY4NzZhZTcwMDk1ZTdlNGQ4NjM2ODRhNjgwMmFkMjhjNzYxMDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYzMmQ2M2M4MjllOTUwN2EyZDI4NmY1ZWFlMTg5NDVlMWYyM2UwM2IyNDBjZGJlNWE2NzBhZmY1MjkwZTRmNTEifQ"
+        },
+        {
+          "resource": "repo://src/engine/journal.rs#L605-L665",
+          "version": "repo-lines-v1:sha256:abc8a3cd4b00e8d31ff48026484f752050e88517808e6321cfa543986066ba10:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwZWY0ZDE1ODU3OTc0MDc4Y2YzYTBhNDY4M2M4N2Y1ZDMzZjc5YmMyYThjYWViZjk4NTg4NTM1NDJiMmJkNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkN2Q3NmU1MTBmMDUwZmM4OTM0NWY3YjI2NjAzYmZhMjRlNDkzMmYzNTI4ODJhYjViMGY0MDJiMWIzZWYxZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhNzhjNDc3M2NhODFhMWM2YmQ3ODk0NzdlYTA1M2JiZTQwYTBjY2RlOWFjNWNmNTRmNWY5NzY5NjJlMDg5ZjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7481c639d9f0452f968413d505ded380",
+      "statement": "Startup recovery fails closed before client acceptance: a complete checksum-verified journal prefix is replayed and an incomplete final transaction is discarded, but a corrupt middle record, checksum mismatch or unsupported replay command fails startup instead of silently serving a partial keyspace.",
+      "evidence": [
+        {
+          "resource": "repo://docs/availability.md#L100-L125",
+          "version": "repo-lines-v1:sha256:269ac7089ee767c35d37319e3b32244b8b88e4daf614e4c2e608f544ce776b90:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyMGJkNjZhZjk3OWVjNjk2NWRkOWE4NDQzMDFjZmYxMDViYzA4NTBmNTE1YWVjM2QxYjlkNGFhNzUzMDNiNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiOGZiNzZmZjNlN2VjMzJiZWM1MjEzZjhlOWIwM2E1MWEzODRkMjE3OTZmMzVlMDAyYzU5MDUwZjkxNjQ5YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5MWNhY2U5N2IwYWNiNTFmODM1MzhjYzRiNDgyNjgwYjg1ZjVkMmMxNTE2MDQwZmJmYjkzNjlmZjA1YTNkMGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3NWFlMzE1ZTY4YTljODA1MTcwZWExOGMwYzJlNTE0ODY5MGUxZmExMGU3Y2Q3NTEyY2FjZmEyMjgzMmZkZDgifQ"
+        },
+        {
+          "resource": "repo://docs/runbooks/single-node-recovery.md#L33-L75",
+          "version": "repo-lines-v1:sha256:97e1d662dad1c913d1f0d26ca10940a3327944548413be7879603f6e477b4036:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3YWRhNzEyYjdiZWJhOTE5NzU2MzQ1NTU3NjVlNDgzZTI5OTYyNzNlZjIzYTlmYWU0ZGRjOGY5MmVlYWIyMDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg0ZGQ1MTY3MWMxZmIzMjE3YmMwMWRjNmQwMTMzYTdlNGU0ZWQ2NDA3MDVlMmZjNjNiNjIzNDg3ZGM0YjljMzkifQ"
+        },
+        {
+          "resource": "repo://src/server.rs#L833-L895",
+          "version": "repo-lines-v1:sha256:4664e9550b4df1788042193ff549b52b2ca826dec4e6516c80890513edf3c308:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwOTE5OWViMWIyMzNlOTY0ZTM0ZTg5ZmQyN2IzMGM4YTJmMTI3ZWE1NWMyMmEzZGViYzdhNTNjYjNjNTcwOTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU0M2VhYmZlNDJjNjZiMGU2MTBmYjJiMzI3ZGI0YjhhZTRkZmIzNTg5N2NhYjNlYzAzNWY3MzYwZTQxMGM5NWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNhMGFlYmI1NTkyM2E5Njk1NDE2N2Y4ZTRkMGU2ZDExMjIyMjFjYTIzYjBkYTJkZWI2OGFhMjZhNGYyZjA3ZWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_29031239f0f6484a9cebd3fba71563ba",
+      "statement": "The optional metrics listener is disabled by default, must be loopback and distinct from the plaintext and TLS listeners, and is opened separately by `Server::bind` as a read-only OpenMetrics endpoint.",
+      "evidence": [
+        {
+          "resource": "repo://src/server.rs#L281-L292",
+          "version": "repo-lines-v1:sha256:3b11778b5d00ff82256a797d80e4c1d18260a9c2f9078cf43706eedacf7627ef:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzMWQyMjI3ZDg4MDk4NzAwZjA5OTE1ZmNiMmJjZmI1ZjM1M2IyNWUzZDM5NTI3ZGYwODUwNjY5NzdlYTZiOTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5ODUwMTlhMGM0MjEzMjM1YzNiMDkyYjQ5ZGU5MjNmMDM3MjM0MDhkMTAyYzcyMmM3OTc0YWNlM2RhM2ZhYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU0OWNjNWQzZDZjYTc3OGRhM2NiODlmYmViZGI0YTE1NmVmMTQzYzkzYWU0MjM2ZTVjZGI0ZGE4MTU2YmRiNDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwZjlkYmQwNjQwOTM0ZDJkZmU2YmE4MzQ0YmUwYWUyMzNmZjljOTIzNGE1ZjZmMGEwY2EyZmM2Njk1ZjFhZmIifQ"
+        },
+        {
+          "resource": "repo://src/server.rs#L922-L936",
+          "version": "repo-lines-v1:sha256:77c4cdaf7b67295d5ce640d9f12bc1a899918a5b9cc5dc3a53de90766ada86bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0ZGIwZjk3OTM5MTJhNDU0ZTZkZWNkMDczMGY5MDg3ZjFlMmYzNDg0NTVkYTRhZDMxMjJkNjFkNWFmZjE0ZTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzODU1NWZlNTkwOTJlOWVkMWJiMWZjNTRjZTA0NWNkYzVmNTg0OTdlOWZiZTE1ZTc1ODMzZjljNjI5ZDBmM2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1YjUyNTQzMmQyZGM0OTI2MTk1YWRmMWZkMWRiOGZkNDhhMDBlNWEyNzcwY2E0NmM4NDU0ODI1MTI4MDUzZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkNWQ5ZmFmMDZlNDQwZmUyNGFkYzU2NzkxZWIzODc2YTU1NDc4MjEzMGNkYzZhNjc3MjIwZjRjN2JiOWIwMjUifQ"
+        },
+        {
+          "resource": "repo://src/server/metrics.rs#L1-L40",
+          "version": "repo-lines-v1:sha256:b760a956fddcc73ddc1175bb0184305186090da96a5ae5d924e68118985bc492:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMGM2NDc3NTVmOTZkMzIxODIxZjUyZWY2NzhlNDYyMmJmYmZkZjEzYzY5YzRmNDRmOTViYzVmNmVjM2VmZDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiNDM1Y2M5MjNlYjhhOGRkYzJmM2YyMzIwNDM0NWEzMmY5NTM0MWJjZDhjZDYwZDA5NDBmZjUxODQ1NjIyMWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_39be925fe81945fab890f5baafea49e0",
+      "statement": "Operational readiness is external routing policy: a failing instance should be removed before restart and returned only after the bounded healthcheck passes; the probe does not establish replication, fencing, durability or a service-level objective.",
+      "evidence": [
+        {
+          "resource": "repo://docs/availability.md#L28-L47",
+          "version": "repo-lines-v1:sha256:4ea636481de610ee9ccb978584f20dae8f66805af34e188da8b82982893c839c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3NmZkMTA1NmFiZjBlZTc4MWZhMDA0YjQwOGQ0OTJlOTY4MDE2OGVkZDFkMDk2YzJhMDU0MDkzZmYzOWE5NTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4NjJiZjQ4ZWRlYjM3NDQxNmY3OTdmNGIwOGJmYzJmMjRjMTU3NDI1YzAyZjEzMjQyMWUzZDk0ZTFiYjM5NWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkNTYxMjY0MTBhM2U1YmFjMjkyMTg0YWYzYmM4Y2Y2NjAzYjhhNzcxZWNjN2JkMjM2YTIxNTM2MTdjN2E5ZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0OGY0ZjUwMDZmNWY5ZmQ3N2ZhZDRmMWQ5OGU3YjRhN2NlYzg4NGU4ZTEzNGJkY2U4MWYwOTZiZjA2MjExNWYifQ"
+        },
+        {
+          "resource": "repo://src/healthcheck.rs#L121-L236",
+          "version": "repo-lines-v1:sha256:63e4d707595d5090b1830ab0a2322d00f4bef75697fe0ae3e5b5f958ac41f3f7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkNzc4MGQ2YzljNGNkNDc1YTc4ZTNmZDk1M2VhMWNiNzE1Yzk4NTFlZDA5MjU0MDc2YmRjMzFiNDIxN2I5ZGY5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1ZjY1NDkwMzliZDEwYWZhOTZjOWEzZmI0MzM4ZjcyZDk4NTFmZTM2YTQyMTExYjZjMzMxZGVjMGM2OWUyMzBhIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2ZWE5YTVkZDY3ZjBhMzVhMjI5ZWFkZjhiMmIxNzkyNjFlNWIxYzg0YzAxN2ZkZDA0NzlkNWM2NDE2NDFkNjFkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkYmVhYmQ2ZDY3MzA2ZDJiZmYyODU3Y2I5MTE2MTNmNTZjY2ZmOTFhMWRkMTA5ODcyZWIxOTgwODUwNjNkOTU5In0"
+        },
+        {
+          "resource": "repo://tests/readiness.rs#L1-L208",
+          "version": "repo-lines-v1:sha256:225788011a6907757fe048a677d1799951aa1b0efc859e0d8e9112e910a6b8a2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjA4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMWQ3ODQzMjYzYmI0YjYxNTAyYjdhZTlkOTJhYzdiMTIxYjhkNzBlNGYxNDIxYWZkNzE5YmZmYzVlODk4ZjU1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-01T18:38:11.769Z"
+    "at": "2026-12-01T19:24:51.024Z"
   }
 }
