@@ -5,7 +5,7 @@ description: How Rillcache models strings, collections, streams, geospatial valu
 tags: [data-types, collections, streams, geo, hyperloglog, commands]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T16:55:32.373Z
+    at: 2026-12-01T18:38:11.769Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -57,6 +57,8 @@ sources:
     resource: repo://src/engine/transaction.rs
   - id: openwiki-source-f9ac37fcb58515328264e06d
     resource: repo://src/engine/unsupported.rs
+  - id: openwiki-source-b138603b71267515f1605cc6
+    resource: repo://src/protocol.rs
   - id: openwiki-source-bf6cda76234f60dd7eecaa7f
     resource: repo://src/session/mod.rs
   - id: openwiki-source-7961d265231bc3dc15731437
@@ -69,13 +71,15 @@ sources:
     resource: repo://tests/hll_interchange.rs
   - id: openwiki-source-be9020a50103783bebfa89fb
     resource: repo://tests/hyperloglog.rs
+  - id: openwiki-source-c9210d71e41208cc0892f414
+    resource: repo://tests/model_suite.rs
   - id: openwiki-source-e6e2b0066bbd9f4b898df142
     resource: repo://tests/stream_pel_tombstones.rs
   - id: openwiki-source-3551cd20d92842177e81b286
     resource: repo://tests/streams.rs
   - id: openwiki-source-752ca826b2e5c2d392344065
     resource: repo://tests/unsupported_surface.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T16:55:32.373Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T18:38:11.769Z" }
 ---
 
 # Data types and commands
@@ -86,6 +90,20 @@ and mutation/access metadata. Key lifecycle operations therefore work across all
 implemented types: `TYPE`, expiry, rename/copy, deletion and accounting do not
 use shadow namespaces. A key is a string only when both collection and stream are
 absent; string commands return `WRONGTYPE` for the other forms.
+
+## Protocol boundary
+
+The command surface is reached through bounded RESP2 parsing. Requests are arrays
+of bulk strings; advertised argument and bulk lengths are checked before payload
+allocation, and incomplete frames are distinguished from malformed or oversized
+ones. The parser also accepts Redis-style inline commands with quoted and escaped
+arguments, but owns those decoded tokens only for the duration of dispatch. The
+normal limits are a 2 MiB frame, 1 MiB bulk argument and a frame-derived argument
+cap (clamped between 1,024 and 1,048,576); the exact canonical one-argument
+`PING` frame has a fast path. `dispatch_request` invokes the command callback only
+for a complete valid request, while pipelined input is reported through the
+consumed-byte count. Payload bytes are not interpreted as UTF-8 by the protocol
+layer ([`src/protocol.rs`](../../src/protocol.rs#L1-L122)).
 
 ## Strings and string-shaped values
 
@@ -300,7 +318,10 @@ collection tests exercise type errors, bounds and representation-sensitive
 operations; stream tests cover delivery and pending-entry lifecycle; the HLL
 suites cover the private payload rather than Redis interchange; and
 `unsupported_surface.rs` checks exact wire responses for deliberately excluded
-serialisation, cluster, module and administration surfaces. For example,
+serialisation, cluster, module and administration surfaces. The seeded
+`model_suite.rs` additionally drives a live TCP server and a small reference model
+through reproducible random `SET`, `GET`, `DEL`, `APPEND` and `EXPIRE` sequences,
+checking every observable reply after each step. For example,
 `DUMP`/`RESTORE`/`MIGRATE` return a bounded capability error while `PFSELFTEST`
 and `PFDEBUG GETREG` are implemented diagnostics. A command name in `COMMAND`
 or a passing matrix row must therefore be read alongside the focused tests and

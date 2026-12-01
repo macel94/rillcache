@@ -5,7 +5,7 @@ description: Authentication, ACL and certificate identity enforcement, secret-fi
 tags: [security, acl, tls, audit, authentication, authorisation]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T16:55:32.373Z
+    at: 2026-12-01T19:24:51.024Z
 sources:
   - id: openwiki-source-f0f3eb987050f57075387e68
     resource: repo://docs/acceptance/findings.tsv
@@ -13,6 +13,8 @@ sources:
     resource: repo://docs/acceptance/owner-acceptance-v1.0.0.md
   - id: openwiki-source-2ebd60ec7fcf22573068e5c5
     resource: repo://docs/acceptance/signoffs.tsv
+  - id: openwiki-source-e4e448fbf8cfe93883826d18
+    resource: repo://docs/production-profile.md
   - id: openwiki-source-5f1fe7e7f1592897b27425c0
     resource: repo://docs/release-acceptance.md
   - id: openwiki-source-7501e61db97f4591cd581692
@@ -25,6 +27,8 @@ sources:
     resource: repo://scripts/security_review_probe.py
   - id: openwiki-source-72728abb32f3fcdc6deb8320
     resource: repo://src/bin/rillcache-audit-collector.rs
+  - id: openwiki-source-06147ad000681154d8484755
+    resource: repo://src/bin/rillcache-backup.rs
   - id: openwiki-source-ccfe8cc4504f25c304787a46
     resource: repo://src/engine.rs
   - id: openwiki-source-dcedc59bb75342f3fd4dfb6b
@@ -37,6 +41,8 @@ sources:
     resource: repo://src/engine/auth_guard.rs
   - id: openwiki-source-68d897f0c4cc8d3306a79b58
     resource: repo://src/engine/auth.rs
+  - id: openwiki-source-350cb0ce838ab0c30fe785a9
+    resource: repo://src/engine/journal.rs
   - id: openwiki-source-b55a21a31ede1b56cd31a6a6
     resource: repo://src/main.rs
   - id: openwiki-source-dfa02c19f5d8e4215d36f9c0
@@ -53,6 +59,10 @@ sources:
     resource: repo://src/session/transaction.rs
   - id: openwiki-source-1bca93a276db643453a5cd9c
     resource: repo://tests/acl.rs
+  - id: openwiki-source-f8e7685994d44730b260ec4e
+    resource: repo://tests/aof_auth.rs
+  - id: openwiki-source-55203f84ed5452ea2d981756
+    resource: repo://tests/audit_collector.rs
   - id: openwiki-source-3b0685ac45990a1e0c88c80c
     resource: repo://tests/audit_hmac.rs
   - id: openwiki-source-d94d0fbd74ba574577f3773a
@@ -63,16 +73,19 @@ sources:
     resource: repo://tests/auth.rs
   - id: openwiki-source-decd3d2436e24c1119cf9879
     resource: repo://tests/native_tls.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T16:55:32.373Z" }
+  - id: openwiki-source-1da14808bee51dea7172d5c5
+    resource: repo://tests/secret_sources.rs
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T19:24:51.024Z" }
 ---
 
 # Security and audit
 
 Rillcache supplies an authentication and authorisation boundary, not tenant
 isolation or a complete security guarantee. Clients share a process, keyspace
-and resource budget. TLS protects transport; the audit HMAC authenticates each
-line rather than proving completeness, ordering or non-deletion. The published
-threat-model charter records scope, but not an independent security verdict
+and resource budget. TLS protects transport; the audit path is best-effort and
+its HMAC authenticates individual lines rather than proving custody,
+completeness, ordering or non-deletion. The published threat-model charter
+records scope, but not an independent security verdict
 ([threat model](../../docs/security/threat-model.md#L1-L10), [review charter](../../docs/security/independent-review.md#L1-L18)).
 
 ## Authentication and fail-closed admission
@@ -201,12 +214,46 @@ file deletion, reordering or replay ([audit implementation](../../src/engine/aud
 
 `--audit-syslog IP:PORT` is best-effort UDP with a 100 ms write timeout. It can
 lose, duplicate or reorder records and has no sender authentication or encrypted
-transport. The local file remains the authoritative custody path. The
-`rillcache-audit-collector` bounds datagrams and output, optionally verifies a
-single key or keyring, drops malformed or wrong-HMAC input, writes mode-0600
-output and rotates one generation. Bind it to loopback or a private network;
-collector HMAC verifies content, not sender identity or transport security
-([UDP sink](../../src/engine/audit_syslog.rs#L1-L41), [collector](../../src/bin/rillcache-audit-collector.rs#L1-L301), [shipping tests](../../tests/audit_syslog.rs#L45-L160)).
+transport. The server does not retry, apply backpressure, aggregate, federate or
+wait for delivery; a failed sink does not alter the command result. The local
+file is useful diagnostic evidence, but is not an independent custody chain or a
+proof that records were delivered. The `rillcache-audit-collector` bounds
+datagrams and output, optionally verifies a single key or keyring, drops
+malformed or wrong-HMAC input, writes mode-0600 output and rotates one
+generation. Bind it to loopback or a private network; collector HMAC verifies
+content, not sender identity or transport security. For incident custody,
+forward collector output to independently administered append-only storage,
+alert on collector failure and missing expected traffic, and retain external
+access logs and the authenticated journal as primary evidence
+([UDP sink](../../src/engine/audit_syslog.rs#L1-L41), [collector](../../src/bin/rillcache-audit-collector.rs#L1-L301), [profile custody boundary](../../docs/production-profile.md#L130-L164), [shipping tests](../../tests/audit_syslog.rs#L45-L160), [collector failure test](../../tests/audit_collector.rs#L124-L170)).
+
+## Authenticated AOF and rollback boundary
+
+AOF authentication is a separate integrity boundary from client authentication.
+When `--aof-hmac-key-file` is configured for an append-only journal, startup
+loads the bounded key and authenticates journal records; a configured rollback
+anchor is verified with the same key. A pre-existing unauthenticated journal is
+not silently sealed: enabling authentication without `--aof-hmac-migrate` fails,
+while the explicit migration path permits the transition and leaves subsequent
+restarts enforcing the authenticated journal. Tampering or using the wrong key
+fails startup; omitting AOF authentication remains an explicit compatibility
+choice ([server setup](../../src/server.rs#L771-L890), [AOF authentication test](../../tests/aof_auth.rs#L115-L177)).
+
+This protects journal integrity and rollback anchoring, not the confidentiality
+of AOF contents. Keep the key and anchor outside the data directory, use the
+strict secret-file policy where appropriate, and treat a successful bind as
+separate from any independent review of the deployment.
+
+`rillcache-backup` is a separate offline archive boundary. `create` takes the
+journal ownership lock and therefore requires the source server to be stopped;
+the versioned archive stores the RESP AOF byte stream with a length and CRC32.
+`verify` and `restore` validate the archive and replay it in an isolated
+temporary path; restore publishes only when the destination journal does not
+already exist. CRC32 detects accidental corruption, not malicious modification.
+Supplying `--aof-hmac-key-file` additionally verifies authenticated journal
+records during verification or restore, while `anchor` requires that key and
+exports an authenticated rollback anchor. This is quiescent backup, not online
+backup, point-in-time recovery or confidentiality ([backup entrypoint](../../src/bin/rillcache-backup.rs#L1-L31), [archive verification](../../src/bin/rillcache-backup.rs#L390-L530), [journal authentication](../../src/engine/journal.rs#L1101-L1198)).
 
 ## Native TLS, client identity and OCSP
 
@@ -262,10 +309,11 @@ not a distributed rollout or readiness guarantee ([reload path](../../src/server
 
 Focused tests cover ACL command/key decisions and transaction revocation
 (`tests/acl.rs`), authentication budgets (`tests/auth_failure_budget.rs`),
-signed records and keyring behaviour (`tests/audit_hmac.rs`), UDP best-effort
-shipping (`tests/audit_syslog.rs`) and TLS 1.3, mTLS, SNI, OCSP, CRL and reload
-behaviour (`tests/native_tls.rs`). Tests are repository evidence, not an
-independent security review.
+owner-only secret sources (`tests/secret_sources.rs`), authenticated journal
+restart/migration and tamper rejection (`tests/aof_auth.rs`), signed records
+(`tests/audit_hmac.rs`), UDP best-effort shipping (`tests/audit_syslog.rs`) and
+TLS 1.3, mTLS, SNI, OCSP, CRL and reload behaviour (`tests/native_tls.rs`).
+Tests are repository evidence, not an independent security review.
 
 Important residual boundaries are absent process/network tenant isolation,
 limited resource quotas, no plugin sandbox, non-distributed lockout,

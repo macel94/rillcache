@@ -1,11 +1,11 @@
 ---
 type: workflow
 title: Testing and delivery
-description: Repository-specific guidance for selecting local checks, protected CI evidence, upstream compatibility comparisons, advisory performance measurements and delivery acceptance without overstating production readiness.
-tags: [testing, continuous-integration, compatibility, benchmarks, release, pull-requests, security]
+description: Repository-specific guidance for selecting local checks, protected CI evidence, migration and runtime-mode coverage, advisory performance measurements and delivery acceptance without overstating production readiness.
+tags: [testing, continuous-integration, migration, compatibility, benchmarks, release, security]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T16:55:32.373Z
+    at: 2026-12-01T19:24:51.024Z
 sources:
   - id: openwiki-source-d9332865c23c8b4a4c8af05d
     resource: repo://.github/pr-workflow-gates.json
@@ -49,6 +49,8 @@ sources:
     resource: repo://docs/actions-gate-audit.md
   - id: openwiki-source-62efa77c0072f1d3ed3db38f
     resource: repo://docs/advisory-comparisons.md
+  - id: openwiki-source-305ffd806180900c66f1a2a1
+    resource: repo://docs/availability.md
   - id: openwiki-source-910e65f71a026772cdd38812
     resource: repo://docs/parallel-pr-delivery.md
   - id: openwiki-source-e600869a83d04cf90374b713
@@ -61,6 +63,8 @@ sources:
     resource: repo://docs/release-licensing.md
   - id: openwiki-source-0459bddad56312b433da4cce
     resource: repo://docs/release-lifecycle.md
+  - id: openwiki-source-fa043690383fe9ca182e8cdf
+    resource: repo://docs/runbooks/single-node-recovery.md
   - id: openwiki-source-2e29c46aa9900102b40d2a9f
     resource: repo://docs/security/independent-review.md
   - id: openwiki-source-3989644b876c3ddd6e4b127e
@@ -73,8 +77,12 @@ sources:
     resource: repo://ops/systemd/rillcache-pi-wake.timer
   - id: openwiki-source-410d3fefc7798566d20de855
     resource: repo://scripts/advisory_comparison.py
+  - id: openwiki-source-a8bebf0f03c812b0d5f9466c
+    resource: repo://scripts/availability_drills.py
   - id: openwiki-source-fe3b2704e0fc84c0566a1b10
     resource: repo://scripts/check_acceptance.py
+  - id: openwiki-source-6760eb9f106dfc3cb0d71d48
+    resource: repo://scripts/check_availability_runbook.py
   - id: openwiki-source-1674f1ed58c7fa46540a227d
     resource: repo://scripts/check_package_visibility.py
   - id: openwiki-source-55c126a13f356d15861e44e8
@@ -101,6 +109,8 @@ sources:
     resource: repo://scripts/test_advisory_comparison.py
   - id: openwiki-source-a940a1d796e3291af6f12314
     resource: repo://scripts/test_check_acceptance.py
+  - id: openwiki-source-f8fad44bcc633bf18ae02d79
+    resource: repo://scripts/test_check_availability_runbook.py
   - id: openwiki-source-419d3b1bf7b7b4d185cc6a16
     resource: repo://scripts/test_check_package_visibility.py
   - id: openwiki-source-a5f3190cc60ab94a8c1b8e8d
@@ -131,13 +141,19 @@ sources:
     resource: repo://tests/durability_crash.rs
   - id: openwiki-source-e1b9a63022b9e84ddc8bdf84
     resource: repo://tests/durability_faults.rs
+  - id: openwiki-source-4a20a701ca5a8f135e07d2be
+    resource: repo://tests/migration.rs
+  - id: openwiki-source-8b1cf066d6cb019122f073f8
+    resource: repo://tests/network_modes.rs
+  - id: openwiki-source-e7135c9351944d256035411e
+    resource: repo://tests/persistence.rs
   - id: openwiki-source-46f55b5544267461612a33c1
     resource: repo://tests/report_workflow.rs
   - id: openwiki-source-dd0f2e18f85f0b69b20826c3
     resource: repo://tests/security_gate.rs
   - id: openwiki-source-b6ada455759c2274aaf2834c
     resource: repo://tests/slo_contract.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T16:55:32.373Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T19:24:51.024Z" }
 ---
 
 # Testing and delivery
@@ -210,17 +226,108 @@ refusals for scripting, replication/failover, cluster and module surfaces across
 replays the documented command and wire-behaviour matrix in those worker modes.
 `tests/slo_contract.rs` checks the published SLO and durability floors.
 `tests/report_workflow.rs` keeps benchmark inference separate from repository
-write access. `tests/documentation.rs` runs the readiness, advisory, gate-scope,
-release-notes and acceptance-registry controls in the Rust test graph.
+write access. It checks that compare and review jobs are read-only, that only the
+trusted publication job has repository write permission, and that publication
+creates a report pull request rather than writing `main`. `tests/documentation.rs`
+runs the readiness, advisory, gate-scope, release-notes and acceptance-registry
+controls in the Rust test graph.
+
+### Migration boundary
+
+`tests/migration.rs` is an offline end-to-end contract for the
+`rillcache-migrate import` entrypoint. It imports RESP/AOF command streams with
+strings, binary values, hashes, lists, sets, sorted sets, TTLs and transaction
+wrappers, then starts the server against the produced directory and checks the
+result through TCP. A second case verifies checkpoint resume from a previously
+verified prefix. The negative cases are as important as the happy path: reads,
+admin/database-wide commands and non-zero database selection are rejected, and a
+changed input prefix fails its checkpoint CRC. This establishes migration
+fidelity and refusal boundaries; it is not proof of arbitrary AOF compatibility
+or safe production cutover.
+
+### Current runtime-mode boundary
+
+`tests/network_modes.rs` runs the same protocol and lifecycle scenarios across
+the default Mio reactor, explicit one- and four-worker modes, and opt-in Tokio.
+It covers fragmented and pipelined RESP with isolated errors, blocked list and
+Pub/Sub progress, bounded shutdown, dynamic ACL key checks and atomic SORT
+behaviour, plus per-user connection caps and slot release. The mode matrix is
+therefore evidence that these selected behaviours hold across the declared
+execution modes, not a claim that every command or workload is equivalent in
+every mode. `make test` covers the default reactor's worker matrix; `make test-async` is the explicit Tokio path.
+
+### Persistence and recovery boundary
+
+`tests/persistence.rs` exercises journal replay after restart for multiple data
+types, TTL and stream/group state, partial-tail recovery, visible corruption
+failure, in-place mutation/watch semantics and background rewrite recovery. It
+also verifies that journalling is off by default and that invalid journal
+configuration is rejected. These are focused state and lifecycle contracts;
+they do not replace the separate crash-kill, bounded-tmpfs fault, restore or
+upgrade/rollback drills.
 
 Failure evidence is deliberately more specific than a passing suite. The
 crash tests kill the real process and check the acknowledged-prefix and
 `WAITAOF` recovery contracts; the Linux fault drill uses a real bounded tmpfs to
-exercise `ENOSPC`, short writes and rewrite failure, and fails rather than
-silently skipping when enabled without mount privileges. These tests do not
-cover device-level I/O errors, power loss or filesystem corruption. They are
-separate from ordinary `make test` because they need a Linux mount, while CI
-runs them as a prerequisite and retains their artefacts.
+exercise `ENOSPC`, short writes and rewrite failure. `durability_faults` is
+intentionally outside the normal matrix: without `RILLCACHE_MOUNT_FAULTS=1` it
+reports `SKIP`, but with that variable set a mount failure is a test failure.
+CI enables the variable, runs `make test-storage-faults`, and retains the fault
+artefact even when the job fails. These tests do not cover device-level `EIO`,
+power loss, block rotation or filesystem corruption.
+
+## Availability, recovery and runbook contracts
+
+The availability contract is a bounded single-node statement, not an SLO or a
+failover design. It requires a local `fsync`-honouring volume, one writer per
+data directory, a restart supervisor, health routing and verified off-host
+archives. Recovery is either journal replay on the same volume or restoration of
+the newest verified archive; there is no promotion, election, fencing or
+cross-host reconciliation. The runbook makes the same boundary executable with
+pinned image digests, revision labels, ownership checks, health probes and
+abort conditions. See [the availability contract](../../docs/availability.md) and
+[the single-node recovery runbook](../../docs/runbooks/single-node-recovery.md).
+
+`tests/documentation.rs` runs the offline runbook checker through the Rust test
+graph. `scripts/check_availability_runbook.py` parses server and backup flags,
+compares the documented `appendfsync` policies with the journal implementation,
+checks that every drill in the contract exists in
+`scripts/availability_drills.py`, and resolves local links. Its regression tests
+also prove that an invented flag, renamed drill, removed fsync policy or broken
+link is rejected. This is a drift contract, not execution of every operational
+dependency.
+
+`python3 scripts/availability_drills.py` runs the real binary in disposable
+directories. The matrix covers orderly restart, `SIGKILL` under `always`,
+`everysec` and `no`, a torn journal tail, refusal of a live backup, refusal to
+overwrite an occupied restore destination, and verified-archive host-loss
+restore. An optional `published-image-crash-rto` case checks an exact container
+digest, its revision label, same-volume restart and archive restore. Results
+carry binary checksums, host metadata, measured times and an explicit
+`does_not_prove` explanation; a drill failure is non-zero. `SKIP` is not a pass:
+it records a missing privilege or tool and contributes no evidence to a
+readiness claim.
+
+A same-host `SIGKILL` is deliberately limited evidence. It can establish the
+`appendfsync always` acknowledged-write check and the contiguous-prefix property
+for `everysec`/`no`, but it retains the page cache and therefore cannot establish
+the host-loss or power-loss window. The contract also does not claim that
+`everysec`'s approximate one-second loss bound was measured by that drill. The
+bounded-tmpfs tests establish real `ENOSPC` and short-write behaviour only; they
+do not turn into device, power-loss or filesystem-corruption evidence.
+
+```mermaid
+flowchart TD
+    source["Rust tests and operator scripts"] --> contract["Documentation and runbook contract checks"]
+    contract --> drill["Candidate availability and recovery drills"]
+    drill --> evidence["Retained exact-candidate evidence"]
+    evidence --> readiness["Readiness and delivery review"]
+    skip["SKIP or unavailable privilege"] --> boundary["No pass and no readiness proof"]
+    drill --> skip
+    evidence --> boundary
+```
+
+Caption: focused tests verify selected behaviour, contract checks prevent documentation drift, and drills supply candidate-specific operational evidence without making unavailable or host-loss scenarios appear passed.
 
 ## Protected merge contexts
 

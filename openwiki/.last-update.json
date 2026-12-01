@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-01T17:15:20.302Z",
+  "updatedAt": "2026-12-01T19:28:25.371Z",
   "command": "update",
-  "gitHead": "aff6be3d5aa8e6aed77bc2aaaaea554286655df1",
+  "gitHead": "222eed01afd34339fae3e89f0f87e0233fb56378",
   "model": "gpt-5.6-luna",
   "status": "complete",
   "language": "en-GB"

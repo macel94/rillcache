@@ -5,10 +5,12 @@ description: Reference for the bounded INFO, command and latency accounting, slo
 tags: [observability, metrics, introspection, healthcheck, operations]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T16:55:32.373Z
+    at: 2026-12-01T19:24:51.024Z
 sources:
   - id: openwiki-source-4fa3524567a5716d4731b072
     resource: repo://ci/slo-v1.json
+  - id: openwiki-source-305ffd806180900c66f1a2a1
+    resource: repo://docs/availability.md
   - id: openwiki-source-22a3c0b93000f81a593a9bcb
     resource: repo://docs/durability-benchmarks.md
   - id: openwiki-source-d7644d9029aaf56c189e640b
@@ -39,6 +41,8 @@ sources:
     resource: repo://src/engine/slowlog.rs
   - id: openwiki-source-a49be758573b96f47b54fa8f
     resource: repo://src/healthcheck.rs
+  - id: openwiki-source-b55a21a31ede1b56cd31a6a6
+    resource: repo://src/main.rs
   - id: openwiki-source-dfa02c19f5d8e4215d36f9c0
     resource: repo://src/server.rs
   - id: openwiki-source-b5d80c32e4037525d0580506
@@ -61,7 +65,7 @@ sources:
     resource: repo://tests/slo_contract.rs
   - id: openwiki-source-b07bbc792e3e438bc741cc0a
     resource: repo://tests/slowlog.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T16:55:32.373Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T19:24:51.024Z" }
 ---
 
 # Observability and health
@@ -120,10 +124,12 @@ uses direct `Store::execute`, so a scrape does not increment the counters it
 reports; an ordinary network `INFO` command does count as a dispatch. Scrapes
 are therefore read-only with respect to the reported counters, although they
 still consume a local listener connection and perform the bounded snapshot work.
-The output contains logical payload bytes, not resident memory; RSS, when
-available, is a separate observational gauge including allocator and shared-page
-overhead. The endpoint exposes no per-key, per-user or per-command metric
-series.
+The aggregate histogram is recorded only while this listener is enabled, and
+`CONFIG RESETSTAT` clears its retained samples (the reset command may then be
+recorded by the dispatch epilogue). The output contains logical payload bytes,
+not resident memory; RSS, when available, is a separate observational gauge
+including allocator and shared-page overhead. The endpoint exposes no per-key,
+per-user or per-command metric series.
 
 ### Server, memory and keyspace
 
@@ -150,6 +156,9 @@ live state.
 `INFO stats` includes connection and dispatch totals, rejected connections,
 expired keys and subkeys, evictions, Pub/Sub channels and patterns, queue-full
 Pub/Sub drops, command-budget rejections, and audit log/syslog write failures.
+`INFO replication` is a compatibility-shaped local view (`role:master` with zero
+replication offsets and no connected replicas), not evidence of replication
+service. It is included by `INFO all` but does not add replication telemetry.
 `total_connections_received` includes accepted sockets rejected at the client
 limit; `rejected_connections` counts those rejections. `total_commands_processed`
 counts network session dispatches, including admin, Pub/Sub and INFO commands,
@@ -195,12 +204,13 @@ not exact HDR percentiles.
 
 `SLOWLOG GET [count]`, `LEN`, `RESET` and `HELP` expose an in-memory bounded log.
 The default threshold is 10,000 microseconds and the default maximum is 128
-entries; negative threshold disables recording and zero maximum clears/disables
-it. Entries contain id, Unix seconds, duration, bounded/redacted arguments,
-client address and client name. Unlike commandstats, a blocking command's
-slowlog duration includes the complete wait. `MULTI` constituents are not logged
-separately; `EXEC` is one batch entry. The log is not persisted or included in
-INFO.
+entries (runtime configuration caps it at 1,000,000); negative threshold
+disables recording and zero maximum clears/disables it. Entries contain id, Unix
+seconds, duration, up to 32 bounded/redacted arguments, client address and client
+name. Each retained argument is capped at 128 bytes. Unlike commandstats, a
+blocking command's slowlog duration includes the complete wait. `MULTI`
+constituents are not logged separately; `EXEC` is one batch entry. The log is
+not persisted or included in INFO.
 
 `MONITOR` sends a best-effort simple-string command stream from other clients.
 Arguments are escaped, capped at 128 bytes each and the line at 4 KiB. Its
@@ -369,6 +379,46 @@ replies, blocked wake-ups and shutdown joining idle, incomplete and blocked
 clients ([`tests/readiness.rs`](../../tests/readiness.rs#L90-L208)). These tests
 show lifecycle behaviour and fail-closed checks; they are not production
 readiness evidence.
+
+### Health, readiness and operator routing are separate decisions
+
+A plain `--healthcheck` is deliberately a read-only service check: it connects,
+optionally authenticates, sends PING and requires the exact `+PONG\\r\\n`. It does
+not inspect the journal or prove payload capacity. `--healthcheck-require-aof`
+adds a bounded `INFO persistence` check and accepts only `loading:0`,
+`aof_enabled:1`, and `ok` for both the last-write and last-rewrite statuses.
+`--healthcheck-min-payload-headroom` adds a bounded `INFO memory` check, but the
+value is logical key/value headroom with the explicit
+`key_and_value_bytes_not_RSS` scope; it is not free RSS or a guarantee that a
+particular request will fit. The optional AOF write probe separately creates,
+syncs and removes a one-byte temporary file, and can only be used with the
+journal-status check.
+
+These checks produce server evidence, not routing policy. The supervisor or load
+balancer decides whether to admit traffic, remove an instance, restart it, or
+page an operator. For a deployment that depends on persistence, route on PING
+plus the journal check; for a payload-capacity gate, add the headroom check. Do
+not infer readiness from OpenMetrics scrape success, and do not treat a measured
+drill result as an SLO or production-readiness decision.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Starting
+    Starting --> Pingable: listener accepts and PING passes
+    Starting --> Unhealthy: connect, auth or PING fails
+    Pingable --> JournalChecked: require-aof selected and status is healthy
+    Pingable --> HeadroomChecked: minimum headroom selected and INFO memory validates
+    Pingable --> Ready: no extra checks selected
+    JournalChecked --> HeadroomChecked: headroom check selected
+    JournalChecked --> Ready: journal check passes
+    HeadroomChecked --> Ready: headroom check passes
+    Pingable --> Unhealthy: selected status check fails
+    JournalChecked --> Unhealthy: journal load or status fails
+    HeadroomChecked --> Unhealthy: malformed or insufficient headroom
+    Ready --> Unhealthy: later probe or admission fails
+```
+
+This state flow distinguishes the probe's evidence gates from the operator's separate traffic-routing decision.
 
 ## SLO, durability and performance evidence
 

@@ -16,7 +16,10 @@ fn stated_slos_and_capacity_plan_are_published_and_linked() {
         "p99",
         "Resident memory",
         "Capacity plan",
-        "dedicated single-tenant",
+        // #870 replaced the unverified "dedicated single-tenant host" claim with an
+        // explicit unvalidated status, the recorded load average and a cohort link.
+        "unvalidated",
+        "load average",
         "not independently accepted",
     ] {
         assert!(
@@ -42,6 +45,14 @@ fn stated_slos_and_capacity_plan_are_published_and_linked() {
     assert!(
         manifest.join("scripts/controlled_run.py").exists(),
         "the controlled-host runner must exist"
+    );
+    assert!(
+        doc.contains("slo-baseline-"),
+        "the SLO page must link a committed cohort or state that none exists"
+    );
+    assert!(
+        manifest.join("scripts/check_slo_baseline.py").exists(),
+        "the SLO evidence checker must exist"
     );
     let readme = std::fs::read_to_string(manifest.join("docs/README.md")).expect("docs index");
     assert!(

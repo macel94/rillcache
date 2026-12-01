@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ef24b1b1a83ae364279a259ee1b9a3782786abcdb759d845c5542f5ce5ed6d19",
+  "pageVersion": "sha256:63b92fcbcec401332bb3b0a2906c81599cc292a5812c0c009462c337cc26b2ab",
   "claims": [
     {
       "id": "claim_8336ce8b64a94ca699d56ed7df75796f",
@@ -117,7 +117,7 @@
       "statement": "Store commands route through strings, keyspace, collections, streams, pubsub and admin family modules after PING and the GET/SET/ECHO hot path, while transaction markers, blocking waits, subscriptions and client state remain in the session layer; EXEC replays queued store commands through the dispatcher.",
       "evidence": [
         {
-          "resource": "repo://src/engine.rs#L1662-L1682",
+          "resource": "repo://src/engine.rs#L1682-L1702",
           "version": "repo-lines-v1:sha256:b3b7c6910f45022307ba1f070e8a839b9aa78816c3b9e50e009ca042b78e6e1e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1MTMyZDA3MTViYWY5Mzc3YTljNjFhMGI5ZTZhNjE0OWFlNjc4ZjBlODU3MjU3NzIxMWM2ODBhNmMxZmMyMTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIwZTZiOTEwYWVmNGMwNmQ1YzM3YjU4ZTE3NWQyMWU0Mjk4NDJhN2E3ZDc0YmQzZTM0OTM2MjA1NDE1ZjFmZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExYzQ2NTViZTA5NDhiNzI4NzFmNjA4MGE0NGUwOWI3ZTFkOTIwZGUxNWU5MTEwMjg1MTEyMzZkYWI2OGViMmUifQ"
         },
         {
@@ -291,7 +291,7 @@
       "statement": "Command accounting distinguishes accepted network processing from command-level statistics: accepted commands increment a sharded processed counter, enabled commandstats records calls, elapsed microseconds, latency buckets and failed replies by registry entry while separately counting NOAUTH and NOPERM, queued MULTI commands are not counted when they return +QUEUED, and overload-budget rejections are recorded before execution rather than as store-command statistics.",
       "evidence": [
         {
-          "resource": "repo://src/engine.rs#L850-L893",
+          "resource": "repo://src/engine.rs#L870-L913",
           "version": "repo-lines-v1:sha256:d5b4149bd1d2badf5b323c4bfaac83ca07591596d418006366367235654bc86d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4ZjYyMzJkMDI1MzcyYTMwY2UzNGUwZmY4ZmUyNzdlMDdhMzk1MjUyZTk1NDNmMGMwOTVkY2QxNDE5OGQwODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5ODE1MTk2M2UxNWYyYjkyMjEyMmFhNzBjNGE0MDc2OTVkYzA5MGFmZmY4OWU2NjcyOWVjNGRjOWI4OGRmYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjOWI4MTI4MmMxODQwOTJkNmQyZjUzNDdkOTI2ODhmOTUxYjMwMDI2MThlMGE0OTEzOWY0N2Y0MjgxYzllMGYifQ"
         },
         {
@@ -431,10 +431,38 @@
           "version": "repo-lines-v1:sha256:fe25640da7b6449b0c3811d5ad2f0b8516ee53cbb9d538c1e49df42cf2eeeec3:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4MmU5MGE4NzViMTA0ZTUxNThjNGE1Mjg2N2I1ZThiZmI0NDBhZGExOTgyYjRlZDRkNWJiNmZiMmIxYTE0N2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlMGFmM2ZkNGE0YzNhMWQ0N2M3ZjQ3MGVkMGQ4NmQ5MGQ5ZGUyMTBhNWViMTQ1NWZiZDk0NDgyYTQ3NjViNzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiZTk5NjVjZTRhMzJmOTdmOWYzM2M1NTM4Y2VmOWQxNDY3OGIxNDRkODg4NWQ2NjI5OGE2ZGUyYzg4NzU2ZTEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_945534bdaf0c422fa71d31f97199c8b5",
+      "statement": "The protocol boundary accepts bounded RESP2 arrays of bulk strings and Redis-style inline commands, validates frame, bulk and argument limits before allocation, preserves binary payloads without UTF-8 interpretation, and dispatches only complete valid requests; pipelined input is reported by consumed byte count and canonical one-argument PING has a fast path.",
+      "evidence": [
+        {
+          "resource": "repo://src/protocol.rs#L1-L122",
+          "version": "repo-lines-v1:sha256:b335f76863a981e921d5bf02f78fbc85eb3da34e5807a00d406d932b7d3eb1c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmMGEzNzJmOTEyMzAyNjFiZjlmM2FmZDk1Zjg1ZDVkYzRiMDNhZWM2NDY0YWMyZDU1ZDcwMjdhOTczMDRlZTM4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1ODcyOTE0NzllNDU0MWZjOTlkNjYxZGUxOTU2NWI1YjJiOGExOTcxYmQwYTRhZTBjZDczMzlkNGM2NWU2NDllIn0"
+        },
+        {
+          "resource": "repo://src/protocol.rs#L123-L238",
+          "version": "repo-lines-v1:sha256:84367a048fed2445085103846375d4e50c1e6d134fa7f08756f0f90a9b5ab16a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0NGFlNDkxM2I2NGI1MTVlZTdiODk5MmYzNWU0MjYwODBiMWMwOTEwZWUxOGE5YjM1ODk5MWQ5YmViZTUxOWQ4IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3ZmFlZWZjNTNlZTE0OTRlYWM4NGIxNmNlOGM1YzE1NzUzOTFhMmU1OTgzYmNkY2Y4OGU5NjAwNzg3YjYxOTNiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyNjU0OWRhZjJkMTYwNzM3Y2MzZjFjNmEzMjcwMTA1ODY2OTBmY2YwNzdmNGE2N2Y0NDk3YTA0MDZkMGEyOWE4In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_18ec7fd9a4684fdb9501f582efb0541c",
+      "statement": "The seeded model suite tests live TCP command semantics against a small reference model after each reproducible random step, covering SET, GET, DEL, APPEND and EXPIRE and printing a fixed seed for failure reproduction.",
+      "evidence": [
+        {
+          "resource": "repo://tests/model_suite.rs#L1-L22",
+          "version": "repo-lines-v1:sha256:3ab49af63989ab96c1a2252ffc8caf3989f03eba98f8f81eb9225542e629421c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzNTcyYjlkNGM2MGE1ZGNhMjYwMTQ0YWNlZTU3OWJkYjRjMzc1ZTJkYTRjMDBkYWZjMWU0NThmYmI3M2E2NjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhjYjVmYmU3ZTdmZDkxZGM2OTRjNmJmNWY0MjYxYThjNzY0YTJkYjEzMGU2NDM0MDllMDMyYTdlODJhMjA3YWMifQ"
+        },
+        {
+          "resource": "repo://tests/model_suite.rs#L142-L220",
+          "version": "repo-lines-v1:sha256:1c2e1470d633dd28bbe97518efeda0ff6026312f6437ca36244654c96b14c72d:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiYzdiYjEzNzk2Y2ZiYTUwMTdiYTRjMDY5Y2VhOGM0YmNlN2Q4ZmU5NWU1YThmNWQzNWM0MTBlNmY5YzY4ZmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0YWU0NmYwYTFlYTFjODJkYmUzMGRjZjczZDY1OTgzNGM4M2JmZjRkNzRiMGJhNDQwZGU2ZDVlYTczNTVmYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0NWFlY2Y4NzFkN2MzMGZkOTNlZDRkNDhhMjVlZmUwMGU1ZWM2ZDlmZmM5MmRiYTQyMTk2ZWJiOGJmMzI3MmYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-01T16:55:32.373Z"
+    "at": "2026-12-01T18:38:11.769Z"
   }
 }

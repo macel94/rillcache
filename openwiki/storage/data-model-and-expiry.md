@@ -5,7 +5,7 @@ description: Owner-local entries share one keyspace and account for key and payl
 tags: [storage, expiry, ttl, accounting, eviction, watch]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T16:55:32.373Z
+    at: 2026-12-01T18:38:11.769Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -41,6 +41,12 @@ sources:
     resource: repo://src/memory_bound.rs
   - id: openwiki-source-dfa02c19f5d8e4215d36f9c0
     resource: repo://src/server.rs
+  - id: openwiki-source-879290b4e204edae388f4406
+    resource: repo://src/server/multi.rs
+  - id: openwiki-source-c2ebcdb8436eca5e8dd3652a
+    resource: repo://src/server/reactor.rs
+  - id: openwiki-source-a0714dfdfeb616719c1a0319
+    resource: repo://src/server/tokio_io.rs
   - id: openwiki-source-4f636ae1f06000923f0e6f89
     resource: repo://tests/hash_field_expiry.rs
   - id: openwiki-source-7d8e5118b8a3765a540ebded
@@ -49,7 +55,7 @@ sources:
     resource: repo://tests/memory_stats.rs
   - id: openwiki-source-c2771999110ca1c32a1e6b67
     resource: repo://tests/subkey_stats.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T16:55:32.373Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T18:38:11.769Z" }
 ---
 
 # Data model and expiry
@@ -162,17 +168,19 @@ flowchart TD
     Evict -->|yes| Victim["evict under owner lock"]
     Victim --> Admission
     Evict -->|no| OOM["return OOM without partial write"]
-    Maintenance["maintenance tick about 100 ms"] --> ReapBatch["purge_expired(128)"]
+    Maintenance["maintenance tick at configured interval"] --> ReapBatch["purge_expired(128)"]
 ```
 
-The server maintenance loop calls `purge_expired(128)` about every 100 ms. A
-single admission also reaps due keys in bounded batches, stopping when the
-candidate fits. `DBSIZE` reaps one bounded batch. `KEYS`, `RANDOMKEY` and
-`SCAN`-family commands filter logically dead entries while traversing rather than
-necessarily reclaiming the whole backlog. A backlog can therefore still occupy
-payload memory until a command or maintenance pass removes it. Observed expiry
-removes the index entry, so a later wall-clock rollback cannot resurrect that key;
-the injected-clock tests explicitly verify this.
+Each server transport's maintenance loop calls `purge_expired(128)` when the
+configured `maintenance_interval` elapses. The default is about 100 ms, and the
+configuration accepts an interval from 10 ms to 600 s. A single admission also
+reaps due keys in bounded batches, stopping when the candidate fits. `DBSIZE`
+reaps one bounded batch. `KEYS`, `RANDOMKEY` and `SCAN`-family commands filter
+logically dead entries while traversing rather than necessarily reclaiming the
+whole backlog. A backlog can therefore still occupy payload memory until a
+command or maintenance pass removes it. Observed expiry removes the index entry,
+so a later wall-clock rollback cannot resurrect that key; the injected-clock tests
+explicitly verify this.
 
 Expiry and eviction enqueue bounded lifecycle state and publish it after the
 command that observed the removal. Key expiry and eviction increment their

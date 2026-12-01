@@ -5,7 +5,7 @@ description: Session-local transactions, optimistic watches, blocked commands, p
 tags: [transactions, watch, blocking, pubsub, notifications, sessions]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T16:55:32.373Z
+    at: 2026-12-01T18:38:11.769Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -55,7 +55,7 @@ sources:
     resource: repo://tests/pubsub.rs
   - id: openwiki-source-231e0f89c89fa04fc6819752
     resource: repo://tests/sharded_pubsub.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T16:55:32.373Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T18:38:11.769Z" }
 ---
 
 # Transactions, blocking and Pub/Sub
@@ -76,37 +76,48 @@ the transaction dirty, so `EXEC` returns `EXECABORT` without running it.
 `WATCH` inside `MULTI` is rejected without dirtying the queue. `PUBLISH` and
 `SPUBLISH` are queueable and publish only when replayed by `EXEC`.
 
-`EXEC` performs an authorisation check again for every queued command, then the
-owner validates all watch tokens and replays the queue in order as one
-non-interleaved turn. The result is one RESP array (or its RESP3 conversion): a
-command error occupies one element and does not roll back earlier writes. A
-watch conflict returns a null array and executes no queued command. `DISCARD`,
-`EXEC`, `QUIT` and disconnect clear transaction/watch state.
+`EXEC` performs an authorisation check again for every queued command. It then
+reserves every participating owner in increasing order, rechecks all watch
+tokens while those owners are fenced, and replays the queue in order. This is a
+non-interleaved execution turn, not a durable commit protocol. For a
+multi-owner transaction, the router gathers cloned entries into a bounded
+scratch executor and scatters only keys that the command actually touched; the
+scratch copy is capped at 32 MiB. Reservation, gathering or finalisation
+failure is reported as an internal error and does not provide a partial
+transaction guarantee.
 
-A watch token records its owner, key, mutation version, logical presence and
-store epoch. Snapshot/checking makes expiry observable, so a changed version,
-presence or epoch aborts. Version metadata is bounded; exhaustion fails closed,
-and a flush advances the epoch. This is optimistic locking, not a durable
-transaction log, replication guarantee or crash-recovery commit.
+The result is one RESP array (or its RESP3 conversion): a command error occupies
+one element and does not roll back earlier writes. A watch conflict returns a
+null array and executes no queued command. `DISCARD`, `EXEC`, `QUIT` and
+disconnect clear transaction/watch state. A watch token records its owner, key,
+mutation version, logical presence and store epoch. Snapshot/checking makes
+expiry observable, so a changed version, presence or epoch aborts. Version
+metadata is bounded; exhaustion fails closed, and a flush advances the epoch.
+This is optimistic locking, not a replication or crash-recovery guarantee.
 
 ```mermaid
 sequenceDiagram
     participant Client
     participant Session
-    participant Owner
+    participant Router
+    participant Owners
     Client->>Session: MULTI and commands
     Session-->>Client: OK and QUEUED replies
     Client->>Session: EXEC
-    Session->>Owner: re-authorise and validate watches
+    Session->>Router: queued commands and watch tokens
+    Router->>Owners: reserve participating owners
+    Router->>Owners: recheck watches and execute in order
     alt watch changed
-        Owner-->>Session: null array
+        Owners-->>Router: abort
+        Router-->>Session: null array
     else valid
-        Owner->>Owner: execute queued commands in order
-        Owner-->>Session: one RESP array
+        Owners-->>Router: command results
+        Router-->>Session: one RESP array
     end
 ```
 
-This shows the session queue and the owner-local atomic execution turn.
+This shows the session queue, the router reservation boundary and the owner-local
+execution turn.
 
 ## Blocking, polling and cancellation
 
@@ -124,9 +135,14 @@ retries the owner operation, so an unrelated eviction is not a wake-up event.
 Success or timeout clears the session record and produces the reply.
 `CLIENT UNBLOCK` targets one blocked client and clears it with either a null
 timeout reply or an `UNBLOCKED` error; a second unblock returns zero.
-Disconnect, reset and shutdown cleanup also remove session state. A successful
-blocking pop commits the mutation and journal work before publishing its pop
-notification and exposing the reply.
+Disconnect, reset and shutdown cleanup also remove session state.
+
+A cross-owner blocking operation reserves all participating owners, gathers the
+relevant entries into a scratch executor, runs the blocking operation once, and
+scatters only its writes before releasing the reservations. Thus it can provide
+one owner-fenced data turn, but it does not turn the session continuation into
+shared or durable state. A successful blocking pop commits the mutation and
+journal work before publishing its pop notification and exposing the reply.
 
 ```mermaid
 stateDiagram-v2
@@ -205,26 +221,30 @@ __keyevent@0__:<event>   payload: <key>
 
 `K` and `E` select channel shape. `g$lshztxe` select generic, string, list, set,
 hash, sorted-set, stream, expired and evicted categories; `A` expands to those
-categories. The implementation also supports `m` key-miss and `n` new-key
-categories. Module notifications and unknown flags are rejected. Events are
-published for actual supported changes or configured miss/new/lifecycle
-observations; rejected, wrong-type and other non-mutating writes do not create
-mutation events.
+categories but deliberately does not enable `m` or `n`. The implementation also
+supports explicit `m` key-miss and `n` new-key categories. Module notifications
+and unknown flags are rejected. Events are published for actual supported
+changes or configured miss/new/lifecycle observations; rejected, wrong-type and
+other non-mutating writes do not create mutation events.
 
 Lazy-expiry, eviction, deletion, key-miss, new-key and compound-hash lifecycle
-records are held in bounded per-kind queues of 1,024 entries; oldest records
-are dropped under pressure. They are drained around the triggering command or
-maintenance pass before that command's own mutation events. Within a
-transaction, command events retain execution order. Blocking pops publish
-their pop event after the owner commits. No event is queued for an offline
-subscriber and reconnect does not replay it. Notifications are therefore
-process-local, at-most-once and unsuitable as an audit log or durable work
-queue; cross-owner or cross-connection global ordering is not promised.
+records are held in separate bounded per-kind queues, each with a 1,024-entry
+capacity; the oldest record in a full queue is discarded. On a journal commit,
+lifecycle queues are drained and published before the command's own mutation
+events. The same lifecycle-first publication also applies to idle eviction
+maintenance. Within a transaction, command events retain execution order.
+Blocking pops publish their pop event after the owner commits. If append-only
+journal publication fails, the command reply is changed to an error and the
+notification publication path is not completed. No event is queued for an
+offline subscriber and reconnect does not replay it. Notifications are
+therefore process-local, at-most-once and unsuitable as an audit log or durable
+work queue; cross-owner or cross-connection global ordering is not promised.
 
 When enabled, mutation capture and publication use the store's exclusive
 transaction gate. Publication happens after changed keys are captured and
-before the mutating client reply is written, but this does not establish a
-global happens-before order between independent connections.
+journal append succeeds, but before the mutating client reply is written; this
+does not establish a global happens-before order between independent
+connections.
 
 ## Pause, monitoring and boundaries
 
