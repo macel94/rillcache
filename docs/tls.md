@@ -319,6 +319,9 @@ cargo test --locked --offline --test ocsp_fetch
 python3 scripts/ocsp_interop.py target/debug/rillcache
 ```
 
+The executed result for the tested candidate is recorded in
+[acceptance/ocsp-fetch-6c33042d](acceptance/ocsp-fetch-6c33042d.md).
+
 `tests/ocsp_fetch.rs` starts the real server against a local responder serving
 OpenSSL-produced responses: the fetched staple is published and stapled to a TLS
 client in every worker mode, a stale cache is repaired, and revoked, unknown,
