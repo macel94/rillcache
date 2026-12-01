@@ -76,11 +76,11 @@ def cpu_list() -> list[int]:
 
 
 class Server:
-    def __init__(self, binary: Path, directory: Path, cpu: int) -> None:
+    def __init__(self, binary: Path, directory: Path, cpu: int, extra: tuple[str, ...] = ()) -> None:
         self.port = self._free_port()
         self.started = time.perf_counter()
         self.process = subprocess.Popen(
-            ["taskset", "-c", str(cpu), str(binary), "--bind", f"127.0.0.1:{self.port}", "--dir", str(directory)],
+            ["taskset", "-c", str(cpu), str(binary), "--bind", f"127.0.0.1:{self.port}", "--dir", str(directory), *extra],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.PIPE,
         )
@@ -175,6 +175,51 @@ def round_workload(port: int, seconds: float, clients: int, seed: int) -> dict:
     }
 
 
+def environment(binary: Path, indexes: list[int]) -> dict:
+    """Identity of the host and toolchain a cohort was measured with."""
+    model = "unknown"
+    for line in Path("/proc/cpuinfo").read_text(encoding="utf-8", errors="replace").splitlines():
+        if line.startswith("model name"):
+            model = line.split(":", 1)[1].strip()
+            break
+    uname = os.uname()
+    version = subprocess.run([str(binary), "--version"], capture_output=True, text=True).stdout.strip()
+    rustc = subprocess.run(["rustc", "-V"], capture_output=True, text=True).stdout.strip() or "unavailable"
+    return {
+        "cpu_model": model,
+        "pinned_cpus": indexes,
+        "kernel": f"{uname.sysname} {uname.release}",
+        "binary_version": version,
+        "rustc": rustc,
+        "loadavg_1min": float(Path("/proc/loadavg").read_text().split()[0]),
+        "nproc": os.cpu_count(),
+    }
+
+
+def spread(rounds: list[dict], field: str) -> dict:
+    values = sorted(row[field] for row in rounds)
+    return {
+        "min": values[0],
+        "median": statistics.median(values),
+        "max": values[-1],
+        "ratio_max_min": round(values[-1] / values[0], 3) if values[0] else None,
+    }
+
+
+def cohort(binary: Path, work: Path, cpu: int, client_cpu: int, rounds: int, seconds: float,
+           clients: int, seed: int, extra: tuple[str, ...] = ()) -> dict:
+    """Run one matched cohort (server pinned to `cpu`, generator to `client_cpu`)."""
+    os.sched_setaffinity(0, {client_cpu})
+    server = Server(binary, work, cpu, extra)
+    rows = []
+    try:
+        for index in range(rounds):
+            rows.append(round_workload(server.port, seconds, clients, seed + index))
+    finally:
+        server.stop()
+    return {"configuration": list(extra) or ["default"], "rounds": rows}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", required=True)
@@ -183,6 +228,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--clients", type=int, default=8)
     parser.add_argument("--seed", type=int, default=20261128)
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--skip-durability", action="store_true")
+    parser.add_argument("--skip-memory-bound", action="store_true")
     args = parser.parse_args(argv)
     binary = Path(args.binary).resolve()
     slo = json.loads(SLO.read_text())
@@ -194,54 +241,78 @@ def main(argv: list[str] | None = None) -> int:
     server_cpu, client_cpu = cpus[0], cpus[1]
     os.sched_setaffinity(0, {client_cpu})
     work = Path(tempfile.mkdtemp(prefix="rillcache-controlled-", dir="/var/tmp"))
-    server = Server(binary, work, server_cpu)
-    rounds = []
+    cohorts = {}
     try:
-        for index in range(args.rounds):
-            rounds.append(round_workload(server.port, args.seconds, args.clients, args.seed + index))
-        info = server.command("INFO", "memory").decode(errors="replace")
-        keys = server.command("DBSIZE")
-        del info, keys
+        cohorts["default"] = cohort(binary, work, server_cpu, client_cpu, args.rounds,
+                                    args.seconds, args.clients, args.seed)
+        if not args.skip_durability:
+            cohorts["durability-everysec"] = cohort(
+                binary, work, server_cpu, client_cpu, 1, args.seconds, args.clients, args.seed,
+                ("--appendonly", "yes", "--appendfsync", "everysec", "--appendfilename", "slo.aof"),
+            )
+        if not args.skip_memory_bound:
+            cohorts["memory-bound"] = cohort(
+                binary, work, server_cpu, client_cpu, 1, args.seconds, args.clients, args.seed,
+                ("--memory-bound-bytes", str(128 * 1024 * 1024),
+                 "--memory-bound-headroom-bytes", str(32 * 1024 * 1024)),
+            )
     finally:
-        server.stop()
-    rss = 0
-    restarted = Server(binary, work, server_cpu)
+        import shutil
+        shutil.rmtree(work, ignore_errors=True)
+
+    for name, data in cohorts.items():
+        data["medians"] = {
+            field: statistics.median(row[field] for row in data["rounds"])
+            for field in ("ops_per_second", "p50_ms", "p99_ms", "errors")
+        }
+        data["spread"] = {
+            field: spread(data["rounds"], field)
+            for field in ("ops_per_second", "p50_ms", "p99_ms")
+        }
+
+    defaults = cohorts["default"]
+    restarted = Server(binary, Path(tempfile.mkdtemp(prefix="rillcache-controlled-", dir="/var/tmp")), server_cpu)
     try:
-        recovered = restarted.command("DBSIZE")
-        restarted_stop = None
+        restart_seconds = restarted.ready_seconds
         info = restarted.command("INFO", "memory").decode(errors="replace")
+        rss = 0
         for row in info.splitlines():
             if row.startswith("used_memory_rss:"):
                 rss = int(row.split(":", 1)[1].strip())
     finally:
         restarted.stop()
-    del recovered, restarted_stop
-    medians = {
-        "ops_per_second": statistics.median(r["ops_per_second"] for r in rounds),
-        "p50_ms": statistics.median(r["p50_ms"] for r in rounds),
-        "p99_ms": statistics.median(r["p99_ms"] for r in rounds),
-        "errors": sum(r["errors"] for r in rounds),
-        "restart_seconds": round(restarted.ready_seconds, 3),
-        "rss_bytes": rss,
-    }
+    defaults["medians"]["restart_seconds"] = round(restart_seconds, 3)
+    defaults["medians"]["rss_bytes"] = rss
+
     checks = {
-        "throughput_ops_per_second_min": medians["ops_per_second"] >= objectives["throughput_ops_per_second_min"],
-        "p50_ms_max": medians["p50_ms"] <= objectives["p50_ms_max"],
-        "p99_ms_max": medians["p99_ms"] <= objectives["p99_ms_max"],
-        "errors_max": medians["errors"] <= objectives["errors_max"],
-        "restart_seconds_max": medians["restart_seconds"] <= objectives["restart_seconds_max"],
-        "rss_bytes_max": medians["rss_bytes"] <= objectives["rss_bytes_max"],
+        "throughput_ops_per_second_min": defaults["medians"]["ops_per_second"] >= objectives["throughput_ops_per_second_min"],
+        "p50_ms_max": defaults["medians"]["p50_ms"] <= objectives["p50_ms_max"],
+        "p99_ms_max": defaults["medians"]["p99_ms"] <= objectives["p99_ms_max"],
+        "errors_max": defaults["medians"]["errors"] <= objectives["errors_max"],
+        "restart_seconds_max": defaults["medians"]["restart_seconds"] <= objectives["restart_seconds_max"],
+        "rss_bytes_max": defaults["medians"]["rss_bytes"] <= objectives["rss_bytes_max"],
     }
-    result = {"rounds": rounds, "medians": medians, "checks": checks, "slo": objectives}
+    result = {
+        "schema": 1,
+        "slo": objectives,
+        "environment": environment(binary, [server_cpu, client_cpu]),
+        "cohorts": cohorts,
+        "checks": checks,
+        "coverage": [
+            "mixed GET/SET/HSET/XADD traffic, 512-key space, 256-byte values, 8 pipelined-free clients",
+            "default profile, durability everysec and a 128 MiB payload bound",
+            "does not cover TLS, ACL-heavy traffic, large payloads, replication or WAN latency",
+        ],
+    }
     if args.json:
         print(json.dumps(result, indent=2))
     else:
-        print("| Round | o/s | p50 ms | p99 ms | Errors |")
-        print("|---:|---:|---:|---:|---:|")
-        for index, row in enumerate(rounds, 1):
-            print(f"| {index} | {row['ops_per_second']:.0f} | {row['p50_ms']:.3f} | {row['p99_ms']:.3f} | {row['errors']} |")
+        print(f"environment: {result['environment']}")
+        for name, data in cohorts.items():
+            print(f"\n{name}: medians {data['medians']}")
+            print(f"  spread {data['spread']}")
         print()
-        print(f"medians: {medians}")
+        print(f"checks: {checks}")
     failed = [name for name, ok in checks.items() if not ok]
     if failed:
         print(f"FAILED SLO checks: {failed}", file=sys.stderr)
