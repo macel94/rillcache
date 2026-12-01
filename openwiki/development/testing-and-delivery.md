@@ -5,7 +5,7 @@ description: Repository-specific guidance for selecting local checks, protected 
 tags: [testing, continuous-integration, migration, compatibility, benchmarks, release, security]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T19:24:51.024Z
+    at: 2026-12-01T20:41:26.228Z
 sources:
   - id: openwiki-source-d9332865c23c8b4a4c8af05d
     resource: repo://.github/pr-workflow-gates.json
@@ -67,6 +67,8 @@ sources:
     resource: repo://docs/runbooks/single-node-recovery.md
   - id: openwiki-source-2e29c46aa9900102b40d2a9f
     resource: repo://docs/security/independent-review.md
+  - id: openwiki-source-87b43b9ea0e6d6fda3d9563a
+    resource: repo://docs/slo-and-capacity.md
   - id: openwiki-source-3989644b876c3ddd6e4b127e
     resource: repo://docs/upstream-ci.md
   - id: openwiki-source-012f2c78e3b1446dfc35803f
@@ -87,8 +89,12 @@ sources:
     resource: repo://scripts/check_package_visibility.py
   - id: openwiki-source-55c126a13f356d15861e44e8
     resource: repo://scripts/check_release_notes.py
+  - id: openwiki-source-0aeec8340bbf1272cfe00cec
+    resource: repo://scripts/check_slo_baseline.py
   - id: openwiki-source-ca5bb0c9dc5f4757dd1eeca3
     resource: repo://scripts/command_matrix.py
+  - id: openwiki-source-dd2f779bd1f7e74e51653d2a
+    resource: repo://scripts/controlled_run.py
   - id: openwiki-source-f252418e4c76ed35b3442a33
     resource: repo://scripts/cut-release.sh
   - id: openwiki-source-42a59452d704ac0058be5dab
@@ -113,6 +119,8 @@ sources:
     resource: repo://scripts/test_check_availability_runbook.py
   - id: openwiki-source-419d3b1bf7b7b4d185cc6a16
     resource: repo://scripts/test_check_package_visibility.py
+  - id: openwiki-source-ebb13e8651bc172b3440a446
+    resource: repo://scripts/test_controlled_run.py
   - id: openwiki-source-a5f3190cc60ab94a8c1b8e8d
     resource: repo://scripts/test_durability_measure.py
   - id: openwiki-source-f446ca9e5160e3d10de9ed70
@@ -143,17 +151,25 @@ sources:
     resource: repo://tests/durability_faults.rs
   - id: openwiki-source-4a20a701ca5a8f135e07d2be
     resource: repo://tests/migration.rs
+  - id: openwiki-source-c9210d71e41208cc0892f414
+    resource: repo://tests/model_suite.rs
+  - id: openwiki-source-decd3d2436e24c1119cf9879
+    resource: repo://tests/native_tls.rs
   - id: openwiki-source-8b1cf066d6cb019122f073f8
     resource: repo://tests/network_modes.rs
   - id: openwiki-source-e7135c9351944d256035411e
     resource: repo://tests/persistence.rs
+  - id: openwiki-source-3e417a0d5d866383075e6dba
+    resource: repo://tests/pr_policy.rs
+  - id: openwiki-source-0bc71f0932833b3c08525798
+    resource: repo://tests/protocol_fuzz.rs
   - id: openwiki-source-46f55b5544267461612a33c1
     resource: repo://tests/report_workflow.rs
   - id: openwiki-source-dd0f2e18f85f0b69b20826c3
     resource: repo://tests/security_gate.rs
   - id: openwiki-source-b6ada455759c2274aaf2834c
     resource: repo://tests/slo_contract.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T19:24:51.024Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T20:41:26.228Z" }
 ---
 
 # Testing and delivery
@@ -230,7 +246,129 @@ write access. It checks that compare and review jobs are read-only, that only th
 trusted publication job has repository write permission, and that publication
 creates a report pull request rather than writing `main`. `tests/documentation.rs`
 runs the readiness, advisory, gate-scope, release-notes and acceptance-registry
-controls in the Rust test graph.
+controls in the Rust test graph. Its SLO test invokes
+`scripts/check_slo_baseline.py` and its offline regression suite, so the
+repository checks both the documentation and the checker rather than treating a
+benchmark result as acceptance.
+
+### Behavioural proof by test family
+
+The integration tests are deliberately narrower than a compatibility claim. They
+prove selected invariants at the boundary where a contributor can reproduce them:
+
+- `tests/model_suite.rs` applies a seeded sequence of `SET`, `GET`, `DEL`,
+  `APPEND`, `EXPIRE`, `PERSIST` and `EXISTS` operations to a live TCP server and
+  a small model, checking observable state after each step in the default, one-
+  and four-worker modes. The printed seed and operation history make a failure
+  replayable; the model covers this corpus, not every command or timing
+  interleaving.
+- `tests/protocol_fuzz.rs` uses deterministic xorshift inputs to exercise binary
+  RESP frames, every fragmentation boundary, pipelines, random bytes and tight
+  frame/bulk/argument limits. It asserts that valid frames round-trip, incomplete
+  prefixes do not dispatch, and malformed input neither panics nor executes more
+  than once. This is a bounded parser/property corpus, not coverage of all
+  adversarial inputs.
+- `tests/native_tls.rs` runs TLS 1.3 and explicitly rejects TLS 1.2, checks
+  plaintext remains available, fragmented TLS pipelines preserve reply order,
+  SNI selects the intended certificate, mTLS and certificate-to-ACL mapping are
+  enforced, and handshake/idle deadlines, reload atomicity, CRL and OCSP failure
+  behaviour are bounded. The fixtures and selected worker modes make these
+  protocol and security contracts reproducible; they do not constitute an
+  independent security review.
+- `tests/durability_crash.rs` starts the real binary, kills it without a graceful
+  flush and verifies acknowledged-write recovery for `appendfsync always`, the
+  contiguous recovered prefix for `everysec`, and `WAITAOF` acknowledgements for
+  `no` and `everysec`. It is process-crash evidence on the same host; it does not
+  prove power-loss, device-failure or filesystem-corruption recovery.
+- `tests/command_matrix.rs` starts fresh servers in the default, one- and
+  four-worker modes, then runs `scripts/command_matrix.py` against the documented
+  absent-command and wire-behaviour matrix and its offline invariants. A matrix
+  pass therefore protects the documented compatibility boundary rather than
+  proving complete Redis compatibility.
+- `tests/pr_policy.rs` is a policy test, not application behaviour: it checks
+  that the tracked rules and workflows retain required contexts, exact-head and
+  read-only boundaries, four-CPU gate ingredients, and the branch-updater/report
+  publication restrictions. It cannot prove that GitHub's live settings match;
+  use `python3 scripts/pr_gate_policy.py --live` where permissions allow.
+
+`tests/model_suite.rs`, `tests/protocol_fuzz.rs`, `tests/native_tls.rs` and
+`tests/durability_crash.rs` are valuable focused filters during editing, but a
+focused pass never replaces `make test`, `make ci`, the required performance
+contexts, or the protected compatibility and container checks. Keep failing
+seeds, raw protocol/crash output and benchmark losses: failed evidence is part of
+the delivery record, not a reason to rerun until green.
+
+### SLO-evidence proof path
+
+The SLO page separates three kinds of statement: the thresholds in
+`ci/slo-v1.json` are **stated targets**; a controlled run produces **measured
+observations**; and a cohort is **validated evidence** only when its recording
+conditions and documentation pass the checker. The committed profile is
+explicitly not independently accepted, and the current shared-host cohort is
+marked unvalidated because contention produced a 2.5× throughput spread. A
+passing run of the helper or a passing objective check therefore does not imply
+production readiness.
+
+```mermaid
+flowchart TD
+    targets["ci/slo-v1.json targets"] --> runner["controlled_run.py"]
+    runner --> observations["Cohort measurements"]
+    observations --> metadata["Host metadata and round spread"]
+    metadata --> checker["check_slo_baseline.py"]
+    checker --> contract["Rust SLO and documentation contract"]
+    contract --> evidence["Validated evidence for this cohort"]
+    checker --> limits["Unvalidated or rejected evidence"]
+```
+
+Caption: the proof path turns a controlled run into bounded evidence only after objective and recording contracts pass; it does not grant production approval.
+
+`python3 scripts/controlled_run.py --binary target/release/rillcache --json`
+pins the server and generator to separate CPUs, runs the mixed GET/SET/HSET/XADD
+workload for three rounds by default, records per-round operations, latency and
+errors, then records restart readiness and resident memory. It also runs the
+`durability-everysec` and `memory-bound` cohorts unless those options are skipped.
+The JSON includes the binary and toolchain identity, CPU model, pinned CPUs,
+kernel, processor count, one-minute load average, cohort medians and min/median/
+max plus max/min spread. The helper compares the default cohort's medians with
+all six objective keys and returns non-zero for a failed objective; that is a
+measurement result, not a release gate.
+
+`check_slo_baseline.py` loads every objective key from `ci/slo-v1.json`, requires
+committed `docs/benchmark-reports/slo-baseline-*.json` reports to contain the
+required environment fields and the `default`, `durability-everysec` and
+`memory-bound` cohorts with medians and spread, and requires the documentation to
+name each objective and link each report. A report with load average at least
+1.0 remains explicitly unvalidated. It also permits no committed cohort when the
+page says the objectives are unvalidated. `scripts/test_controlled_run.py`
+regresses spread calculation (including zero), and checks that the runner's
+objective-key set matches the checker.
+
+The Rust contracts reinforce the same boundary. `tests/slo_contract.rs` requires
+the published targets, unvalidated status, load-average wording and controlled
+runner/checker links, and checks that the durability-floor keys and all six
+objective keys remain in `ci/slo-v1.json`. `tests/documentation.rs` runs the
+checker and its Python regression suite inside the documentation test graph.
+These checks prevent overstated or drifting evidence; they do not execute the
+controlled workload and do not convert measured observations into production
+acceptance.
+
+### Grounded claims
+
+- **Targets are not observations:** `ci/slo-v1.json#L1-L23` defines the six
+  objective keys and durability floors; `docs/slo-and-capacity.md#L1-L18`
+  labels the profile as stated and unvalidated.
+- **The runner records a cohort, not a verdict:**
+  `scripts/controlled_run.py#L202-L325` pins server and generator CPUs, records
+  environment metadata, cohort medians and spread, and returns failed objective
+  checks; `scripts/test_controlled_run.py#L16-L56` covers spread and objective-key
+  alignment.
+- **The checker enforces the evidence shape:**
+  `scripts/check_slo_baseline.py#L20-L89` requires objective keys, environment
+  metadata, the three cohort names, medians, spread and documentation links;
+  `tests/documentation.rs#L570-L602` runs it and its regression suite.
+- **The Rust contract prevents documentation drift:**
+  `tests/slo_contract.rs#L7-L61` requires the target, unvalidated-status,
+  load-average, cohort-link, durability-floor and objective-key text.
 
 ### Migration boundary
 

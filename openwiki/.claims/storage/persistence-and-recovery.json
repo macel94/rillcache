@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a9fffb6b5f80c53bd066d64f727c27201db9627cad5d40152d78a7c21488d6ad",
+  "pageVersion": "sha256:f85c6ff23a4768461f8f4b43053a8639ceed6185c195eac62c7fd82405ab4fb8",
   "claims": [
     {
       "id": "claim_d25febe34a1045029495c9a922322cc7",
@@ -97,7 +97,7 @@
       "statement": "INFO persistence reports AOF enabled state, rewrite progress and counters, rewrite bytes/timestamps when available, current size, and latched write/rewrite status; RDB, fork, backlog and bio fields are omitted.",
       "evidence": [
         {
-          "resource": "repo://src/engine/discovery/mod.rs#L1250-L1290",
+          "resource": "repo://src/engine/discovery/mod.rs#L1254-L1294",
           "version": "repo-lines-v1:sha256:8c162fcaca80084e6994046fb07edf2bc79621cc342430020d2972e06a099fc3:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4OGIyMzBkNWFkZDM5ZDlhNGZjZTllNWUzODZmZjRmM2MzOGZkOGJjM2VkMWMwODUxM2Y2ODcwYWE2NTg5MjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlODMyZjZmOTdjZTcyYTQ5Njg2ZjQ5N2Q5OWQ0NjM3OTE0YjAwOTdkYmEzYTE2YjZlZmQxNzRjOTgyYWE4MmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMyMjdmN2M4YzFjYzAwYzQ4ZjY1ZTg0M2M4YTQwYTJlYjVhNzU4ODQyMjg4NjQ0OGZiYjZjZDAzNWIzYzYzNWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmMjYzNzA3NzVlNTA2NmExMjFiNjIyYWZjZjc4YTgwMTgxNmZkZjQ1ZDBlMWQ2Mjc2YWQ3ZmJlYzMxNzg2YjMifQ"
         },
         {
@@ -765,10 +765,24 @@
           "version": "repo-lines-v1:sha256:4401e511421e95615d7e8e029e147350cd8c707676067abb6342e49cbedf0664:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1ZDZhYjhmMGQ5OTFmZDc1ZWQ4YWVmNzM5YjVlYjU5N2MzYjcyYTYwNDE2YmE1Mjc1ODg5Zjg1OTdjZWU5ZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhMDY5Y2IyYjA4Nzg2YTk0MWVhZWQyNWEwZWI1NjExMzg4N2IyYjFhMmEwMmI1MmIzNzYwZDIwMDUxZjEyNjgifQ"
         }
       ]
+    },
+    {
+      "id": "claim_6802b75344f049418beea695c2c4646e",
+      "statement": "The append-only journal has a single-process, single-writer ownership boundary: startup claims a local PID/start-time lock, rejects a live second owner, reclaims only a demonstrably stale lock, and fails closed when ownership cannot be verified; shared or network filesystems are unsupported, and backup/restore must respect the same boundary.",
+      "evidence": [
+        {
+          "resource": "repo://src/bin/rillcache-backup.rs#L2-L7",
+          "version": "repo-lines-v1:sha256:6f5bf1fe4f072ce55edf314ecf548f53d9a4f5833c291441ad3d21b41a9f2b4d:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODBlODViYjE2M2NkN2ZkZjQxNjFmODljMjBiYmUwZTQ4Y2QwMTc4NDY5MWI4ZGQwY2I3YTczNWVmNDhjNTY3NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjEsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzFkNzg0MzI2M2JiNGI2MTUwMmI3YWU5ZDkyYWM3YjEyMWI4ZDcwZTRmMTQyMWFmZDcxOWJmZmM1ZTg5OGY1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDEzM2FjMTc2NTRhYTliZjgwZGZhYjdlNzc1NDY3YTUyYjAwNzY3MjU0ZTI5ZDIyZWI5ZGEyYjA2ZGZlZWI4MSJ9"
+        },
+        {
+          "resource": "repo://src/engine/journal.rs#L539-L657",
+          "version": "repo-lines-v1:sha256:db704d701439658e89ad177c4540b49e64c45cde926768400db1e7690a66b053:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwNzI4NGZjYzkzM2NkOTU3NDc0OTExNjFiODEzZDJiYmVhNTg5YTEwZTU1MzA5OWM4MDZkNGQ5MTlmZTA2NTk4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwYzY0NzljYzIzMDQ0MGZkNDFlODIyNDIxODY3OTY5ODU1OWQyODkzYmQ2N2I0MzgwYWZhYjgxMWIzOGE1NWFhIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlMjRjMmE3YTc1MmUxN2NlNzA3YWMwOWQ3YjNmYmI2ZWQ0NjgyZTMyYTdmMWFkNWY4MjJkY2ZmYWVhMDQwNDgyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyMzZjY2ZlZDU5MGZkZTU0YTk3NTY0YWFjYWY2OGM4NWE2OTYxNDY2NzYwNzJlNTE1NmExMjgzOWU1N2ExNDA2In0"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-01T19:24:51.024Z"
+    "at": "2026-12-01T20:41:26.228Z"
   }
 }

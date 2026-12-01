@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ac22b2e64ea0aeccc5b3fb18a13c00a0013483d4a604fc0056a59daf9a88b831",
+  "pageVersion": "sha256:37c4c452653e68ecec87413dec445841e57ce37ca871bc3f8337c6261a9a8fec",
   "claims": [
     {
       "id": "claim_4066a8021d384f1e9c2debbb56f1b3fd",
       "statement": "The default plain-TCP transport on Unix is the Mio readiness reactor; Tokio is selected only by the explicit --io-mode tokio option.",
       "evidence": [
         {
-          "resource": "repo://src/server.rs#L824-L834",
+          "resource": "repo://src/server.rs#L854-L864",
           "version": "repo-lines-v1:sha256:ac556b3f9f9aad3325259159134864a356312d48b3bfc30a2d4c1ba36210977d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwMWE3Nzg2ZmZjOGFjYmVkYTUzZGUwNmNjMWU0ZjMyNmQyZmQyYjA0NjYzYjg1YTgzOGMzODQyZGE5ODBlYWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjNTgwZjk4MmI5Yjc3NjNhZDE2ZTE4NmI1NTI4ODVmNGQzNTMwNzNjZGJhZGI1Yzc3MTJmMzNhYjRlYTEwMDcifQ"
         },
         {
@@ -21,12 +21,12 @@
       "statement": "On Unix without fixed workers, the plain-Mio socket-worker count defaults to one and an explicit value is limited to 1 through 16; in the plain-Mio policy, append-only persistence, an ACL file, an audit log or syslog sink, or a TLS listener selects one socket worker so the external or bridge owner remains available, while mixed Tokio TLS uses its compatibility owner.",
       "evidence": [
         {
-          "resource": "repo://src/server.rs#L472-L485",
+          "resource": "repo://src/server.rs#L491-L504",
           "version": "repo-lines-v1:sha256:41d316ddc035622aacc9bb158a6fb2b080a31df83e65d6ac822befc1c4f4ea2a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5M2ZjOTc4OTQxNDA2MjMwOTZjYTlkYjcxNTQ0MjJkNDA0NGNkZGJmYzk1YWQ0MGRhYTc4NWY5YjkzNDJjZmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2MTZhODdiZTNhNzAzNDc1M2NhNWUwNTk4ZTBhMTdmZTE4NDVlNjgzNjVkMWEyZmI3MTFhMThiZmI0YmYyZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyMzkwNDYzYmQ0MGZhYmUwM2EwZDEwOWI4NWQ0YmI0NzliY2JmNWY1N2MxMmM5YjRiNjFhZDU4YjY1ZDU2MTYifQ"
         },
         {
-          "resource": "repo://src/server.rs#L944-L982",
-          "version": "repo-lines-v1:sha256:3f3281968311e68c166e001ed489b861f03c7dd9deec37ea8dc212c920b8f056:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2OTNiZDBhMjcwZmJhYWE3ZTg4OGNlYWYwYjQ4NmY5MDhiZWUwODdiNzFmODM0NjEyMmYwNGMwYTU0MmM2ZjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyZmJmNDcyNTZhMTk0Y2M0YTUyYTM0MjI2MWMwYWM5ZmUwMDU0YTgwMDUzYjcwNzBkMGE0YTY5ZThhZGRmMzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwNzZhZGU2NTA4M2Q5ZGU3MGYxM2Y4ZDIwNmU3ZTc4N2YyYmVkOTc2MDNmZWRiMzkxNDM2YTUwNTc0ODAwY2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhNzY1ZTlmODk4ZDMyZGY2YTBmNjVlNGVjMzhkYjI0MjVjYTRmM2FmN2FkMzJkOTVmZDhiODcwYTAyMmMyMGYifQ"
+          "resource": "repo://src/server.rs#L985-L1024",
+          "version": "repo-lines-v1:sha256:e9969571e5883cd90c2fdb1b820e2e305f0b0f62b63e0ca3a347880e5f607ffb:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2OTNiZDBhMjcwZmJhYWE3ZTg4OGNlYWYwYjQ4NmY5MDhiZWUwODdiNzFmODM0NjEyMmYwNGMwYTU0MmM2ZjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyZmJmNDcyNTZhMTk0Y2M0YTUyYTM0MjI2MWMwYWM5ZmUwMDU0YTgwMDUzYjcwNzBkMGE0YTY5ZThhZGRmMzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwNzZhZGU2NTA4M2Q5ZGU3MGYxM2Y4ZDIwNmU3ZTc4N2YyYmVkOTc2MDNmZWRiMzkxNDM2YTUwNTc0ODAwY2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhNzY1ZTlmODk4ZDMyZGY2YTBmNjVlNGVjMzhkYjI0MjVjYTRmM2FmN2FkMzJkOTVmZDhiODcwYTAyMmMyMGYifQ"
         }
       ]
     },
@@ -107,7 +107,7 @@
       "statement": "The plain Tokio frontend is unavailable for fixed workers, append-only persistence, ACL files, audit logs or audit syslog, and its cold work uses one separately joined service thread with a one-permit channel holding at most one queued job.",
       "evidence": [
         {
-          "resource": "repo://src/server.rs#L825-L835",
+          "resource": "repo://src/server.rs#L855-L865",
           "version": "repo-lines-v1:sha256:fdc9c31a96e0d14d95cb1840464990d3378947354f7d85e268195c590317e026:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiNmYyNTZlN2U0OTA0ZDAyNGQ2NGViNjE3NDBjZjBhMTE0MzAzYjA2MmYyZTRmZWMxM2RkZDc5MDA4MDE3MzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI4YTAzODU5MmFmNDM5OTJiYzkxZThlMzhlMDE3YWM1ZGZlNDY2ZTViN2Q5M2MxYjNlZTNkZjg0ZDlhOGZjMjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxZDBlYWYxN2QwMjI4Zjk1NDA3MTdmMGQ3ODlkOGQwY2JhOGJhMTNmZDA5ZmUyNjUwNDFkYzY4YmIzMzMxZTYifQ"
         },
         {
@@ -125,15 +125,15 @@
       "statement": "TLS is a separate rustls listener using TLS 1.3 only; it can require client certificates from a PEM CA and mapped ACL users, completes the handshake before entering the ordinary RESP loop under a handshake deadline, and then applies idle and bounded write-stall deadlines to the established stream.",
       "evidence": [
         {
-          "resource": "repo://src/server.rs#L1268-L1350",
+          "resource": "repo://src/server.rs#L1310-L1392",
           "version": "repo-lines-v1:sha256:05cd6e97b92882ef94923950cdd59982f26492e45cd2047c94e86b09c4903ba6:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxZTA4MzliZDk4ZDNjMmI5NDA0NjU0ZTlkMWRhMTA1NGExNWZhMGFmOWI5OWI1OTZiOWQxYjAyNzc3ZTYwYjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3YTVmZmEzZTA5NWRmMDViNmIzMzMzODcxYWJhMWMxYjNlMjVhYjNkYmYxZDQ5MmYxNTRjMmNjMmIxMjJmNTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwYjA0MTljYjQ4NDMxZGQ4OGQxODYzNGZhNmQzNGIwNzM1MTY5ZGI3OTNmYmMwMDNlZTNmNjdlNWNiZjUyMGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3ZTdkMmY5M2ExYTM2NWMyZTgzOWYwY2UxYTJiYzgxMjc1NmE0OTUxNDI1NWZhN2I0MDJiMThmYjE2NDE1NzgifQ"
         },
         {
-          "resource": "repo://src/server/tls.rs#L130-L185",
-          "version": "repo-lines-v1:sha256:fb35b47064c559165c2b29167b6a54903a658c9bc235896270cc1f38fe41e0df:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxNDM3MWYyZTk5NzRhODk1MjMyZjdiOGUxZTg2NzQ4ODRiZGI3ZWFmNzhiNzkwNTM2OTk3NThlZmZmM2JlODkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5NDdmYTcwNzk1NzcyZTJkZWUwMTMyODVmZDZiNjM2NWJjNjFiMjdmNWM3N2I0MjVhNzZlOWZjM2M3NzMzMTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIzZTZkNjc3ZmEyZGM3ZTczZDJjODc1M2Y3YmUyOTkyNmRhNjE4ZmZkOWE5ZWRiYTUyYTQwMDJmODZjMjg5NDgifQ"
+          "resource": "repo://src/server/tls.rs#L165-L438",
+          "version": "repo-lines-v1:sha256:d8fa8b981caa2aa818a3beaed3351e80e236d5e4527dba959ddbd0f649c4f582:eyJzZWxlY3RlZExpbmVDb3VudCI6Mjc0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyYWRjY2UyZTBiMWI1YjdlZmM5YzgxNjdjN2IyMGNkY2ZmODA0NDJiMDYwNTMzODMyYWQ3M2FkZDA0M2QxMzBiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3MTQzNzFmMmU5OTc0YTg5NTIzMmY3YjhlMWU4Njc0ODg0YmRiN2VhZjc4Yjc5MDUzNjk5NzU4ZWZmZjNiZTg5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1OTQ3ZmE3MDc5NTc3MmUyZGVlMDEzMjg1ZmQ2YjYzNjViYzYxYjI3ZjVjNzdiNDI1YTc2ZTlmYzNjNzczMzE5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyM2U2ZDY3N2ZhMmRjN2U3M2QyYzg3NTNmN2JlMjk5MjZkYTYxOGZmZDlhOWVkYmE1MmE0MDAyZjg2YzI4OTQ4In0"
         },
         {
-          "resource": "repo://src/server/tls.rs#L322-L382",
+          "resource": "repo://src/server/tls.rs#L575-L635",
           "version": "repo-lines-v1:sha256:0252589ed6dcb17def0817a561033331fca296edc534c48b142c54fbbccde91e:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4NmQxZmExMmRjMzBlZDk0OGQ0NWUwY2NhNWIyYjZhNmQyZGU2ODUzMDUyNjljYWU4MTllNmY5OWNkMWUxYzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3MDUxMTg4ZDhhODM5OTYxZmQzODEyNmY0ODU5ZDliYTc3MTdiNzU5YTliNzVlNjc2ZmQzNzMzYTMwZDBjMTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3YjZkODY1Y2VmN2Q2MGEyNTc0NjRkZWRhNGQwOGI5NGY4MWZlNjVmZjU4YjE3ZDk5YTQzNGVkYWM1ZWQzOTkifQ"
         },
         {
@@ -155,7 +155,7 @@
           "version": "repo-lines-v1:sha256:39af9252f09e67a51fc0b07a2b35809f3e3c001cb888c400719ecfa6e99756b4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5NTIwNzE2MmVlYjE0ZGI3NTg2ZWIyMDI2NGFkYTdiMTMwNjhiYzZlMGJjOTJhNTg5ZTg3MTZiM2Y0NjMxODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4MjhmMzZkMjUzMmUxYTdlZGIwYjA0MmNlNjdiNzIyNzcwNGM2ZDQ5YThkZmRmZDcyNGUwOWIzNTUyMzI0ZDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4NDFmOWJkMjlhODk0YmRjYzY2MmUyNzI3MGNkMzQzZjlmMzNhNDE0NjI1NDRhZjUwNDYyNWQzMDlmOTY0MjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0ZjQ3N2FhNDQ5ODRmMjkxMDdhYmE3Zjg2NWJkZmFmMGU5OTIwZjY0OTAxMmZmYTAyYWJkNzZhNjkzOTdkOTEifQ"
         },
         {
-          "resource": "repo://src/server/tls.rs#L371-L381",
+          "resource": "repo://src/server/tls.rs#L624-L634",
           "version": "repo-lines-v1:sha256:55c8edb893e368341041cc07a0fe0b308542ac3895ab68c7ac3e7b2a63826eec:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1MjAwZjk0OTY4NWIzYTFjYWJmNTI0MTEzMjA1OTk3ZTg0MmJiY2I5ZjUzNzgyMTc0NGFkMmZhZTkzZjBkNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkNWJkNGQyYjAxNzFkNjgwZTk5ZjhhMDNiZDgzMjUxNDM1MGEzNzM3OTU2MWNiOWQyOGE0ZWNlODZjZGVjZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3YzQxNjI4NjQwZWYzZWI5Y2MzODhkNGI3YjQ2OTM4YzJjNmRhYjhkMzc1M2Q0YTdjMzVhYjJlMmQ5NjUzYTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5M2U4ZTRhYTg3MzQyY2ZmOWNjNGRhMzMyMzJmNjQzZmU0ZDZhNzNiNWIzMzU2ZTZiYmU1ZDM4YmE0NGJiNWYifQ"
         },
         {
@@ -187,7 +187,7 @@
       "statement": "Configured TLS OCSP staples are bounded and semantically and cryptographically validated before use: successful id-pkix-ocsp-basic status, only good responses, bounded future times, and an unexpired nextUpdate for every SingleResponse are required; malformed, revoked, unknown, stale or freshness-indeterminate staples are refused, and tls-require-ocsp requires staples for the default and every SNI identity.",
       "evidence": [
         {
-          "resource": "repo://src/server.rs#L472-L490",
+          "resource": "repo://src/server.rs#L491-L509",
           "version": "repo-lines-v1:sha256:bfcc61da48d79be6584b16aff8de76b9b183c53277ef073671e5c065af0a5810:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2MTZhODdiZTNhNzAzNDc1M2NhNWUwNTk4ZTBhMTdmZTE4NDVlNjgzNjVkMWEyZmI3MTFhMThiZmI0YmYyZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjZTFhMjY1Y2FkYTJmMTk3ZjIzNTVlN2M1ODM1NWFkYWI3YzJlYmJhNGE1YTkyOGViNWEyZTJmYzA5MzgwNTAifQ"
         },
         {
@@ -195,11 +195,11 @@
           "version": "repo-lines-v1:sha256:e45a7d8bdffe3a3ab785a125c21110d6295100fee7928e99e5666d4e81b1bcf9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmYjA4ZWZkZTViZDNlMGRiNTI3M2E4ZjhkY2MwZTdjZTYxNzRlZGFkZDUyN2UzMjAzOTVmZjZjZWUwMWMyNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiZTk5NzAzMDJiZTc2ODIyOTY5MGMwZjZhZTk4YzBkNDA1NDc3NTdkZjA0NDZiZGEwNGY4ZDJjOTkwMjlkMWYifQ"
         },
         {
-          "resource": "repo://src/server/ocsp.rs#L120-L245",
+          "resource": "repo://src/server/ocsp.rs#L132-L257",
           "version": "repo-lines-v1:sha256:1223b91ff73a9ef0b0aa4346ed6b7d8199c01aaf4e9498b5dde1e63953f5c171:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJhMmJkMTM0MjYxNjZlNDk3MWQ4MmE0ODRmZTc4MTEwZWRhM2Q3OGVlNjdkOTY3MTJkNDRlYTFkMGFkYWVmN2YzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmM2YwMGI1NjYxZTNlZWJiNWYyODczMGZmYmQ3OTZmNGExMzdlOTE5YTZlYmM5MDAxNjFjNTY4YmI0NDk0YTg3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5ZTdjZjIyNmRlMmM2MDBlMzU2ODBkMDg2YjlmM2UzYWJlZmVjYzRlYmVlNjQ5M2MxNmViZTI0MGM1YzU4MGQzIn0"
         },
         {
-          "resource": "repo://src/server/tls.rs#L638-L716",
+          "resource": "repo://src/server/tls.rs#L891-L969",
           "version": "repo-lines-v1:sha256:7195ee814d9131463ffc63b3b9662b5de5b1b70b930017367800ec34197f65d7:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhNzBlMjQ1NGFjMjIxMjljMjk4NDk4ZjkyNzk2MDJjODFmMzlkMGI0M2Y4NTQ3YTFkMmJkZjM4ZTM5NDMwN2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhNzAxYzc4NDIyZTQ1NWMwOWJlYzljOTRiODViOTMzYzFiMjA3N2Q3OTkyZjg3ZmVjMDUzNGI1MzRkNDQxMjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVmYzk1MmNjZTdmNmEzYzViODhiMmQyZGNmMjQ0YWZmOTdmN2NmYTg0NGJiOGZhZWYwZjgwZjUzNTUzMzUzNTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiM2Q5MWZjNTdiMGQ0OWVlOGFkMjJjODY0MGJkZGJiMjkwMzc3MzRkNDU3OWYzOWFjN2I4NmYyYWVjNmQxMzgifQ"
         }
       ]
@@ -209,11 +209,11 @@
       "statement": "A changed TLS reload trigger builds and atomically publishes a complete identity and client-mapping generation for later handshakes; a failed build retains the last valid generation, while established connections continue with their existing generation.",
       "evidence": [
         {
-          "resource": "repo://src/server/tls.rs#L281-L327",
+          "resource": "repo://src/server/tls.rs#L534-L580",
           "version": "repo-lines-v1:sha256:c0f9010ba2dd0508698f7f7784aad7e2c9334b98e260fe1aae56ac16e06b93d3:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3Y2Y5MzU2Zjk0MzAyNTgwMWJlYjhmZGVkZjQ2NmNlMTA3NjY5ZDAyYjBlNTllYzZmZTQzMDI5ODlhZTNhOGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0NjU0MGE1MTMyM2IwYzllNTc3NTg3MGI5MmM4MzRkZmRiMmU4MDk4MjhkYTA5N2YyZDQ4MDZjNjBkMDQ3YmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmZTZjMDE4ODcxOWY5YWQ5NjhlNGMyMjMwYmIxNWI5NWZhZGFiMTQzMmI5ZWMxY2VhZjlmMmVhNWJlM2FiZTcifQ"
         },
         {
-          "resource": "repo://src/server/tls.rs#L318-L378",
+          "resource": "repo://src/server/tls.rs#L571-L631",
           "version": "repo-lines-v1:sha256:70d96029b0c8c7291a3e7bb8cb14dbb33b5a9563dcaa7f1554595824d4a4a626:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhOWI4NmY5ZDUzOTdmZmNkMmQ2MjcyMmI3MTM2ZDdjZGNlZmRiZTgxMmFhZTk3MmU0NDFiOWUzNmI4ZmQ0NDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzZmRmMzY2NzhkZTIyYzZmZTEwOGIyYzkzMzE2ODU4MjBkMmNkOGM1YzY0MDY5ZThiMTU2MTg2MzM1YzUzNWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxYmM0ZmZhZDE3YjEyMzUzN2IwYTg2N2NiYWY4ZTFiMTIyOGVmOWVjNWJjN2I0N2IxNzZiM2U5NWRlYTBiZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxY2Q4YzFjZWM4OTQ3OGNlYmEzNDA0ZjdjNjIxY2JlMGNiYmFhY2U2YzI2ZGQ3ZmZiYmMxMGRlMzY5ZjZlZTMifQ"
         },
         {
@@ -249,15 +249,15 @@
       "statement": "Rillcache exposes separate plaintext and TLS listeners; the TLS listener has a dedicated accept thread and per-client TLS workers, while both transports enter the shared RESP session loop.",
       "evidence": [
         {
-          "resource": "repo://src/server.rs#L1132-L1186",
+          "resource": "repo://src/server.rs#L1174-L1228",
           "version": "repo-lines-v1:sha256:e6cc7d7b0c667435e7da8f01d3e4ea84d031b247120701f9cbe922b88c511783:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MDMyZTk2NGQwOTMyMzUxZTVkMTg1MjY5MjgxYjE3MWEzYTA5YjA4YjI4NmU2NjFlYTQ3MDMyM2M4MmViNGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkOTdiMDlkMGUwZjczYzE2ZGIxODZiNDFhNzQxYjNkYmZmOTBkODZkZmI4MjVhZDNmZDU5MDUyOGQ4NGE2NzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlNzU3N2RhNmQ2ODE0YjM3NzdmYTMxNmJhMjQ3NjY1OWFiNjYxMTM2M2IyMGM4ZDBhZDkxOGFhMzcyMzY3YTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwODdiMWQ0MWYxODQ1MDIyNjM3MzBmNDJkYTk0NGIzN2E0OWFiZjlhMzA5NzRhMTZkOThlZjQ4NTYwMmI3ZDAifQ"
         },
         {
-          "resource": "repo://src/server.rs#L1306-L1384",
+          "resource": "repo://src/server.rs#L1348-L1426",
           "version": "repo-lines-v1:sha256:6edff30c083eafae11b4b2145e379988c87dc07a2a3f25156dacf0b46b148148:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjOWU4MGE4NTYwMTVkOGM0N2Y5NDE5NThmZDI2Mzc0NTc1YjAxZmYxOWMyZGRjYWEzMTU4YWRlMjVmNWI3ZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3ODk2NzRmNDE5ZTA0NTcyMjVmZWYxM2E2NzdlMDVjOWQ3ZDRiNDcxYTM0OWEzYWVjNWM5NTI5NGJlZTQzODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzYTEwMzdmMDcxOTYxZmIzYjEzYTdkYWZmNjlhY2MyYmFiODEwZmU4YmRhMTZhMmIyMjcxNTU0MzcxNGNjNzUifQ"
         },
         {
-          "resource": "repo://src/server/tls.rs#L451-L458",
+          "resource": "repo://src/server/tls.rs#L704-L711",
           "version": "repo-lines-v1:sha256:12d71acc5fd9efc43cc0d20553735275b40b46521418023e8bf51091bcaa4993:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTNkN2Q4ZDc0MzNmOTAyZWQyY2Y1MDA2ZmM4Mzg4N2NmMGQwMmEwNzk2ZDZkMDcxZjJmZmUxYTljZTU1ODcyNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWJiNjUzMjQwYjkzMWU0MjgwOWEyN2FiMWRjNzg3MGQ1MGEwYzlmZDZhYjdmZDdhMzg2NzIxZTMwODQ3YzQzYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmVhZDc2NWJhNjljNzZmOTFiZDQwMDQyNTFiYzg3ZDJiMTcwZGQ0NTQxODhiNzJlNDdkZDZkZGIwOGRiNzM2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmQ5ZjhjNmQxZWJlNWE0MzE0YWFmZDAwNjEzZGY1Nzc5MmVlNTBjNzIxZTMwNWI4YTNlYmIzNTdhYTQ0MWQ3NyJ9"
         }
       ]
@@ -267,16 +267,16 @@
       "statement": "On Unix, plaintext with no fixed worker count uses the readiness policy by default; explicit Tokio is enabled only for IoMode::Tokio when append-only persistence, an ACL file, an audit log and audit syslog are all absent. Fixed workers use the managed frontend, while non-Unix or otherwise non-readiness configurations use the blocking managed fallback.",
       "evidence": [
         {
-          "resource": "repo://src/server.rs#L1160-L1208",
+          "resource": "repo://src/server.rs#L1202-L1250",
           "version": "repo-lines-v1:sha256:72b980cb043db9ce70aca05904e7645722b77a0040d03d26992da3e99698faa0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjODliNmI0NjE1YTViN2ZjY2YyYmQ4ZjUzMWIwNGZlYTgxYWRjZWU5MDU2NWU5NGFlZDUyNjY3ZWEwMWE5MDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3YWM0OTA1ZTZkMGM4YTI1ZDUxYTk2OGNjYjVmZGUxZGY5ZjhkZDc4NTllY2ZkN2U1MWRlMjY2NTU5NGYxOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4NWMzNWJhZGEwMzAxNzU5NzZmOTE5NTdhMzcwNWFjYTI3YzAyM2Q4NWIzYzJiZmZmZGY2YmY3MDliNmRmYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiMGIyYzZjZDMxOGQ2ODk2MTMzMzliNWU4OTZmYzM1ODA3MjBiMzNiZmM4MDQxZDBkYjBhYmExOWQ4MGNlYTAifQ"
         },
         {
-          "resource": "repo://src/server.rs#L815-L829",
+          "resource": "repo://src/server.rs#L845-L859",
           "version": "repo-lines-v1:sha256:4d2ad4fb57da14ae8fa58f5bf91e75d5fc8f3135f995bfb1499dd9aeaf82c566:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyZTk5MjgzZWVlZjkyMDM4Y2QzZmZkNGY3YjNmNDVhYmMwZDI5ZTNlYTk0ZjIyMTcyYmRiOTNlN2U1MGE3MWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkwZjc0YTk2NWQ3YjBjOGMyZWJhYWE2ZDliOGRjYzc2OGQ2NjM3MzU3MmUyYWMwODY3ODgwMDZmZjcyZjIzMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0M2VhYmZlNDJjNjZiMGU2MTBmYjJiMzI3ZGI0YjhhZTRkZmIzNTg5N2NhYjNlYzAzNWY3MzYwZTQxMGM5NWUifQ"
         },
         {
-          "resource": "repo://src/server.rs#L919-L983",
-          "version": "repo-lines-v1:sha256:9bc12b20b23c5f5af4cffede8522a48b27b7038b051cd1134f17cff955a876be:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4N2EyYmY3MTcyOTk2MmEzM2JlNDVjZjc5M2VmYTNjYjA1YmFmNjgzYjc1MGNjMmI1MDdlMTFhMmI2NDE2YWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2YTU5NWU1NDk0N2Q3OWVhNDQ2NTM2ZWIwMTE1NjY5ODM0YmYyZDRiN2UyN2RhZjYzNTI2MjgyMWNiNTJiNjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlN2I5Y2E1MGY2YmJlMjg1NTI0ZWQzMmExOGVjM2M3OGJjNGI4YjI5MTRhNjdiOTYxMzkwMjk4M2JiYzY0MjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwNjJmNDI2ZGIxODM5NGJiNzcyN2JjZjkwYTEwN2QyNjMxMjljMWExMzU3NWRiYmEyZTRjYzYzZDhlNTFlMTkifQ"
+          "resource": "repo://src/server.rs#L949-L1025",
+          "version": "repo-lines-v1:sha256:0856a211961bd1def61b9ccd1a159900f148ed9fff83970485805f2b51f0ce2c:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4N2EyYmY3MTcyOTk2MmEzM2JlNDVjZjc5M2VmYTNjYjA1YmFmNjgzYjc1MGNjMmI1MDdlMTFhMmI2NDE2YWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2YTU5NWU1NDk0N2Q3OWVhNDQ2NTM2ZWIwMTE1NjY5ODM0YmYyZDRiN2UyN2RhZjYzNTI2MjgyMWNiNTJiNjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlN2I5Y2E1MGY2YmJlMjg1NTI0ZWQzMmExOGVjM2M3OGJjNGI4YjI5MTRhNjdiOTYxMzkwMjk4M2JiYzY0MjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwNjJmNDI2ZGIxODM5NGJiNzcyN2JjZjkwYTEwN2QyNjMxMjljMWExMzU3NWRiYmEyZTRjYzYzZDhlNTFlMTkifQ"
         }
       ]
     },
@@ -285,7 +285,7 @@
       "statement": "Mio worker reactors execute only connection-local commands and migrate before data, transaction, subscription, monitor, blocked or paused work by transferring the client state to the owner reactor for fresh registration.",
       "evidence": [
         {
-          "resource": "repo://src/server.rs#L966-L984",
+          "resource": "repo://src/server.rs#L1008-L1026",
           "version": "repo-lines-v1:sha256:7503f1a38aec37bc7767bc8e09ad8e25412b5a39fbac4d7c656efab08baf8ec9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxZTc3MjYyMmE3ODM5MDdiMmFkZDNjZjYzZWM3OWRkMmY3ZjRjMTQzODQ1NWE3NmFiMGVjMzIxNjQxYzdiMmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhYzJiYzc1YjdhMWI4N2QwZjFlMjJjMGMyNDVmYmM5MzZiNmVkYzAyYzI2NjQ4OWMxMzliYWMxNjJhMjIwNzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlYzg2NGY5ZjI1MzQ1N2NlOGQ0YTliYTdhMmRmZTg3MjQ2OGE1MjI0MTRjZGI2YTEwZDhiZjI5M2JkYTZiNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmYTNhMDY1YmQ2ZTBkYTM2ZWJjYWU0NjhkNzUzYWM3YzI3YmM0MGJiNWIyZTdmYjkzZGI0Y2JmNTFkMDBjNTkifQ"
         },
         {
@@ -321,11 +321,11 @@
       "statement": "TLS handshakes use rustls TLS 1.3 only, apply a dedicated handshake deadline, and support optional client CA/CRL verification; with no configured SNI identities every SNI name uses the default certificate, while configured names are matched case-insensitively and unknown names are rejected. Missing or unmapped client certificates are rejected when certificate-to-user mapping is configured.",
       "evidence": [
         {
-          "resource": "repo://src/server/tls.rs#L172-L231",
+          "resource": "repo://src/server/tls.rs#L425-L484",
           "version": "repo-lines-v1:sha256:8287b070b825972a776e6fdd71b3e5dd9d8dcecbb8fbb236103144e76c4a6f86:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxOGExNTI3MGQxMDIwNDI0NTZmOWE4NGExYjdhZWQ1OGY0OTRhNTY3NTE4ZTI1OWZlYjc4MDY3YzgyMDVjOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxNTk3OTkwOTM2NTFiMGFiNmQ5YzQ5MTMzZWQwMzZhNDY1YWZiNWQ4YjIxNmRhY2VhMjllOGFjNGI1YjdiOTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1ZGQwNTRiY2NjMjhkNGMyZDJmMzE4YWFjNmYyYTE1NjIwMzUxYjljYTE0OGQyYWVkNGZjMWU3ODFjNTA2ZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3NjAzMGQ4NThkZWI5NmYzNzgxZWE2OTI0N2I5OTEwMWZlZDgxNGZlZGRiNDQ2YTJkZTMxODMyZWRlZjI2YmEifQ"
         },
         {
-          "resource": "repo://src/server/tls.rs#L322-L371",
+          "resource": "repo://src/server/tls.rs#L575-L624",
           "version": "repo-lines-v1:sha256:ed8e16cf95aaebfb03e27724f27521683b069a3cdb29750d6e1ea8b5687c3b31:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1MjAwZjk0OTY4NWIzYTFjYWJmNTI0MTEzMjA1OTk3ZTg0MmJiY2I5ZjUzNzgyMTc0NGFkMmZhZTkzZjBkNmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3MDUxMTg4ZDhhODM5OTYxZmQzODEyNmY0ODU5ZDliYTc3MTdiNzU5YTliNzVlNjc2ZmQzNzMzYTMwZDBjMTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4OTY0NDZkOGNmMjFiOWFmZmI3ZmEyNGI2Y2MzMjYwNWMyZWFjMjgyNTg5Y2UzNWYxZGQ2MTJmZTMxNWEwN2IifQ"
         },
         {
@@ -339,11 +339,11 @@
       "statement": "TLS reloads build and atomically publish a complete generation only on success; failed reloads retain the active generation, while existing connections keep their established generation.",
       "evidence": [
         {
-          "resource": "repo://src/server/tls.rs#L292-L323",
+          "resource": "repo://src/server/tls.rs#L545-L576",
           "version": "repo-lines-v1:sha256:31185d0fd63f2101b8b9ed9cab7f008abd5ce8ac94df389502995819ade3bb12:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwOTMyZjEwNzczMTM4ZTFlZTVmNDk4YzcxOTc3NDNjMTM2ZTNiNDQ2YmVhYWYzMjZlMTc2NjE2MTU2MzA2NDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0M2IyY2FiOTlhNGQ4MzE2MmVhMzU1YzJkYzJmZjA5OWZlNjQ2ZjNmZGEzNzVhNjJjNDZiMzc5OWIzYzI1ZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzMDA3NmViOGU4NmJhMjk0ZTg0ZmJiOWRjYzc2ZjczMDRlN2EwOGRkYzllNWYwOTU5ZWRiOWYxN2Q0OTQ1NTAifQ"
         },
         {
-          "resource": "repo://src/server/tls.rs#L341-L375",
+          "resource": "repo://src/server/tls.rs#L594-L628",
           "version": "repo-lines-v1:sha256:8d40940279a59985113133cc3b9b3d9d724db0196e7d067fcfce89a94765bb65:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiMTgwNzg1YmJhODVjMzNhMGI4NGI5MjVmY2Y4NWNhYTY2YzcxY2I3YzhkNmJjN2ZjZjA2NmRmNTYwNGViYzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjOTViMzkwM2ZjYmY2MzdkZTQ0YjEwYWU3OWNmODhhYjFkMjBhMmQ0NDgzNWIzMjg0OThlM2UwOGFiOWE3NjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzNzJkNzU2YzI0MzhiMmNhNWJmM2I2MDJhNTZlYmM3MWM4M2RkZjVhNzM1ZWJkOGE2ZGNhMDY5N2E0ZjRlYTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZkMjgzNDYxNDg0ZDY5ZWI3N2M4OGE3YTQwMjVkYTUyMjhhYTVlMWI4NWJjZTI0ZWVlMTY3MWYxMzczNjkyMTAifQ"
         }
       ]
@@ -357,11 +357,11 @@
           "version": "repo-lines-v1:sha256:e45a7d8bdffe3a3ab785a125c21110d6295100fee7928e99e5666d4e81b1bcf9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmYjA4ZWZkZTViZDNlMGRiNTI3M2E4ZjhkY2MwZTdjZTYxNzRlZGFkZDUyN2UzMjAzOTVmZjZjZWUwMWMyNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiZTk5NzAzMDJiZTc2ODIyOTY5MGMwZjZhZTk4YzBkNDA1NDc3NTdkZjA0NDZiZGEwNGY4ZDJjOTkwMjlkMWYifQ"
         },
         {
-          "resource": "repo://src/server/ocsp.rs#L120-L245",
+          "resource": "repo://src/server/ocsp.rs#L132-L257",
           "version": "repo-lines-v1:sha256:1223b91ff73a9ef0b0aa4346ed6b7d8199c01aaf4e9498b5dde1e63953f5c171:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJhMmJkMTM0MjYxNjZlNDk3MWQ4MmE0ODRmZTc4MTEwZWRhM2Q3OGVlNjdkOTY3MTJkNDRlYTFkMGFkYWVmN2YzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmM2YwMGI1NjYxZTNlZWJiNWYyODczMGZmYmQ3OTZmNGExMzdlOTE5YTZlYmM5MDAxNjFjNTY4YmI0NDk0YTg3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5ZTdjZjIyNmRlMmM2MDBlMzU2ODBkMDg2YjlmM2UzYWJlZmVjYzRlYmVlNjQ5M2MxNmViZTI0MGM1YzU4MGQzIn0"
         },
         {
-          "resource": "repo://src/server/tls.rs#L638-L716",
+          "resource": "repo://src/server/tls.rs#L891-L969",
           "version": "repo-lines-v1:sha256:7195ee814d9131463ffc63b3b9662b5de5b1b70b930017367800ec34197f65d7:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhNzBlMjQ1NGFjMjIxMjljMjk4NDk4ZjkyNzk2MDJjODFmMzlkMGI0M2Y4NTQ3YTFkMmJkZjM4ZTM5NDMwN2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhNzAxYzc4NDIyZTQ1NWMwOWJlYzljOTRiODViOTMzYzFiMjA3N2Q3OTkyZjg3ZmVjMDUzNGI1MzRkNDQxMjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVmYzk1MmNjZTdmNmEzYzViODhiMmQyZGNmMjQ0YWZmOTdmN2NmYTg0NGJiOGZhZWYwZjgwZjUzNTUzMzUzNTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiM2Q5MWZjNTdiMGQ0OWVlOGFkMjJjODY0MGJkZGJiMjkwMzc3MzRkNDU3OWYzOWFjN2I4NmYyYWVjNmQxMzgifQ"
         }
       ]
@@ -379,7 +379,7 @@
           "version": "repo-lines-v1:sha256:ae5d6adef3d6648a2aee6c6f7ec3a74cfbe918b49d583d9ac51d2061953c8df3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4NTdlODU3OTM4MzBlNThkNzdkMWM0M2JlMjM1MmUwMzg3ZTRhMTkwNzZiM2UwMDI5OWQ0NmZmMjZhMDM1OWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxMWZjNGE0ZmJmOWIyYzYzMjk4YTM0YTdhMGFmZmFkYjdiMTI5NTJiYWIwZTE3NTIxYmRlNDU3YmRmOTZmOTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViMTAwMTA1ZWFhZWVlYWYxYmFhMDU1ZDkxM2ExN2M1ZjJmMzI2ZTZmMmNmYmMyNDc3MTljNzIzMmE2YWRmMmMifQ"
         },
         {
-          "resource": "repo://src/server/tls.rs#L366-L375",
+          "resource": "repo://src/server/tls.rs#L619-L628",
           "version": "repo-lines-v1:sha256:98018982a3bc1f685909b3fe23953baf685cfca5b1589b5bd502717a09853cae:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwMDEwNWUwYTY4NTIxYzNkMzMyNjE1MzkwZTg1OWUzOWNmMjQxMjc0YTdkNzgxZDE5NmEzYWRhMDdiMTBmZDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjOTViMzkwM2ZjYmY2MzdkZTQ0YjEwYWU3OWNmODhhYjFkMjBhMmQ0NDgzNWIzMjg0OThlM2UwOGFiOWE3NjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxMzQ3NGUxNjUwYTNkMzU2NjYxMWVmZTNmZjUyMTI0MzRiODZhMGI2YjcyOGE2Y2FjY2UzNGRmZDZiYmZkZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZkMjgzNDYxNDg0ZDY5ZWI3N2M4OGE3YTQwMjVkYTUyMjhhYTVlMWI4NWJjZTI0ZWVlMTY3MWYxMzczNjkyMTAifQ"
         }
       ]
@@ -389,7 +389,7 @@
       "statement": "TLS replies are written in bounded 8 KiB plaintext chunks with encrypted output drained after each chunk, and timeout or no-progress errors close a stalled connection rather than buffering an unbounded reply.",
       "evidence": [
         {
-          "resource": "repo://src/server/tls.rs#L579-L633",
+          "resource": "repo://src/server/tls.rs#L832-L886",
           "version": "repo-lines-v1:sha256:aae158383733311572be3185ccca0aea24e89151b57bcfa8d89b7f5bc700fa4c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY3NzI3MWJjOTgxMmJiYmYxYzkwNGFhNGFkNTU5OTg2MzQ0M2MxOGNlNjE0M2U1YmMyMTk2YWQ4MTA3OTJkNGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2ODJkZDFkZGEzNjk2MGNmNjE5Mzg2ZGJiM2NkMTJkZDIxNmEwNWM5ZDkwNjBkYTE2YzE0ODdkNDZiMzZiNzUifQ"
         },
         {
@@ -403,7 +403,7 @@
       "statement": "The Linux managed fallback installs a 10 ms accept receive timeout before enabling blocking accept, and preserves the nonblocking loop if timeout setup fails; other platforms do not use this optimisation.",
       "evidence": [
         {
-          "resource": "repo://src/server.rs#L1251-L1257",
+          "resource": "repo://src/server.rs#L1293-L1299",
           "version": "repo-lines-v1:sha256:1624cf4789c6dc988cc293a16496afbd8bcca0b830b35cb962c51c39d3b0c865:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdkNDI0OTBkYzllMGVkOTA5ZTZlMTZiNGQxZDM4NjMxODkwMmE4MDZmNmEwY2RkYzA3OTA4MmFhODE4ZmIzZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmVlOGRiNTIyZWZmZjAxNjIwMjI3MGEwZDk2MjM3MGY4YjdiNWZmZTY1MjMzOWRmZmI5MzY3MmU2ZWNhMDE2OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTk4ZTg2OTUxYjRjMjI3MjgxMWViYzQ0MDM0NjVjMDhjYzY5YjViYmNmN2M5N2RmZjMxYjg2ZDdkZGFhM2U2NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmNlMTZiYzNiNTUxY2RmYmViM2ExNWQ5NTY3OWU2ZGU0NjllZDRkY2U1YTY2ODY2ZjY5YjZlMjFhOTVhMWYyZiJ9"
         },
         {
@@ -421,11 +421,11 @@
       "statement": "Shutdown stops acceptance, signals client controls to drain or close, joins plaintext client and network workers, joins the TLS accept/client workers, and joins Tokio's remote network and cold-service threads; the cold service is drained before its join.",
       "evidence": [
         {
-          "resource": "repo://src/server.rs#L1182-L1210",
+          "resource": "repo://src/server.rs#L1224-L1252",
           "version": "repo-lines-v1:sha256:42a2b51e0c6306c667f08ba4aeebd7b1e6d6a03cd8c852a8acd4153323abc50f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzMzFmYTRhZTEwNTYyMmRjOWRiODQzNTAyYjA4YTE4OTc4NGRmNjQ1NTM0YzFkZTBlZTA2ZTZhZWI5NGFhMDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmN2MwN2I3YzUxMjE3OGZkMTU3MTE0YjY2ZjNhZDFkMGRmZTBiZjVkZmEyY2U2NGY4NThlMTk2ZDNmY2ZjNzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4MDkxMGJmMjAyYTlhYTU4NjVhOTU0YmU2ZjY4NWNjYjVkOGYzNzYzYjNkYzYzMjA3ZjE3NWIxMDUyNmVmZGEifQ"
         },
         {
-          "resource": "repo://src/server.rs#L1367-L1409",
+          "resource": "repo://src/server.rs#L1409-L1451",
           "version": "repo-lines-v1:sha256:e9f5e7895c194cf39b7a9bb7efbc4697607b3ef4a859f09c01d0d8bf72d88621:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0MDU0ZTY4MDc2ODNhOGQ0ODc2MmQ4MDE4YTkxZmQ3ZDVlNjIzMTBmNDA4N2VlNTZhMzJhYTJmYzg0NGJlZTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwYzRhZGExYjQ1MmNhZGNjNWNlYWVlZGJkZDQ5YTc3ZDhmNDY3YmMyNzE3YzE5MTQ1NDc0YjZkNTAzM2ZjZDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVkOTViZDNkMDFhZjJhZWM3ZDI3OTQxNzY5ZmRkOGVmYTY2YzBiODA5ZmRmZDEzOWQ2ODc3MGMyMmU3N2MxZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1OTc4YWU5OGEwOGQxZDI0ZDYzNWExNzQ4ODIwM2MwMDcwZTdmMjliMmUwN2JiZTkxNGE5ZDM4NTk5NzdjNzEifQ"
         },
         {
@@ -443,11 +443,11 @@
       "statement": "Plaintext and TLS listeners check the live connected-client ceiling before registering a client: plaintext attempts the bounded max-client error, TLS closes an over-limit peer, and TLS handshake failure removes the pre-registered client; worker termination and unregister paths release the associated admission and registry state.",
       "evidence": [
         {
-          "resource": "repo://src/server.rs#L1225-L1255",
+          "resource": "repo://src/server.rs#L1267-L1297",
           "version": "repo-lines-v1:sha256:d46977a8d8aa512465386ca4d2be96585b72cdd39aeeb4329fa12042b270e112:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwODIwZTEzM2QwY2E0YTU3ZTMwY2E3MTQ4Y2NiNjRhOTU2NzczZTU5ZTkxOTY3NjE1YThjOTk5ZDhiNTczNWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4NGYyYmY3ZjYyNWM2N2FjZTUxOGI0NTBkMzUzMzc4NjY2MjQ1ZjEyMzNiNWM0NTQ2NDc3NDFmM2M0NTQzZWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ0NDBhZDFjMzMzNzdmN2ZiNmFmMWM3ZTFkMWUzMmU0YWUzNjQ3YzdiYWE2NGM3NmE2YTMzY2NiYzY4MjRjNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5YTI5YWQxOTI5NWMzYjJmNDZiNjBhMjYyZGQ0OTU0NTViY2YyZDBiNDJmYzVmZGNiNDg5ODgxMGIyMjE4MzgifQ"
         },
         {
-          "resource": "repo://src/server.rs#L1318-L1367",
+          "resource": "repo://src/server.rs#L1360-L1409",
           "version": "repo-lines-v1:sha256:0cce57dea127f70b6ba50151a2f46b7146e726e8efdff77a286ceedce588dff5:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5MmRkMGRmN2E2ODg2ZDk2NmU4YTY1Yjc4YjdkODk3NWNmZWQ4YTg0ZmVjNmM3MzRhODkwNDViMmUzMTFkNmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0MDU0ZTY4MDc2ODNhOGQ0ODc2MmQ4MDE4YTkxZmQ3ZDVlNjIzMTBmNDA4N2VlNTZhMzJhYTJmYzg0NGJlZTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4NmM2ZjFiMzRmNWNiZjBjZmE3Y2YyZjliYzIyMmRjOWJiNTlhZmU1MjVlNjFjYzM1ZTJmNGFhMTE3YjQ2YzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2NmViYTMxYTA3ZDk2NWFmYTY5YjYzMDYzYjZlZWQ3OGJmNGM4NjhiZTQ1MDAyMDUxMjIyNzM2ZGE4ZTZmNmUifQ"
         },
         {
@@ -497,38 +497,46 @@
       "statement": "The native-TLS handshake timeout defaults to 5 seconds and is enforced as an absolute deadline, including rustls operations that can complete from already-buffered handshake bytes; established connections then use the configured idle and effective write-stall timeouts.",
       "evidence": [
         {
-          "resource": "repo://src/server.rs#L449-L454",
-          "version": "repo-lines-v1:sha256:5efe4976b73430c638381c254eb750fd2b78b6ed375992d54ef26ab6f85df5e8:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2NhMGVjOTkxNDFhZmI1YmQ3Yjc5YWYyMmI3YzY3NzFiYjMyNTJkZjlmNmJiODYxMDYyNzJkYWQ4NmZmMmE3MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2ZlMmMyNDRiMjdiZGFhMzJjM2ZlOWRkM2ZmNzRkNWNiOWZmYmUxNWE0NDUzNDgyM2VkZGVkMDhkMzgxYzAxOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTllNzYzNTVjZjExOTk0ODBjM2Y5OTgzNmIxNDg2Yzg0MWQ4OTFmYWFkOTA0YzYwOGUwOTMwMjJkMzc1N2FlZSJ9"
+          "resource": "repo://src/server.rs#L451-L466",
+          "version": "repo-lines-v1:sha256:d33b007635fb6a93b750ea763f7472dd8d6a6d77bb7b8399a5fec9f7b03d4f8d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1YzJhYzJiNWI5YzYzNDQxZjRhMThlNTg0OTBhYzA0OTA3NDM2ZDMzYmQ4MWM0NWU3N2ZmZWJkODIzMWZlNDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3ZmVjMTM5MzBiMDU0ZDk3OWM5ZWYxODFlNWY4MDkwNmE2YjRkZDEyNTQ4ZDUzNWNiYWY5MTBlN2ZkMmY3ZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljOGE5N2QxN2E3M2Y3NDIwZDAyMWU2ZTdmYWFlOTg0ZGViM2MyNjA5OWFkMWM3YzYyYjlmNjhkYzE1MTlhOTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA2ZmFhZjM2ZTUwNDBkNTFjM2FmMTA3YzU0MDRhN2RhMDUzZmYwOGNlMGEyZjgwODA2OTE4YWExYjVlODI3MGMifQ"
         },
         {
-          "resource": "repo://src/server/tls.rs#L318-L358",
-          "version": "repo-lines-v1:sha256:b7a1953cc82d4c94666a10b5c1a3f46b7b042afcc173eda11da8c1ac3a61b97a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhOWI4NmY5ZDUzOTdmZmNkMmQ2MjcyMmI3MTM2ZDdjZGNlZmRiZTgxMmFhZTk3MmU0NDFiOWUzNmI4ZmQ0NDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1YzE3YTEyNTQyZGEwZGFkYWIxYjEyNDE0YTU4ZmI4NGU5ZDcxNDlkMzU1Mjc5NWI0NzdkNzkyMGRiNmRjNTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxYmM0ZmZhZDE3YjEyMzUzN2IwYTg2N2NiYWY4ZTFiMTIyOGVmOWVjNWJjN2I0N2IxNzZiM2U5NWRlYTBiZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkYmYxZjUxYTI5Y2FmN2FmZjczYTk3OGNmYjdiY2EyNjRjM2IwZWY0NWUzOWYyNDAxMWRlNDkzYTliYTlhY2YifQ"
+          "resource": "repo://src/server/tls.rs#L543-L638",
+          "version": "repo-lines-v1:sha256:9e3c95a9dbfedefeb8d65fb613987838fe59f934decc97a3ebdf8360a6cb1699:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1Y2RlZjgwODVhZTc0YWI2MzZkNjQ1OWY1YzZkNWZiZmIwZGIyNjRmMWIwZDc1YmFjNTE5YzliM2Y2NzE3YWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlZDIwMzU2M2Y3ZGEwN2UzZjFmYzgzZjVjOGVmZDVmNDVjMjU5NDkwMWQxYjg0M2E4YTFiOWE2ZTE1MjhmZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkYTEwMzYzZWY5MmQzNjEwNTdkNmIwMDExNTQxMmY2ZGRhNzcyZWMzYzg3NzFkNDJhMmFmMzVkNDM1YWJmNWUifQ"
         }
       ]
     },
     {
       "id": "claim_41a7926f6f3e41a59c606b859b0e1e19",
-      "statement": "Native-TLS OCSP status is loaded from a configured file rather than fetched by the server; the bounded input is at most 1 MiB, semantic parsing scans at most 256 SingleResponse entries, and issuer authentication requires exactly one response whose certificate identity matches the served leaf and issuer.",
+      "statement": "Native-TLS OCSP staples are bounded and validated from configured files, while optional refresh fetches a replacement only from an operator-configured HTTP endpoint; semantic parsing scans at most 256 SingleResponse entries, and issuer authentication requires exactly one response whose CertID matches the served leaf and issuer.",
       "evidence": [
         {
           "resource": "repo://src/server/ocsp.rs#L17-L25",
-          "version": "repo-lines-v1:sha256:c9bcf59411259bbc0a01fb1be1a812c02d9423e25275a6c7b6c708fae2f78d90:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDk4MTIyNjdhYTc5ZDE4YTZiMDM3M2I2NGFlZGU5M2NiYTdjMzUyYTg3NzhmNDQ5MTc0NTA0MTc2M2YyYzQ5NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2ViYjFjNWI4OWRjNTBlYzU3ODU5MWUxMjlhYjkwZDMxMTgwMDQwMzk2NmNlNjYyNWI4NzQyNzM1MmI2OGEyYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2NlYTljYWUzMzE2NTdlNjBjOGZkZWIwZmEwZjEyODljNmY2NDQyMDM5ODE2ZTQ2OTNiYTY2MzJmZDhlMjI0OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTI3YWU1ZTRlYmIwMTdlNWFmYjlkMmQ1YTk5NmY4OTQxMTZjZjRkNDVmMzVjNmRkNDM3YWJkODc1ZWM2ZTQ3YSJ9"
+          "version": "repo-lines-v1:sha256:90b1c7a0657854202947e282e59a152d04696eafa172593e8c3e00defec9b45d:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDk4MTIyNjdhYTc5ZDE4YTZiMDM3M2I2NGFlZGU5M2NiYTdjMzUyYTg3NzhmNDQ5MTc0NTA0MTc2M2YyYzQ5NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjk2MzI0MDQwOGIwNmUxZjI2MTU4YzZmNWExNjA1OGJhZTIwMTUxYmVkOWRkZjRhZTM1NjZlMmE4OThmN2EzNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2NlYTljYWUzMzE2NTdlNjBjOGZkZWIwZmEwZjEyODljNmY2NDQyMDM5ODE2ZTQ2OTNiYTY2MzJmZDhlMjI0OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTMwNWMwMTUyYzQyZjRiOTY3NTkwMjQzMWY0Mzc4NmU4YTZiMTg4MGIyMDdlYzI5YzY2YTEzNzZjY2YxOWQ0NyJ9"
         },
         {
           "resource": "repo://src/server/ocsp.rs#L183-L202",
-          "version": "repo-lines-v1:sha256:b07a95c7fee7137c00fd361d93f61dce5f36ebdee01a1f89876d69e87e404d0d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmODY2OTIxMzQwOWZkN2Y2ZjQ4Mjg0YTU0NzMxNjhiMWQxYWYzNThlNzhmNjM4N2RlZDRhOWQ4NGM1ZTMwMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExODNiMTU1MGUxNDk3MzVhOGUwMDZlZTg0YzU0NzdmY2VjZDc3NmZiZmE3YjIyZjM1NTRmOTMzZGE4ZWFkN2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2NzhlNGE5MWMwNTdmNmM0YWViNjM0MjBmZDE5YTQ2OTM0YzdkMjZmZTNmZWNjZjBmYmQ5ZTI3OGI5NzdjMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhYTVjODdmZjc2NzBjNDFiMTk2MDUxYjExNTY0ODJhMmJmY2YxZmI5YjEwZDcxNDMwNDE2NzA0OTA1YmNkODUifQ"
+          "version": "repo-lines-v1:sha256:d09478b2c30dd7de9cb83e02f77a399016c4525564c7952a33b3ba504752ff1c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjMzQxMzYzMjJmNmI5NTUxMzc2YzIwMmJkNGVhZmYzMmRhZWI4NjczNDc1YjEzODFlOTE5OGVmYWU4ZGJhZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0NmRlYjllZTZmZTFhZDc2OTE1ZGE3NTQzMzc0MWM5MTdiZTk4OWQzYWM3ZDBkMGMzNmU0YzVmMTcyNzBlNjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhYWQ0NDU5MTVhOTI3YmVmMzkxNjQ0MTEwNjU1MjAwNWM3NzJiNzI3YjI2ZjE5ZTMyNmIwOGY0YzExYTJhOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3MzliN2NhMWFkY2JhNjFmNTI3ZDIxMDUyM2ExNDc1MGUzZGNjODJlMjUyMGJiZDllZjczODc1NDc5ZWZhZmEifQ"
         },
         {
-          "resource": "repo://src/server/ocsp/authentication.rs#L172-L205",
-          "version": "repo-lines-v1:sha256:db96b040f45c4b72c1be298f5621626de3c13e1d5d666ab9a9db63681f39b6ab:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2YThmNzMyNzZlMzdiZjhiZGMwZGM4MTFlOTVhZGY0YzJiMjk5MGNkNzRhY2JlZjYxYWEzMmNhNGNjZjk5MGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMjExMDNlZjQ3NzNhMjI4MDA0ZWIxNDhkNzg5ODljNzYyZjFiOTQxYzdmMDBiZjQ4ZWE3YWQ4ZTc0ODRiNzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM4YTk4NmFiN2E2YjRhOGVjNGJjYWM0OWZkYTI4OGNkZmUyYTQ1MTM5OGI2MDg3ZmYzOGQ1OTc1NjQ1MDgxMmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhZWU3NGFiNWFlOTBjN2RiZDM2OTQ5Mzk3ZDdjZDZmODg2YWE4ZDMyYWM2MDQ0MWI3OWFlMWQwMWE1MDIxZmMifQ"
+          "resource": "repo://src/server/ocsp.rs#L69-L93",
+          "version": "repo-lines-v1:sha256:041e4447059afbfdc7e982e72b32dfdd3750f617ef3ae8531cc8de343d98f43f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzZTgwNjI4NzI4ODc4MzU1YzA5NjZlMTE1NjY0ODliYzQ2ZTIxZmY1ODU3YTUwM2Y1ODI2OTViZDM2OTMyZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzMmQ4NWEyZWZiNjkzYjJjZDMyYWNiYWYyZjVhOWI0ZjhkZWNhZTJlNzVhNDgyMzJkNDI0ODVmNTAwZGNmMDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlMmQzNmFmZjA2ZGU2YjUxODMzNTcxM2NmOTE3YjgyNjM3OTdkYzJmMzY5ZmM4OGM0YjZiYTdlM2IxMGU3ZWIifQ"
         },
         {
-          "resource": "repo://src/server/ocsp/authentication.rs#L69-L93",
-          "version": "repo-lines-v1:sha256:8944a8a4f8b80008882df5ba830bb4c54c879dfd3c0397803e305874f4e353bc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjYzViZjkyYzE3YThkODk4N2Q3MjBkY2Q5OGYzZjExNzkzM2U0NTc1ZTRhMmI3MTk4ZGI2YjExMTEwMDg3NDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0Nzg4ZGJjZTM0NjI3ZGQ4NjFjOTVmYWRmZWM5NmM0NjI1ZTQ0MjkyNWM4NWRiODExMmEyZGQ3Yzc1NDE1ZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzMDg5MWJjMzNlM2VjMTM2MWNlMWZkZDVhODRmNDM0ZDYwODk5NDNiOGRhOTlkN2Y3YTFiNDM4MWNiZGMxZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZhYjA5NTUwY2U0OGU1MjVmMDU1ZjExNmZlNDk0YzRmMGNhMGJlYzNjY2U5YzJkMzI2ZDM3MTk1MGQ5Yzc2YWYifQ"
+          "resource": "repo://src/server/ocsp/authentication.rs#L22-L77",
+          "version": "repo-lines-v1:sha256:e20222c171bc3b943ba59b5939c3aa2af9c994e9a1c1b4d1a61f2232dcc1b264:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzZGRlNzBlYzlmYzBkM2Y3NjkxODM0N2Y5OTJiZTAxY2ExNGFlZDVlZGMwNzNhMjFiMDg0MDkxOTJiNzE1YTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhNDUzYzBhYjFlY2IxZjkzNjVlZjAzMmZmNjQ3YzM0ZTU1YzViNDE4MGM3MDdkZjFhNzViMmI2OTk1YmY2MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgyNWY2OTBmMTdiNzNiNjc2YjlhNTNlOWRhNTg0YWU1NWFhZDg4ZmMxODZhN2ZmYjBkZGZjMTkyMWY2ODM2NDgifQ"
         },
         {
-          "resource": "repo://src/server/tls.rs#L584-L616",
-          "version": "repo-lines-v1:sha256:02c098fe0ee09b1fd86c8892593718d8c912b9bbad8693604ec715fd0b5d62a7:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwOGZkYmQ1YjIyNDIxNjE4MWI2NjRmYjdiN2QwMjBjYWZiODA5ZGNmY2NlMmMwYmJhYjg2MGMzYjgyZTlkOWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1YTFkYjRiZmU5MmY0MDI5NTVmNWFjYTBlODA3NzM1N2I2NTQyMTY5MDE3M2U0ZDRhMmY0MmExY2QzYzMxY2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRkNDE1ZDBlNTU1YzQwOWU2YWQ2MWE1MWE4YjI2MWIwZDU2MDY3MGFkZmMyYzQ4MTdmNjhkMTQwNTllYjRhZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1YjYxMTY5ZTc4NTE3YmFmNjZkNThiZTdhYTlmODA5MzhlMjhkNDRmODFmZDhmYzM1ODFmNDk4ODQ0NDc5YmQifQ"
+          "resource": "repo://src/server/ocsp/fetch.rs#L1-L14",
+          "version": "repo-lines-v1:sha256:b0f3bf0e9f9a7214edefcaabfd2b66f17e02bdce528a856f6ac1521fbcfb197c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlZjk0YjJmMTgwZTBlNTMyYTM1MTVlMDU2NWU4NWQ3YzljMTdkZTJhMzZlN2U3NDVmZDliNzdkZjIxMGZkNzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjNjlkNzY5NjNkY2Y1ZGViYmViMDI2ZjQ0YTBlNGNiZmIyNWJmMzE5ZWUzNWM1YTQxOWI3NWRlMWNlZjNiOGYifQ"
+        },
+        {
+          "resource": "repo://src/server/ocsp/fetch.rs#L44-L78",
+          "version": "repo-lines-v1:sha256:b6cf9d39fd8956764bebd23a6cc7e2a684a4b4a589cc3734c5dd47b23e649e1a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwYjcwZDVmOGZiOGJiY2ViYWZjYzQ5ZDJjZWY5ZmNiMjFjMzNhYmNiNjg3NWM3MWU3MTQ1MzUyM2RhMjc0ZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0OTY4YTc3ZDZlZjUxM2IxZGI5ZGNmYTczZjM0OGQ1NmIxNWFmNzA2MzQ5ZmRlMzEwYWIxOTgyZWNlNzE5NWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJlMGMzZDA3MTgyOGQ0MWY4MjYyOTRjM2M3YjA0MThlOGI3N2M4MjU2MzdmNjA5NjQxNmY5N2ZjMWFiZjk1NWEifQ"
+        },
+        {
+          "resource": "repo://src/server/tls.rs#L261-L318",
+          "version": "repo-lines-v1:sha256:c49c1ddfcc762ccbc671a9ecb246973584c07fb7987100742bfabdb3b8218e05:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiNjdlYjNkYjBkOWUyNTg2MTgxZjQ4ZjM0NDRjMDZjYWJjODc1ZjliZWJmNzkzMTUyYjUwNzAwYTI2YjVmNzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmNDg2OWExMjlmYWQwZjFkZmM1N2Q4MGI0MmJhZjEwYWYyZDc2N2RlOGRjZmJkZDUzOTdkMjg1MTQyYTZlY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1ZjZmNDY2ZTU5Y2ZjMzA3MDNjNDVmNzJhZjY1ZGU1NGFjMzYzZDM1NGNjMWEzMzMwMzUwYWNkNDUyNDM0YzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxMjk3YmNhYjQzZGQzZjEzYzExNTBmYzQ2NWFlODkwYzEwMWQzODkzMGFmN2U0ZTA5NWQ3MmU0NmY1YjU1ZmMifQ"
         }
       ]
     },
@@ -537,16 +545,16 @@
       "statement": "TLS configuration limits SNI identities to 128 and client-certificate-to-ACL-user mappings to 4,096 entries; bounded file loading limits each certificate, private key, CA, CRL and mapping file to 1 MiB.",
       "evidence": [
         {
-          "resource": "repo://src/server.rs#L508-L563",
+          "resource": "repo://src/server.rs#L527-L582",
           "version": "repo-lines-v1:sha256:f254ee917d3552ad665853929a42a0a05a1cb5c7f82810b3fce925db0d8f0bd9:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhMjVkMTU3YTRkODM0Y2Q2NjQ5NmZiZmI2MDQ4OGU5MzNlN2VmNWIzZDc4MmZlNDFiYjI4YzI4Mjk2MzVlNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5ZTM3MTI3NzExYWE1OTA2OTdmMjEwYjk5M2JiZTZhYjRjYTU4NTc0OTg4ZGNiNzBkYjFiYjk4ZTcyM2E4ZDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiMjA5YzdmMThhMjQ0ZGNjMzY2MTUzMzVkMmY3Y2E2NTExOWNiN2YzY2E3ZTBlNmY2ZjhjOTYzNzg3NmNhZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmMzYzZGU4MzYwMTgxZTJkYTY2MjFkNmI3YzgzMmRhNzFjNzcxYjU1MmY0M2U0M2NhZGZmNWUyMjMwYmFkOWUifQ"
         },
         {
-          "resource": "repo://src/server/tls.rs#L421-L458",
+          "resource": "repo://src/server/tls.rs#L674-L711",
           "version": "repo-lines-v1:sha256:0ae78ef7fb95e6ea0a0e70f2256903c93442002209b59df80808adfbd8c2b049:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzMjRiOTZiZGRiZDVmZWE0Mzk0Y2RjY2EwYmRlOTMzOGMyODczMzc1MGQ2NDgxNDM0MjdmZDZmNDlkZWZhZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViYjY1MzI0MGI5MzFlNDI4MDlhMjdhYjFkYzc4NzBkNTBhMGM5ZmQ2YWI3ZmQ3YTM4NjcyMWUzMDg0N2M0M2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkMDRmMTkxMWRlNzRmZTljMGQ3MjBiOGRiNjVhZTM0Mzg1MzU5OWE4OWM4OGJhNjFhY2M2NjZjY2ZlNzQ5ZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZkOWY4YzZkMWViZTVhNDMxNGFhZmQwMDYxM2RmNTc3OTJlZTUwYzcyMWUzMDViOGEzZWJiMzU3YWE0NDFkNzcifQ"
         },
         {
-          "resource": "repo://src/server/tls.rs#L69-L91",
-          "version": "repo-lines-v1:sha256:61682a09d1198e08e7ab61aac4654994876852349435de6e0988c5876bff2d64:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3YjEwNmJlZjlmYTFiNmQ0OWM1OTI4NGUyNzRkYjBjYzk5MTU1NzIwNTk1YTdhMWNmOWUzNDdhNzEyYjc2YTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3NzQ0OGE1MzVjZTcyYzhiZmU0ZDU5OTYyNTJkM2E5OTIyYzkyZTdhZjY0YmI3YmY5ZTFjNjJkMGExMmJlZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMyYTNlNmVmOWRmNmQ3Mzg1NjYyYmIxN2Q2OTk2YTU0ODdiYjFlZmM3NzM0MDY5MWJlNmVhYzNmNWEyZTQ4NjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY4MzQxODFmODczY2U1ZmI1OTM0MmU4MjFkYmFhZmQ5M2NjMzE2N2Y4OWQyNGQyOTg0YzhkMzA4ZTJlYzI3YmIifQ"
+          "resource": "repo://src/server/tls.rs#L70-L125",
+          "version": "repo-lines-v1:sha256:f0ac42f096d9263153c33d64f8c3d1df74cf413a48350a3eaeb3e9ab714977f5:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3YjEwNmJlZjlmYTFiNmQ0OWM1OTI4NGUyNzRkYjBjYzk5MTU1NzIwNTk1YTdhMWNmOWUzNDdhNzEyYjc2YTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3NzQ0OGE1MzVjZTcyYzhiZmU0ZDU5OTYyNTJkM2E5OTIyYzkyZTdhZjY0YmI3YmY5ZTFjNjJkMGExMmJlZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMyYTNlNmVmOWRmNmQ3Mzg1NjYyYmIxN2Q2OTk2YTU0ODdiYjFlZmM3NzM0MDY5MWJlNmVhYzNmNWEyZTQ4NjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY4MzQxODFmODczY2U1ZmI1OTM0MmU4MjFkYmFhZmQ5M2NjMzE2N2Y4OWQyNGQyOTg0YzhkMzA4ZTJlYzI3YmIifQ"
         }
       ]
     },
@@ -555,15 +563,15 @@
       "statement": "The optional OpenMetrics frontend is restricted to loopback addresses at configuration validation, runs on a separate metrics thread, and is exposed as a bounded one-request-per-connection scrape adapter rather than a general public HTTP or RESP session endpoint.",
       "evidence": [
         {
-          "resource": "repo://src/server.rs#L1084-L1098",
+          "resource": "repo://src/server.rs#L1126-L1140",
           "version": "repo-lines-v1:sha256:f06dbe1b9adbea885484c5bdcb84c5dae17f8dadcbce5c2e3f9598ab6b471d69:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ZTRjYjk4YTJmYjdmYmRjN2FmYWI4MTI3ODM5ZjNkNTk0MDQ0NTE4ZDJjNzc5YjY0ODYyYjA3NDIwYmZlMzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1MTQyMzYwNWFiYjI1MDE3ZmY5ZmExMTA5NmJlZWRkM2M1ZWE1NDdjOTUzNThiZWMyOTEzOTdlYzQzZDJkMzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlNWI4MTdhNzYxOTIwZDczMzA4ZWU5ZWNkMzM5MjVjZWNmZjQxYzJiNWYxZDRjYjcyNWFkYTkwZjgwMjRmYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViN2VmMDQ1ZGNlZDYwM2FkYTFhYTgwMmU2ZTI2ZWM1MzBlMjY2Y2Y3YWJkZjUwMTAzMTk2OGE0NDFkMzcwYTUifQ"
         },
         {
-          "resource": "repo://src/server.rs#L562-L576",
+          "resource": "repo://src/server.rs#L581-L595",
           "version": "repo-lines-v1:sha256:f79ed2fcffc60a3a0a99e67cce2815ce771ef958b1b8cbac4e21dc0e8eaa673f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxZTk3NTA0NTg4YTA3YWY3N2E5ZDdmOTE0ZjAwZDhmMzE0MGVmMTkzZDk5ZGY3ZjU3MjMwZDY5MmNkYTVhZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0ZTljZGIzMmQzZGViZmI0NjllYjQwNmZkOGMzMWFhNTkwNWY3ZDg2OWU5ZmYxNzM0NzcwMWFmY2NjMGQ4MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFhZDZkZjM0YTQ0M2RhZGJhMjRjZjVhMTBiOWM2OGJlYzRkMzk1YmE2NmQxMGM2Njc1NGFhM2NkYmRlNmRjYzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUwNzQxYmMyYzg2ODFhZGY0MzQxYWIxODMxYTIxZWFhYzMzZjE0MWJkZmVmNWMxNTM0OWU4OTkyZjQ4ZGZkM2QifQ"
         },
         {
-          "resource": "repo://src/server.rs#L922-L929",
+          "resource": "repo://src/server.rs#L952-L959",
           "version": "repo-lines-v1:sha256:46676fb45b2d6cdfb415f526d3b41ce2f2c6c605251d410390583eb632f6b809:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTRkYjBmOTc5MzkxMmE0NTRlNmRlY2QwNzMwZjkwODdmMWUyZjM0ODQ1NWRhNGFkMzEyMmQ2MWQ1YWZmMTRlMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTUyMmM0MmNkMTljNmQwM2Q4MDhjNDUyNzIwNTUyODI1YjdlYTFjNWI0OTFiMjE4NTExY2FjNzQxNWNmOWQ5YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzViNTI1NDMyZDJkYzQ5MjYxOTVhZGYxZmQxZGI4ZmQ0OGEwMGU1YTI3NzBjYTQ2Yzg0NTQ4MjUxMjgwNTNlNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDExMjNiZDU3ZDg2NjBjNmY3ZTFlZmI2YmMxOTFmYTNhMTU2NWMzYjcwOGY5ZTBhNDFmMzlkOWY3NWFmMzA3YiJ9"
         },
         {
@@ -607,7 +615,7 @@
           "version": "repo-lines-v1:sha256:f80f965b5501122851e8e068318b363999f177a88fedd49ab42f427d727f2548:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyZDJmMjhiMzE3Mjc0ZGM5Yjk3ZjkzNzdlZDlhYTQyZjBhYTRiNDFmYzllYmY1YWRhNzQ4MjA0MTVlN2QzMmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3ZTliYzE1NzE0ZjFkMmU0N2FkODRlNjRiNDUyYzMxNTAzYmM3ZjIwMDljYmE1NmEyY2YwN2I4Y2I3YTE3ZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxMTM1MTk1M2RjMmQ3N2QzZWJlZGQ1Y2E3NDRkYWNjMTE1NTdiYTEwOWI0MDlmMmU1YzQ1ODg5ZjgwOTY4MmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1Nzg5ZTlhYmRjMWE2MzhhNzg4MzE0YjlkNTQ0MzlmYmZkOTNjY2RiMzYxZTM0MjUwNTNmY2JmY2M1OTZhYmQifQ"
         },
         {
-          "resource": "repo://src/server/metrics.rs#L319-L340",
+          "resource": "repo://src/server/metrics.rs#L343-L364",
           "version": "repo-lines-v1:sha256:050584db611e49ce9c291853d3af7ecfee42254230cd543dbdcd375e086c5276:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4YjBlMWViODNiNzUzMWMxYmZiZTNiMTJmMGZiNWY0MGVjMWIyYzVkOGYxZjRmNzkzYTgyN2NiZmIxOTliOGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4NmFlZTdhMzhiZmFhMWM3ZWYxZjYzODZlZTdkYzZiY2FhMGZhZmU4Y2EwNDllMjcxMGQ0MzA5ODZkZTI3MDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzYTBlZTAxYTNhNmY4ODA4NWMyYTlmN2I0YmRjNWQwZDRhNTA2ODllNDE4NGJmNWY0NjQ2ODM2ODhlOGQ0ODMifQ"
         },
         {
@@ -629,11 +637,11 @@
       "statement": "Native TLS is TLS 1.3-only, supports optional client-CA and CRL verification, and applies SNI identity selection without falling back to the default identity for an unknown configured name; certificate-to-ACL-user mapping rejects missing or unmapped certificates.",
       "evidence": [
         {
-          "resource": "repo://src/server/tls.rs#L167-L219",
+          "resource": "repo://src/server/tls.rs#L420-L472",
           "version": "repo-lines-v1:sha256:13a4930949ee29ef436e4d8c7375b43c2dc275e726b06b1365cacc3c23e2a637:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliZjgxNzNjMzhkMTEwZmJlMjRkMDYwZjdhNWNjYWI2N2UzMmJlN2Y2MjU5ZWQwMzg2Njg4Y2FiZmZmNTRkMDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1OWNjZmNiODliMTIzMGMyMDQyMThlMzc3ZmU5Yjg5MWM4N2UwZjQyZTc5OTMzZWQxYzZhYjY5OWNhYjEzZDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc3MjMzMDY0MTg5N2IwMzFlN2Q1NzQ5ZTM2MjRmMWFhZGI1YWE5OTQyMmQ0MDcwMTc1MzI1ZWVkMDM3YjgzZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiMWM4YjNlMDVkMDgzNjJlN2NkZTViM2M3ZjE5ODU5NjE5MmVhZGQ3MmZmMDBjNjczNjhlYTI2ODBhZDEyYjAifQ"
         },
         {
-          "resource": "repo://src/server/tls.rs#L318-L370",
+          "resource": "repo://src/server/tls.rs#L571-L623",
           "version": "repo-lines-v1:sha256:7e08b35fb9db059c4643317cfd5ec3797006a976da54ad12dc307f8f9b42acbf:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhOWI4NmY5ZDUzOTdmZmNkMmQ2MjcyMmI3MTM2ZDdjZGNlZmRiZTgxMmFhZTk3MmU0NDFiOWUzNmI4ZmQ0NDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4ZTJmYmMwOTFhNGJiZDI3MmVkZGUwMjM2ODU0ZjhmMmNjZjNhOTBjNmRhZjYwMGU4NzE0Mzk4Zjc1MDYxNzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxYmM0ZmZhZDE3YjEyMzUzN2IwYTg2N2NiYWY4ZTFiMTIyOGVmOWVjNWJjN2I0N2IxNzZiM2U5NWRlYTBiZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhNWFiZjBhZmFlZGQ5MWRiYjQ0N2ExMTA3NmJhMDM0YjY4YWY5YmZhMzA0YjUzZDkzNjZkNjMyMDY5YTFlNTAifQ"
         },
         {
@@ -651,11 +659,11 @@
       "statement": "TLS reload is evaluated when a handshake starts and atomically publishes a complete certificate, SNI, OCSP and client-mapping generation; an invalid reload retains the prior valid generation and established connections retain their captured generation.",
       "evidence": [
         {
-          "resource": "repo://src/server/tls.rs#L272-L316",
+          "resource": "repo://src/server/tls.rs#L525-L569",
           "version": "repo-lines-v1:sha256:6f6e0572b1ad148db0b5dbd0a3380f574d34dc55b6461111a853dcdba1e6d477:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1ZmI4NTUzYmFkMjcxNzYxZjliMTFlNzUwZmU0MzU4MzMzNmJiNjk1ZTg5YTRjYjRkYzg4OGFhZmVhYzc3NWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwOTNkY2UwMmZhM2U1YzBiOGMxYzg2YWM2N2U4NzYzZTNhMjQ5YWFhZDAxZjlhOGVkZTJkNjcyNzE1MGJkNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFjMzcyMDI5NDFlNmJkYjc5ZDQ3ODFiMTE2MmIzYTRkZGE4NmNmNmY0MTM3ODFhODI0ODYxYTEyMTA5ODgxOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2MTliODczYTFlMWI1NGZiMTk2NzcwZGZjZTdlZDZmOTUxMWUzYTE3NDEyNDFmZTAxMTMxOTViMmEyZWFkOTIifQ"
         },
         {
-          "resource": "repo://src/server/tls.rs#L318-L358",
+          "resource": "repo://src/server/tls.rs#L571-L611",
           "version": "repo-lines-v1:sha256:b7a1953cc82d4c94666a10b5c1a3f46b7b042afcc173eda11da8c1ac3a61b97a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhOWI4NmY5ZDUzOTdmZmNkMmQ2MjcyMmI3MTM2ZDdjZGNlZmRiZTgxMmFhZTk3MmU0NDFiOWUzNmI4ZmQ0NDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1YzE3YTEyNTQyZGEwZGFkYWIxYjEyNDE0YTU4ZmI4NGU5ZDcxNDlkMzU1Mjc5NWI0NzdkNzkyMGRiNmRjNTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxYmM0ZmZhZDE3YjEyMzUzN2IwYTg2N2NiYWY4ZTFiMTIyOGVmOWVjNWJjN2I0N2IxNzZiM2U5NWRlYTBiZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkYmYxZjUxYTI5Y2FmN2FmZjczYTk3OGNmYjdiY2EyNjRjM2IwZWY0NWUzOWYyNDAxMWRlNDkzYTliYTlhY2YifQ"
         },
         {
@@ -667,10 +675,36 @@
           "version": "repo-lines-v1:sha256:59a03b029bbec1bffb9eec96a64d558a5d6324ea2462e0c1d9ca8d112ef4fb05:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MDVlOWQ0NWE2ODk3N2YwYjM3Njk3YjhkZWE5YTkwNjQyN2ZjNTc1NmRmYTNhOGZjMTliNWE0YTRiYjQ3YjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjOTU4ZTJlNmNmNGY4ZGNjZjJkODQ2MDQxZTg3OGI4ZDhjNzlkN2ZiZjZhMGIzZWM5OGJjZGQ5NGY4Mjg4ODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmOWFkNDYzYmU3MWM1ZjQyMDk0NmFmYmYwN2QwZmU5ZjVmMTFkYTgyZjFlOTQ5MDNjYzMzOTVkOGMxYTBiMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmZTIyZWVjNDQyNzFiNDZlMDBlNTc0NTgyNWZkZmM5OGIzMDE0NmU3MmQ3NDMwMjQwN2NlMmZmOTY0ZWYzZmMifQ"
         }
       ]
+    },
+    {
+      "id": "claim_241d61ea51ca453fa63f5446a465e8cf",
+      "statement": "Optional OCSP refresh is HTTP-only and bounded: startup parses and warms the configured staple, refuses to start when configured fetching cannot publish a usable validated response, and the periodic refresher publishes only responses that pass the existing semantic and cryptographic validator; later failures retain the previous generation.",
+      "evidence": [
+        {
+          "resource": "repo://src/server/ocsp.rs#L69-L93",
+          "version": "repo-lines-v1:sha256:041e4447059afbfdc7e982e72b32dfdd3750f617ef3ae8531cc8de343d98f43f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzZTgwNjI4NzI4ODc4MzU1YzA5NjZlMTE1NjY0ODliYzQ2ZTIxZmY1ODU3YTUwM2Y1ODI2OTViZDM2OTMyZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzMmQ4NWEyZWZiNjkzYjJjZDMyYWNiYWYyZjVhOWI0ZjhkZWNhZTJlNzVhNDgyMzJkNDI0ODVmNTAwZGNmMDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlMmQzNmFmZjA2ZGU2YjUxODMzNTcxM2NmOTE3YjgyNjM3OTdkYzJmMzY5ZmM4OGM0YjZiYTdlM2IxMGU3ZWIifQ"
+        },
+        {
+          "resource": "repo://src/server/ocsp/fetch.rs#L140-L223",
+          "version": "repo-lines-v1:sha256:6e273af7fca0e5a88f7f92901e916e827568f1e441c15afd87aa80a97ba02c3e:eyJzZWxlY3RlZExpbmVDb3VudCI6ODQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkYmI3ZWI4OGJhMDJiNTU4NDcxY2I5NTAxN2MwY2M1NmIyYTk5NzU2MTljMmNmZDAyMTI1NjFjNDY2NDMzNzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4OTRlNWIyMjZjODMwMWUwMzdiN2NiMjU1NTYwZWEzZmM3NTMzZjAwODRkYTYxMDBlZmUxNzM2MDRiYTc1ODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJiMzBjZTI5MTdkNDU4ZTEwYjdkNmRiMTA0NTMxZTY0ZGQ5NDQ5NTczY2Y1ZDEyNzJkMDljMTA2MDQ4MmQyMzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkY2UzNjcyZWQ4MzdhZWM1ZjdlY2Q4ODMyZDRlMjE2N2VlOTA1YTlkNWFhZjY5MDc0OWQ2NTI0NTM2ZTkxNTMifQ"
+        },
+        {
+          "resource": "repo://src/server/ocsp/fetch.rs#L44-L78",
+          "version": "repo-lines-v1:sha256:b6cf9d39fd8956764bebd23a6cc7e2a684a4b4a589cc3734c5dd47b23e649e1a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwYjcwZDVmOGZiOGJiY2ViYWZjYzQ5ZDJjZWY5ZmNiMjFjMzNhYmNiNjg3NWM3MWU3MTQ1MzUyM2RhMjc0ZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0OTY4YTc3ZDZlZjUxM2IxZGI5ZGNmYTczZjM0OGQ1NmIxNWFmNzA2MzQ5ZmRlMzEwYWIxOTgyZWNlNzE5NWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJlMGMzZDA3MTgyOGQ0MWY4MjYyOTRjM2M3YjA0MThlOGI3N2M4MjU2MzdmNjA5NjQxNmY5N2ZjMWFiZjk1NWEifQ"
+        },
+        {
+          "resource": "repo://src/server/tls.rs#L261-L318",
+          "version": "repo-lines-v1:sha256:c49c1ddfcc762ccbc671a9ecb246973584c07fb7987100742bfabdb3b8218e05:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiNjdlYjNkYjBkOWUyNTg2MTgxZjQ4ZjM0NDRjMDZjYWJjODc1ZjliZWJmNzkzMTUyYjUwNzAwYTI2YjVmNzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmNDg2OWExMjlmYWQwZjFkZmM1N2Q4MGI0MmJhZjEwYWYyZDc2N2RlOGRjZmJkZDUzOTdkMjg1MTQyYTZlY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1ZjZmNDY2ZTU5Y2ZjMzA3MDNjNDVmNzJhZjY1ZGU1NGFjMzYzZDM1NGNjMWEzMzMwMzUwYWNkNDUyNDM0YzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxMjk3YmNhYjQzZGQzZjEzYzExNTBmYzQ2NWFlODkwYzEwMWQzODkzMGFmN2U0ZTA5NWQ3MmU0NmY1YjU1ZmMifQ"
+        },
+        {
+          "resource": "repo://src/server/tls.rs#L320-L414",
+          "version": "repo-lines-v1:sha256:6a1b93184d1d54532e7595f24dea16d4f1b5a701ec6610eeedb2d0fbf3e89763:eyJzZWxlY3RlZExpbmVDb3VudCI6OTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxY2E0M2VjZGVhNTZjNWUyN2RhOWFjODdhZjg4MGMwNjdkYmI4MmM2NzE4Zjc2NjQ3M2EyOTMxNDlmNDVjODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlZjhiZDJiOGU0NDNlZjg4ODRmMTUzZTU0YzFkY2E3NDVkZWU2YjgyMTQzOTUwYTcxNDEzNjFhNzk4OGQ4OWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVhNjg1MDY0ODUyZjg4N2JmZTE1ZDNmYjQ5MWU0YTkzOGZlNzc1YjFkN2I2MWUwYTEyNDk4NmJiN2U1YjZlMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4YjVhYmIwZjJhMTFhMzc4ZTk5OTI1Njc3MzdkYjNkZmRiMWQ1NmNjMzdlNDU1NjZjN2VjMTRmOTYyZjNmMzEifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-01T18:38:11.769Z"
+    "at": "2026-12-01T20:41:26.228Z"
   }
 }

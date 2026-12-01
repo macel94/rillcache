@@ -5,8 +5,10 @@ description: Evidence-backed limits of Rillcache’s tested Redis and Valkey com
 tags: [compatibility, unsupported, production-readiness, redis, boundaries]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T19:24:51.024Z
+    at: 2026-12-01T20:41:26.228Z
 sources:
+  - id: openwiki-source-4fa3524567a5716d4731b072
+    resource: repo://ci/slo-v1.json
   - id: openwiki-source-4eea667aeacec0bf591770a7
     resource: repo://ci/upstream/profile-v1.json
   - id: openwiki-source-f0f3eb987050f57075387e68
@@ -15,6 +17,8 @@ sources:
     resource: repo://docs/acceptance/owner-acceptance-v1.0.0.md
   - id: openwiki-source-2ebd60ec7fcf22573068e5c5
     resource: repo://docs/acceptance/signoffs.tsv
+  - id: openwiki-source-4f3b6ca710ccb3d07084499d
+    resource: repo://docs/benchmark-reports/slo-baseline-2026-12-01.md
   - id: openwiki-source-13b88bc68a8f7d3107a6a226
     resource: repo://docs/compatibility-matrix.md
   - id: openwiki-source-491734283c0612f21b1858f0
@@ -43,6 +47,8 @@ sources:
     resource: repo://docs/upstream-ci.md
   - id: openwiki-source-fe3b2704e0fc84c0566a1b10
     resource: repo://scripts/check_acceptance.py
+  - id: openwiki-source-0aeec8340bbf1272cfe00cec
+    resource: repo://scripts/check_slo_baseline.py
   - id: openwiki-source-48c84a451bc541a1bb256a33
     resource: repo://src/engine/discovery/mod.rs
   - id: openwiki-source-f9ac37fcb58515328264e06d
@@ -75,7 +81,7 @@ sources:
     resource: repo://tests/stream_consumer_activity.rs
   - id: openwiki-source-752ca826b2e5c2d392344065
     resource: repo://tests/unsupported_surface.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T19:24:51.024Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T20:41:26.228Z" }
 ---
 
 # Compatibility and production gaps
@@ -176,10 +182,10 @@ import (`docs/migration.md#L1-L18`, `docs/migration.md#L76-L103`,
 Pub/Sub is process-local and at-most-once: bounded queues can lose delivery on
 disconnect, pressure, restart or crash, and it is not replicated. Stream consumer
 groups provide acknowledged redelivery after client disconnect, with pending state
-recorded in the journal; pending state across server restart is not validated as a
-general delivery guarantee. Recovery beyond the process or host needs an external
-durable transport (`docs/compatibility.md#L81-L88`, `docs/streams.md#L108-L125`,
-`tests/stream_claim.rs#L373-L425`).
+recorded in the journal; the documented contract explicitly does not promise that
+consumer pending state survives server restart. Recovery beyond the process or host
+needs an external durable transport (`docs/compatibility.md#L81-L88`,
+`docs/streams.md#L108-L125`, `tests/stream_consumer_activity.rs#L330-L376`).
 
 ## Evidence boundary
 
@@ -219,10 +225,12 @@ election or promotion (`docs/availability.md#L1-L42`,
 At restart, a complete checksum-verified journal prefix is replayed and an
 incomplete final transaction is discarded; a corrupt middle section fails startup.
 The measured RPO/RTO rows are candidate-, host- and dataset-specific, not promises
-for every storage or failure mode (`docs/availability.md#L43-L101`). There is no
-service-level objective: the contract explicitly excludes automatic failover,
-cross-host RPO/RTO, online backup, archive-retention automation and device or
-filesystem guarantees (`docs/availability.md#L102-L124`).
+for every storage or failure mode (`docs/availability.md#L43-L101`). A declared
+standalone SLO v1 exists, but it is not a general service guarantee or an
+independently validated production SLO. The availability contract still explicitly
+excludes automatic failover, cross-host RPO/RTO, online backup, archive-retention
+automation and device or filesystem guarantees (`ci/slo-v1.json#L1-L23`,
+`docs/slo-and-capacity.md#L1-L59`, `docs/availability.md#L102-L124`).
 
 ## Resource, performance and release boundaries
 
@@ -235,17 +243,24 @@ and fixed workers provide no CPU fairness or latency deadline
 
 The stated SLO v1 is a declared standalone envelope, not a general capacity promise:
 800 mixed-workload operations/second median, p50 at most 5 ms, p99 at most 150 ms,
-zero protocol errors, clean restart within 2 seconds and RSS at most 256 MiB. Its
-controlled run passes those checks, but it does not establish TLS or persistence
-performance, multi-host capacity or general production tails
-(`docs/slo-and-capacity.md#L1-L59`, `tests/slo_contract.rs#L7-L49`).
+zero protocol errors, clean restart within 2 seconds and RSS at most 268,435,456 B.
+The current 2026-12-01 cohort ran on a shared k3s node with a 24.34 one-minute load
+average and a 2.54 maximum/minimum throughput spread, so it is explicitly **not an
+SLO validation**: throughput and p99 failed that run, while p50, errors, restart and
+RSS passed. The objectives remain unvalidated until the procedure is rerun on
+isolated hardware; the checker and contract test mechanically require each objective
+and the unvalidated status to remain documented (`ci/slo-v1.json#L1-L23`,
+`docs/slo-and-capacity.md#L1-L59`,
+`docs/benchmark-reports/slo-baseline-2026-12-01.md#L1-L78`,
+`scripts/check_slo_baseline.py#L1-L114`, `tests/slo_contract.rs#L7-L60`).
 
-The canonical readiness checklist records a draft-profile decision with explicit
-exclusions and a remaining C11 geospatial-complexity limitation. Its gate table is
-checklist state, not a general production claim; geospatial scaling, reproducible
-container rebuilds and independent third-party security review remain stated
-limits (`docs/production-readiness-gaps.md#L49-L74`,
-`docs/production-readiness-gaps.md#L374-L378`, `docs/build-reproducibility.md#L1-L15`).
+This evidence does not establish TLS or persistence performance, multi-host capacity,
+general production tails or production readiness. The canonical readiness checklist
+records explicit profile exclusions and a remaining C11 geospatial-complexity
+limitation; its gate table is checklist state, not a general production claim
+(`docs/production-readiness-gaps.md#L49-L74`,
+`docs/production-readiness-gaps.md#L374-L378`,
+`docs/build-reproducibility.md#L1-L15`).
 
 Release acceptance has five scopes: `profile`, `security`, `performance`, `recovery`
 and `release`. A valid decision is tied to the exact candidate, names the reviewer

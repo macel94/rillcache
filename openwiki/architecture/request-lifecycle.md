@@ -5,7 +5,7 @@ description: Trace a command from accepted socket bytes through bounded framing,
 tags: [request-path, resp, dispatch, journal, sessions, ownership]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T18:38:11.769Z
+    at: 2026-12-01T20:41:26.228Z
 sources:
   - id: openwiki-source-ccfe8cc4504f25c304787a46
     resource: repo://src/engine.rs
@@ -41,7 +41,7 @@ sources:
     resource: repo://tests/frame_assembly_deadline.rs
   - id: openwiki-source-0bc71f0932833b3c08525798
     resource: repo://tests/protocol_fuzz.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T18:38:11.769Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T20:41:26.228Z" }
 ---
 
 # Request lifecycle
@@ -97,6 +97,40 @@ sequenceDiagram
 This diagram shows the cross-thread path used by the Tokio cold executor as well as
 the logical owner boundary. It also shows why parsing, session gates and reply
 conversion remain connection responsibilities even when execution is moved.
+
+The decisive ordering and failure branches are easier to audit as a separate control
+flow. A parser error closes only the offending connection after emitting its error;
+an admission rejection is a command-level reply and does not enter storage; a
+journal failure changes the mutation result and prevents publication; transport EOF
+or a drain deadline is a connection teardown, not a command result.
+
+```mermaid
+flowchart TD
+    Read["read bounded input"] --> Parse{"complete frame"}
+    Parse -->|no| Deadline{"assembly deadline expired"}
+    Deadline -->|no| Read
+    Deadline -->|yes| Close["close without executing suffix"]
+    Parse -->|protocol error| WireError["write protocol error"]
+    WireError --> Close
+    Parse -->|yes| Admit{"command admitted"}
+    Admit -->|no| Reject["overload reply and no execution"]
+    Admit -->|yes| Gate["auth ACL pause and session gates"]
+    Gate --> Execute["owner or bounded deferred execution"]
+    Execute --> Journal{"journal required"}
+    Journal -->|append fails| JournalError["internal or append error and no publication"]
+    Journal -->|success or disabled| Reply["convert and place reply in order"]
+    Reject --> Reply
+    JournalError --> Reply
+    Reply --> Flush{"output flushes"}
+    Flush -->|yes| Read
+    Flush -->|no| Backpressure["stop reading and retry flush"]
+    Backpressure --> Flush
+```
+
+This control flow distinguishes an incomplete suffix from a malformed complete
+frame, and distinguishes deferred completion from output backpressure. It also
+captures the invariant that admission happens before command observation/storage and
+that journal publication follows a successful append ([`src/session/mod.rs`](../../src/session/mod.rs#L231-L286), [`src/server/pool.rs`](../../src/server/pool.rs#L331-L389), [`src/engine/journal.rs`](../../src/engine/journal.rs#L1686-L1818)).
 
 ## Admission, framing and transport
 
@@ -230,6 +264,10 @@ A connection close unregisters it and releases its admission permit
 
 ## Focused tests
 
+- `tests/core_dispatch.rs` checks the session-to-store boundary: authentication and
+  ACL precede storage, RESP3 null/binary framing survives conversion, `MULTI`/`EXEC`
+  preserves queue order, and RESP2/RESP3 subscriber paths remain distinct
+  ([`tests/core_dispatch.rs`](../../tests/core_dispatch.rs#L1-L122)).
 - `tests/network_modes.rs` runs fragmented, pipelined, malformed, blocked and pub/sub
   traffic through Mio, Tokio and worker modes, including shutdown completion and live
   client-limit changes ([`tests/network_modes.rs`](../../tests/network_modes.rs#L1-L216)).

@@ -1,14 +1,22 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5526bd5b0626cfdbd4a1edf5beff244a9b8a2bf7aea12b57ebe8fd13ae4cafba",
+  "pageVersion": "sha256:1310f3e5b08d91232007d2cf34a83e4a1abe7797cfabd8ca49bbba4bee875a2b",
   "claims": [
     {
       "id": "claim_d70107cc891a4fceb6d508f0245eb2d3",
-      "statement": "MULTI stores commands by value in connection-local state with a 10,000-command bound; unknown, arity-invalid, session, blocking and SHUTDOWN commands mark the transaction dirty and cause EXECABORT.",
+      "statement": "MULTI stores commands by value in connection-local state with a 10,000-command bound; unknown, arity-invalid, and commands classified as session commands (including BLPOP and BRPOP) mark the transaction dirty and cause EXECABORT, while the queue-time guard is not a blanket prohibition on every blocking-named command.",
       "evidence": [
         {
-          "resource": "repo://src/session/transaction.rs#L1-L189",
-          "version": "repo-lines-v1:sha256:2b21f56447198ece662207f99047762b91a78018e3a98f2639782e873be3a520:eyJzZWxlY3RlZExpbmVDb3VudCI6MTg5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjMTAwYTk2YTEyMTU0NjZmMjQwNWFmMzY0MGU5M2QzZjAxOWZhNDNkZjI2ZGMyYjBlMzRhYWEyYWQ4ZmJkMjBjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5OTYzODJmNGU4ZDQxYjgyZDlmOGRmNmU3MTgxOWYyMzBiOGYxNTI5ZjY3MDYwYzFmNTA1OWZjNGI4OGE3MWRjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5ZDg4MGY5OTI5MDI5MDQ1YTY3MDBjOWI4NWYyZDFmMTI2YTgyY2Y1NGQ2MmI3ZTk3OTMwY2ZkOTAyMmU5OWY5In0"
+          "resource": "repo://src/session/command.rs#L15-L36",
+          "version": "repo-lines-v1:sha256:7f449461cc5128b7f5b728f014eacfed055551502e49ef5f1b4a452847fa0204:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3YTMwYTE4NjY4ZmZhZTJiZTNmOGE0YmI1NTA4MDQxYzAxNDQ5YmY4MzM4ZjQyM2NlYTNiZDMwODQzZjZmYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4ZDQ3Y2RjYzlkOWEzMjdhZjBkY2MxMzIxMWM0ZGVjNzg3MjQ0MDQxZmM1NDUxNDdlZWY2MzA3NDYxOGM2ZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk4Mjg2YTAyN2M0ZWUyNzg4NjRkNGI5MGI4ODdlYzAzMjQ0OTU1YTI0MTcyZTdmOWUxM2E4NTI5Y2IyN2EwYjgifQ"
+        },
+        {
+          "resource": "repo://src/session/transaction.rs#L1-L23",
+          "version": "repo-lines-v1:sha256:3f8a9802dec34e6bdc02cc684c1e8783ca3b206d2a0b648b70a1d15ca427c25b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxMDBhOTZhMTIxNTQ2NmYyNDA1YWYzNjQwZTkzZDNmMDE5ZmE0M2RmMjZkYzJiMGUzNGFhYTJhZDhmYmQyMGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhMjcyZGI3MzQyYjE5MjYwNzkyZjM3YjU1OGU5NGJlNWYzNDMxMmQwODYxZWJiZThmMWYxMzkxN2Q4NWRhMDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4NzU5Mjc0NzIyNzI0MjYwMmE0NWE0YzcyNzM4NzE0MTMyMWVlYTI3OTgxNTBkOTU0N2JkMWQ3NjQyYzNhOTMifQ"
+        },
+        {
+          "resource": "repo://src/session/transaction.rs#L150-L199",
+          "version": "repo-lines-v1:sha256:c6e845ad971772579f8161e8b5355dff0f032507793a72dee8a77922e7ade0ca:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhMjcyZGI3MzQyYjE5MjYwNzkyZjM3YjU1OGU5NGJlNWYzNDMxMmQwODYxZWJiZThmMWYxMzkxN2Q4NWRhMDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4OGQwMmJlZjk4MjBkYTM5YTFhYWJiMWM1MTQyNTljOTg4NTVlMjQwZTZjMTdlMjk0ZDJmMzAyZTA4YWZmZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -647,6 +655,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-01T18:38:11.769Z"
+    "at": "2026-12-01T20:41:26.228Z"
   }
 }

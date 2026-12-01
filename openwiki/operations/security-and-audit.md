@@ -5,7 +5,7 @@ description: Authentication, ACL and certificate identity enforcement, secret-fi
 tags: [security, acl, tls, audit, authentication, authorisation]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T19:24:51.024Z
+    at: 2026-12-01T20:41:26.228Z
 sources:
   - id: openwiki-source-f0f3eb987050f57075387e68
     resource: repo://docs/acceptance/findings.tsv
@@ -51,6 +51,10 @@ sources:
     resource: repo://src/server/ocsp.rs
   - id: openwiki-source-6547ad77aa21e207968c77ed
     resource: repo://src/server/ocsp/authentication.rs
+  - id: openwiki-source-94bbce60fa0b6823c92fd093
+    resource: repo://src/server/ocsp/fetch.rs
+  - id: openwiki-source-70dd454adf079dd75231ba86
+    resource: repo://src/server/ocsp/request.rs
   - id: openwiki-source-0f296229415aa5168299027b
     resource: repo://src/server/tls.rs
   - id: openwiki-source-4b50bebca60a7d5b99fbfd7d
@@ -75,7 +79,7 @@ sources:
     resource: repo://tests/native_tls.rs
   - id: openwiki-source-1da14808bee51dea7172d5c5
     resource: repo://tests/secret_sources.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T19:24:51.024Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T20:41:26.228Z" }
 ---
 
 # Security and audit
@@ -207,10 +211,11 @@ the command result; `audit_log_write_failures` exposes failures in `INFO stats`.
 This is not fsync-per-line durability, and failed records are not replayed.
 
 `--audit-hmac-key-file` accepts 16–1,024 bytes after removing one trailing
-newline. A keyring is a bounded hex file with up to eight unique keys: the first
-signs and all configured keys verify, supporting overlap during operator key
+newline. The server's keyring input is a bounded hex file with up to eight unique
+keys; the first key is selected for signing. The standalone collector can verify
+a line against any configured key, which supports overlap during operator key
 replacement. Each line is independently authenticated; HMAC does not detect
-file deletion, reordering or replay ([audit implementation](../../src/engine/audit.rs#L1-L224), [signed-line test](../../tests/audit_hmac.rs#L45-L134)).
+file deletion, reordering or replay ([audit implementation](../../src/engine/audit.rs#L1-L224), [server key loading](../../src/server.rs#L842-L882), [collector verification](../../src/bin/rillcache-audit-collector.rs#L238-L301), [signed-line test](../../tests/audit_hmac.rs#L45-L134)).
 
 `--audit-syslog IP:PORT` is best-effort UDP with a 100 ms write timeout. It can
 lose, duplicate or reorder records and has no sender authentication or encrypted
@@ -275,14 +280,49 @@ and `RESET` returns to the certificate identity. Inline mappings are startup-onl
 the file mapping is bounded to 4,096 records and is reloadable with a trigger
 ([certificate mapping and handshake](../../src/server/tls.rs#L261-L407)).
 
-Stapled OCSP is checked for successful basic-response structure, `good` status,
-freshness and exact certificate binding. The native validator verifies that the
-configured chain's issuer signs the served leaf, that the response is signed by
-that issuer, and that exactly one SHA-256 `certID` identifies the served leaf
-and issuer. Missing freshness, revoked/unknown status, malformed responses,
-unsupported delegated responders and wrong bindings reject the TLS generation.
-Clients must still independently validate the TLS trust chain and status; the
-server does not fetch status ([OCSP policy](../../src/server/ocsp.rs#L57-L104), [OCSP authentication](../../src/server/ocsp/authentication.rs#L15-L83)).
+When an OCSP staple is configured, it is checked for successful basic-response
+structure, `good` status, freshness and exact certificate binding. Requiring a
+staple is itself opt-in (`--tls-require-ocsp`); TLS does not enable that policy by
+default. The native validator verifies that the configured chain's issuer signs
+the served leaf, that the response is signed by that issuer, and that exactly
+one SHA-256 `certID` identifies the served leaf and issuer. Missing freshness,
+revoked/unknown status, malformed responses, unsupported delegated responders
+and wrong bindings reject the TLS generation. Clients must still independently
+validate the TLS trust chain and status.
+
+The staple file is a cache, not validation: loading or reloading a generation
+runs the same bounded parser and issuer/signature/CertID checks, and certificate
+selection refuses a staple outside its validated time window. OCSP fetching is
+not enabled merely by enabling TLS. When explicitly configured for the default
+identity, the refresher builds one unsigned, nonce-free SHA-256 request for the
+configured leaf and issuer, contacts only the operator-supplied `http://` URL,
+and passes the response back through the validator before publication. It does
+not derive a responder from AIA, follow redirects or refresh SNI identities.
+
+```mermaid
+flowchart TD
+    Cached["cached staple"] --> Check["bounded parse and freshness check"]
+    Check -->|valid now| Serve["certificate selection may serve"]
+    Check -->|expired or unusable| Fetch["optional bounded fetch"]
+    Fetch --> Validate["same OCSP and issuer authentication"]
+    Validate -->|accepted| Publish["atomic staple and trigger publication"]
+    Validate -->|rejected or unavailable| Retain["retain prior generation"]
+    Retain --> Expire["expired window rejects new handshakes"]
+```
+
+*The flow distinguishes cached bytes from the validation gate and the optional refresh path.*
+
+The fetch path is deliberately bounded: the URL is capped at 2,048 bytes,
+per-attempt connect/read/write timeouts are 100–10,000 ms, attempts are capped
+at five with bounded backoff, and HTTP headers/body are capped before the DER
+validator runs. A valid response is written to the OCSP file and a new reload
+token is published using atomic rename; a failed fetch or invalid response
+publishes nothing. Startup performs one refresh pass before building the TLS
+generation, while the background loop checks every 30 seconds. On failure the
+previous validated window remains active; once it expires, new handshakes fail
+rather than silently serving an unvalidated or stale staple. Refresh outcomes
+are exposed through fixed-cardinality counters and the staple expiry statistic
+([OCSP policy](../../src/server/ocsp.rs#L57-L104), [OCSP authentication](../../src/server/ocsp/authentication.rs#L15-L83), [fetch bounds](../../src/server/ocsp/fetch.rs#L1-L130), [refresh publication](../../src/server/tls.rs#L151-L255)).
 
 ## Atomic TLS rotation
 
@@ -311,8 +351,9 @@ Focused tests cover ACL command/key decisions and transaction revocation
 (`tests/acl.rs`), authentication budgets (`tests/auth_failure_budget.rs`),
 owner-only secret sources (`tests/secret_sources.rs`), authenticated journal
 restart/migration and tamper rejection (`tests/aof_auth.rs`), signed records
-(`tests/audit_hmac.rs`), UDP best-effort shipping (`tests/audit_syslog.rs`) and
-TLS 1.3, mTLS, SNI, OCSP, CRL and reload behaviour (`tests/native_tls.rs`).
+(`tests/audit_hmac.rs`), UDP best-effort shipping (`tests/audit_syslog.rs`),
+TLS 1.3, mTLS, SNI, OCSP, CRL and reload behaviour (`tests/native_tls.rs`),
+and bounded OCSP fetching and stale-cache recovery (`tests/ocsp_fetch.rs`).
 Tests are repository evidence, not an independent security review.
 
 Important residual boundaries are absent process/network tenant isolation,

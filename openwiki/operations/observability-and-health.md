@@ -5,7 +5,7 @@ description: Reference for the bounded INFO, command and latency accounting, slo
 tags: [observability, metrics, introspection, healthcheck, operations]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T19:24:51.024Z
+    at: 2026-12-01T20:41:26.228Z
 sources:
   - id: openwiki-source-4fa3524567a5716d4731b072
     resource: repo://ci/slo-v1.json
@@ -17,6 +17,10 @@ sources:
     resource: repo://docs/observability.md
   - id: openwiki-source-87b43b9ea0e6d6fda3d9563a
     resource: repo://docs/slo-and-capacity.md
+  - id: openwiki-source-0aeec8340bbf1272cfe00cec
+    resource: repo://scripts/check_slo_baseline.py
+  - id: openwiki-source-dd2f779bd1f7e74e51653d2a
+    resource: repo://scripts/controlled_run.py
   - id: openwiki-source-72728abb32f3fcdc6deb8320
     resource: repo://src/bin/rillcache-audit-collector.rs
   - id: openwiki-source-ccfe8cc4504f25c304787a46
@@ -27,6 +31,8 @@ sources:
     resource: repo://src/engine/audit_syslog.rs
   - id: openwiki-source-eb3011597a053fe1616e8f54
     resource: repo://src/engine/audit.rs
+  - id: openwiki-source-39b0609b5d3153459fb6d632
+    resource: repo://src/engine/bridge.rs
   - id: openwiki-source-48c84a451bc541a1bb256a33
     resource: repo://src/engine/discovery/mod.rs
   - id: openwiki-source-ec63893b3c530e2d112f1b96
@@ -43,10 +49,14 @@ sources:
     resource: repo://src/healthcheck.rs
   - id: openwiki-source-b55a21a31ede1b56cd31a6a6
     resource: repo://src/main.rs
+  - id: openwiki-source-6e0f976f17448d8c76977167
+    resource: repo://src/memory_bound.rs
   - id: openwiki-source-dfa02c19f5d8e4215d36f9c0
     resource: repo://src/server.rs
   - id: openwiki-source-b5d80c32e4037525d0580506
     resource: repo://src/server/metrics.rs
+  - id: openwiki-source-0f296229415aa5168299027b
+    resource: repo://src/server/tls.rs
   - id: openwiki-source-bf6cda76234f60dd7eecaa7f
     resource: repo://src/session/mod.rs
   - id: openwiki-source-37f17626b3a21801ddbbcf46
@@ -65,7 +75,7 @@ sources:
     resource: repo://tests/slo_contract.rs
   - id: openwiki-source-b07bbc792e3e438bc741cc0a
     resource: repo://tests/slowlog.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T19:24:51.024Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T20:41:26.228Z" }
 ---
 
 # Observability and health
@@ -80,7 +90,11 @@ scrape surface, not an external monitoring contract. The INFO section
 selection and field rendering are implemented at the discovery boundary
 ([`src/engine/discovery/mod.rs`](../../src/engine/discovery/mod.rs#L1120-L1318));
 network-session accounting and observer timing are applied around dispatch
-([`src/session/mod.rs`](../../src/session/mod.rs#L181-L308)).
+([`src/session/mod.rs`](../../src/session/mod.rs#L181-L308)). In multi-owner mode,
+keyspace and lifecycle snapshots are aggregated across owners by a barrier; the
+owner bridge also exposes a terminal owner-failed status to the server shutdown
+result, rather than inventing a health field in INFO. This is an ownership/lifecycle
+signal for the server and supervisor, not a production-readiness guarantee.
 
 ## INFO and accounting
 
@@ -107,12 +121,29 @@ This diagram shows the independent observation paths and their INFO boundary.
 
 ### OpenMetrics scrape surface
 
+```mermaid
+flowchart LR
+    Owners["owner snapshots"] --> Store["direct Store execute INFO all"]
+    Dispatch["network dispatch epilogue"] --> Counters["counters and histograms"]
+    Counters --> Store
+    Store --> Parse["bounded INFO field parser"]
+    Parse --> Render["fixed-cardinality OpenMetrics renderer"]
+    Counters --> Render
+    Render --> Listener["loopback HTTP listener"]
+```
+
+This flow shows that scraping reads an internal snapshot and does not enter the
+network-session accounting epilogue.
+
 `--metrics-bind 127.0.0.1:PORT` enables a separate HTTP/1.1 listener; startup
-rejects a non-loopback address and the default is off. `GET /metrics` is the
-only successful route. The listener accepts one bounded request per connection,
-limits the request to 8 KiB and the response to 64 KiB, uses a two-second socket
-timeout, sends `Cache-Control: no-store`, and closes the connection. Other
-methods are `400`; unknown paths are `404`.
+rejects a non-loopback address and the default is off. This endpoint has no
+application authentication layer: loopback binding is its network boundary,
+so expose it through a separately controlled local sidecar or tunnel if remote
+scraping is required. `GET /metrics` is the only successful route. The listener
+accepts one bounded request per connection, limits the request to 8 KiB and the
+response to 64 KiB, uses a two-second socket timeout, sends `Cache-Control:
+no-store`, and closes the connection. Other methods are `400`; unknown paths are
+`404`.
 
 The body is OpenMetrics text ending in `# EOF`. It has a fixed metric-name set
 with no labels for keys, users or command names; the only labels are the bounded
@@ -149,16 +180,26 @@ the INFO renderer labels the derived bound as not a hard RSS cap
 `INFO keyspace` reports `db0:keys`, `expires`, exact mean remaining `avg_ttl` for
 live keys with deadlines (zero if none), and `subexpiry`, the number of live hash
 keys with at least one field deadline. Expiry counters are separate from this
-live state.
+live state. With storage owners enabled, each owner computes its own live,
+expiry, payload and lifecycle values and the router sums them under a snapshot
+barrier; the INFO view therefore represents the logical dataset across owners,
+not an unsynchronised read of one worker. If an external storage owner fails,
+the bridge records that terminal condition and the server returns it after the
+serving loop ends.
 
 ### Stats, clients and errors
 
 `INFO stats` includes connection and dispatch totals, rejected connections,
 expired keys and subkeys, evictions, Pub/Sub channels and patterns, queue-full
-Pub/Sub drops, command-budget rejections, and audit log/syslog write failures.
-`INFO replication` is a compatibility-shaped local view (`role:master` with zero
-replication offsets and no connected replicas), not evidence of replication
-service. It is included by `INFO all` but does not add replication telemetry.
+Pub/Sub drops, command-budget rejections, audit log/syslog write failures, and
+OCSP refresh attempts, successes, failures and the served staple expiry time.
+The OCSP values are process-local service observations: a successful refresh
+publishes a newly validated staple, while a failed refresh leaves the previous
+usable generation in place (and startup fails closed if configured refresh cannot
+produce a usable staple). `INFO replication` is a compatibility-shaped local
+view (`role:master` with zero replication offsets and no connected replicas), not
+evidence of replication service. It is included by `INFO all` but does not add
+replication telemetry.
 `total_connections_received` includes accepted sockets rejected at the client
 limit; `rejected_connections` counts those rejections. `total_commands_processed`
 counts network session dispatches, including admin, Pub/Sub and INFO commands,
@@ -280,6 +321,41 @@ status therefore describes journal ownership and rewrite progress, not a claim
 that persistence latency is measured or that a rewrite is independent of command
 work. AOF write failures are surfaced through the persistence status; they are
 not conflated with audit-sink failures.
+
+## Memory bounds and observations
+
+The optional memory bound is a startup admission policy, not a resident-set
+hard cap. `--memory-bound-bytes` and
+`--memory-bound-headroom-bytes` must be supplied together; both must be
+positive, headroom must be smaller than the bound, the bound must not exceed a
+readable cgroup limit, and the process resident-set baseline must be readable
+and leave positive payload room. Startup rejects invalid or unverifiable
+configurations. The derived payload limit is
+`min(--max-data-bytes, bound - headroom - baseline)` and is enforced by the
+existing logical payload-admission path before a mutation can exceed it.
+
+The process RSS probe reads `/proc/self/status` on Linux and cgroup v2 or v1
+memory files when available. RSS includes allocator metadata, stacks, socket
+buffers and shared pages; these readings, and cgroup current/limit values, are
+observations for INFO and MEMORY STATS, not allocator statistics or eviction
+inputs. On platforms without the required observations, a configured bound
+fails closed rather than pretending to be enforceable. The bound's headroom is
+the operator's allowance for non-payload resident memory and fragmentation; it
+does not guarantee that RSS will remain below the declared number.
+
+```mermaid
+flowchart TD
+    Config["bound, headroom and payload limit"] --> Observe["startup RSS and cgroup observations"]
+    Observe --> Validate{"all observations and bounds valid"}
+    Validate -- "no" --> Reject["startup rejects configuration"]
+    Validate -- "yes" --> Derive["derive payload limit"]
+    Derive --> Admit["mutation payload admission"]
+    Admit -- "over limit" --> Refuse["mutation refused"]
+    Admit -- "within limit" --> Store["mutation proceeds"]
+```
+
+This flow distinguishes startup validation and payload admission from later
+observational RSS reporting.
 
 ## Healthcheck and readiness
 
@@ -423,12 +499,26 @@ This state flow distinguishes the probe's evidence gates from the operator's sep
 ## SLO, durability and performance evidence
 
 The v1 SLO file defines a controlled single-node profile, not a live telemetry
-contract. Its objectives are at least 800 operations per second, p50 no more
-than 5 ms, p99 no more than 150 ms, zero errors, clean restart readiness within
-2 seconds, and RSS no more than 268,435,456 bytes. The repository's SLO contract
-checks that these objectives, the dedicated-host conditions and the controlled
-runner are published and linked; it does not turn that publication into an
-independent acceptance or production-readiness decision.
+contract. Its **stated targets** are at least 800 operations per second, p50 no
+more than 5 ms, p99 no more than 150 ms, zero protocol errors, clean-restart
+readiness within 2 seconds, and RSS no more than 268,435,456 bytes
+([`ci/slo-v1.json`](../../ci/slo-v1.json#L1-L13)). They are explicitly
+**unvalidated**: the current documented cohort ran on a contended shared host,
+reported 530.7 ops/s median and 221.899 ms p99, and is retained as evidence of
+that run rather than validation ([`docs/slo-and-capacity.md`](../../docs/slo-and-capacity.md#L1-L48)).
+
+The controlled runner pins the server and generator to separate CPUs, records
+host/toolchain/load information, runs repeated workload rounds, checks the
+objectives and measures clean-restart readiness and RSS
+([`scripts/controlled_run.py`](../../scripts/controlled_run.py#L1-L12),
+[`scripts/controlled_run.py`](../../scripts/controlled_run.py#L218-L299)). The
+baseline checker requires every objective to be named in the documentation and
+to be either measured or explicitly marked `unvalidated`; it does not accept a
+contended cohort as validation ([`scripts/check_slo_baseline.py`](../../scripts/check_slo_baseline.py#L1-L17),
+[`scripts/check_slo_baseline.py`](../../scripts/check_slo_baseline.py#L77-L103)).
+The SLO contract test checks publication, linkage and the unvalidated status
+([`tests/slo_contract.rs`](../../tests/slo_contract.rs#L8-L61)); none of this is
+an independent acceptance or production-readiness decision.
 
 Durability benchmarks are a separate evidence class. The harness compares fresh,
 matched `no`, `everysec` and `always` journal runs against an AOF-off baseline,
