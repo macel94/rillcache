@@ -695,8 +695,10 @@ references, so an excluded capability cannot silently start succeeding.
 - A full `redis.conf` language, `CONFIG REWRITE`, includes and live reload (C13,
   O5).
 - Language-client conformance beyond the three pinned clients and the declared case set (C7).
-- Any durability RPO/RTO, independent security review, true RSS enforcement,
-  cross-process observability or production SLO (D1–D11, S1–S9, O1–O9).
+- Multi-node or topology RPO/RTO, independent security review, true RSS
+  enforcement, cross-process observability or production SLO (D1–D11, S1–S9,
+  O1–O9). The single-node statement is bounded in the
+  [availability contract](availability.md); it is not a service-level objective.
 
 ## Non-production experiment modes
 
@@ -745,7 +747,10 @@ window; with `no`, the operating system decides. A torn final transaction is
 discarded to the last verified boundary. RDB, online backup, point-in-time
 recovery and multi-process journal ownership are excluded. Operators must use
 local storage and the documented backup/restore tool; shared or network
-filesystems are unsupported.
+filesystems are unsupported. The operator duties, per-policy recovery point,
+measured restart/restore time and the executed drill matrix are in the
+[single-node availability contract](availability.md) and its
+[recovery runbook](runbooks/single-node-recovery.md).
 
 The supported recovery path is a quiescent copy only: an online copy is refused
 by `rillcache-backup create`, there is no point-in-time recovery, and the
