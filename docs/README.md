@@ -41,6 +41,7 @@ project's front page.
 - [Security threat model](security/threat-model.md) and the [independent review scope](security/independent-review.md): scoped threats, findings, retest evidence and the sign-off registry for the draft profile.
 - [Persistence](persistence.md): the optional journal, replay, compaction and durability boundaries.
 - [Offline AOF migration](migration.md): import a standard Redis/Valkey AOF with checkpoints and an explicit fidelity matrix.
+- [Disposable pilot host](pilot-host.md): rent, run and destroy a dedicated-CPU benchmark host from one command.
 - [Eviction](eviction.md): payload budgets and memory policies.
 - [Observability](observability.md) and [runtime introspection](introspection.md): counters, logs, latency and logical memory reporting.
 - [Client sessions](client-sessions.md) and [discovery](discovery.md): protocol negotiation, connection controls and supported metadata.

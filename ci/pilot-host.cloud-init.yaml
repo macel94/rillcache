@@ -1,0 +1,143 @@
+#cloud-config
+# Rendered by scripts/pilot_host.py. One disposable, dedicated-CPU pilot host.
+hostname: __LABEL__
+preserve_hostname: false
+package_update: true
+packages:
+  - build-essential
+  - ca-certificates
+  - cmake
+  - cpufrequtils
+  - curl
+  - git
+  - jq
+  - libssl-dev
+  - linux-tools-common
+  - pkg-config
+  - python3
+  - tar
+  - util-linux
+  - xz-utils
+write_files:
+  - path: /usr/local/bin/pilot-run
+    permissions: "0755"
+    content: |
+      #!/usr/bin/env bash
+      set -euxo pipefail
+      export DEBIAN_FRONTEND=noninteractive
+      export GITHUB_ACTIONS=true
+      export PATH="$HOME/.cargo/bin:$PATH"
+      label="__LABEL__"
+      commit="__COMMIT__"
+      profile="__PROFILE__"
+      lifetime="__MAX_LIFETIME_SECONDS__"
+      base=/opt/pilot
+      evidence=/var/lib/pilot/evidence
+      mkdir -p "$base/src" "$base/bin" "$base/refs" "$evidence" /var/lib/pilot
+      finish() {
+        code=$?
+        if [ "$code" -eq 0 ]; then echo ok > /var/lib/pilot/status; else echo "failed:$code" > /var/lib/pilot/status; fi
+        {
+          echo "label=$label"
+          echo "commit=$commit"
+          echo "profile=$profile"
+          echo "max_lifetime_seconds=$lifetime"
+          echo "finished_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "status=$(cat /var/lib/pilot/status)"
+        } > "$evidence/run.txt"
+        date -u +%Y-%m-%dT%H:%M:%SZ > /var/lib/pilot/DONE
+        sync
+      }
+      trap finish EXIT
+      # The host powers itself off even when the client is gone.
+      systemd-run --on-active="${lifetime}s" --unit=pilot-max-lifetime systemctl poweroff || true
+      # Record the actual isolation facts, not just the requested profile.
+      {
+        echo "profile=$profile"
+        echo "kernel=$(uname -a)"
+        echo "lscpu:"; lscpu || true
+        echo "steal:"; grep -E '^(cpu |btime|processes|procs_running|procs_blocked)' /proc/stat || true
+        echo "governor_before=$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || echo unavailable)"
+      } > "$evidence/environment.txt"
+      for cpu in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
+        echo performance > "$cpu" 2>/dev/null || true
+      done
+      echo "governor_after=$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || echo unavailable)" >> "$evidence/environment.txt"
+      # Candidate source, compiled exactly at the requested commit.
+      git clone --filter=blob:none https://github.com/macel94/rillcache "$base/src/rillcache"
+      git -C "$base/src/rillcache" checkout --detach "$commit"
+      curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs -o /tmp/rustup-init.sh
+      sh /tmp/rustup-init.sh -y --profile minimal --default-toolchain "$(sed -n 's/^channel = "\(.*\)"/\1/p' "$base/src/rillcache/rust-toolchain.toml")"
+      "$HOME/.cargo/bin/cargo" build --manifest-path "$base/src/rillcache/Cargo.toml" --release --locked --offline --bin rillcache
+      cp "$base/src/rillcache/target/release/rillcache" "$base/bin/rillcache"
+      # Both references are built from the checksum-pinned sources with TLS on.
+      python3 - "$base/src/rillcache" <<'PYEOF'
+      import hashlib, re, subprocess, sys, tarfile, urllib.request
+      from pathlib import Path
+
+      root = Path(sys.argv[1])
+      base = Path("/opt/pilot")
+      targets = (root / "benchmarks/targets.mk").read_text()
+      for name in ("redis", "valkey"):
+          version = re.search(rf"^{name.upper()}_VERSION\s*:=\s*(\S+)$", targets, re.M)[1]
+          expected = re.search(rf"^{name.upper()}_SHA256\s*:=\s*(\S+)$", targets, re.M)[1]
+          archive = base / f"{name}.tar.gz"
+          urllib.request.urlretrieve(
+              f"https://github.com/{'redis/redis' if name == 'redis' else 'valkey-io/valkey'}/archive/refs/tags/{version}.tar.gz",
+              archive,
+          )
+          actual = hashlib.sha256(archive.read_bytes()).hexdigest()
+          if actual != expected:
+              raise SystemExit(f"{name} checksum mismatch")
+          with tarfile.open(archive) as tar:
+              tar.extractall(base / "refs", filter="data")
+          tree = next((base / "refs").glob(f"{name}-{version}*"))
+          subprocess.run(
+              ["make", "-C", str(tree / "src"), "BUILD_TLS=yes", "MALLOC=libc", "OPTIMIZATION=-O3",
+               f"{name}-server", f"{name}-cli", f"{name}-benchmark"],
+              check=True,
+          )
+          (base / "bin" / f"{name}-server").write_bytes((tree / "src" / f"{name}-server").read_bytes())
+          (base / "bin" / f"{name}-server").chmod(0o755)
+      PYEOF
+      # Pinned .NET SDK; the daily matrix below uses the pinned private runtime.
+      python3 - "$base/src/rillcache" <<'PYEOF'
+      import hashlib, json, subprocess, sys, tarfile, urllib.request
+      from pathlib import Path
+      root = Path(sys.argv[1])
+      pin = json.loads((root / "ci/daily-pins.json").read_text())["dotnet_sdk"]
+      archive = Path("/opt/pilot/dotnet-sdk.tar.gz")
+      urllib.request.urlretrieve(pin["url"], archive)
+      if hashlib.sha512(archive.read_bytes()).hexdigest() != pin["sha512"]:
+          raise SystemExit("dotnet SDK checksum mismatch")
+      destination = Path("/opt/pilot/dotnet")
+      destination.mkdir(parents=True, exist_ok=True)
+      with tarfile.open(archive) as tar:
+          tar.extractall(destination, filter="data")
+      PYEOF
+      export DOTNET_ROOT=/opt/pilot/dotnet
+      export PATH="$DOTNET_ROOT:$PATH"
+      dotnet --list-sdks > "$evidence/dotnet-sdks.txt"
+      # Gate comparison and the .NET-inclusive five-server daily smoke.
+      python3 "$base/src/rillcache/scripts/pr-performance-gate.py" \
+        --candidate "$base/bin/rillcache" \
+        --valkey "$base/bin/valkey-server" \
+        --client "$base/bin/redis-benchmark" \
+        --base-source "$commit" --candidate-source "$commit" --head-source "$commit" \
+        --valkey-version "$(sed -n 's/^VALKEY_VERSION := //p' "$base/src/rillcache/benchmarks/targets.mk")" \
+        --out "$evidence/gate"
+      (
+        cd "$base/src/rillcache"
+        python3 scripts/upstream/daily_prepare.py
+        python3 scripts/upstream/daily.py --smoke
+        cp -r target/upstream/evidence/daily-smoke "$evidence/dotnet-matrix"
+      )
+      python3 "$base/src/rillcache/scripts/controlled_run.py" \
+        --binary "$base/bin/rillcache" --json > "$evidence/controlled-cohort.json"
+      echo "completed" >> "$evidence/run.txt"
+bootcmd:
+  # Bound host lifetime even if package installation or provisioning fails.
+  - systemd-run --on-active=__MAX_LIFETIME_SECONDS__s --unit=pilot-max-lifetime-boot systemctl poweroff || true
+runcmd:
+  - [ bash, -lc, "/usr/local/bin/pilot-run" ]
+final_message: "__LABEL__ pilot host finished"

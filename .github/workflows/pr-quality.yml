@@ -84,6 +84,7 @@ jobs:
           python3 "$harness" --self-test
           python3 "$GITHUB_WORKSPACE/candidate/scripts/pr-performance-gate.py" --self-test
           python3 "$GITHUB_WORKSPACE/candidate/scripts/test-pr-policy.py"
+          python3 -m unittest discover -s "$GITHUB_WORKSPACE/candidate/scripts" -p 'test_pilot_host.py'
       - name: Check candidate behavior in every execution mode before timing
         working-directory: candidate
         run: make check

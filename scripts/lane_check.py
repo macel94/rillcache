@@ -194,6 +194,7 @@ LANE_PATTERNS: dict[str, tuple[str, ...]] = {
         "rust-toolchain.toml",
         "ci/upstream/pins.json",
         "ci/upstream/scope.json",
+        "ci/daily-pins.json",
         "benchmarks/**",
         "Dockerfile",
         "container/notices/**",
