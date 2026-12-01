@@ -547,3 +547,40 @@ fn release_binary_reproducibility_is_checked_before_publishing() {
         String::from_utf8_lossy(&unit.stderr)
     );
 }
+
+/// #870: every stated SLO is measured in a committed cohort or explicitly
+/// unvalidated, and any cohort carries the host, compiler, load and spread.
+#[test]
+fn slo_evidence_is_linked_or_marked_unvalidated() {
+    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let check = Command::new("python3")
+        .arg("scripts/check_slo_baseline.py")
+        .current_dir(manifest)
+        .env("PYTHONDONTWRITEBYTECODE", "1")
+        .output()
+        .expect("Python 3 is required by the SLO evidence check");
+    assert!(
+        check.status.success(),
+        "SLO evidence check failed:\n{}\n{}",
+        String::from_utf8_lossy(&check.stdout),
+        String::from_utf8_lossy(&check.stderr)
+    );
+    assert!(
+        String::from_utf8_lossy(&check.stdout).contains("SLO evidence valid"),
+        "unexpected SLO evidence output: {}",
+        String::from_utf8_lossy(&check.stdout)
+    );
+
+    let unit = Command::new("python3")
+        .args(["-m", "unittest", "test_check_slo_baseline"])
+        .current_dir(manifest.join("scripts"))
+        .env("PYTHONDONTWRITEBYTECODE", "1")
+        .output()
+        .expect("Python 3 is required by the SLO evidence regression tests");
+    assert!(
+        unit.status.success(),
+        "SLO evidence regression tests failed:\n{}\n{}",
+        String::from_utf8_lossy(&unit.stdout),
+        String::from_utf8_lossy(&unit.stderr)
+    );
+}

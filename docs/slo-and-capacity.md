@@ -1,11 +1,15 @@
 # Stated SLOs and capacity plan (single-node profile)
 
-**Status: stated, not independently accepted.** These are the service objectives and
-the capacity envelope the project commits to *for the declared profile only*
-(`docs/production-profile.md`: one standalone process, plain TCP, optional journal,
-one owner-local data path, Linux x86_64). They are derived from repeatable
-measurements on a **dedicated single-tenant host**, not from shared CI runners, and
-they are checked by `scripts/controlled_run.py` against `ci/slo-v1.json`.
+**Status: stated target, not validated on controlled hardware, not independently
+accepted.** These are the service objectives and capacity envelope for the declared
+profile only (`docs/production-profile.md`: one standalone process, plain TCP,
+optional journal, one owner-local data path, Linux x86_64). `scripts/controlled_run.py`
+checks them against `ci/slo-v1.json`, but a **validation requires an isolated host**
+and the only cohort measured after this issue was recorded on a shared k3s node
+(1-minute load average 24.3, 6 vCPU) that produced a 2.5× spread on identical
+workloads — [report](benchmark-reports/slo-baseline-2026-12-01.md). The objectives
+are therefore **unvalidated targets**: they are not a capacity promise until the
+procedure below is run on isolated hardware and its records are committed.
 
 They are **not** a production acceptance: independent review (`S1`, `V3`) and the
 remaining P0 gaps still decide whether the project may be called production ready.
@@ -14,34 +18,40 @@ remaining P0 gaps still decide whether the project may be called production read
 
 | Field | Value |
 | --- | --- |
-| Host | dedicated single-tenant VPS, 6 vCPU `AMD EPYC Processor (with IBPB)`, no cpufreq governor exposed |
-| Isolation | server pinned with `taskset` to one CPU, generator pinned to another; no other workload on the host during a run |
+| Host | the 2026-12-01 cohort: shared k3s node, 6 vCPU `AMD EPYC Processor (with IBPB)`, **load average 24.3**, other tenants' workloads active |
+| Isolation | server pinned with `taskset` to one CPU, generator pinned to another; **not** isolated from other processes — this is what invalidates the cohort |
 | Transport | plain TCP, loopback, RESP2, no TLS |
 | Workload | the mixed keyspace/collection/stream workload from `scripts/mixed_workload.py` (GET/SET/hash/list/set/zset/stream, TTL churn, 8 clients, pipeline 1, 256-byte values) |
 | Repetitions | 3 rounds, reported per round and as a median |
 
-Reproduce:
+Reproduce (on isolated hardware; the script records the host, kernel, compiler,
+load average and per-round spread so a contended run is visible in its own output):
 
 ```sh
-python3 scripts/controlled_run.py --binary target/release/rillcache
+python3 scripts/controlled_run.py --binary target/release/rillcache --json > cohort.json
 ```
+
+Requirements for a validating run: no other workload on the machine
+(`/proc/loadavg` below 1.0 for the pinned CPUs), fixed CPU affinity via `taskset`,
+the same binary and toolchain recorded in `cohort.json`, and at least three rounds.
+Commit `cohort.json` and its rendered companion under `docs/benchmark-reports/`.
 
 ## Stated SLOs (v1)
 
-| Objective | Target | How it is measured |
-| --- | --- | --- |
-| Mixed-workload throughput | ≥ **800 ops/s** median over 3 rounds | `scripts/controlled_run.py` |
-| Per-command latency (p99, mixed) | ≤ **150 ms** p99 per round | same run |
-| Per-command latency (p50, mixed) | ≤ **5 ms** p50 per round | same run |
-| Read-path error rate | **0** protocol errors | same run |
-| Recovery | ready to serve within **2 s** after a clean restart, all acknowledged keys present | same run (restart phase) |
-| Resident memory | ≤ **256 MiB** after a bounded run (≤ 1000 keys) | `INFO memory` `used_memory_rss` in bytes |
+| Objective (`ci/slo-v1.json`) | Target | Measured 2026-12-01 cohort | Status |
+| --- | --- | --- | --- |
+| `throughput_ops_per_second_min` | ≥ **800 ops/s** median over 3 rounds | 530.7 ops/s median (499.7 / 530.7 / 1 268.8) | **unvalidated** (contended host) |
+| `p99_ms_max` | ≤ **150 ms** p99 per round | 221.899 ms | **unvalidated** (contended host) |
+| `p50_ms_max` | ≤ **5 ms** p50 per round | 3.533 ms | **unvalidated** (contended host) |
+| `errors_max` | **0** protocol errors | 0 | unvalidated, but no errors observed |
+| `restart_seconds_max` | ≤ **2 s** after a clean restart | 0.026 s | unvalidated (restart is host-local) |
+| `rss_bytes_max` | ≤ **268 435 456 B** after a bounded run | 5 001 216 B | unvalidated (bounded run) |
 
 These numbers are deliberately loose: the point is that they are **stated,
 measured and checked** rather than implied. A stricter objective needs quiet
 hardware and a longer run, not a different sentence in this table.
 
-## Measured run (3 rounds × 20 s, server pinned to one CPU, generator to another)
+## Earlier cohort (2026-11-28, same shared host, not isolated)
 
 | Round | ops/s | p50 ms | p99 ms | Errors |
 |---:|---:|---:|---:|---:|
@@ -49,9 +59,12 @@ hardware and a longer run, not a different sentence in this table.
 | 2 | 1 609 | 3.203 | 32.8 | 0 |
 | 3 | 1 131 | 4.643 | 46.3 | 0 |
 
-Medians: **1 608.8 ops/s**, p50 3.203 ms, p99 32.8 ms, 0 errors, restart 0.022 s,
-RSS 5 332 992 bytes — every stated objective passes (`python3
-scripts/controlled_run.py` exits 0 and prints "all stated SLO checks pass").
+Medians: 1 608.8 ops/s, p50 3.203 ms, p99 32.8 ms, 0 errors, restart 0.022 s,
+RSS 5 332 992 bytes. These numbers were produced on the same shared host and are
+**not** a validation: the later 2026-12-01 cohort of the identical workload on the
+same host produced 530.7 ops/s median with a 2.5× spread, which shows the host
+contention dominates. The earlier run is retained as history, not as evidence for
+the objectives.
 
 **Observed and not explained:** throughput falls across rounds (3 699 → 1 609 →
 1 131) while the workload keeps appending to 8 unbounded streams. The keyspace is
