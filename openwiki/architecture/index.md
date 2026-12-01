@@ -1,6 +1,6 @@
 # Files
 
-- [Network frontends](network-frontends.md) - How Rillcache accepts plaintext RESP and native TLS connections, chooses Mio, Tokio or managed worker execution, hands connections between reactors, bounds I/O, reloads TLS generations and shuts transport down without changing ownership or failure boundaries.
+- [Network frontends](network-frontends.md) - How Rillcache accepts plaintext RESP, optional native TLS RESP and loopback-only OpenMetrics connections. Describes admission, TLS validation and reload, bounded I/O, execution selection and hand-off into the session runtime.
 - [Ownership and sharding](ownership-and-sharding.md) - How Rillcache assigns mutable data to thread-confined owners, routes keys through immutable partitions, bounds mailbox admission, coordinates cross-owner operations, and shuts down without losing admitted work.
-- [Request lifecycle](request-lifecycle.md) - Trace a command from accepted socket bytes through bounded framing, RESP parsing, session gates, owner execution, reply conversion, notifications and append-only persistence.
-- [Runtime overview](runtime-overview.md) - Describes Rillcache 1.0.0 process startup, configuration materialisation, transport and ownership modes, lifecycle supervision and bounded shutdown. Also records declared-profile readiness, Cargo/toolchain policy and release boundaries.
+- [Request lifecycle](request-lifecycle.md) - Trace a command from accepted socket bytes through bounded framing, RESP or inline parsing, session gates, owner execution, deferred and blocking replies, encoding, persistence and shutdown observability.
+- [Runtime overview](runtime-overview.md) - Explains Rillcache process startup, listener binding, scheduling-policy selection, ownership modes, service lifecycle and bounded shutdown. Covers the default Unix Mio path and the explicit Tokio path.

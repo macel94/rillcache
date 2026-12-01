@@ -5,7 +5,7 @@ description: How Rillcache’s append-only journal records and authenticates mut
 tags: [persistence, journal, aof, recovery, fsync, rewrite, checksum, hmac, backup]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T21:50:54.501Z
+    at: 2026-12-01T16:55:32.373Z
 sources:
   - id: openwiki-source-00dcc6b01295d2c14ac718cc
     resource: repo://ci/upgrade-pins.json
@@ -39,6 +39,8 @@ sources:
     resource: repo://tests/durability_crash.rs
   - id: openwiki-source-e1b9a63022b9e84ddc8bdf84
     resource: repo://tests/durability_faults.rs
+  - id: openwiki-source-f5087e9b0873aef8436f7104
+    resource: repo://tests/journal_ownership.rs
   - id: openwiki-source-d4b4ad215d050ffc0500a833
     resource: repo://tests/journal_rewrite_pause.rs
   - id: openwiki-source-2fff72c1c0d14bf29553fcc9
@@ -47,7 +49,7 @@ sources:
     resource: repo://tests/waitaof.rs
   - id: openwiki-source-ffeb9f2d8f9cde98f744eef4
     resource: repo://tests/xadd_journal_delta.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T21:50:54.501Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T16:55:32.373Z" }
 ---
 
 # Persistence and recovery
@@ -84,8 +86,9 @@ setting changed by `CONFIG SET`; leaving `no` first synchronises records already
 handed to the OS, and a failed update keeps the old policy. The journal and
 `<appendfilename>.lock` are owner-only on Unix. The lock records the PID and
 Linux kernel start time, rejects a live second owner, and reclaims a stale lock
-only after the owner has gone or its PID has been reused. It is a local advisory
-lock, not a shared-filesystem lease; network and shared filesystems are
+only after the owner has gone or its PID has been reused. On platforms without
+that process-identity source, an existing lock fails closed. It is a local
+advisory lock, not a shared-filesystem lease; network and shared filesystems are
 unsupported.
 
 ## Capture and journal format
@@ -289,8 +292,10 @@ production readiness.
 
 The focused fault tests use real filesystem conditions: `ENOSPC` on append and
 rewrite, a kernel short write, failed-state latching and an unwritable startup
-directory. Crash tests run the real binary through `SIGKILL` on host-directory
-and ext4-loop filesystems, with CRC32 and HMAC framing and `always` and
+directory. The mount-backed fault drill is gated by `RILLCACHE_MOUNT_FAULTS=1`
+and requires mount privileges; it is a real-storage test, not a simulated error.
+Crash tests run the real binary through `SIGKILL` on host-directory and ext4-loop
+filesystems, with CRC32 and HMAC framing and `always` and
 everysec. They assert that `always` recovers every acknowledged write and
 `everysec` recovers a contiguous acknowledged prefix. The published 32-cell
 matrix observed zero lost acknowledged writes and first `PING` recovery between

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:91598ad52fd417d822ad58e9276bd044d36b957e4910246885026e3a67cd1193",
+  "pageVersion": "sha256:ef24b1b1a83ae364279a259ee1b9a3782786abcdb759d845c5542f5ce5ed6d19",
   "claims": [
     {
       "id": "claim_8336ce8b64a94ca699d56ed7df75796f",
@@ -117,7 +117,7 @@
       "statement": "Store commands route through strings, keyspace, collections, streams, pubsub and admin family modules after PING and the GET/SET/ECHO hot path, while transaction markers, blocking waits, subscriptions and client state remain in the session layer; EXEC replays queued store commands through the dispatcher.",
       "evidence": [
         {
-          "resource": "repo://src/engine.rs#L1620-L1640",
+          "resource": "repo://src/engine.rs#L1662-L1682",
           "version": "repo-lines-v1:sha256:b3b7c6910f45022307ba1f070e8a839b9aa78816c3b9e50e009ca042b78e6e1e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1MTMyZDA3MTViYWY5Mzc3YTljNjFhMGI5ZTZhNjE0OWFlNjc4ZjBlODU3MjU3NzIxMWM2ODBhNmMxZmMyMTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIwZTZiOTEwYWVmNGMwNmQ1YzM3YjU4ZTE3NWQyMWU0Mjk4NDJhN2E3ZDc0YmQzZTM0OTM2MjA1NDE1ZjFmZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExYzQ2NTViZTA5NDhiNzI4NzFmNjA4MGE0NGUwOWI3ZTFkOTIwZGUxNWU5MTEwMjg1MTEyMzZkYWI2OGViMmUifQ"
         },
         {
@@ -291,12 +291,12 @@
       "statement": "Command accounting distinguishes accepted network processing from command-level statistics: accepted commands increment a sharded processed counter, enabled commandstats records calls, elapsed microseconds, latency buckets and failed replies by registry entry while separately counting NOAUTH and NOPERM, queued MULTI commands are not counted when they return +QUEUED, and overload-budget rejections are recorded before execution rather than as store-command statistics.",
       "evidence": [
         {
-          "resource": "repo://src/engine.rs#L841-L879",
-          "version": "repo-lines-v1:sha256:dc54be8e0f0aa43a8f3a714639230ab7dc8789b4d9c59c8c3bdc0837ae577b48:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4ZjYyMzJkMDI1MzcyYTMwY2UzNGUwZmY4ZmUyNzdlMDdhMzk1MjUyZTk1NDNmMGMwOTVkY2QxNDE5OGQwODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5ODE1MTk2M2UxNWYyYjkyMjEyMmFhNzBjNGE0MDc2OTVkYzA5MGFmZmY4OWU2NjcyOWVjNGRjOWI4OGRmYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjOWI4MTI4MmMxODQwOTJkNmQyZjUzNDdkOTI2ODhmOTUxYjMwMDI2MThlMGE0OTEzOWY0N2Y0MjgxYzllMGYifQ"
+          "resource": "repo://src/engine.rs#L850-L893",
+          "version": "repo-lines-v1:sha256:d5b4149bd1d2badf5b323c4bfaac83ca07591596d418006366367235654bc86d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4ZjYyMzJkMDI1MzcyYTMwY2UzNGUwZmY4ZmUyNzdlMDdhMzk1MjUyZTk1NDNmMGMwOTVkY2QxNDE5OGQwODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5ODE1MTk2M2UxNWYyYjkyMjEyMmFhNzBjNGE0MDc2OTVkYzA5MGFmZmY4OWU2NjcyOWVjNGRjOWI4OGRmYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjOWI4MTI4MmMxODQwOTJkNmQyZjUzNDdkOTI2ODhmOTUxYjMwMDI2MThlMGE0OTEzOWY0N2Y0MjgxYzllMGYifQ"
         },
         {
-          "resource": "repo://src/session/mod.rs#L191-L320",
-          "version": "repo-lines-v1:sha256:486e3600b32a9835b0d4963642c8528a5314b990ca83f1593d6736510006a71a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3NDA5YTNjMTc5YjkyMDAyOGYzMmQ3ZmRkYzNlYTllMTQ0ZWEzZTM3NjQxMzBjZDE5MTVlNjJjMTQyZjgxMzc0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2Y2MyNzAwMWQzN2I0ZjdlNzI5NDdlODA5OTYxMGExZTI5ZDJhZTQ1ZjE3OTgwZTNhZWVhNjIxOTQ2ZDQ4MzI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1Mzg1OGRlZGZlOGMyZWYwYjcyNjcwNTA3YjU5YmVlYzNiYTIwNDFjYjc4MzhhOWNjOWZmNmU1MWFjOTRkZDQxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5NzQyNjkwYTZhZjc1MzA0Mzc2NDZmNjk3ZGFlNjI1MGI0OTRjNGYxNzI0NGE0ODI1NDEwYjUzNWJjODk4NmI2In0"
+          "resource": "repo://src/session/mod.rs#L191-L324",
+          "version": "repo-lines-v1:sha256:9574e077d413cdef29ecefdf9d9fe7027eb78b4be8f98c955cde801faca4ce02:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3NDA5YTNjMTc5YjkyMDAyOGYzMmQ3ZmRkYzNlYTllMTQ0ZWEzZTM3NjQxMzBjZDE5MTVlNjJjMTQyZjgxMzc0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2Y2MyNzAwMWQzN2I0ZjdlNzI5NDdlODA5OTYxMGExZTI5ZDJhZTQ1ZjE3OTgwZTNhZWVhNjIxOTQ2ZDQ4MzI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1Mzg1OGRlZGZlOGMyZWYwYjcyNjcwNTA3YjU5YmVlYzNiYTIwNDFjYjc4MzhhOWNjOWZmNmU1MWFjOTRkZDQxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5NzQyNjkwYTZhZjc1MzA0Mzc2NDZmNjk3ZGFlNjI1MGI0OTRjNGYxNzI0NGE0ODI1NDEwYjUzNWJjODk4NmI2In0"
         }
       ]
     },
@@ -407,10 +407,34 @@
           "version": "repo-lines-v1:sha256:9cfa33aa537ed3bdc46e8689183e2b3986f86aff7a17a77d5df522fa3ebc79af:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2MjU1OWFkMzQ3YjAxMzA0NzhmMmJlODViNjgwYzNiOGJjMDcyMmU4MzdhNjlhOTc2NjZmM2NjNTcyMDUxNmIyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyMGY2ZTFhNWNmZjI0YzQ1YzU0NTIxZThkMWUzMWU2MjdlM2MyNDRmODc0Yzc5YWI4ZDE1ODQ3ZDcxNzg3ZWFmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhMDY3ZDlhNjEyNjcxZjA1NDBhYmQzMjg2NWUwZGJlMGRkYzAxOThkYjRiODkwM2JiM2JkZDI4MmE4ZDRhM2UwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1ODUwZDk0ZTZkNTIzYWI1ZmZmZTJkOGM4ZThmNzNiYjk3NGVlOTMyNTlkZjJhOGMyMTdiNTQxOTEwOTg3YmMyIn0"
         }
       ]
+    },
+    {
+      "id": "claim_80f7a86d8d804dd0af7d997c718019fb",
+      "statement": "Discovery reuses the sorted command registry for arity, write classification and key metadata, but applies command-specific extraction for MSETEX pairs, BITOP destination/source keys, counted set-cardinality forms and the key half of dynamic XREAD/XREADGROUP STREAMS blocks; malformed forms produce no inferred key list rather than guessing.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/commands.rs#L21-L122",
+          "version": "repo-lines-v1:sha256:8a7b7ccad9fb0455de30f9dab447613567ed9cb22b08c78cc783d10ba8e12752:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4ZWY3ZTFjOWIwOGQ3MDliMmQ3M2YzNWEzZTM3MjA3M2FmM2IxMTgyYjZjMzY1ZTUxODEyNzMxYjIyNjhlMDA1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmY2JlMTNjYTMxMmMzZTY3MWQ5YWFmNDRmODgyYmJkOTgyY2Q0ZGI4NDBmOWE3MmI3YmIwZjdlNmE1MTA1NGI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiYzI1MGI5ZWQwMTVjOGU3NjRlMGEwZGViNDRiOGY5ZTU3ZTM1YmRiOWJhOWFlNTcyMmZlMmI3ZDc0N2IyNGY3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwZjIxYzQ1YzcxM2Y1OGRiZGU0YjI2OTA0MDMyYjQyMDM1ZWIxZGE0YjkyYTIxNjliZTg4MDEzODU3ZjQ0YjA3In0"
+        },
+        {
+          "resource": "repo://src/engine/discovery/mod.rs#L154-L229",
+          "version": "repo-lines-v1:sha256:85c60e26ad51b2ab1baecf18d3659f9f51d89f4ba005cb9983b4396c05cc051f:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2Mzk1ZWE4NTAxN2U5ZmNmOTM1N2Y1YWNkMmQ3YmQzYjJiNDQ1ZjIxNTNmZDBjMzVkMmE3MGRjNzU2ZDI3ZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwOTAyM2JhZjcxMTBiYWNlZTg3YzQ1ZjlkODFkMjA1OTg1NjI0MmM5ZTJkZTFjMWE1NzlmODRmODU1MGNlMGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyNzQ0ZmQ2NTU5OTNhMGMwNjEwOWRhZWM0NmJiMWY3Mzc3NzMzMmVkNTJlNTYwYjZkN2FlODkzNzIwYjAwYjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3ZGFmM2E2NTMwMjYyYTNmOTQ4ZDc4MjRlMWM4NzZhMDYyMjU0OTY5ZDVhYTE5OTZjYTI2NmE0NTMyOTY3ODkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_806a0dc5ce2448a5a2211995f9cfda83",
+      "statement": "The configured error dialect is an explicit Redis-or-Valkey wording choice for a narrow set of verified divergences, not a general command-semantics or server-identity compatibility mode.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/error_dialect.rs#L1-L78",
+          "version": "repo-lines-v1:sha256:fe25640da7b6449b0c3811d5ad2f0b8516ee53cbb9d538c1e49df42cf2eeeec3:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4MmU5MGE4NzViMTA0ZTUxNThjNGE1Mjg2N2I1ZThiZmI0NDBhZGExOTgyYjRlZDRkNWJiNmZiMmIxYTE0N2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlMGFmM2ZkNGE0YzNhMWQ0N2M3ZjQ3MGVkMGQ4NmQ5MGQ5ZGUyMTBhNWViMTQ1NWZiZDk0NDgyYTQ3NjViNzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiZTk5NjVjZTRhMzJmOTdmOWYzM2M1NTM4Y2VmOWQxNDY3OGIxNDRkODg4NWQ2NjI5OGE2ZGUyYzg4NzU2ZTEifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-30T21:50:54.501Z"
+    "at": "2026-12-01T16:55:32.373Z"
   }
 }

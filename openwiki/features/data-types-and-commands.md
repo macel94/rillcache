@@ -5,7 +5,7 @@ description: How Rillcache models strings, collections, streams, geospatial valu
 tags: [data-types, collections, streams, geo, hyperloglog, commands]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T21:50:54.501Z
+    at: 2026-12-01T16:55:32.373Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -39,6 +39,8 @@ sources:
     resource: repo://src/engine/dispatch/mod.rs
   - id: openwiki-source-eb724f9da16d4ef0304d9fd9
     resource: repo://src/engine/dispatch/strings.rs
+  - id: openwiki-source-a31a862f052d8cfcb4be2916
+    resource: repo://src/engine/error_dialect.rs
   - id: openwiki-source-7efa051c00fbc41834bac5ae
     resource: repo://src/engine/geo.rs
   - id: openwiki-source-6246a3d3b9ed3dc52fcc5584
@@ -73,7 +75,7 @@ sources:
     resource: repo://tests/streams.rs
   - id: openwiki-source-752ca826b2e5c2d392344065
     resource: repo://tests/unsupported_surface.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T21:50:54.501Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T16:55:32.373Z" }
 ---
 
 # Data types and commands
@@ -212,10 +214,23 @@ The published registry is assembled from feature-owned groups for bitmaps,
 connections, geo, hashes, HyperLogLogs, keyspace, lists, pubsub, server, sets,
 streams, strings, transactions and sorted sets. It is flattened once, sorted
 strictly by command name and used for `COMMAND` enumeration, case-insensitive
-lookup, arity, write classification, key-spec extraction and command-statistics
-indices ([`src/engine/commands.rs`](../../src/engine/commands.rs#L21-L112)). The
-registry is an executable metadata contract: an advertised command is not proof
-that every option or subcommand is supported.
+lookup, declared arity, write classification, key-spec extraction and
+command-statistics indices ([`src/engine/commands.rs`](../../src/engine/commands.rs#L21-L122),
+[`src/engine/discovery/mod.rs`](../../src/engine/discovery/mod.rs#L21-L120)). The
+registry is executable metadata, not a promise that every option or subcommand
+has Redis-compatible semantics: dispatch owns the actual reply, and the admin
+family owns explicit bounded capability replies.
+
+Discovery also has command-specific key extraction for ACL and routing metadata.
+It counts keys in `MSETEX`, separates the destination from source keys in
+`BITOP`, honours counted set-cardinality forms, and extracts only the key half
+of dynamic `XREAD`/`XREADGROUP` `STREAMS` blocks; malformed or incomplete forms
+produce no inferred key list rather than guessing ([`src/engine/discovery/mod.rs`](../../src/engine/discovery/mod.rs#L154-L229)).
+`COMMAND` exposes the table's arity, flags and key-spec fields, while command
+execution performs its own arity and option validation and returns RESP2 status,
+integer, bulk, array or error replies. Selected wording can use the configured
+Redis or Valkey error dialect; this is a narrow error-text switch, not a general
+compatibility mode ([`src/engine/error_dialect.rs`](../../src/engine/error_dialect.rs#L1-L78)).
 
 Every accepted network command increments the sharded processed-command counter.
 When commandstats is enabled, the session records calls, elapsed microseconds,
@@ -265,25 +280,33 @@ command.
 
 ## Proof-oriented command coverage
 
-The command matrix is a contract test, not a feature claim. `scripts/command_matrix.py`
-loads the pinned Redis/Valkey command inventory, checks both the advertised
-`COMMAND` names and minimum-arity probes for names that are absent, and records
-reply classes rather than volatile payloads. Its offline companion rejects an
-unprobed absent command, an undocumented named exclusion, stale inventory pins,
-unsorted or duplicate rows, and advertised names outside the inventory. The Rust
-integration test runs the live check in default, one-worker and four-worker
-modes; an intentional command-surface change therefore requires updating the
-matrix and its supporting documentation ([`tests/command_matrix.rs`](../../tests/command_matrix.rs#L7-L61),
+The command matrix is a coverage and boundary test, not a feature claim.
+`scripts/command_matrix.py` loads the pinned Redis/Valkey command inventory,
+checks advertised names against that inventory, probes the reference minimum
+arity for every absent name, and records reply classes rather than volatile
+payloads. An absent command must return an error; a named unsupported command
+must be documented, while a subcommand can be represented as a `name|subcommand`
+row. Its offline companion rejects unprobed absent names, undocumented named
+exclusions, stale pins or row counts, unsorted or duplicate inventory rows and
+advertised names outside the inventory. The Rust integration test runs the live
+check in default, one-worker and four-worker modes ([`tests/command_matrix.rs`](../../tests/command_matrix.rs#L7-L61),
 [`scripts/command_matrix.py`](../../scripts/command_matrix.py#L1-L18),
 [`scripts/test_command_matrix.py`](../../scripts/test_command_matrix.py#L1-L18)).
+This proves command-surface accounting and explicit exclusions, not complete
+option, subcommand or data-semantic compatibility.
 
 Focused tests are the behavioural evidence beneath that name-level proof:
 collection tests exercise type errors, bounds and representation-sensitive
 operations; stream tests cover delivery and pending-entry lifecycle; the HLL
-suites cover private payload interchange; and `unsupported_surface.rs` checks
-that deliberately excluded administration, serialisation, cluster and module
-surfaces return their documented wire responses. A passing matrix does not prove
-options, subcommands or data semantics that those focused suites do not cover.
+suites cover the private payload rather than Redis interchange; and
+`unsupported_surface.rs` checks exact wire responses for deliberately excluded
+serialisation, cluster, module and administration surfaces. For example,
+`DUMP`/`RESTORE`/`MIGRATE` return a bounded capability error while `PFSELFTEST`
+and `PFDEBUG GETREG` are implemented diagnostics. A command name in `COMMAND`
+or a passing matrix row must therefore be read alongside the focused tests and
+explicit exclusions, not as broad Redis compatibility ([`tests/collections.rs`](../../tests/collections.rs#L120-L160),
+[`tests/streams.rs`](../../tests/streams.rs#L100-L180),
+[`tests/unsupported_surface.rs`](../../tests/unsupported_surface.rs#L81-L151)).
 
 ## Atomicity, limits and unsupported surfaces
 
