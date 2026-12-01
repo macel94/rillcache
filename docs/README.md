@@ -46,6 +46,7 @@ project's front page.
 - [Pinned language-client matrix](language-clients.md): the versioned redis-py, node-redis and go-redis case evidence for the standalone profile.
 - [Supported platforms](platforms.md): the tested platform, the built-but-untested targets and the local-filesystem contract.
 - [Standalone topology](replication.md) and [unsupported capabilities](unsupported.md): honest replication, cluster and module boundaries.
+- [Single-node availability](availability.md) and the [recovery runbook](runbooks/single-node-recovery.md): operator duties, per-fsync RPO, measured RTO and the executed drill matrix.
 
 ## Command reference
 

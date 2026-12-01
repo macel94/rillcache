@@ -540,7 +540,10 @@ by `create` or `restore` and does not change restore's publication path.
 
 This is offline copy, not online backup, point-in-time recovery, rotation or
 retention. The archive contains only the AOF—not ACL files or server configuration.
-RPO/RTO are deployment-specific and are not claimed here. CRC32 detects accidental
+The single-node RPO/RTO bound for this path is stated and measured in the
+[availability contract](availability.md) and executed by the
+[recovery runbook](runbooks/single-node-recovery.md); it is not a service-level
+objective. CRC32 detects accidental
 corruption but does not authenticate an archive or protect against malicious
 modification. Keep archives on trusted storage with separate access controls.
 

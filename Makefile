@@ -63,6 +63,11 @@ test:
 test-storage-faults:
 	RILLCACHE_MOUNT_FAULTS=1 $(CARGO) test $(CARGO_FLAGS) --release --test durability_faults -- --test-threads=1 --nocapture
 
+# Measured single-node availability and recovery drill matrix (issue #867).
+availability-drills:
+	$(CARGO) build $(CARGO_FLAGS) --release --bins
+	python3 scripts/availability_drills.py --binary target/release/rillcache --backup target/release/rillcache-backup
+
 # Measured quiescent-copy, isolated-restore, retention and RPO/RTO drill (D5).
 restore-drill:
 	$(CARGO) build $(CARGO_FLAGS) --release --bins
