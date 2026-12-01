@@ -1,7 +1,6 @@
 # Stated SLOs and capacity plan (single-node profile)
 
-**Status: stated target, not validated on controlled hardware, not independently
-accepted.** These are the service objectives and capacity envelope for the declared
+**Status: stated target, not validated on controlled hardware, and not independently accepted.** These are the service objectives and capacity envelope for the declared
 profile only (`docs/production-profile.md`: one standalone process, plain TCP,
 optional journal, one owner-local data path, Linux x86_64). `scripts/controlled_run.py`
 checks them against `ci/slo-v1.json`, but a **validation requires an isolated host**
@@ -45,7 +44,7 @@ Commit `cohort.json` and its rendered companion under `docs/benchmark-reports/`.
 | `p50_ms_max` | ≤ **5 ms** p50 per round | 3.533 ms | **unvalidated** (contended host) |
 | `errors_max` | **0** protocol errors | 0 | unvalidated, but no errors observed |
 | `restart_seconds_max` | ≤ **2 s** after a clean restart | 0.026 s | unvalidated (restart is host-local) |
-| `rss_bytes_max` | ≤ **268 435 456 B** after a bounded run | 5 001 216 B | unvalidated (bounded run) |
+| `rss_bytes_max` (Resident memory) | ≤ **268 435 456 B** after a bounded run | 5 001 216 B | unvalidated (bounded run) |
 
 These numbers are deliberately loose: the point is that they are **stated,
 measured and checked** rather than implied. A stricter objective needs quiet
