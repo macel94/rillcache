@@ -1,0 +1,127 @@
+#cloud-config
+# Disposable pilot benchmark host (issue #888).
+#
+# Rendered by `scripts/pilot_host.py`, which substitutes every placeholder below.
+# All benchmark logic lives here in the repository; the pipeline only calls the
+# script. The host always writes a sentinel and powers itself off after
+# @@MAX_LIFETIME_MIN@@ minutes, so a lost client cannot keep billing running.
+package_update: true
+packages:
+  - build-essential
+  - ca-certificates
+  - curl
+  - git
+  - jq
+  - libssl-dev
+  - linux-tools-common
+  - linux-tools-generic
+  - openssl
+  - python3
+  - rsync
+  - time
+write_files:
+  - path: /usr/local/sbin/pilot-run.sh
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      # Pilot benchmark recipe: build, isolate, measure, record, stop.
+      set -uo pipefail
+      export DEBIAN_FRONTEND=noninteractive
+      export DOTNET_CLI_TELEMETRY_OPTOUT=1
+      export DOTNET_NOLOGO=1
+      REPO='@@REPO@@'
+      COMMIT='@@COMMIT@@'
+      PROFILE='@@PROFILE@@'
+      STATE=/var/lib/pilot
+      EVIDENCE="$STATE/evidence"
+      mkdir -p "$EVIDENCE/env" "$EVIDENCE/dotnet" /root/.cache/pilot-dotnet
+      exec > >(tee -a "$STATE/run.log") 2>&1
+      echo "pilot run @@RUN_ID@@ profile=$PROFILE commit=$COMMIT"
+      # If anything fails the sentinel still records the failure and the host
+      # powers off, so the client never waits past its own deadline.
+      trap 'status=$?; printf "%s\n" "$status" > "$STATE/EXIT"; touch "$STATE/DONE"; sleep 5; shutdown -h +1' EXIT
+
+      # --- clock, topology and isolation evidence -----------------------------
+      date -u > "$EVIDENCE/env/started.txt"
+      lscpu > "$EVIDENCE/env/lscpu.txt" 2>&1 || true
+      cat /proc/cmdline > "$EVIDENCE/env/cmdline.txt" 2>&1 || true
+      uname -a > "$EVIDENCE/env/uname.txt"
+      grep -m1 'model name' /proc/cpuinfo > "$EVIDENCE/env/cpu-model.txt" 2>&1 || true
+      cpupower frequency-set -g performance > "$EVIDENCE/env/cpupower.txt" 2>&1 \
+        || echo "cpupower unavailable" >> "$EVIDENCE/env/cpupower.txt"
+      cpupower frequency-info > "$EVIDENCE/env/cpufreq-info.txt" 2>&1 || true
+      nproc > "$EVIDENCE/env/nproc.txt"
+      free -b > "$EVIDENCE/env/free.txt"
+
+      # --- source --------------------------------------------------------------
+      git clone --filter=blob:none "$REPO" "$STATE/repo"
+      cd "$STATE/repo"
+      git checkout "$COMMIT"
+
+      # --- toolchains (pins come from the checked-out commit, one source) ------
+      curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+        | sh -s -- -y --profile minimal --default-toolchain none
+      . "$HOME/.cargo/env"
+      read -r sdk_url sdk_hash <<<"$(python3 - <<'PY'
+      import json
+      pin = json.load(open("ci/pilot-dotnet-pins.json", encoding="utf-8"))["sdk"]
+      print(pin["url"], pin["sha512"])
+      PY
+      )"
+      [ -n "${sdk_url:-}" ] || { echo "missing ci/pilot-dotnet-pins.json at $COMMIT"; exit 3; }
+      curl -sSL "$sdk_url" -o /tmp/sdk.tar.gz
+      got=$(sha512sum /tmp/sdk.tar.gz | cut -d' ' -f1)
+      [ "$got" = "$sdk_hash" ] || { echo "dotnet sdk hash mismatch: $got != $sdk_hash"; exit 3; }
+      mkdir -p /root/.cache/pilot-dotnet/sdk
+      tar -xzf /tmp/sdk.tar.gz -C /root/.cache/pilot-dotnet/sdk
+      export DOTNET_ROOT=/root/.cache/pilot-dotnet/sdk
+      export PATH="$DOTNET_ROOT:$PATH"
+
+      # --- build ---------------------------------------------------------------
+      rustup show > "$EVIDENCE/env/rust-toolchain.txt" 2>&1
+      "$DOTNET_ROOT/dotnet" --version > "$EVIDENCE/env/dotnet-sdk.txt" 2>&1
+      cargo build --locked --offline --release --bins
+      make competitors
+      for family in redis valkey; do
+        version=$(sed -n "s/^$(echo "$family" | tr a-z A-Z)_VERSION := //p" benchmarks/targets.mk)
+        make -C "target/competitors/$family-$version" BUILD_TLS=yes -j"$(nproc)"
+      done
+      sha256sum target/release/rillcache target/release/rillcache-backup \
+        target/competitors/*/src/*-server > "$EVIDENCE/env/binary.sha256"
+
+      # --- measure -------------------------------------------------------------
+      python3 scripts/pilot_servers.py --work "$STATE/tls" > "$EVIDENCE/env/servers.txt" 2>&1
+      cat "$EVIDENCE/env/servers.txt"
+      declare -A ports=()
+      while read -r _ label address; do
+        [ -n "${label:-}" ] && ports[$label]=$address
+      done < <(sed -n 's/^ready \([a-z]*\) \(.*\)$/ready \1 \2/p' "$EVIDENCE/env/servers.txt")
+      servers=()
+      for label in rillcache redis valkey; do
+        [ -n "${ports[$label]:-}" ] && servers+=(--server "$label=${ports[$label]}")
+      done
+      if [ "${#servers[@]}" -lt 6 ]; then
+        echo "not all three servers started" >&2
+        exit 4
+      fi
+      if [ "$PROFILE" = matrix ] || [ "$PROFILE" = both ]; then
+        python3 scripts/dotnet_benchmark.py "${servers[@]}" \
+          --server-cert tests/fixtures/tls/server.crt \
+          --output "$EVIDENCE/dotnet" > "$EVIDENCE/dotnet/stdout.txt" 2>&1
+      fi
+      if [ "$PROFILE" = gate ] || [ "$PROFILE" = both ]; then
+        python3 scripts/dotnet_pilot.py "${servers[@]}" --require-parity \
+          --json "$EVIDENCE/dotnet-parity.json" > "$EVIDENCE/dotnet-parity.txt" 2>&1
+      fi
+      python3 scripts/pilot_servers.py --work "$STATE/tls" --stop > "$EVIDENCE/env/stopped.txt" 2>&1 || true
+
+      # --- final evidence ------------------------------------------------------
+      cat /proc/stat > "$EVIDENCE/env/proc-stat-end.txt"
+      date -u > "$EVIDENCE/env/finished.txt"
+      du -sh "$EVIDENCE" > "$EVIDENCE/env/size.txt" 2>&1
+      echo "pilot run complete"
+runcmd:
+  - [bash, -lc, "nohup /usr/local/sbin/pilot-run.sh >>/var/log/pilot-run.log 2>&1 &"]
+  # Independent safety net: power off even if the recipe never starts.
+  - [bash, -lc, "shutdown -h +@@MAX_LIFETIME_MIN@@ >/dev/null 2>&1 || true"]
+final_message: "pilot host ready"
