@@ -1,11 +1,11 @@
 ---
 type: workflow
 title: Testing and delivery
-description: Repository-specific guidance for selecting local checks, protected CI evidence, upstream compatibility comparisons, advisory performance measurements and delivery acceptance without overstating production readiness.
-tags: [testing, continuous-integration, compatibility, benchmarks, release, pull-requests, security]
+description: Repository-specific guidance for selecting local checks, protected CI evidence, migration and runtime-mode coverage, advisory performance measurements and delivery acceptance without overstating production readiness.
+tags: [testing, continuous-integration, migration, compatibility, benchmarks, release, security]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T16:55:32.373Z
+    at: 2026-12-01T18:38:11.769Z
 sources:
   - id: openwiki-source-d9332865c23c8b4a4c8af05d
     resource: repo://.github/pr-workflow-gates.json
@@ -131,13 +131,19 @@ sources:
     resource: repo://tests/durability_crash.rs
   - id: openwiki-source-e1b9a63022b9e84ddc8bdf84
     resource: repo://tests/durability_faults.rs
+  - id: openwiki-source-4a20a701ca5a8f135e07d2be
+    resource: repo://tests/migration.rs
+  - id: openwiki-source-8b1cf066d6cb019122f073f8
+    resource: repo://tests/network_modes.rs
+  - id: openwiki-source-e7135c9351944d256035411e
+    resource: repo://tests/persistence.rs
   - id: openwiki-source-46f55b5544267461612a33c1
     resource: repo://tests/report_workflow.rs
   - id: openwiki-source-dd0f2e18f85f0b69b20826c3
     resource: repo://tests/security_gate.rs
   - id: openwiki-source-b6ada455759c2274aaf2834c
     resource: repo://tests/slo_contract.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T16:55:32.373Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T18:38:11.769Z" }
 ---
 
 # Testing and delivery
@@ -210,8 +216,45 @@ refusals for scripting, replication/failover, cluster and module surfaces across
 replays the documented command and wire-behaviour matrix in those worker modes.
 `tests/slo_contract.rs` checks the published SLO and durability floors.
 `tests/report_workflow.rs` keeps benchmark inference separate from repository
-write access. `tests/documentation.rs` runs the readiness, advisory, gate-scope,
-release-notes and acceptance-registry controls in the Rust test graph.
+write access. It checks that compare and review jobs are read-only, that only the
+trusted publication job has repository write permission, and that publication
+creates a report pull request rather than writing `main`. `tests/documentation.rs`
+runs the readiness, advisory, gate-scope, release-notes and acceptance-registry
+controls in the Rust test graph.
+
+### Migration boundary
+
+`tests/migration.rs` is an offline end-to-end contract for the
+`rillcache-migrate import` entrypoint. It imports RESP/AOF command streams with
+strings, binary values, hashes, lists, sets, sorted sets, TTLs and transaction
+wrappers, then starts the server against the produced directory and checks the
+result through TCP. A second case verifies checkpoint resume from a previously
+verified prefix. The negative cases are as important as the happy path: reads,
+admin/database-wide commands and non-zero database selection are rejected, and a
+changed input prefix fails its checkpoint CRC. This establishes migration
+fidelity and refusal boundaries; it is not proof of arbitrary AOF compatibility
+or safe production cutover.
+
+### Current runtime-mode boundary
+
+`tests/network_modes.rs` runs the same protocol and lifecycle scenarios across
+the default Mio reactor, explicit one- and four-worker modes, and opt-in Tokio.
+It covers fragmented and pipelined RESP with isolated errors, blocked list and
+Pub/Sub progress, bounded shutdown, dynamic ACL key checks and atomic SORT
+behaviour, plus per-user connection caps and slot release. The mode matrix is
+therefore evidence that these selected behaviours hold across the declared
+execution modes, not a claim that every command or workload is equivalent in
+every mode. `make test` covers the default reactor's worker matrix; `make test-async` is the explicit Tokio path.
+
+### Persistence and recovery boundary
+
+`tests/persistence.rs` exercises journal replay after restart for multiple data
+types, TTL and stream/group state, partial-tail recovery, visible corruption
+failure, in-place mutation/watch semantics and background rewrite recovery. It
+also verifies that journalling is off by default and that invalid journal
+configuration is rejected. These are focused state and lifecycle contracts;
+they do not replace the separate crash-kill, bounded-tmpfs fault, restore or
+upgrade/rollback drills.
 
 Failure evidence is deliberately more specific than a passing suite. The
 crash tests kill the real process and check the acknowledged-prefix and

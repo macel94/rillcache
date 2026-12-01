@@ -5,12 +5,14 @@ description: How Rillcache’s append-only journal records and authenticates mut
 tags: [persistence, journal, aof, recovery, fsync, rewrite, checksum, hmac, backup]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T16:55:32.373Z
+    at: 2026-12-01T18:38:11.769Z
 sources:
   - id: openwiki-source-00dcc6b01295d2c14ac718cc
     resource: repo://ci/upgrade-pins.json
   - id: openwiki-source-22a3c0b93000f81a593a9bcb
     resource: repo://docs/durability-benchmarks.md
+  - id: openwiki-source-333ab6197d938918b7da1534
+    resource: repo://docs/migration.md
   - id: openwiki-source-0117ac68a72ed7ce495ae997
     resource: repo://docs/persistence.md
   - id: openwiki-source-1f6f7a7ec2db791c07d6d0cd
@@ -27,6 +29,10 @@ sources:
     resource: repo://scripts/upgrade_drill.py
   - id: openwiki-source-06147ad000681154d8484755
     resource: repo://src/bin/rillcache-backup.rs
+  - id: openwiki-source-0aecc4968a71a15f9a33c246
+    resource: repo://src/bin/rillcache-migrate.rs
+  - id: openwiki-source-39b0609b5d3153459fb6d632
+    resource: repo://src/engine/bridge.rs
   - id: openwiki-source-48c84a451bc541a1bb256a33
     resource: repo://src/engine/discovery/mod.rs
   - id: openwiki-source-350cb0ce838ab0c30fe785a9
@@ -43,13 +49,15 @@ sources:
     resource: repo://tests/journal_ownership.rs
   - id: openwiki-source-d4b4ad215d050ffc0500a833
     resource: repo://tests/journal_rewrite_pause.rs
+  - id: openwiki-source-4a20a701ca5a8f135e07d2be
+    resource: repo://tests/migration.rs
   - id: openwiki-source-2fff72c1c0d14bf29553fcc9
     resource: repo://tests/recovery_matrix_contract.rs
   - id: openwiki-source-c128690f9a8a3704b0b700fb
     resource: repo://tests/waitaof.rs
   - id: openwiki-source-ffeb9f2d8f9cde98f744eef4
     resource: repo://tests/xadd_journal_delta.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T16:55:32.373Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T18:38:11.769Z" }
 ---
 
 # Persistence and recovery
@@ -287,6 +295,57 @@ archive represents its quiescent checkpoint; later acknowledged writes are not
 recoverable from it. The isolated restore and upgrade drills are current test
 boundaries, not guarantees of a deployment's RPO, RTO, power-loss behaviour or
 production readiness.
+
+## Offline migration from a standard AOF
+
+`rillcache-migrate import` is the supported path for bringing a standard
+Redis/Valkey single-file AOF into Rillcache. It is an **offline importer**, not
+replication, online backup or point-in-time recovery: it requires the destination
+journal's ownership boundary and must not share the directory with a live server.
+The output is Rillcache's private journal; a Rillcache journal, RDB file or
+multipart/module AOF is not an accepted input format.
+
+```sh
+rillcache-migrate import \
+  --input /backup/redis-appendonly.aof \
+  --dir /var/lib/rillcache
+```
+
+The bounded RESP stream accepts database-0 writes, binary values, supported
+collections, streams, TTL commands and `SELECT 0`. `MULTI`, `EXEC` and `DISCARD`
+are flattened and their writes are applied in input order without transaction
+atomicity. Read-only, administrative, scripting and database-wide destructive
+commands (`FLUSHALL`, `FLUSHDB`, `SWAPDB`, `MOVE` and `SORT`) are rejected at the
+input offset. Other databases, module values, functions, ACLs, configuration and
+runtime events are not migrated. Relative TTL commands retain normal replay-time
+semantics; absolute `PEXPIREAT` deadlines remain absolute.
+
+```mermaid
+flowchart TD
+    Input[Open standard RESP AOF] --> Lock[Claim destination journal ownership]
+    Lock --> Check[Verify checkpoint prefix CRC]
+    Check --> Parse[Parse bounded command frame]
+    Parse --> Allowed{Supported DB0 write?}
+    Allowed -->|no| Reject[Fail at input offset]
+    Allowed -->|yes| Apply[Execute through normal engine]
+    Apply --> Sync{Checkpoint threshold or end?}
+    Sync -->|no| Parse
+    Sync -->|yes| JournalSync[Sync journal and record checkpoint]
+    JournalSync --> Parse
+    Parse -->|end of input| Finish[Flush journal and publish final checkpoint]
+```
+Caption: Offline migration validates a resumable input prefix while rebuilding the private destination journal.
+
+A CRC32 checkpoint records the verified input byte prefix, command count, key
+count and destination journal length. The importer syncs and atomically replaces
+that checkpoint at least every 4,096 applied commands or 4 MiB, truncates an
+uncheckpointed destination suffix before resuming, and verifies that the input
+prefix still has the recorded CRC. A changed prefix, truncated frame, unsupported
+command, replay error or limit exhaustion fails without treating the unverified
+suffix as imported. The input is capped at 64 GiB and parser/data limits can be
+set with `--max-data-bytes`, `--max-frame-bytes`, `--max-bulk-bytes` and
+`--max-arguments`. Validate `DBSIZE` and representative values, expiries and
+collection state after import before traffic cutover.
 
 ## Fault evidence and release boundaries
 

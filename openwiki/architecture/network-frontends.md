@@ -5,7 +5,7 @@ description: How Rillcache accepts plaintext RESP, optional native TLS RESP and 
 tags: [networking, resp, tls, openmetrics, backpressure]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T16:55:32.373Z
+    at: 2026-12-01T18:38:11.769Z
 sources:
   - id: openwiki-source-dfa02c19f5d8e4215d36f9c0
     resource: repo://src/server.rs

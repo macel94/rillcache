@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ac2e9d6a162bf15b8d57219d0c13edbe67cb50713fbd477e937b77d4949c5505",
+  "pageVersion": "sha256:9ad0503a715ade882cfb3e45a944126fff97debed8758747c07580f2e7c0a546",
   "claims": [
     {
       "id": "claim_b5cd236f2d98497a8b975d385e0dfae8",
@@ -117,15 +117,15 @@
           "version": "repo-lines-v1:sha256:472894725fa3960b79fdcaef1565ec4509e8217c1e645307d630cc60f0d75e71:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyNjNkYjU5MmNkMWVhMzJhZWY0NWUxMmViYWEwZTRiODc3MWY1YTZiMTE1ZDA4MWE0ZmRjNzA4Yjk4MzdjNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxY2I3MDdkZWRiNGFmZmY3NzY0NmU3MGY5MGMxZGQ2ZDJjYzQ5NTU4ZDAyZTk1MDJhMzYzMTNjN2NlYzE2Y2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExM2JlODk3YzA1ODQ4MDEwYTQ1NzNlNTFiZTAwNjVmMmIxODVkODc2MjExNDM0ZjNlMTgzMzhkMjIyMzQxYmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwMWMxNjYzMjliYWNiY2NkMTMwNDc3NjA0NTVjZGY5YzYxYTE0MjJmOTYxNWYxMzZiOTlhYzVlNmE1YTQ4ZjQifQ"
         },
         {
-          "resource": "repo://docs/production-readiness-gaps.md#L485-L555",
+          "resource": "repo://docs/production-readiness-gaps.md#L488-L558",
           "version": "repo-lines-v1:sha256:73754d0671e6e283a04ac872669104519b3c50e991b58cf56caa728c378e7a51:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjYmMwY2ZmZDU5NTQ1MGU4YzIzYmI3NTY3MDk0NzlhZDQwNGVjZTllNjEyM2U1N2E2NjRlZDM3YTI5NDEzMjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzZjg1ZTNlYmU3MDY3OWM4YWM5MGMyZGNkZjQzMDY2YzIyOWUyZWM0M2JkYTY2M2I5NjEyNzU0MWY3ZDkwZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhYzU3NTAwNDU2NzYyZWUyMjQzMzlkMTU1ZTgyMTU4YTdlZjc1OTJiNzMzMjNkMTAzODRlM2VhZWMwOWQwYzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiYzIwYzQwZTRmNjA3ODgxZmI4MGRjYzQ5ODBhYjY5OWQ2NmU2ZjE1OThlZGFhODBjNGUwMzU3ZmVhMTNjZDYifQ"
         },
         {
-          "resource": "repo://docs/production-readiness-gaps.md#L556-L636",
+          "resource": "repo://docs/production-readiness-gaps.md#L559-L639",
           "version": "repo-lines-v1:sha256:5d5964b7344081de008f0fd90ac11e8728d40406f062d6d060f55371d987e678:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlNDQxZTEyZWM4Yjg3M2U0NzBmZmZhOWIxMGZlNjkxMzY0YzZkNjFhOTg5OWU1YzIxZGY2NTc0ZDc1MWJiZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0MGM0NzdhOGI5ZTJjMDAwNzVjMzVmZDA1ZDhjZDQwODJhZTY2MjI4MTI3ZmJlNDQ4YTE1MjY0NTE0YmFmZDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1ZDMzNTE2Y2Y2ODgzMjA4MzkxYWYxMjdhY2M1NzllM2ZmZjVjOGM1NTkwY2NmMDk2ZjE3YzRiOTY0MzY1YTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjZmQ0Njk0ZTJjMmQ5Y2JmYWEzMzY2ZDM1NzU0MTZkYmE4YTJkZmM0OWY0MTMxMzBiOWM0YTMwZTJjN2ExYTYifQ"
         },
         {
-          "resource": "repo://docs/production-readiness-gaps.md#L637-L663",
+          "resource": "repo://docs/production-readiness-gaps.md#L640-L666",
           "version": "repo-lines-v1:sha256:adfb43d5f3fd0c4b3a025dbb2904a401e3e69ddce067f69780bbc240a271e792:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4YTIzMzI4NGU4YTk5NzAzYzA3ZWUwYzZlOGM3MGZkY2I5ZTM2OTcwZDJmMzJkNmZiNThiYTQ0ZjY2MTJlMzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyOWUxZjY2ZDI2YmMxODUyM2I1MTk0NzI4ZjY2NzYyNGQ1ZDZhMjA3ZTk5NDNmMjhmYTEwNTBhZWE0YjE0NTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjZWM0NGFlYjc2ZmNkZTBkNjBhZjdiZmUxZTNhY2FhMGY5MjUxMGRkNGU2ODljNDhmMTcyZGQ1NGY3NzQ5ZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhM2VlYzBhYWFkNWNjNzAyODlmM2M2OGUzZDQxMTM3YTBlYmU2MTE5ZTVjYTA4M2E3MzRmMDIyODFlZGY0NzEifQ"
         }
       ]
@@ -153,7 +153,7 @@
       "statement": "Stream journal replay rebuilds consumer objects, pending-entry owners, delivery counts, timestamps and last-activity; deleted or trimmed pending ids are retained as bounded PEL tombstones, while activity remains limited when the keyspace has no tracked wall-clock activity and deleted or renamed consumer history is not retained.",
       "evidence": [
         {
-          "resource": "repo://docs/persistence.md#L697-L727",
+          "resource": "repo://docs/persistence.md#L705-L735",
           "version": "repo-lines-v1:sha256:651b8a60e35a96c7e5f699bd308148d284eaf5c619aff511e1f325f3039e9553:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3ZGEwMDI1MDlhYjRiNTYyMDc3NTlmMDYyYzdjMWE2OWIyMTgxMjAwOTA0Y2NlZjg1NTg3N2YwODNlYzJmODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxMzhlNGI1YzdmNDdlOWIwNDI0YjViOWM1MTE2OTkwNmU5YTA3NDhkNzVlYzgxYTU2ZDJhY2RkODRmNWVmODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1NTE5ZWEzMzhjYTlmYzgyY2I2MDQyNjQ3Y2M4OTY5NGYzOTMxYzFlOGE2ZDhlZWYyMzEwYTUwZjIzOTliMDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5ZjI5MjA3NmUxOWYzNmE0YjBkOGFmZTFiZmRjNDRhODVkMDdkMDJkZWMyMjY0OTBhN2M3NjNkMGNkYTQ1N2MifQ"
         },
         {
@@ -401,7 +401,7 @@
       "statement": "The documented stream contract supports pending-entry redelivery after client disconnect, while recovery of consumer pending state across a server restart is not validated; the journal implementation nevertheless contains replay logic for consumer objects, PEL ownership, delivery counts, timestamps and bounded tombstones, so this is an implementation path rather than a general durable-delivery guarantee.",
       "evidence": [
         {
-          "resource": "repo://docs/persistence.md#L697-L727",
+          "resource": "repo://docs/persistence.md#L705-L735",
           "version": "repo-lines-v1:sha256:651b8a60e35a96c7e5f699bd308148d284eaf5c619aff511e1f325f3039e9553:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3ZGEwMDI1MDlhYjRiNTYyMDc3NTlmMDYyYzdjMWE2OWIyMTgxMjAwOTA0Y2NlZjg1NTg3N2YwODNlYzJmODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxMzhlNGI1YzdmNDdlOWIwNDI0YjViOWM1MTE2OTkwNmU5YTA3NDhkNzVlYzgxYTU2ZDJhY2RkODRmNWVmODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1NTE5ZWEzMzhjYTlmYzgyY2I2MDQyNjQ3Y2M4OTY5NGYzOTMxYzFlOGE2ZDhlZWYyMzEwYTUwZjIzOTliMDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5ZjI5MjA3NmUxOWYzNmE0YjBkOGFmZTFiZmRjNDRhODVkMDdkMDJkZWMyMjY0OTBhN2M3NjNkMGNkYTQ1N2MifQ"
         },
         {
@@ -478,11 +478,23 @@
     },
     {
       "id": "claim_b0e450f06e2c47f29dee57e428ca77d8",
-      "statement": "RDB and Redis serialization interchange are excluded: SAVE/BGSAVE report unsupported RDB persistence, DUMP/RESTORE/MIGRATE return a named capability error, and the documented migration alternative is an offline DB 0 string import followed by verified backup and controlled startup.",
+      "statement": "RDB and Redis serialization interchange are excluded: SAVE/BGSAVE reject RDB persistence, while DUMP/RESTORE/MIGRATE return one named capability error. The supported migration boundary is an offline standard Redis/Valkey AOF command-stream import into Rillcache's private journal, with checkpointed input-prefix verification followed by backup verification and a controlled first start; native RDB conversion, private-journal interchange and live cutover are not supported.",
       "evidence": [
         {
+          "resource": "repo://docs/migration.md#L1-L18",
+          "version": "repo-lines-v1:sha256:0e1a7074bc6d048548f64bcf391165b34df97cf8060b2ed114354cf9ae985c88:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlZWQxODQ3NmVjM2IxMjYwNzEzYTI2NDczMTQzNmU3NzNjOWZmYTc0MTY4YTgwYmMxNTNjMDFlYjJhZDRlYTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ZGQ4ZDlhMTExMWMyMDNjNGU3MDcyMDZkNTQzM2UzM2VjYjhjYjYxYzcwMWZmODFmNmIyMjk0YzczOGE4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkZjcyOTJmNzMwYzdiM2U1ZTI5MzI5M2I0MTU5MGE3ZDViOGViZTg4MWE0ZjJhNDUzZWU4YTE4YjkyOTVhNjUifQ"
+        },
+        {
+          "resource": "repo://docs/migration.md#L76-L103",
+          "version": "repo-lines-v1:sha256:177e79e34d1b3af86b58cb0c0ee9ddd215885239e0f06bdc0a8b98b7d94a37f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkZmFhNGE4MjViNWIzNTUwMTcwNTg3MTU0ZGM4OGVkYzNkMzBkMDU5NDFhOTBjMTJjZjY4NmMyNTRhNmQzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzZmU2Y2ZjOTBjNDRkZjZiZDNkYTk2MjM1NDNmNGNhY2Q3ZmFhNGQ4NDIwNDM1NjQ4MzExNWUyYjIwY2NmMmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmYjc1MmIzYmExYTU1M2ZhZTcwZjMyMWY4YzQ5ZDcxZjliYTgwOTM1MTA1MjkyOGE4OTNlOWUxYjA0ZWY1MTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
           "resource": "repo://docs/production-readiness-gaps.md#L442-L469",
-          "version": "repo-lines-v1:sha256:c5ab4aa2116ef6666369d84cac69feaf337709dc599352c51925c65ac6d11d44:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzM2JjN2ZjYzM3MmYwNzMxYzQzMzBlNTkyNWRmNWQ0NDBlODJhOGIxZTJmYjc5ZjRmY2E0MzQyZGJhODhiYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkMThkOWYyNTI4ZjJmZDEwOGRlNDUyZmI3MzhlMmIyNTg1NWIyOTJjM2FlYjRjNzg0MGViZmFlNDBjZTNhNzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjMjliNGEyMDNlMzYwNTk1MzcyMzkzZmMxYzQ1Y2ZmNjRiY2MzMzNlMWY4M2NkNDVlODY2M2ZmZTM5MGYzNWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4Mjc2MWFiZGMxMGE3ZjhjM2ZkNTliMjFhMDZmNjM5MzYyMmIxZTdjOWJlZWQ3NDU3YjRjZTM3NDliMzU1YmYifQ"
+          "version": "repo-lines-v1:sha256:a8ef8aa86328210acc60d959b2705e6babf56ed075ced7d79db794f104ace773:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTFhMTEwY2YwOTU0YjYyNTMzZGMzMDMyYjdjN2MwZGJlYmFmZjlmYzZhMDIyN2U3MTljMTcxNjM0MDE4YzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmYTc1MmMzM2M0NjI0ZjY2ODVjM2UxYWU1N2IwNTU1YTExNDdiOWFjMGUzZTQ3OWI4NGEyOTQ4ZTY0MTEzNmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjOTg0MWY5NTdiMDUwYTk0NjBhMmRkNzkzMGMwZGIyYjE5Y2ZlOGY5NjcyODg0ZjBiZDNjMmFlN2VlZGY1MDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI2YWIyYjIxMzU0ODhkNWQ5N2QwNTM2MzQ5ZTRlMTBjZmMwYTIyYWZhNDQzOTY1ZDM4MGY4MDAwYjc4ODI0NTkifQ"
+        },
+        {
+          "resource": "repo://tests/migration.rs#L102-L220",
+          "version": "repo-lines-v1:sha256:62db5845da96cd8bdf74a5299c6d941d0cb294b382af6b7cef7b81b94a30c7e3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiZDg3ZmM1N2Y0ZDgxZDdmMjQ3ZDM4ZGY1MTNjMTM5NDliZDJhZmE4NmYxYjEyNzllYmRiOGY5MDE3NWE3YjM2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmZGQwZjJiZWQ2M2ZiMzI0MzViOTMyN2ZiMGE5NWE2ZjVlNzhkNWU3YTFjNjVlMTFlNmMyYzZmNWFmNTA1NmIyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhM2EyZTYzNDg0ZDcxMmZiNTg0ODU2NDYyM2YwODNkNzQ4ZmEwMWFkZjcyMGU3OGJiMmVkZDhmM2EzZDkwYmM1In0"
         },
         {
           "resource": "repo://tests/unsupported_surface.rs#L91-L124",
@@ -499,7 +511,7 @@
           "version": "repo-lines-v1:sha256:a8b970471ed343407d8ca2ae8a12acdae40eed0fab110355e029c25f10560f4e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MjgwMmYzYmRmNzI1OWI2ZjJkZDYxZTI0ZTE5NDE4NmQxZDFjZDczNWJlODRkYmE2ZDBhMDA3ZTU2YmQyZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1YmFjYzNjMzBlOGNlMTg1MTJkNDllNDFiMzAzYWI4N2M3NmMyMTM0ZGU3MTRhZGQwMTM1NjE4ZDNhYmVlMWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0NTc0NzdjYmIxNmE5N2FkMTZhN2JjNWExOTlmNzJhNmJlMzMxOGRiOWE2YWExMzY4NDdlOWZlMTJkNjk2Y2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1ZWE2N2YzNGVkOWJhNjM5M2E4NjI4M2U0MDk0MGZiMWYyNGE5NjU3NGY3OGQxZWEwYmQ4ODVjNzFmMGU1YjEifQ"
         },
         {
-          "resource": "repo://docs/production-readiness-gaps.md#L470-L648",
+          "resource": "repo://docs/production-readiness-gaps.md#L473-L651",
           "version": "repo-lines-v1:sha256:7b5e040220ee13b70bdf69d6ec4682c77ba6f24d096e1f19e2c4624dac7a88ca:eyJzZWxlY3RlZExpbmVDb3VudCI6MTc5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjN2M1MTc0YTc5ZWQ2NGE2ZDVjNmMzMGRhNzBiNzI3NDMzNDgzZWY3NzAwYWJlNmNiMmU4MWY0NjRhMjRkNTA3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1ZWMzMzE1ZDAyYzgwZjQ0NjQ2MDBkMjA2NjZlNDJiNzgzYzUyODE0YThkM2ZiZTFkMTg5NDI0ZjllNzAzMTMxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiNmFiMmIyMTM1NDg4ZDVkOTdkMDUzNjM0OWU0ZTEwY2ZjMGEyMmFmYTQ0Mzk2NWQzODBmODAwMGI3ODgyNDU5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlZGU1NjU5NDAxYmNkMzcwZDg0NzdiNTczNGNlZDA2YjdhMTBmZTc2MTg2Mjg5ZDZiY2I3ZmUxMDQ5YzQwNjczIn0"
         }
       ]
@@ -577,7 +589,7 @@
       "statement": "The canonical readiness checklist currently leaves C11 open because geospatial search and legacy radius aliases scan their source sorted set linearly without a native geohash-neighbour index; closing the gap requires complexity and memory documentation plus benchmarking at the target scale or an accepted latency limit.",
       "evidence": [
         {
-          "resource": "repo://docs/production-readiness-gaps.md#L373-L377",
+          "resource": "repo://docs/production-readiness-gaps.md#L374-L378",
           "version": "repo-lines-v1:sha256:a526f5a48c1ed510351a2a69f6a6fca4d7007a815618adec71d111b4f2573383:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmQwOWUyYTdmOWVlNmQ0YzY1NTMyODI3ZTg3YmY1MzU3ODA2YWE2YjFkODg3OGUxMDc5ZTgyZTk4NzY2NjRmYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODBhNzdhMGZiNDZkMDhiYTNhMzk4ZWY5NzkwZWIzZDljZmVlNzUxODZkZjQ2MWU4YzA0OTRhNjUxMWY2NGU4ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGIxNDc1ZjVkYWI5NmIyM2YzNGJhYzcxMzc0MDIwODdhMWE2YTIzODQ4ZjhmMTVkODBkM2RlZjRmYWNiOWQ4ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjQyZmQyODYwOTg0NGFhNWU1YzRhMzVhODZjODlkY2I1OWIxZjIwMWRjYzE3YjFhZDRjZWQ4MzRiNGU1YWY5MiJ9"
         }
       ]
@@ -595,7 +607,7 @@
           "version": "repo-lines-v1:sha256:3baafe9fda1abb9f2fd44c6bab92b320288c6a37d030a24b55fc8109b17f6c4e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3ZGI4ZTc0YmFmNjFkOWIyN2Y4Zjc4NjBhM2M4OWVlNzMzMzYyMDhlYWFhZmU1NjIwZmUzNTk5MDBmN2RjNWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0NGZlZmU5ZjE5MmY2MzJhMmM4NGRjZmVmMWNkOTg2YzU4NzdhNzEyZWI2ZjMwYzMyNzY1ZDdkODhiOTkxNTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhMDgxODdhMzFjYmFmN2ZkZTFjN2FjYjY1ODZiNWU5N2JiM2JlNmZkMzU1MTRlMjcwNTExZGM0NjdhOGIzODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyNTNhZGE0NTAwNjM2MzExY2I4N2EwMTMyYWI3NzZjMjZlZjQzMGY3NWRlMTNlNDI3YWYxYzUwMzcyMTViZTAifQ"
         },
         {
-          "resource": "repo://docs/production-readiness-gaps.md#L932-L955",
+          "resource": "repo://docs/production-readiness-gaps.md#L935-L958",
           "version": "repo-lines-v1:sha256:78da37d8eb9da8f019e1f76be3aef5f66246bffa0475e9e596f5a88192606ea3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3MGNmYWQxMTkwODgyODRlYjI2ZTJiNGZkM2NlZjRkMzM4YzNiMTdhMDVlZmQ1YWJmNWMyMjViMDNiMjg0NGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczYzRhYTY3Y2JiM2YxZGZiNDJhZDY5M2EyM2NhZDhkMGNjMzkxYTc5YWIyNzM2M2QwMTc5OWVkMWFhODUyZWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY3Yjg2YmQwMjg1MGQ2MzA3OTZmMmFjZjVmYjdmYzRkNTdlY2NhMTMyZjMyNGI5NTFhOWE3ZjAyODEwZWU4MTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdjNmY1MThjNTNmNzkxYzdmNDFiMjIyMmQ4Y2YwYWI1ZjkzMzI0YjcxYzJhYmUyYTI5YWMzMTBiMjc1M2ZlY2IifQ"
         }
       ]
@@ -671,6 +683,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-01T16:55:32.373Z"
+    "at": "2026-12-01T18:38:11.769Z"
   }
 }

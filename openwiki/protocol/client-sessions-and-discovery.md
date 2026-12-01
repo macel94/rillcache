@@ -5,7 +5,7 @@ description: RESP2 and bounded RESP3 negotiation, binary-safe request framing, c
 tags: [protocol, resp, sessions, client, discovery, compatibility]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T16:55:32.373Z
+    at: 2026-12-01T18:38:11.769Z
 sources:
   - id: openwiki-source-b043a13fb5b305282e0ccf86
     resource: repo://docs/client-sessions.md
@@ -51,7 +51,7 @@ sources:
     resource: repo://tests/resp3_client_subset.rs
   - id: openwiki-source-fdf89b772c3fe634921300db
     resource: repo://tests/sessions.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T16:55:32.373Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T18:38:11.769Z" }
 ---
 
 # Client sessions and discovery
@@ -96,10 +96,11 @@ disables
 it). Each newly received fragment keeps the frame alive only until that assembly
 deadline. A complete buffered command can wait behind `CLIENT PAUSE` without being
 mistaken for an incomplete frame. `idle_timeout` remains a separate socket
-inactivity policy. A pending reply has its own optional `write_stall_timeout`; the
-shorter applicable idle or write-stall deadline sheds a non-reading client.
-TLS handshakes have a separate startup timeout and are not the plaintext frame
-assembly timer.
+inactivity policy. A pending reply has its own optional `write_stall_timeout`. The connection
+records when a non-blocking write first stops making progress; the reactor's
+maintenance pass queues that client when the independent stall deadline (or the
+idle policy) is reached, and the poll then sheds it. TLS handshakes have a
+separate startup timeout and are not the plaintext frame assembly timer.
 
 ```mermaid
 flowchart TD
