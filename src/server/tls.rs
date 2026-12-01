@@ -260,6 +260,43 @@ fn publish_atomically(path: &Path, contents: &[u8]) -> std::io::Result<()> {
 
 impl TlsAcceptor {
     pub(crate) fn from_files(settings: TlsSettings<'_>) -> io::Result<Self> {
+        // Warm a cold or stale staple before the TLS generation is built: a
+        // server that must serve a staple cannot start on bytes it would refuse
+        // to publish, and failing here is the fail-closed alternative to starting
+        // without a usable status.
+        if let Some(plan) = settings.ocsp_refresh
+            && let Some(ocsp_file) = settings.ocsp_file
+            && let Some(trigger) = settings.reload_trigger
+        {
+            let chain = read_certs(settings.cert_file)?;
+            if chain.is_empty() {
+                return Err(invalid("TLS certificate file contains no certificates"));
+            }
+            let provider = rustls::crypto::ring::default_provider();
+            let endpoint = super::ocsp::parse_ocsp_endpoint(&plan.url)
+                .map_err(|error| invalid(format!("OCSP fetch endpoint: {error}")))?;
+            let limits = super::ocsp::OcspFetchLimits {
+                timeout: plan.timeout,
+                attempts: plan.attempts,
+            };
+            let mut token_counter = 0u64;
+            let outcome = refresh_staple(
+                ocsp_file,
+                trigger,
+                &endpoint,
+                limits,
+                &chain,
+                &provider,
+                plan.refresh_margin,
+                &mut token_counter,
+            );
+            settings.services.record_ocsp_refresh(&outcome);
+            if let OcspRefreshOutcome::Failed(reason) = outcome {
+                return Err(invalid(format!(
+                    "OCSP fetching is configured but no usable staple could be published at                      startup: {reason}. Provide a fresh staple file, or restore responder                      reachability, or stop configuring --tls-ocsp-fetch"
+                )));
+            }
+        }
         let config = Self::build_config(
             settings.cert_file,
             settings.key_file,
