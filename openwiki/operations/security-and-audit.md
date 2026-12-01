@@ -5,7 +5,7 @@ description: Authentication, ACL and certificate identity enforcement, secret-fi
 tags: [security, acl, tls, audit, authentication, authorisation]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T23:14:51.557Z
+    at: 2026-12-01T16:55:32.373Z
 sources:
   - id: openwiki-source-f0f3eb987050f57075387e68
     resource: repo://docs/acceptance/findings.tsv
@@ -63,7 +63,7 @@ sources:
     resource: repo://tests/auth.rs
   - id: openwiki-source-decd3d2436e24c1119cf9879
     resource: repo://tests/native_tls.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T23:14:51.557Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T16:55:32.373Z" }
 ---
 
 # Security and audit
@@ -124,13 +124,20 @@ sequenceDiagram
 ## Secret custody and startup configuration
 
 `--requirepass-file` strips at most one trailing newline and rejects empty or
-oversized input. `--secure-secret-files` is an opt-in Unix check requiring
-configured credential, ACL, audit-key, TLS, reload-trigger and certificate-map
-paths to be regular owner-only files. It protects file custody only: secrets
-remain in process memory, and compatibility password digests are unsalted
-SHA-256. Audit HMAC keys are 16–1,024 bytes. Configuration files are bounded
-and reject unknown or unsupported directives; these are parser and operator
-safety limits, not a policy or secret store ([security controls](../../docs/security.md#L1-L47), [audit key parsing](../../src/engine/audit.rs#L143-L178)).
+oversized input (the payload limit is 1,024 bytes). `--secure-secret-files` is
+an opt-in Unix check: at startup it requires configured `requirepass` values to
+be at least 16 bytes, and checks configured ACL, audit/AOF key and anchor,
+TLS-private-key, reload-trigger and certificate-user-mapping paths for regular
+owner-only files. The check does not make the audit output or certificate files
+secret, and it fails closed on missing, non-regular or group/other-readable
+paths. The standalone audit collector applies the same regular-file and
+owner-only check to its HMAC key or keyring when that option is enabled
+([collector key check](../../src/bin/rillcache-audit-collector.rs#L168-L234)). These
+checks protect file custody only: secrets remain in process memory, and
+compatibility password digests are unsalted SHA-256. Audit HMAC keys are
+16–1,024 bytes. Configuration files are bounded and reject unknown or
+unsupported directives; these are parser and operator safety limits, not a
+policy or secret store ([security controls](../../docs/security.md#L1-L47), [password-file parsing](../../src/main.rs#L584-L604), [secret-path validation](../../src/server.rs#L635-L730), [audit key parsing](../../src/engine/audit.rs#L143-L178)).
 
 ## ACL evaluation, selectors and live changes
 

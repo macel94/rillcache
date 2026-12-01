@@ -1,11 +1,11 @@
 ---
 type: protocol concept
 title: Client sessions and discovery
-description: RESP2 and bounded RESP3 negotiation, binary-safe request framing, connection-local client state, authentication entry points, discovery replies, error dialects, and protocol limits in Rillcache.
+description: RESP2 and bounded RESP3 negotiation, binary-safe request framing, connection-local client state, authentication entry points, discovery replies, error dialects, deadlines, and protocol limits in Rillcache.
 tags: [protocol, resp, sessions, client, discovery, compatibility]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T21:50:54.501Z
+    at: 2026-12-01T16:55:32.373Z
 sources:
   - id: openwiki-source-b043a13fb5b305282e0ccf86
     resource: repo://docs/client-sessions.md
@@ -27,6 +27,12 @@ sources:
     resource: repo://src/main.rs
   - id: openwiki-source-b138603b71267515f1605cc6
     resource: repo://src/protocol.rs
+  - id: openwiki-source-dfa02c19f5d8e4215d36f9c0
+    resource: repo://src/server.rs
+  - id: openwiki-source-826a4ccc1ae5223deb619db9
+    resource: repo://src/server/pool.rs
+  - id: openwiki-source-c2ebcdb8436eca5e8dd3652a
+    resource: repo://src/server/reactor.rs
   - id: openwiki-source-4b50bebca60a7d5b99fbfd7d
     resource: repo://src/session/auth.rs
   - id: openwiki-source-97481e3068f82b8807e4a145
@@ -37,13 +43,15 @@ sources:
     resource: repo://src/session/mod.rs
   - id: openwiki-source-cf4980b5015623603aeae602
     resource: repo://src/session/reply.rs
+  - id: openwiki-source-b02c1992776a5de81c5a8eb9
+    resource: repo://tests/frame_assembly_deadline.rs
   - id: openwiki-source-4eb47f72d938bbcb9929760d
     resource: repo://tests/protocol_resp3_hash.rs
   - id: openwiki-source-e7df2c90b7ec740840811e6f
     resource: repo://tests/resp3_client_subset.rs
   - id: openwiki-source-fdf89b772c3fe634921300db
     resource: repo://tests/sessions.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T21:50:54.501Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T16:55:32.373Z" }
 ---
 
 # Client sessions and discovery
@@ -54,12 +62,12 @@ RESP3 profile. Session state travels with the connection when ownership moves
 between workers. This is a deliberately limited protocol surface, not a claim to
 be a drop-in Redis replacement.
 
-## Request framing and limits
+## Request framing, limits, and deadlines
 
 `dispatch_request` waits for a complete frame before calling the executor. RESP
 requests must be non-empty arrays of non-null bulk strings; argument slices borrow
 the input buffer. Inline commands are tokenised with whitespace, single or double
-quotes, escapes, and `\xHH` bytes; decoded inline tokens are owned only for the
+quotes, escapes, and `\\xHH` bytes; decoded inline tokens are owned only for the
 callback. Inline lines may end in LF or CRLF, whereas RESP lengths and payloads
 require RESP CRLF framing. A partial frame returns `Ok(None)` and never executes,
 while malformed input returns a protocol error. Pipelined input consumes exactly
@@ -81,6 +89,18 @@ path; fragmented and non-canonical requests use the same bounded parser. These
 request limits do not guarantee an equally sized reply: commands such as `MGET`
 and `HGETEX` have separate 2 MiB response caps.
 
+The network loop adds deadlines around the parser rather than changing parser
+semantics. `frame_assembly_timeout` is a monotonic deadline for an incomplete
+plaintext frame; it is disabled when unset (and the command-line setting `0`
+disables
+it). Each newly received fragment keeps the frame alive only until that assembly
+deadline. A complete buffered command can wait behind `CLIENT PAUSE` without being
+mistaken for an incomplete frame. `idle_timeout` remains a separate socket
+inactivity policy. A pending reply has its own optional `write_stall_timeout`; the
+shorter applicable idle or write-stall deadline sheds a non-reading client.
+TLS handshakes have a separate startup timeout and are not the plaintext frame
+assembly timer.
+
 ```mermaid
 flowchart TD
     Bytes[Client bytes] --> Frame{"Complete valid frame"}
@@ -92,7 +112,8 @@ flowchart TD
 ```
 
 This flow shows the parser invariant: incomplete input is inert, and a complete
-request is dispatched once.
+request is dispatched once. The deadline is enforced by the socket loop while
+assembly is incomplete, not by executing a partial request.
 
 ## Negotiation and the RESP3 profile
 
@@ -189,12 +210,11 @@ The session command surface includes `CLIENT ID`, `SETNAME`, `GETNAME`,
 `SETINFO`, `INFO`, `LIST`, `KILL`, `PAUSE`, `UNPAUSE`, `UNBLOCK`, `REPLY`,
 `NO-EVICT`, `GETREDIR`, `TRACKINGINFO`, `CACHING` and the explicitly disabled
 `TRACKING` entry point, together with `SELECT`, `AUTH`, `HELLO` and `RESET`.
-`CLIENT PAUSE WRITE` permits read-only
-commands while writes and `EXEC` wait; `ALL` also waits for reads. A paused
-connection executes at most one deferred command and stops parsing its pipeline
-until the pause ends. Existing blocking commands, expiry, eviction and journal
-syncing are not paused. `CLIENT UNBLOCK` is process-local, consumed once, and
-wakes only a currently blocked connection.
+`CLIENT PAUSE WRITE` permits read-only commands while writes and `EXEC` wait;
+`ALL` also waits for reads. A paused connection executes at most one deferred
+command and stops parsing its pipeline until the pause ends. Existing blocking
+commands, expiry, eviction and journal syncing are not paused. `CLIENT UNBLOCK`
+is process-local, consumed once, and wakes only a currently blocked connection.
 
 `CLIENT REPLY ON|OFF|SKIP` controls command-reply suppression. `OFF` suppresses
 subsequent replies until `ON` (whose acknowledgement is delivered), while `SKIP`
@@ -264,20 +284,23 @@ protocol and authentication errors retain their own fixed paths.
 ## Focused tests and compatibility boundary
 
 `tests/protocol_fuzz.rs` checks random bytes, tight limits, fragmentation,
-inline parsing and exact one-request pipeline consumption. `tests/resp3_client_subset.rs`
-pins fragmented `HELLO 3`, supported wire types, array-shaped hash replies,
-transactions, Pub/Sub push frames and explicit excluded-feature errors;
-`tests/protocol_resp3_hash.rs` covers the `HRANDFIELD WITHVALUES` conversion,
-including `EXEC`. Session tests in `src/session/tests.rs` and
-`tests/sessions.rs` exercise reset, metadata, listing, Pub/Sub counts, filters,
-kill behaviour and worker hand-off. `tests/discovery.rs` pins sorted truthful
+inline parsing and exact one-request pipeline consumption. `tests/frame_assembly_deadline.rs`
+pins trickle-frame expiry, inactivity versus assembly deadlines, buffered
+commands behind `CLIENT PAUSE`, and continued operation after a complete frame.
+`tests/resp3_client_subset.rs` pins fragmented `HELLO 3`, supported wire types,
+array-shaped hash replies, transactions, Pub/Sub push frames and explicit
+excluded-feature errors; `tests/protocol_resp3_hash.rs` covers the
+`HRANDFIELD WITHVALUES` conversion, including `EXEC`. Session tests in
+`src/session/tests.rs`, `tests/reset.rs` and `tests/sessions.rs` exercise reset,
+metadata, listing, Pub/Sub counts, filters, kill behaviour, authentication,
+worker hand-off and database selection. `tests/discovery.rs` pins sorted truthful
 metadata, count/list/info behaviour and key extraction across worker modes.
 
 The practical contract is RESP2 plus a deliberately limited RESP3 subset,
-bounded requests, connection-local state, and truthful discovery. Supported
-Pub/Sub notifications are the defined asynchronous push case; there are no
-arbitrary server push types or client-tracking invalidation frames. It is not
-full Redis RESP3, full tracking support, or command-schema compatibility. See
-[compatibility and production gaps](../boundaries/compatibility-and-production-gaps.md)
+bounded requests, connection-local state, explicit assembly/write deadlines,
+and truthful discovery. Supported Pub/Sub notifications are the defined
+asynchronous push case; there are no arbitrary server push types or client-
+tracking invalidation frames. It is not full Redis RESP3, full tracking support,
+or command-schema compatibility. See [compatibility and production gaps](../boundaries/compatibility-and-production-gaps.md)
 for the wider boundary and [request lifecycle](../architecture/request-lifecycle.md)
 for execution ownership.
