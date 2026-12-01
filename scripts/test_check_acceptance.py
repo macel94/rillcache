@@ -235,10 +235,22 @@ def main() -> int:
     stable_cutter_controls()
     # The sign-off packet lists every unsigned scope with a ready-to-edit row.
     module = load_checker()
-    packet = "\n".join(
-        module.request(str(ROOT / "docs/acceptance/signoffs.tsv"),
-                       str(ROOT / "docs/acceptance/findings.tsv"))
-    )
+    # Build the fixture instead of reading the live registry: once every scope is
+    # signed for a candidate there is no packet to request, and this control must
+    # still prove that unsigned scopes are listed with a ready-to-edit row.
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as tmp:
+        registry = pathlib.Path(tmp, "signoffs.tsv")
+        findings = pathlib.Path(tmp, "findings.tsv")
+        findings.write_text(CLOSED_FINDINGS, encoding="utf-8")
+        rows = [module.HEADER]
+        for scope in ("profile", "release"):
+            rows.append([CANDIDATE, scope, "Reviewer", "maintainer", "docs/x.md", "scope", "-", "2026-11-27", "signed"])
+        for scope, finding in (("security", "F-001"), ("performance", "F-002"), ("recovery", "F-003")):
+            rows.append([CANDIDATE, scope, "-", "maintainer", "docs/x.md", "-", finding, "-", "unassigned"])
+        registry.write_text("\n".join("\t".join(row) for row in rows) + "\n", encoding="utf-8")
+        packet = "\n".join(module.request(str(registry), str(findings)))
     for scope in ("security", "performance", "recovery"):
         assert f"## {scope} (" in packet, packet
         assert f"\t{scope}\t<reviewer>\t" in packet, packet
