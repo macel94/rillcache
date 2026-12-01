@@ -18,6 +18,7 @@ use std::path::PathBuf;
 
 mod accept;
 mod handoff;
+mod metrics;
 #[cfg(unix)]
 mod multi;
 mod ocsp;
@@ -284,6 +285,8 @@ pub struct Config {
     pub notify_keyspace_events: NotifyFlags,
     /// Verified vendor-specific error wording; defaults to Valkey for compatibility.
     pub error_dialect: ErrorDialect,
+    /// Optional loopback-only OpenMetrics listener. Disabled by default.
+    pub metrics_bind_addr: Option<SocketAddr>,
     /// Optional native TLS 1.3 listener. Plaintext remains on `bind_addr`.
     pub tls_bind_addr: Option<SocketAddr>,
     pub tls_cert_file: Option<PathBuf>,
@@ -431,6 +434,7 @@ impl Default for Config {
             maxmemory_policy: EvictionPolicy::NoEviction,
             notify_keyspace_events: NotifyFlags::default(),
             error_dialect: ErrorDialect::default(),
+            metrics_bind_addr: None,
             tls_bind_addr: None,
             tls_cert_file: None,
             tls_key_file: None,
@@ -548,6 +552,9 @@ impl Config {
             || self
                 .storage_owners
                 .is_some_and(|count| !(1..=64).contains(&count))
+            || self
+                .metrics_bind_addr
+                .is_some_and(|address| !address.ip().is_loopback())
             || self.tls_handshake_timeout.is_zero()
             || self.tls_sni_certificates.len() > 128
             || self.tls_sni_certificates.iter().any(|identity| {
@@ -725,6 +732,8 @@ impl Config {
 
 pub struct Server {
     listener: TcpListener,
+    metrics_listener: Option<TcpListener>,
+    metrics_addr: Option<SocketAddr>,
     tls_listener: Option<TcpListener>,
     tls_acceptor: Option<Arc<tls::TlsAcceptor>>,
     config: Config,
@@ -904,6 +913,16 @@ impl Server {
         store.set_command_budget(config.global_command_budget, config.user_command_budget);
         let listener = TcpListener::bind(config.bind_addr)?;
         listener.set_nonblocking(true)?;
+        let (metrics_listener, metrics_addr) = match config.metrics_bind_addr {
+            Some(address) => {
+                let metrics_listener = TcpListener::bind(address)?;
+                metrics_listener.set_nonblocking(true)?;
+                let metrics_addr = metrics_listener.local_addr()?;
+                store.set_metrics_enabled(true);
+                (Some(metrics_listener), Some(metrics_addr))
+            }
+            None => (None, None),
+        };
         let (tls_listener, tls_acceptor) = match config.tls_bind_addr {
             Some(addr) => {
                 let acceptor = tls::TlsAcceptor::from_files(tls::TlsSettings {
@@ -976,6 +995,8 @@ impl Server {
         }
         Ok(Self {
             listener,
+            metrics_listener,
+            metrics_addr,
             tls_listener,
             tls_acceptor,
             config,
@@ -993,6 +1014,10 @@ impl Server {
             Some(listener) => listener.local_addr().map(Some),
             None => Ok(None),
         }
+    }
+
+    pub fn metrics_local_addr(&self) -> Option<SocketAddr> {
+        self.metrics_addr
     }
 
     /// Run synchronously until protocol shutdown or an unrecoverable server error.
@@ -1018,6 +1043,7 @@ impl Server {
     pub fn spawn(self) -> io::Result<ServerHandle> {
         let addr = self.local_addr()?;
         let tls_addr = self.tls_local_addr()?;
+        let metrics_addr = self.metrics_addr;
         let stopping = Arc::new(AtomicBool::new(false));
         let stop = Arc::clone(&stopping);
         let policy = self.policy;
@@ -1029,6 +1055,7 @@ impl Server {
         Ok(ServerHandle {
             addr,
             tls_addr,
+            metrics_addr,
             stopping,
             policy,
             store: shutdown_store,
@@ -1040,12 +1067,34 @@ impl Server {
     fn serve(self, stopping: Arc<AtomicBool>) -> io::Result<()> {
         let Server {
             listener,
+            metrics_listener,
+            metrics_addr: _,
             tls_listener,
             tls_acceptor,
             config,
             policy,
             store,
         } = self;
+        let metrics_stop = Arc::new(AtomicBool::new(false));
+        let metrics_thread = metrics_listener
+            .map(|listener| {
+                let store = Arc::clone(&store);
+                let stop = Arc::clone(&metrics_stop);
+                let outer = Arc::clone(&stopping);
+                thread::Builder::new()
+                    .name("rillcache-metrics".into())
+                    .spawn(move || metrics::serve(listener, store, stop, outer))
+                    .map_err(|error| {
+                        io::Error::other(format!("cannot start metrics listener: {error}"))
+                    })
+            })
+            .transpose();
+        let metrics_thread = metrics_thread?;
+        let _metrics_guard = MetricsGuard {
+            stop: Arc::clone(&metrics_stop),
+            thread: metrics_thread,
+        };
+
         // A local reactor may exit before TLS users finish. Mixed transports
         // therefore share the joined external owner, never a reactor-owned inbox.
         if tls_listener.is_some() {
@@ -1367,9 +1416,24 @@ fn join_result(thread: JoinHandle<io::Result<()>>) -> io::Result<()> {
         .map_err(|_| io::Error::other("server worker panicked"))?
 }
 
+struct MetricsGuard {
+    stop: Arc<AtomicBool>,
+    thread: Option<JoinHandle<io::Result<()>>>,
+}
+
+impl Drop for MetricsGuard {
+    fn drop(&mut self) {
+        self.stop.store(true, Ordering::Release);
+        if let Some(thread) = self.thread.take() {
+            let _ = thread.join();
+        }
+    }
+}
+
 pub struct ServerHandle {
     addr: SocketAddr,
     tls_addr: Option<SocketAddr>,
+    metrics_addr: Option<SocketAddr>,
     stopping: Arc<AtomicBool>,
     policy: SchedulingPolicy,
     store: Arc<Store>,
@@ -1389,6 +1453,10 @@ impl ServerHandle {
 
     pub fn tls_local_addr(&self) -> Option<SocketAddr> {
         self.tls_addr
+    }
+
+    pub fn metrics_local_addr(&self) -> Option<SocketAddr> {
+        self.metrics_addr
     }
 
     pub fn shutdown(mut self) -> io::Result<()> {
