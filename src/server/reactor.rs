@@ -18,7 +18,6 @@ const ACCEPT_QUANTUM: usize = 64;
 const RUN_QUANTUM: usize = 256;
 const STOP_TICK: Duration = Duration::from_millis(10);
 const ASYNC_TICK: Duration = Duration::from_millis(1);
-const MAINTENANCE_TICK: Duration = Duration::from_millis(100);
 /// After a productive pass the next request for a client we just answered is
 /// usually already in flight. Staying runnable for at most this long lets the
 /// reactor observe that arrival without a sleep/wake round trip, which is the
@@ -519,10 +518,11 @@ impl<E: Execution> Reactor<E> {
                 self.attach(client)?;
             }
             let now = Instant::now();
-            if now.duration_since(maintenance) >= MAINTENANCE_TICK {
+            if now.duration_since(maintenance) >= self.config.maintenance_interval {
                 if self.maintenance {
                     let _ = self.store.journal_sync();
                     self.store.purge_expired(128);
+                    self.store.evict_over_budget();
                     self.store.auto_rewrite_if_due();
                 }
                 let expired: Vec<_> = self

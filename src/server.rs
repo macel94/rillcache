@@ -229,6 +229,9 @@ pub struct Config {
     pub memory_bound_headroom_bytes: Option<u64>,
     pub limits: Limits,
     pub idle_timeout: Duration,
+    /// Owner maintenance tick: expire due keys, evict to the payload bound and
+    /// sync the journal. Defaults to 100 ms.
+    pub maintenance_interval: Duration,
     /// Supervisor grace period for a signal-driven shutdown to join workers
     /// before forcing termination. Defaults to 25 seconds.
     pub shutdown_deadline: Duration,
@@ -407,6 +410,7 @@ impl Default for Config {
             memory_bound_headroom_bytes: None,
             limits: Limits::default(),
             idle_timeout: Duration::from_secs(30),
+            maintenance_interval: Duration::from_millis(100),
             shutdown_deadline: Duration::from_secs(25),
             frame_assembly_timeout: Some(Duration::from_secs(60)),
             write_stall_timeout: Some(Duration::from_secs(30)),
@@ -498,6 +502,8 @@ impl Config {
             || self.limits.max_bulk_bytes > self.limits.max_frame_bytes
             || self.limits.max_frame_bytes > 512 * 1024 * 1024
             || self.idle_timeout.is_zero()
+            || self.maintenance_interval < Duration::from_millis(10)
+            || self.maintenance_interval > Duration::from_secs(600)
             || self.shutdown_deadline.is_zero()
             || self.shutdown_deadline > Duration::from_secs(600)
             || self
@@ -1139,9 +1145,10 @@ fn serve_plain(
     let mut maintenance = Instant::now();
     let result = (|| {
         while !stopping.load(Ordering::Acquire) && !store.shutdown_requested() {
-            if maintenance.elapsed() >= Duration::from_millis(100) {
+            if maintenance.elapsed() >= config.maintenance_interval {
                 let _ = store.journal_sync();
                 store.purge_expired(128);
+                store.evict_over_budget();
                 store.auto_rewrite_if_due();
                 maintenance = Instant::now();
             }

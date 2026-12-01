@@ -90,6 +90,7 @@ is in `rillcache --help`.
 | `write-stall-timeout-ms` | `30000` | startup-only |
 | `global-command-budget` | `0` (off) | startup-only |
 | `user-command-budget` | `0` (off) | startup-only |
+| `maintenance-interval-ms` | `100` | startup-only; owner tick for expiry, eviction and journal sync (10..=600000) |
 | `shutdown-deadline-ms` | `25000` | startup-only |
 | `auth-failure-limit` | `10` | startup-only |
 | `auth-source-limit` | `0` (off) | startup-only |

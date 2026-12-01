@@ -19,7 +19,6 @@ const COMMAND_QUANTUM: usize = 64;
 const OUTPUT_QUANTUM: usize = 64 * 1024;
 const MAX_READ: usize = 16 * 1024;
 const POLL_TICK: Duration = Duration::from_millis(10);
-const MAINTENANCE_TICK: Duration = Duration::from_millis(100);
 
 type Controls = Arc<Mutex<HashMap<u64, TcpStream>>>;
 type Tasks = JoinSet<io::Result<()>>;
@@ -231,6 +230,7 @@ impl ColdExecutor {
                 .map(|(action, _)| action)
             } else if maintenance {
                 store.purge_expired(128);
+                store.evict_over_budget();
                 None
             } else if blocked {
                 owned_session.poll_blocked(&store).map(|reply| {
@@ -496,7 +496,7 @@ async fn accept_loop(
             if lanes.iter().any(|lane| lane.thread.is_finished()) {
                 return Err(io::Error::other("Tokio network worker exited unexpectedly"));
             }
-            if maintenance.elapsed() >= MAINTENANCE_TICK {
+            if maintenance.elapsed() >= context.config.maintenance_interval {
                 // Journal/audit configurations use the proven fallback. No
                 // sync/rewrite or other filesystem maintenance runs here.
                 if let Some(executor) = &executor {
