@@ -5,7 +5,7 @@ description: Reference for the bounded INFO, command and latency accounting, slo
 tags: [observability, metrics, introspection, healthcheck, operations]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T21:50:54.501Z
+    at: 2026-12-01T16:55:32.373Z
 sources:
   - id: openwiki-source-4fa3524567a5716d4731b072
     resource: repo://ci/slo-v1.json
@@ -39,12 +39,18 @@ sources:
     resource: repo://src/engine/slowlog.rs
   - id: openwiki-source-a49be758573b96f47b54fa8f
     resource: repo://src/healthcheck.rs
+  - id: openwiki-source-dfa02c19f5d8e4215d36f9c0
+    resource: repo://src/server.rs
+  - id: openwiki-source-b5d80c32e4037525d0580506
+    resource: repo://src/server/metrics.rs
   - id: openwiki-source-bf6cda76234f60dd7eecaa7f
     resource: repo://src/session/mod.rs
   - id: openwiki-source-37f17626b3a21801ddbbcf46
     resource: repo://src/session/observability_tests.rs
   - id: openwiki-source-fd222562a32f9d03b2eda002
     resource: repo://tests/commandstats.rs
+  - id: openwiki-source-91329e7682db8d2c87e1aac4
+    resource: repo://tests/metrics.rs
   - id: openwiki-source-62c560bed8d7003365782d31
     resource: repo://tests/observability_contract.rs
   - id: openwiki-source-6abc84868eb7671d62b63495
@@ -55,16 +61,18 @@ sources:
     resource: repo://tests/slo_contract.rs
   - id: openwiki-source-b07bbc792e3e438bc741cc0a
     resource: repo://tests/slowlog.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T21:50:54.501Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T16:55:32.373Z" }
 ---
 
 # Observability and health
 
 Rillcache exposes bounded, process-local operational state. Most counters and
 histories reset on restart; relaxed atomic snapshots can lag concurrent work.
-The surface is diagnostic rather than a billing ledger. It has no Prometheus
-endpoint, tracing pipeline, structured log schema, alerting or dashboard, so
-missing fields are omissions rather than zero measurements. The INFO section
+The surface is diagnostic rather than a billing ledger. There is no tracing
+pipeline, structured log schema, alerting or dashboard, and missing fields are
+omissions rather than zero measurements. An optional loopback-only OpenMetrics
+listener is available when `--metrics-bind` is configured; it is a bounded local
+scrape surface, not an external monitoring contract. The INFO section
 selection and field rendering are implemented at the discovery boundary
 ([`src/engine/discovery/mod.rs`](../../src/engine/discovery/mod.rs#L1120-L1318));
 network-session accounting and observer timing are applied around dispatch
@@ -92,6 +100,30 @@ flowchart TD
 ```
 
 This diagram shows the independent observation paths and their INFO boundary.
+
+### OpenMetrics scrape surface
+
+`--metrics-bind 127.0.0.1:PORT` enables a separate HTTP/1.1 listener; startup
+rejects a non-loopback address and the default is off. `GET /metrics` is the
+only successful route. The listener accepts one bounded request per connection,
+limits the request to 8 KiB and the response to 64 KiB, uses a two-second socket
+timeout, sends `Cache-Control: no-store`, and closes the connection. Other
+methods are `400`; unknown paths are `404`.
+
+The body is OpenMetrics text ending in `# EOF`. It has a fixed metric-name set
+with no labels for keys, users or command names; the only labels are the bounded
+`le` histogram boundaries. It includes process counters, client/keyspace gauges,
+logical payload fields, optional RSS and journal gauges, error and audit-failure
+counters, plus the aggregate command-dispatch latency histogram. It is rendered
+from one internal `INFO all` snapshot and the aggregate histogram. Rendering
+uses direct `Store::execute`, so a scrape does not increment the counters it
+reports; an ordinary network `INFO` command does count as a dispatch. Scrapes
+are therefore read-only with respect to the reported counters, although they
+still consume a local listener connection and perform the bounded snapshot work.
+The output contains logical payload bytes, not resident memory; RSS, when
+available, is a separate observational gauge including allocator and shared-page
+overhead. The endpoint exposes no per-key, per-user or per-command metric
+series.
 
 ### Server, memory and keyspace
 
@@ -154,8 +186,10 @@ disabling leaves values readable until reset or re-enable.
 With commandstats enabled, the same dispatch timer feeds bounded logarithmic
 per-command histograms. `INFO latencystats` reports approximate p50, p99 and
 p99.9 bucket upper bounds in microseconds; `LATENCY HISTOGRAM` exposes the
-buckets directly. These are approximate relaxed-atomic observations, not exact
-HDR percentiles.
+buckets directly. When the OpenMetrics listener is enabled, its separate
+aggregate histogram is collected from the same dispatch timing even if
+commandstats is disabled. These are approximate relaxed-atomic observations,
+not exact HDR percentiles.
 
 ## SLOWLOG and MONITOR
 
@@ -365,10 +399,11 @@ that the service is production-ready or that other workloads have the same cost.
 
 ## Deliberate gaps
 
-There is no durable metrics store, exporter, tracing, alerting or dashboard; no
-keyspace hit/miss or network-byte counters; no CPU, replication-traffic or
-per-policy eviction-latency series; and no claim of allocator-level memory
-accounting. Missing fields are omissions, not zeroes. These boundaries should be
+There is no durable metrics store, remote exporter, tracing, alerting or
+dashboard; the OpenMetrics listener is only a bounded loopback scrape surface.
+There are no keyspace hit/miss or network-byte counters, CPU,
+replication-traffic or per-policy eviction-latency series, and no claim of
+allocator-level memory accounting. Missing fields are omissions, not zeroes. These boundaries should be
 considered alongside [configuration and startup](configuration-and-startup.md),
 [security and audit](security-and-audit.md), and
 [persistence and recovery](../storage/persistence-and-recovery.md).

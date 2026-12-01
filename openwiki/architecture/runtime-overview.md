@@ -1,22 +1,12 @@
 ---
 type: architecture
 title: Runtime overview
-description: Describes Rillcache 1.0.0 process startup, configuration materialisation, transport and ownership modes, lifecycle supervision and bounded shutdown. Also records declared-profile readiness, Cargo/toolchain policy and release boundaries.
-tags: [architecture, runtime, startup, shutdown, transport, delivery]
+description: Explains Rillcache process startup, listener binding, scheduling-policy selection, ownership modes, service lifecycle and bounded shutdown. Covers the default Unix Mio path and the explicit Tokio path.
+tags: [architecture, runtime, startup, shutdown, transport, scheduling]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T23:14:51.557Z
+    at: 2026-12-01T16:55:32.373Z
 sources:
-  - id: openwiki-source-651d1fb6c9e49916a916ab51
-    resource: repo://Cargo.toml
-  - id: openwiki-source-c23acd0ff2503357d054416d
-    resource: repo://docs/production-readiness-gaps.md
-  - id: openwiki-source-d14d7037d52021570d76e5ef
-    resource: repo://docs/releases/v1.0.0.md
-  - id: openwiki-source-012f2c78e3b1446dfc35803f
-    resource: repo://Makefile
-  - id: openwiki-source-b7793decf9d7c9ba48e57e0f
-    resource: repo://rust-toolchain.toml
   - id: openwiki-source-ae8a355d88f50b3f18239449
     resource: repo://src/config_file.rs
   - id: openwiki-source-ccfe8cc4504f25c304787a46
@@ -27,8 +17,6 @@ sources:
     resource: repo://src/engine/journal.rs
   - id: openwiki-source-a49be758573b96f47b54fa8f
     resource: repo://src/healthcheck.rs
-  - id: openwiki-source-ed8bf05e307c6278442542c2
-    resource: repo://src/lib.rs
   - id: openwiki-source-b55a21a31ede1b56cd31a6a6
     resource: repo://src/main.rs
   - id: openwiki-source-dfa02c19f5d8e4215d36f9c0
@@ -53,223 +41,186 @@ sources:
     resource: repo://tests/shutdown.rs
   - id: openwiki-source-c95390410c68bc05a64b4fb1
     resource: repo://tests/socket_workers.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T23:14:51.557Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T16:55:32.373Z" }
 ---
 
 # Runtime overview
 
-Rillcache is a single-process Redis-compatible server. The library exposes the
-runtime; the `rillcache` binary adds command-line/config-file parsing, readiness
-reporting and Unix signal supervision. Multiple storage owners or socket workers
-change the in-process topology only: they do not provide clustering, replication
-or failover.
+Rillcache is a single-process Redis-compatible server. The library exposes
+`Server`; the `rillcache` binary adds argument/configuration parsing, readiness
+reporting and process-level signal supervision. Extra storage owners, socket
+workers or listeners change the in-process topology only: they do not provide
+replication, clustering or failover.
 
-> **Release boundary:** the repository records `1.0.0` as a published stable
-> release and the readiness checklist as **PRODUCTION READY** for its declared
-> profile. That is profile-scoped evidence and maintainer acceptance, not a claim
-> of full Redis compatibility or independent third-party security review; the
-> release record explicitly preserves those limits.
-
-## Build and delivery constraints
-
-`Cargo.toml` declares package `rillcache` version `1.0.0`, Rust edition 2024,
-`rust-version = "1.99"`, `publish = false`, and `default-run = "rillcache"`.
-Application code forbids unsafe code and denies unused `must_use` results. Mio,
-Tokio and core affinity are exact dependency versions; rustls is configured with
-`ring`, `std` and `tls12` features at `0.23.46`, but is not written as an
-exact-version requirement. The checked-in `rust-toolchain.toml` selects channel
-`1.100.0` with minimal profile plus `clippy` and `rustfmt`. Thus the package's
-declared minimum and the repository's reviewed toolchain are distinct constraints.
-
-The normal Makefile commands use `cargo --locked --offline`. `make test` runs the
-library and integration suites for worker modes `0`, `1` and `4`; `make check`
-also runs formatting, Clippy, readiness-loop, constrained one-CPU and explicit
-Tokio coverage. `make ci` runs that check path plus release smoke and the core
-benchmark. Benchmark comparisons, container checks, storage-fault tests and
-production acceptance checks are separate targets. A green CI run therefore
-records reproducible repository evidence, not an operational guarantee or
-production authorisation.
-
-## Startup and configuration materialisation
+## Startup and configuration
 
 ```mermaid
 flowchart TD
-    Args["CLI arguments"] --> File["Optional bounded config file"]
-    File --> Override["Later CLI options override"]
-    Override --> Check["Config::validate"]
-    Check --> Materialise["Load auth, TLS, audit and journal material"]
-    Materialise --> Replay["Construct and replay journal when enabled"]
-    Replay --> Bind["Bind plaintext and optional TLS listeners"]
+    Args["CLI arguments"] --> ConfigFile["Optional bounded config file"]
+    ConfigFile --> Merge["Later CLI options override"]
+    Merge --> Validate["Config::validate"]
+    Validate --> Materialise["Load auth, TLS, audit and journal material"]
+    Materialise --> Replay["Create and replay append-only store"]
+    Replay --> Bind["Bind plaintext, metrics and optional TLS listeners"]
     Bind --> Supervisor["Install signal supervisor"]
     Supervisor --> Ready["Announce readiness"]
 ```
-This diagram shows the binary path up to readiness; readiness is announced only after binding and supervisor installation have succeeded.
 
-The startup file is a Rillcache format rather than a complete `redis.conf`: it
-accepts one directive and one value per line, comments and quoted values, with a
-1 MiB per-file and 4 MiB aggregate read limit. Unsupported directives, malformed
-quoting and multi-value lines fail closed. Config-file arguments are inserted as
-if they appeared at that point, so later command-line options override them.
-`--check-config` parses and validates options but deliberately does not bind
-sockets or test whether server resources can be opened. The standalone default is
-`127.0.0.1:6379`; `--healthcheck` is a separate one-second read-only PING/status
-probe.
+This flow shows the normal binary path; readiness is reported only after the
+listeners and signal supervisor have been established.
 
-`Config::default` uses 128 clients, a 64 MiB key/value payload budget, 30-second
-idle timeout, 60-second incomplete-frame timeout, 30-second write-stall timeout,
-25-second shutdown deadline and 5-second TLS handshake timeout. Validation caps
-the shutdown, frame-assembly and write-stall deadlines at 600 seconds and
-requires the shutdown deadline to be non-zero. A configured resident-memory bound
-is converted into a payload budget at bind time; that budget excludes allocator,
-thread, map and network overhead.
-
-`Server::bind` validates first, then loads authentication, TLS certificate
-mappings, audit keys and journal authentication material. Append-only mode builds
-the journal-backed store and replays it before serving. It binds a non-blocking
-plaintext listener and, when configured, a second native TLS 1.3 listener with
-its own acceptor and handshake deadline. Validation, materialisation, replay,
-TLS setup or either bind failing aborts startup; there is no degraded-listener
+The startup file is deliberately not a complete `redis.conf`. It accepts one
+directive and one value per line, comments and quoted values, aliases such as
+`maxmemory`, and a first `config-version` directive. Files must be valid UTF-8,
+contain supported directives, and stay within 1 MiB each and 4 MiB in aggregate.
+Unsupported, malformed or multi-value input fails closed. File arguments are
+inserted at their position in the argument stream, so later command-line
+options override them. `--check-config` validates options without binding
+sockets or testing resource availability; `--healthcheck` is a separate probe
 mode.
 
-## Process and worker topology
+`Config::default` binds plaintext to `127.0.0.1:6379`, permits 128 clients and
+starts with a 64 MiB key/value payload budget. Its default idle, frame assembly,
+write-stall, shutdown and TLS-handshake deadlines are 30, 60, 30, 25 and 5
+seconds respectively. Validation requires positive core limits, bounds
+`--threads` to 1..=64, `--socket-workers` to 1..=16 and `--storage-owners` to
+1..=64, rejects simultaneous `requirepass` and `aclfile`, and requires AOF HMAC
+options to be used with append-only mode. Shutdown, frame-assembly and
+write-stall deadlines cannot exceed 600 seconds. A configured resident-memory
+bound is converted into a payload budget; allocator, thread, map and network
+overhead remains outside that payload budget.
+
+`Server::bind` validates before opening listeners. It loads authentication,
+TLS certificate-user mappings, audit HMAC material and AOF HMAC/anchor material;
+constructs either an in-memory store or an append-only journal-backed store;
+replays the journal before serving; attaches audit, metrics and other services;
+and binds a non-blocking plaintext listener plus an optional separately
+configured TLS listener. TLS setup includes certificate/SNI and optional client
+certificate mappings. Errors in validation, material loading, replay, service
+attachment or any listener bind are returned, so startup does not continue with
+a partial listener set.
+
+## Scheduling policy and topology
 
 ```mermaid
 flowchart LR
-    Process["rillcache process"] --> Signal["signal supervisor"]
+    Process["rillcache process"] --> Supervisor["signal supervisor"]
     Process --> Server["Server"]
     Server --> Plain["plain listener"]
+    Server --> Metrics["optional metrics listener"]
     Server --> TLS["optional TLS listener"]
-    Plain --> Transport["Mio or opt-in Tokio"]
-    Plain --> Fixed["fixed workers or managed clients"]
-    TLS --> TlsWorkers["TLS accept and client workers"]
-    Transport --> Session["one Session per connection"]
+    Plain --> Mio["Mio readiness reactor"]
+    Plain --> Tokio["explicit Tokio transport"]
+    Plain --> Fixed["fixed worker lanes"]
+    TLS --> TLSWorkers["TLS accept and client workers"]
+    Mio --> Session["connection Session"]
+    Tokio --> Session
     Fixed --> Session
-    Session --> Owner["local or multi-owner executor"]
-    Owner --> Journal["optional append-only journal"]
+    TLSWorkers --> Session
+    Session --> Owner["local or owner-local execution"]
+    Owner --> Journal["optional journal"]
 ```
-This component view distinguishes admission and protocol state from the executor that owns mutable data.
 
-On Unix, the default plain transport is a Mio readiness reactor and one local
-data owner. `--threads 1..=64` selects fixed standard-library I/O/execution
-lanes with bounded active polling; more than one lane also has a cooperative run
-quantum. On non-Unix systems, or for unsupported/cold configurations, the
-managed blocking-client path supplies bounded admission and joined worker
-shutdown.
+`SchedulingPolicy` is computed and captured at bind time. On Unix, a plain
+server with no fixed worker count selects the Mio readiness path by default.
+`--io-mode tokio` is an explicit opt-in, not the fallback. Tokio is enabled
+only when the platform is Unix, `worker_threads` is unset, append-only mode is
+off, ACL-file loading is off, and audit file/syslog sinks are off. A plain Tokio
+server uses one Tokio worker; when TLS is mixed in, the policy uses a bounded
+Tokio worker count and an external compatibility owner. A TLS listener always
+has its own accept/client-worker path and does not silently merge with the
+plaintext transport.
 
-`--io-mode tokio` is an explicit opt-in and is only selected for a warm plain
-configuration on Unix: fixed workers, append-only mode, ACL-file loading, audit
-sinks and mixed TLS retain the compatibility path. The current-thread Tokio
-plain path reports one Tokio worker for the ordinary warm case. A TLS listener
-is separate from plaintext; it keeps the external compatibility owner involved
-rather than silently merging the transports.
+`--threads` selects bounded fixed I/O/execution lanes and disables the readiness
+policy. The managed non-readiness path is also the compatibility fallback for
+unsupported or cold configurations. These policies bound active polling or
+work per pass; they are scheduling choices, not kernel ordering guarantees.
 
-`--socket-workers N` accepts 1..=16. Additional readiness reactors own
-connection-local commands, but a data command migrates the connection to the
-data owner while retaining the `Session` and reply order. Readiness queues hold
-runnable connections until `WouldBlock` and use bounded accept/run quanta; these
-are scheduling policies, not kernel ordering guarantees.
+Socket-worker and storage-owner scaling are independent. `--socket-workers`
+selects 1..=16 plain readiness reactors. A worker reactor can do
+connection-local work, then migrate a data connection to the owner reactor
+while retaining the `Session` and reply order. Maintenance remains on the owner
+reactor. `--storage-owners` selects 1..=64 owners; values above one start a
+bounded Unix `MultiOwner`, seed it from the initial store, submit same-owner
+batches and restore replies to request order. Router failure becomes an internal
+store failure and stops the serving path. Owners are threads in one process, not
+replicas.
 
-`--storage-owners N` accepts 1..=64 and is independent of socket workers. Values
-greater than one on Unix create a `MultiOwner`, seed it from the initial store and
-route commands to owner-local executors. The router batches by owner and restores
-request order; router failure becomes an internal store error. Owners remain
-threads in one process, not replicas.
+## Connection, service and journal lifecycle
 
-## Session, store and journal boundary
-
-A `Session` owns connection state: RESP mode, client identity, authentication,
-transactions and watches, subscriptions, blocking/paused state, reply
-suppression and migration metadata. It is moved during socket-worker handoff;
-it is not shared between clients. The session dispatches protocol commands and
-adapts engine results to its connection's wire replies.
-
-The engine's shared services carry authentication, limits, observations, client
-tracking, pub/sub, journal and shutdown state. A `ShardExecutor` confines
-mutable data to its owner thread. The multi-owner route submits work instead of
-sharing mutable store references, allowing connection-local work to move without
-making the session or data store concurrently mutable.
+A `Session` owns per-connection protocol state, including authentication,
+transactions, watches, subscriptions, blocking/paused state and reply
+behaviour. It moves with a migrated connection and is not shared between
+clients. The store owns shared services such as authentication, limits,
+observations, client tracking, pub/sub, journal and shutdown state; mutable data
+execution remains owner-local.
 
 ```mermaid
 sequenceDiagram
-    participant Acceptor
+    participant Listener
     participant Reactor
     participant Session
     participant Owner
     participant Journal
-    Acceptor->>Reactor: Admit bounded connection
+    Listener->>Reactor: Admit bounded connection
     Reactor->>Session: Parse bounded request turn
     Session->>Owner: Execute local or deferred batch
-    Owner-->>Session: Return ordered replies
-    Session->>Journal: Append transaction when enabled
-    Journal-->>Session: Acknowledge or report persistence error
-    Session-->>Reactor: Queue response bytes
-    Reactor-->>Acceptor: Flush until writable or drained
+    Owner-->>Session: Return ordered results
+    Session->>Journal: Append mutation when enabled
+    Journal-->>Session: Acknowledge or report failure
+    Session-->>Reactor: Queue bounded replies
+    Reactor-->>Listener: Flush until writable or drained
 ```
-This sequence shows an in-process ownership handoff, not a network hop.
 
-`max_clients` bounds admission. Request assembly and pending reply writes have
-separate limits: an incomplete frame can hit its assembly deadline, while a
-non-reading client can hit the write-stall deadline even if its read-side idle
-timeout has not expired. These bounds are implemented across readiness, fixed
-worker and Tokio clients, with different polling mechanisms.
+Admission is bounded by `max_clients`. Readiness accepts in bounded quanta and
+retains edge-triggered runnable connections until `WouldBlock`; fixed workers
+use bounded polling/run quanta. Incomplete request frames have their own
+assembly deadline, while pending reply bytes can arm an independent write-stall
+deadline. The readiness reactor also performs periodic journal sync, expiry
+purging and rewrite work; these maintenance operations stay on the owner path.
+Tokio uses a bounded cold executor for maintenance and cold operations. A Tokio
+task panic activates fail-stop by setting the stop flag and closing connection
+controls rather than continuing against possibly partial owner state.
 
-## Library lifecycle APIs
+## Library lifecycle and shutdown boundaries
 
 `Server::run` serves until protocol shutdown or an unrecoverable error.
-`Server::run_until` additionally observes a caller-owned stop flag and flushes an
-enabled journal after serving returns. `Server::spawn` runs the server on a
-managed thread and returns `ServerHandle`; `ServerHandle::shutdown` sets the
-shared stop flag, joins the thread and flushes the journal. These library APIs do
-not install the binary's process-level signal deadline.
+`Server::run_until` additionally watches a caller-owned stop flag. Both paths
+flush an enabled journal after serving returns. `Server::spawn` runs the server
+on a managed thread and returns `ServerHandle`; its `shutdown` sets the stop
+flag, joins that thread and then flushes the journal. These library methods do
+not install the binary's signal supervisor or its outer deadline.
 
-Protocol `SHUTDOWN` is validated before it is accepted: invalid modifiers and
-transactional use leave the server alive, while accepted shutdown closes the
-caller and stops the server. Journal-enabled shutdown is tested by restarting and
-reading the acknowledged value back from the journal.
-
-## Signal supervision and bounded shutdown
+When shutdown starts, frontends stop admission and half-close reads for admitted
+connections. They allow a one-second transport drain for replies, then
+force-close remaining sockets and join workers. Protocol `SHUTDOWN` exercises
+this in-process path after validating its modifiers; it does not install the
+binary supervisor. An accepted shutdown therefore stops the serving loop, and
+journal flush happens at the library boundary described above.
 
 ```mermaid
 stateDiagram-v2
     [*] --> Serving
-    Serving --> Stopping: SIGINT or SIGTERM
-    Serving --> Stopping: handle or SHUTDOWN
-    Stopping --> Draining: stop admission and half-close reads
-    Draining --> Joining: drain admitted replies
-    Joining --> Flush: join frontends and owners
-    Flush --> Complete: journal flush succeeds
+    Serving --> Draining: signal, handle or SHUTDOWN
+    Draining --> Joining: one-second reply drain
+    Joining --> Flush: workers and listeners joined
+    Flush --> Complete: journal flush returns
     Flush --> Failed: serving or flush error
-    Joining --> Forced: one-second transport drain expires
-    Stopping --> Forced: another signal
-    Joining --> Forced: shutdown deadline expires
+    Joining --> Forced: drain deadline expires
     Complete --> [*]
     Failed --> [*]
     Forced --> [*]
 ```
-This lifecycle separates the transport's one-second drain window from the outer process deadline.
 
-The binary creates the signal supervisor before it announces plaintext and TLS
-addresses. The first signal sets the shared stop flag; frontends stop accepting,
-half-close reads for admitted clients, drain replies, and join workers. A reply
-already admitted before SIGTERM is drained where possible. After the one-second
-transport drain, remaining sockets are force closed. The serving path flushes an
-enabled journal and reports completion. The supervisor waits up to
-`shutdown_deadline` (25 seconds by default, maximum 600 seconds); a second signal
-or expiry logs `forced termination: ...` and exits non-zero.
+The binary creates its signal supervisor before printing readiness addresses.
+The first `SIGINT` or `SIGTERM` sets the shared stop flag and waits for server
+completion under `shutdown_deadline` (25 seconds by default, capped at 600).
+A second signal or deadline expiry logs forced termination and exits non-zero;
+this is an outer process boundary, distinct from the one-second socket drain.
+On successful completion the binary reports that workers joined and the enabled
+journal was flushed.
 
-The signal tests cover plaintext and opt-in Tokio shutdown, joined workers,
-journal flush/recovery, cancellation without replaying pending mutations,
-second-signal non-zero termination and the bounded unread-reply drain. The
-library shutdown tests cover default, one-worker and four-worker modes, modifier
-validation and journal persistence. These are behavioural checks of the current
-implementation; they do not replace production acceptance controls.
-
-## Operational boundary
-
-There is one process and one logical server even with multiple owners, plaintext
-and TLS listeners, or several frontends. The runtime has no replication,
-failover, Sentinel, cluster bus, RDB format, HTTP protocol or multiple logical
-databases. For listener and handoff detail see [network frontends](network-frontends.md);
+For listener and handoff detail see [network frontends](network-frontends.md);
 for owner routing see [ownership and sharding](ownership-and-sharding.md).
 Operational flags and probes are described in [configuration and startup](../operations/configuration-and-startup.md),
 and request execution in [request lifecycle](request-lifecycle.md).

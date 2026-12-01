@@ -5,7 +5,7 @@ description: How Rillcache assigns mutable data to thread-confined owners, route
 tags: [ownership, sharding, mailboxes, concurrency, atomicity, blocking]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T21:50:54.501Z
+    at: 2026-12-01T16:55:32.373Z
 sources:
   - id: openwiki-source-ccfe8cc4504f25c304787a46
     resource: repo://src/engine.rs
@@ -37,7 +37,7 @@ sources:
     resource: repo://tests/journal_ownership.rs
   - id: openwiki-source-231e0f89c89fa04fc6819752
     resource: repo://tests/sharded_pubsub.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T21:50:54.501Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T16:55:32.373Z" }
 ---
 
 # Ownership and sharding
@@ -55,11 +55,15 @@ thread-safe `Store` API submits owned requests through a bounded bridge.
 External callers are serialised for admission, while local socket work can
 execute directly without that bridge.
 
-`storage_owners` is independent of socket-worker count and Tokio I/O. `None` and
-`Some(1)` retain one owner; on Unix, `Some(2..=64)` starts `MultiOwner`, seeds
-replayed entries, and only then accepts clients. Configuration rejects zero and
-values above 64. Multiple owners are not replication, failover, clustering or
-cross-process durability.
+`storage_owners` is independent of socket-worker count and Tokio I/O. The
+default (`None`) and explicit `Some(1)` paths retain one local owner: ordinary
+plain readiness-I/O commands execute directly against that owner's
+`ShardExecutor`. The legacy socket handoff path is an opt-in connection-sharing
+mechanism in that single-owner arrangement; it lends complete clients between
+socket workers but never moves `Data`. On Unix, `Some(2..=64)` instead selects
+`MultiOwner`, seeds replayed entries, and only then accepts clients.
+Configuration rejects zero and values above 64. Multiple owners are not
+replication, failover, clustering or cross-process durability.
 
 ## Connection, session and data ownership
 
@@ -104,8 +108,9 @@ cryptographic HashDoS defence.
 more than one uses 64 virtual partitions, with partition `p` assigned to owner
 `p % owner_count`. Non-power-of-two owner counts are therefore valid and the
 virtual partitions are balanced within one layout. The layout is immutable:
-there is no live resharding, migration or rebalancing. A restart constructs a
-new layout and seeds owners before serving clients.
+there is no live resharding, migration or rebalancing. In multi-owner mode, a
+restart constructs the new layout, seeds owners from replayed entries, and only
+then serves clients.
 
 ```mermaid
 flowchart LR

@@ -395,6 +395,12 @@ pub struct ServerServices {
     /// Bit set of enabled observation collectors, so the per-command epilogue
     /// makes one load instead of one per collector.
     observer_word: std::sync::atomic::AtomicU32,
+    /// Aggregate latency histogram for the opt-in OpenMetrics endpoint. It is
+    /// updated only while metrics are enabled, so the default hot path keeps a
+    /// single relaxed load when disabled.
+    metrics_enabled: AtomicBool,
+    metrics_latency_buckets: [std::sync::atomic::AtomicU64; LATENCY_BUCKETS],
+    metrics_latency_usec: std::sync::atomic::AtomicU64,
     command_stats: Vec<CommandStat>,
 }
 
@@ -529,6 +535,9 @@ impl ServerServices {
             owner_failed: AtomicBool::new(false),
             commandstats_enabled: AtomicBool::new(false),
             observer_word: std::sync::atomic::AtomicU32::new(0),
+            metrics_enabled: AtomicBool::new(false),
+            metrics_latency_buckets: std::array::from_fn(|_| std::sync::atomic::AtomicU64::new(0)),
+            metrics_latency_usec: std::sync::atomic::AtomicU64::new(0),
             command_stats: (0..discovery::command_count())
                 .map(|_| CommandStat::default())
                 .collect(),
@@ -854,6 +863,12 @@ impl ServerServices {
         elapsed: Duration,
         reply: &[u8],
     ) {
+        let micros = u64::try_from(elapsed.as_micros()).unwrap_or(u64::MAX);
+        if self.metrics_enabled.load(Ordering::Relaxed) {
+            self.metrics_latency_buckets[latency_bucket(micros)].fetch_add(1, Ordering::Relaxed);
+            self.metrics_latency_usec
+                .fetch_add(micros, Ordering::Relaxed);
+        }
         if !self.commandstats_enabled.load(Ordering::Relaxed) {
             return;
         }
@@ -866,7 +881,6 @@ impl ServerServices {
             return;
         };
         stat.calls.fetch_add(1, Ordering::Relaxed);
-        let micros = u64::try_from(elapsed.as_micros()).unwrap_or(u64::MAX);
         stat.usec.fetch_add(micros, Ordering::Relaxed);
         let bucket = latency_bucket(micros);
         stat.latency[bucket].fetch_add(1, Ordering::Relaxed);
@@ -880,6 +894,34 @@ impl ServerServices {
 
     pub fn commandstats_enabled(&self) -> bool {
         self.observer_word.load(Ordering::Relaxed) & Self::OBSERVER_COMMANDSTATS != 0
+    }
+
+    /// Enable the fixed-cardinality aggregate latency histogram used by the
+    /// opt-in OpenMetrics listener. Increments are skipped while disabled.
+    pub fn set_metrics_enabled(&self, enabled: bool) {
+        self.metrics_enabled.store(enabled, Ordering::Relaxed);
+    }
+
+    pub fn metrics_enabled(&self) -> bool {
+        self.metrics_enabled.load(Ordering::Relaxed)
+    }
+
+    /// Aggregate command-dispatch latency. Bucket n covers `2^(n-1)..=2^n-1`
+    /// microseconds; bucket zero is exactly zero and the last bucket saturates.
+    /// Returns per-bucket counts, total recorded microseconds and total samples.
+    pub fn metrics_latency_histogram(&self) -> (Vec<u64>, u64, u64) {
+        let mut counts = Vec::with_capacity(LATENCY_BUCKETS);
+        let mut total = 0u64;
+        for bucket in &self.metrics_latency_buckets {
+            let count = bucket.load(Ordering::Relaxed);
+            total = total.saturating_add(count);
+            counts.push(count);
+        }
+        (
+            counts,
+            self.metrics_latency_usec.load(Ordering::Relaxed),
+            total,
+        )
     }
 
     const OBSERVER_SLOWLOG: u32 = 1;
@@ -1696,6 +1738,10 @@ impl ShardExecutor {
         }
         self.rejected_connections.store(0, Ordering::Relaxed);
         self.command_budget_rejections.store(0, Ordering::Relaxed);
+        for bucket in &self.metrics_latency_buckets {
+            bucket.store(0, Ordering::Relaxed);
+        }
+        self.metrics_latency_usec.store(0, Ordering::Relaxed);
         self.reset_command_statistics();
         self.data.try_borrow_mut().is_ok_and(|mut data| {
             data.expired_keys = 0;

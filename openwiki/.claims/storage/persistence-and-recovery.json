@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0f8ba729237840538f2dadad525032593e4c5cff40434728d2d66ad407e072ed",
+  "pageVersion": "sha256:aede8f31d646da065d5cf6a9c4f4956122943c01eba3226cdf26fe7a906a99c3",
   "claims": [
     {
       "id": "claim_d25febe34a1045029495c9a922322cc7",
@@ -627,10 +627,38 @@
           "version": "repo-lines-v1:sha256:30b60ad45aa37b2b801a3a7160c9a4537266b0efe56b1672b63355d8c75b7d51:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxZjI5NmZkNDNhZDBlMWVhNTIyZjhkY2QyZTM5YzIzNDZmOWE2MjNkZTIyZjVkZDYzYTEyY2Y2ZDJiNDJiOTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzYWY5N2I3NjIwZjk2NmVmMmViZDJhNGUwNThhMzY0ZTM5MWY5MTVjZjRiNGUzMGY4OTY4NzE0ZGFjZWViOTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_a9b47e72cccf48da85cfdf21e467f751",
+      "statement": "Journal startup and backup use a single-process ownership lock containing the owner PID and, where available, Linux process start time; a live owner blocks a second writer, stale ownership is reclaimed only after identity proves the owner exited or the PID was reused, and unsupported process-identity platforms fail closed on an existing lock.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/journal.rs#L540-L705",
+          "version": "repo-lines-v1:sha256:5d87c85b8b3e2b1ab083a9d97262c1b4d7fd14cdf022aefc1f86757d734206ac:eyJzZWxlY3RlZExpbmVDb3VudCI6MTY2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlOTYyMWIxMjljN2UwMDAzZTM3ZmU0NDhmNTk0ZWMyMTUwYzkyZWUyZDUzYjU5NzcyNjU3MDQ2NDI0M2MyMmJjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJkMWMyZDRlOWNkOTZiMjcwMmExOWU0NTgzMGEyY2E1ODE3N2QxZWM5YzNkZTQyZTlkZDBmNjIyY2IxYmJhMTQyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlZDU0MzgwMTNjNTAxNmYyMTBkMGFiNTdkZTZkMDVmMDVhZDg4YWZkNDI1YzMxMDFhOWQ5YjdkYmJkOTdiODY0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4M2U5ZGFlNTQwOGM2YWFmYzNiMzBhYzc1MDBhY2NkMzkyMWE1YWZjODIzMmViNzliNmQ2NDFjYzkwZTg0ZjkzIn0"
+        },
+        {
+          "resource": "repo://tests/journal_ownership.rs#L1-L160",
+          "version": "repo-lines-v1:sha256:b055a680eabfd70c8d0882d8b8b2c26978d0bddd6260dddf287cb4390000e552:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMWQ3ODQzMjYzYmI0YjYxNTAyYjdhZTlkOTJhYzdiMTIxYjhkNzBlNGYxNDIxYWZkNzE5YmZmYzVlODk4ZjU1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2NDc1ZTk0YTkwNGFjNDliMzE1NGQ0NjcyYTY2ZTg2MjliODZkYWM3NGUzZTI5MzdiZTY5MjdhZTNkYTExYzUzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3ODhhOTQ3M2VkZDQzMzUwNTJlODI3YzFhMDJlYjE3ZDRhNDk1YjRhNTNlMDk5OTA3ZGU5ZTc5NzA3MTFiMzJiIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_2b90d96411194ea5bdc04a88c5a7e903",
+      "statement": "The real storage-fault drill is gated by RILLCACHE_MOUNT_FAULTS=1 and mount privileges, and exercises filesystem ENOSPC, short writes, rewrite exhaustion and unwritable startup paths rather than simulated journal errors.",
+      "evidence": [
+        {
+          "resource": "repo://tests/durability_faults.rs#L2-L27",
+          "version": "repo-lines-v1:sha256:3a7bfd390e404dc6e20a5ea9a80f8aadf95a0a0f312426710b228171e5caabcf:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhMzljMzFhNmFmYjc0YWIxMjY5ZGE4ODM0YmE3ZjZmMjc2MDExZDNiOTc1MTQzMmNmYmJkMWY4YjYzNWU5NTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlZDcyMTRjZDQwYzg1OWU3YjczNGI0NGVhYmMzMTIwMDhiYTMxZmE3MmU1ODU5MDRlNWVjMmUzMjk4YWExZjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoxLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjYTg4MDk3ZmE0ZjQ0YWE1NzVmNTA5ZWQ1YzhlMjU1NTYwMjRlODkxMDY4ZmRjNTdjYjczNDBkOGFhNjZiMjQifQ"
+        },
+        {
+          "resource": "repo://tests/durability_faults.rs#L45-L68",
+          "version": "repo-lines-v1:sha256:c9a565db05797f19f877871f2427338a1de0e5f57a994e3478ec443268dd1d89:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2MmNjMDdmNzQ3MTA1NTgyM2JkN2I0NDJlNDhiYzliMGVmNTUwNGViNTg2YzQ5OTc4YTE4MmQ4ZDQzYWI4NTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzZWJjNmZkZWE2MjI1MTI1MjlhOWVhNThmODliMDY1NzgwNjkxN2U5ODA5NDUyYWNjYWNkZWFmYzg1NmI3MGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyN2M2NWI2NTljYzI3ZmUzYmIxZWY5NGY3OTBiNDdjMWQzZjhjZTllMDQ5NTdiMjg1Yjc2MmJlNTRiNGM0YTEifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-30T21:50:54.501Z"
+    "at": "2026-12-01T16:55:32.373Z"
   }
 }

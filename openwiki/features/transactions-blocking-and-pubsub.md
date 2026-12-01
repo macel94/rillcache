@@ -5,7 +5,7 @@ description: Session-local transactions, optimistic watches, blocked commands, p
 tags: [transactions, watch, blocking, pubsub, notifications, sessions]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T21:50:54.501Z
+    at: 2026-12-01T16:55:32.373Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -27,6 +27,8 @@ sources:
     resource: repo://src/engine/pubsub.rs
   - id: openwiki-source-74d568dc47e4ce6770c164e9
     resource: repo://src/engine/router.rs
+  - id: openwiki-source-16d5a915c8d16cb1ab8f97b3
+    resource: repo://src/engine/transaction_tests.rs
   - id: openwiki-source-25333cc3d57e3513eb3cde72
     resource: repo://src/engine/transaction.rs
   - id: openwiki-source-e1669575eac993a1c0965ce5
@@ -53,42 +55,39 @@ sources:
     resource: repo://tests/pubsub.rs
   - id: openwiki-source-231e0f89c89fa04fc6819752
     resource: repo://tests/sharded_pubsub.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T21:50:54.501Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T16:55:32.373Z" }
 ---
 
 # Transactions, blocking and Pub/Sub
 
-These features put transient state at the connection boundary while data work
+These features keep transient state at the connection boundary while data work
 runs in an owner turn. A `Session` owns the transaction queue, watch snapshots,
 subscriptions, blocked continuation and paused command. The execution owner
-performs the data access and publication. These queues and continuations are
-neither durable storage nor replication state.
+performs data access and publication. None of these queues or continuations is
+durable storage or replication state.
 
 ## Transactions and optimistic watches
 
-`MULTI` begins queueing on one session and returns `+OK`; nested `MULTI` is an
-error. A supported command is checked for table arity and added to the queue
-with `+QUEUED`, up to 10,000 commands. Unknown commands, arity errors,
-session/connection commands, blocking commands and `SHUTDOWN` return an
-immediate error and dirty the transaction, so `EXEC` returns `EXECABORT` and
-does not run the queue. `WATCH` inside `MULTI` is rejected without dirtying it.
-`PUBLISH` and `SPUBLISH` are queueable and publish only when replayed by
-`EXEC`.
+`MULTI` starts queueing on one session and returns `+OK`; nested `MULTI` is an
+error. Queue-time validation checks the command table, arity, queue limit (10,000)
+and session restrictions. Unknown commands, arity errors, session/connection
+commands, blocking commands and `SHUTDOWN` produce an immediate error and mark
+the transaction dirty, so `EXEC` returns `EXECABORT` without running it.
+`WATCH` inside `MULTI` is rejected without dirtying the queue. `PUBLISH` and
+`SPUBLISH` are queueable and publish only when replayed by `EXEC`.
 
-At `EXEC`, every queued command is authorised again, so an ACL change after
-queueing cannot silently grant execution. The owner validates all watch tokens
-and then replays the queue in order as one synchronous turn. The result is one
-RESP array (or its RESP3 conversion); a command error occupies one element and
-does not roll back earlier writes. A watch conflict returns a null array and
-executes no queued command. `DISCARD`, `EXEC`, `QUIT` and disconnect clear the
-transaction/watch state.
+`EXEC` performs an authorisation check again for every queued command, then the
+owner validates all watch tokens and replays the queue in order as one
+non-interleaved turn. The result is one RESP array (or its RESP3 conversion): a
+command error occupies one element and does not roll back earlier writes. A
+watch conflict returns a null array and executes no queued command. `DISCARD`,
+`EXEC`, `QUIT` and disconnect clear transaction/watch state.
 
 A watch token records its owner, key, mutation version, logical presence and
 store epoch. Snapshot/checking makes expiry observable, so a changed version,
-presence or epoch aborts. Bounded version metadata fails closed when capacity is
-exhausted or a flush advances the epoch: a conservative abort is preferred to
-missing a mutation. This is optimistic locking, not a durable transaction log,
-replication guarantee or crash-recovery commit.
+presence or epoch aborts. Version metadata is bounded; exhaustion fails closed,
+and a flush advances the epoch. This is optimistic locking, not a durable
+transaction log, replication guarantee or crash-recovery commit.
 
 ```mermaid
 sequenceDiagram
@@ -107,27 +106,27 @@ sequenceDiagram
     end
 ```
 
-This sequence shows the session queue and the owner-local atomic execution turn.
+This shows the session queue and the owner-local atomic execution turn.
 
 ## Blocking, polling and cancellation
 
 A blocking list, sorted-set, stream or `WAITAOF` command first attempts its
 operation. If it is not ready, the session stores a `Blocked` record containing
 keys, deadline and a command-specific continuation, emits no reply and stops
-parsing that connection. Commands already pipelined behind it therefore run
-only after the blocked command has produced its complete reply. A zero timeout
-has no deadline; invalid, negative, non-finite or out-of-range timeout values
-are rejected by the relevant parser.
+parsing that connection. Commands already pipelined behind it run only after
+the blocked command has produced its complete reply. A zero timeout has no
+deadline; invalid, negative, non-finite or out-of-range timeout values are
+rejected by the relevant parser.
 
 The server polls the continuation rather than registering a condition-variable
 waiter; the owner polls a ready list at roughly 10 ms intervals. Each poll
 retries the owner operation, so an unrelated eviction is not a wake-up event.
-Success or timeout clears the session record and produces the reply. `CLIENT
-UNBLOCK` targets one blocked client and clears it with either a null timeout
-reply or an `UNBLOCKED` error; a second unblock of that client returns zero.
+Success or timeout clears the session record and produces the reply.
+`CLIENT UNBLOCK` targets one blocked client and clears it with either a null
+timeout reply or an `UNBLOCKED` error; a second unblock returns zero.
 Disconnect, reset and shutdown cleanup also remove session state. A successful
-blocking pop commits the mutation and its journal work before publishing the
-pop notification and exposing the reply.
+blocking pop commits the mutation and journal work before publishing its pop
+notification and exposing the reply.
 
 ```mermaid
 stateDiagram-v2
@@ -142,7 +141,7 @@ stateDiagram-v2
     Blocked --> Closed: disconnect or reset
 ```
 
-This is session-local state: polling and the mutation are owner-local, not a
+This is session-local state: polling and mutation are owner-local, not a
 cross-owner notification subscription. Blocking commands are rejected while
 queueing in `MULTI`, so `EXEC` cannot suspend part-way through.
 
@@ -152,8 +151,8 @@ Normal channels, patterns and sharded channels use separate registration maps.
 `SUBSCRIBE`/`PSUBSCRIBE` and `SSUBSCRIBE` update both the session and the hub;
 unsubscribe variants remove those registrations. `PUBLISH` reaches exact and
 matching pattern registrations, while `SPUBLISH` reaches only the independent
-sharded namespace. Equal bytes in a normal and sharded channel do not cross
-deliver. `PUBSUB` exposes matching normal or sharded introspection commands.
+sharded namespace. Equal bytes in normal and sharded channels do not cross
+deliver. `PUBSUB` exposes normal and sharded introspection commands.
 
 Each registration has a synchronous queue bounded to 1,024 frames. The
 publisher uses non-blocking `try_send`; a full or disconnected queue removes
@@ -186,8 +185,7 @@ sequenceDiagram
     end
 ```
 
-This sequence shows why a slow subscriber cannot stall publishers or healthy
-subscribers.
+This shows why a slow subscriber cannot stall publishers or healthy subscribers.
 
 Delivery is process-local and at-most-once: it is not persisted or replicated,
 has no acknowledgement, replay or dead-letter queue, and has no cross-publisher
@@ -213,10 +211,11 @@ published for actual supported changes or configured miss/new/lifecycle
 observations; rejected, wrong-type and other non-mutating writes do not create
 mutation events.
 
-Lifecycle records are held in bounded per-kind queues of 1,024 entries and older
-records can be dropped under pressure. They are drained around the triggering
-command or maintenance pass before that command's own mutation events. Within
-a transaction, command events retain execution order. Blocking pops publish
+Lazy-expiry, eviction, deletion, key-miss, new-key and compound-hash lifecycle
+records are held in bounded per-kind queues of 1,024 entries; oldest records
+are dropped under pressure. They are drained around the triggering command or
+maintenance pass before that command's own mutation events. Within a
+transaction, command events retain execution order. Blocking pops publish
 their pop event after the owner commits. No event is queued for an offline
 subscriber and reconnect does not replay it. Notifications are therefore
 process-local, at-most-once and unsuitable as an audit log or durable work
@@ -245,11 +244,11 @@ session states; owner reservations/data turns do not make their queues durable.
 
 ## Focused tests and source map
 
-- Transaction queueing, queue limits, ACL re-checks, watch conflicts and
-  no-rollback execution: [reference transaction scenarios](../../tests/reference_baseline.rs),
-  [blocking transaction cases](../../tests/blmpop.rs),
-  [`src/session/transaction.rs`](../../src/session/transaction.rs) and
-  [`src/engine/transaction.rs`](../../src/engine/transaction.rs).
+- Transaction queueing, ACL re-checks, watch conflicts, bounded versions,
+  exclusive execution and no-rollback replies: [`src/session/transaction.rs`](../../src/session/transaction.rs),
+  [`src/engine/transaction.rs`](../../src/engine/transaction.rs),
+  [`src/engine/transaction_tests.rs`](../../src/engine/transaction_tests.rs) and
+  [transaction baseline scenarios](../../tests/reference_baseline.rs).
 - Blocking success, timeout, wrong type, pipeline ordering and idle behaviour:
   [blocking tests](../../tests/blocking.rs),
   [blocked-client visibility](../../tests/blocked_clients.rs),
@@ -262,7 +261,9 @@ session states; owner reservations/data turns do not make their queues durable.
   [queue tests](../../tests/pubsub_queue.rs).
 - Notification flags, event ordering, blocking-pop publication and reconnect
   loss: [notification tests](../../tests/notifications.rs) and
-  [reconnect tests](../../tests/notifications_reconnect.rs).
+  [reconnect tests](../../tests/notifications_reconnect.rs), with lifecycle
+  ownership in [`src/engine/data.rs`](../../src/engine/data.rs) and publication
+  ordering in [`src/engine/journal.rs`](../../src/engine/journal.rs).
 - Pause expiry, management exceptions and deferred-command ordering:
   [pause tests](../../tests/client_pause.rs),
   [inactive-pause tests](../../tests/inactive_pause.rs).

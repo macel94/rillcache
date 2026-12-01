@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:615bbc56c53199ea5d90f3960c02df2c0c29585627a8980d0b5508a359b66200",
+  "pageVersion": "sha256:d6f0ca61b9bd0d9c8e79103dc41420bc921ff10ade15041b351f31c902443523",
   "claims": [
     {
       "id": "claim_01d58708d8e143a1a2e3176b7b30b30a",
@@ -170,11 +170,11 @@
     },
     {
       "id": "claim_6218b2c7f1e4416ea00929da64c11e0c",
-      "statement": "The configuration-schema integration test compares documented defaults with Config::default, accepts an unversioned file for compatibility, validates merged file and later CLI options through the side-effect-free --check-config entrypoint, and requires future, misplaced, unknown or invalid settings to fail before a listener binds.",
+      "statement": "The configuration-schema integration test compares documented defaults with Config::default, accepts an unversioned file for compatibility, validates merged file and later CLI options through the side-effect-free --check-config entrypoint, and requires future, misplaced, unknown or invalid settings to fail before a listener binds; main dispatches --check-config before normal option handling and reports that the server was not started on success.",
       "evidence": [
         {
-          "resource": "repo://src/main.rs#L20-L80",
-          "version": "repo-lines-v1:sha256:f06191c2b9dd0497be55284a196ca26b3a40cd5410bc817db7b9f89a0b684cf9:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiYzY2YjkyMDAzMTIwNGZjYWJhYTg3NjRhNWRjYTg0MzFkZmZkNmNjMTA1OWM2ODI2NTFlMjM0M2E0NjJlMjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzMjNjOTI2MmY4NjIwODNhZDAzMDI0NmRmYWUyYjIxOTUzNDg0NTY2YTI0NjU5ZGQ0NmU1OGVlYmI2NzI1NGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4MTQ5NzIwMTBiNjljMDM3NGYzZTUzMTc2MDM1OGZlNTlkZjQzZGJkYTEzOWFhN2UxNjE2YjM2NjkyN2U2MTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4MmYxOWE2NmE4ZDg3YzJlOThkZTNlNWVkYmIzMmQyN2U5YTVhN2ZmMWUyZGNkNjNmNjJmMDdhYzhkODQ5YzEifQ"
+          "resource": "repo://src/main.rs#L862-L879",
+          "version": "repo-lines-v1:sha256:54dd37c04edd89a8de06a7d7fa4a450dccf91dcf46ad70a5673c5c0596486f61:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlYzkzNmQ2OGQ0YTNlMzIyMzBkNGZiYWI1ODVmZTI0MTA5ODAwNzQzM2Y0YTI5NjliNmEyNWE0YTlhMjdkMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwZGNjOTM2NDg1MTZjNmIyNDExMzc0NTgyNWJmMmY5Y2E4NGY1Y2YyMTE2ODljZDcxNjk1ODIyNDA0ZDdkYzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRkZmZkZTExMjM2YWVhY2I1NzhjNmJmNjkxM2Y4ZTAzNmYzYTBmZmQzYmI2OTdjMTA5ZGJlOWU5MGE4YmY3MzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkYThlMTM0ZTYyZjg2NmUyYzBlZTZhY2YzZGExMGI0OWU1ZWE1ZWI4YmJhMjVjYjZkMjBkOWUyYzBhNTU5YmEifQ"
         },
         {
           "resource": "repo://tests/config_schema.rs#L31-L133",
@@ -1081,10 +1081,46 @@
           "version": "repo-lines-v1:sha256:0bd3eb0f0b8b6f36327b14f67e8a8d3ced1d000eb134dcde23bf4dd8e85c484a:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjk5MWI4NDk3ZTUwM2Q1ZGY2ZTdhMWIwYWE3OTI4MGE4YjM4OWY4YmYyZTMyMzZjNmRhMzdjZmU3ZDI5OTdiNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjY5YTEzOTc1YzI1NmVjODMyMGUyMDE2MDgzYzk2ZGY2MzdjYTNkMzViZWJkZTIzMTRiZWUzYTQ3MTFiNTZjYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjM1MWZhMzY0N2Y2NTgyOWFhZDIxMjIxMTI1M2UzZTEyOTBjNWRkMzFkZWE1ZmFiZGUxYjJjMjI5ZDA1NWZmOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDk4ZGZhMjQyZjY0YTMyMDdmYmQ1ZWVlNDlmNzZkMzhhMTgyODZjODgzMWVmYmI3NzAyNjUxNTk4ZGIzZjg2YiJ9"
         }
       ]
+    },
+    {
+      "id": "claim_59214cef14ba4ba4a2a24756c8781395",
+      "statement": "The repository keeps crash and storage-fault evidence separate from ordinary tests: process-kill tests check acknowledged-prefix and WAITAOF recovery, while the Linux fault drill uses a real bounded tmpfs for ENOSPC, short-write and rewrite failures and treats an enabled mount failure as a test failure; these drills do not claim device-level I/O, power-loss or filesystem-corruption coverage.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L61-L86",
+          "version": "repo-lines-v1:sha256:cf037fd1033d819365fb450f66ba2170bb953f07ba729c6d5bad9c6ab5923aa0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiYjRiMjVlNTVkNTNhNTI1NmU0OGMwNjI1YzBhYTdiMTI4YjFjOWRlMzZjMTIyMTgzZmU3NTkwMzcyZDI2YTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxNzQ4ZDBhNmVjY2E4OTc1NTBhYTExMWJhMGNiZDdhYzFiNzlhNDU5NWQ0NmNkZTlhMWFkZWZkMWNkYzI4NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1ZjBmOTlkODc0MWRjMGI0ZmU0MGNhZjc1MzJmYjYxYWI2NzcxYTIzZjAzYWZiNjE2MzVmNjA4ZGE5OGUzOGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3YTA2NzNjOGIwNWMzNDA4NzVhZmVmNmRhOGZjNjVjNDA3YzQxODgzOTU2NjNiZTg0YjhhYjNjODkwZjljZTgifQ"
+        },
+        {
+          "resource": "repo://Makefile#L52-L60",
+          "version": "repo-lines-v1:sha256:d028a527f029ea3e9a21a7b4c0d29f12a198725e62a64b2dbf1fea6f643a3b6c:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDAwN2I1MTE4ODQ1MWRiMzc5M2FlMjRlYTE3OTQ4NTgzNjcyZWM1NTE0MmFmYWI5NWYzMTQxM2RmMTFkNWI5ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzQ1YzZlZDc0NWViOTFjMDJmNmYwMGYzMTQ0MTE5MTYzYmMyZjkxZTBkOTY4Y2FkOTQwMDYyODRjNzMzYjhmOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2Y2YjQ1NzlkNjllYTc0YzljYzU2MTFiNWQzZTVjODgyMzc0YjdjMThkZjhlMzg2MTA5YjY1MDA2NDMwZTFmMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzJlMGEzMzdhMjE1NjBkMTI3ZWY5ZjMyOTdjMzZiODlkMmY5MTI5NjZhMGI4ZjQzZDY4NTY4ZmQ5YWM3YjczZSJ9"
+        },
+        {
+          "resource": "repo://tests/durability_crash.rs#L1-L20",
+          "version": "repo-lines-v1:sha256:ee5bb6b4f98b6a89fee2dbab148602604bc34832c42152eee8fa22fad515ecef:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjN2QwZjAyZjVjMGE0MGQ2MzFmNzg1NDcwNWY2NDdjM2JhZGMxMzgxMjVmMzlhODM4MDRhNmI3Y2QwYmZkOTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyODEzYTk2MjAzMTNjYmUwNjA3ZmRlM2E2NTU3Njk5YTRhZWExNDM4YThmNjM4YjA5NDlmNzEyNzU0MTkyOTYifQ"
+        },
+        {
+          "resource": "repo://tests/durability_faults.rs#L1-L29",
+          "version": "repo-lines-v1:sha256:62280e814276984ccbac74a96ed95cd1a91caad146ff652c906b007c69e4bb51:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5ZTlhMjYzMTZhMTFhOTczNzRlMDhiZjAyYWI4YjRjOTdkNGM1ZDVlYjk3MWIzN2UyMTIxMDVmOGE2ZmI4YzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwZjdhOTdlOGIxYWQyODA2NzBmODRmMDc2NTczMjI3OWNhOGUwOWFiMjk4ODU5Y2U4MzFmZjE1MzdkNGExMTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a1f6b0870e16431ca8f0ba7290312231",
+      "statement": "The OpenWiki freshness workflow checks grounded Claims and source references against the checked-out source head using the pinned OpenWiki resolver, opens or updates an issue for stale evidence without silently re-signing it, and closes the issue only when the audit is clean.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/openwiki-freshness.yml#L25-L77",
+          "version": "repo-lines-v1:sha256:2fc390dde75635f61e21d411ad3156279d175f4158de45d77b9ba0a262dc1da2:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4OTk5MTEwM2Y2YmE4ODhlM2RlNzY1MWM1YTMwNWM3N2U1NTQ3Njc3M2FiYTgzOTU5MWVjYzViZDBmMmFiMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4NjJmZDgwODVmY2Q2MmQ1MTFiMTQ1NWU3ZDZmYzJlZWE2NzIwM2Q0ZGQ5MTEyMWU1ZDA5NmVkODMxMzNiNWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxYWU3MzNhMDZlZGY5MzNlYWM2MmQyYTQzMDMzM2U3N2VmNDY2YWEzODZhM2RiNjc3NmUxZWIwYWU5NjFkOGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU3N2NlMzYyYzZjZjNkYzNjYjI4NDAwN2RhY2FlZjA3ZTkzYzQ3YjcwZWYxMDU1YTU0Y2EzYmI1OTYzZWI2MzAifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/openwiki-freshness.yml#L78-L127",
+          "version": "repo-lines-v1:sha256:fc97666d36583a620607754667039e57b0df563dd7d879da6ea335fb20cf7f29:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2NzU2NTM4MzQ4YTNmOTMzYzI3NGY3MWRlOTdhNGZhZDBkMmJlMmFlOTViMTQ3MDdiYzgwOTg1YTE2NzhiMTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmNTU5NzljZTczMDIwMzNlNmIyZmQ3ZDg4ZjUzN2EzYjhlMDkxZWEzMDVjODExZmZhMTI3NGJmNTc2NGVhNWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkM2M5ZmFjZjBmZmMyN2ZiZTU5MmY4YjZkYmUwOGM3NmQ0YzAzNDY0NTI4MWQxMTNjMDU4OWM2OWNmMjhkNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-30T23:54:50.855Z"
+    "at": "2026-12-01T16:55:32.373Z"
   }
 }

@@ -215,14 +215,15 @@ impl Session {
             let slowlog = store.slowlog_enabled();
             let latency = store.latency_enabled();
             let commandstats = store.commandstats_enabled();
-            let started = (slowlog || latency || commandstats).then(Instant::now);
+            let metrics = store.metrics_enabled();
+            let started = (slowlog || latency || commandstats || metrics).then(Instant::now);
             let reply_start = output.len();
             output.extend_from_slice(b"+PONG\r\n");
             if let Some(started) = started {
                 let reply = &output[reply_start..];
-                if latency || commandstats {
+                if latency || commandstats || metrics {
                     let elapsed = started.elapsed();
-                    if commandstats {
+                    if commandstats || metrics {
                         store.record_command_stats(arguments.first().copied(), elapsed, reply);
                     }
                     if latency {
@@ -278,7 +279,7 @@ impl Session {
         // CONFIG, or EXEC containing a queued CONFIG, can enable commandstats
         // during this dispatch. Check these cold exceptions only if no observer
         // already needs a timer; an individually queued CONFIG changes nothing.
-        let observed = slowlog || latency || observers.commandstats;
+        let observed = slowlog || latency || observers.commandstats || store.metrics_enabled();
         let may_enable = !observed
             && arguments.first().is_some_and(|name| {
                 name.eq_ignore_ascii_case(b"EXEC")
@@ -294,7 +295,10 @@ impl Session {
         }
         if let Some(started) = started {
             let reply = &output[reply_start..];
-            if latency || (store.commandstats_enabled() && reply != b"+QUEUED\r\n") {
+            if latency
+                || store.metrics_enabled()
+                || (store.commandstats_enabled() && reply != b"+QUEUED\r\n")
+            {
                 let elapsed = started.elapsed();
                 if reply != b"+QUEUED\r\n" {
                     store.record_command_stats(arguments.first().copied(), elapsed, reply);

@@ -14,7 +14,8 @@ Prometheus endpoint, latency histogram or replication traffic statistics.
 `errorstat_<CODE>:count` line per error code seen at command dispatch, such as
 `ERR`, `WRONGTYPE`, `NOAUTH` or `NOPERM`. Codes are the bounded first token of the
 error reply (at most 32 bytes), the table is capped at 64 distinct codes, and
-`CONFIG RESETSTAT` clears it with the other counters. Protocol-level framing
+`CONFIG RESETSTAT` clears retained samples; the `RESETSTAT` command itself may
+be recorded after the clearing point because command accounting is its epilogue. Protocol-level framing
 errors are not command replies and are not counted.
 
 ## Fields
@@ -339,6 +340,71 @@ process-local and not persisted.
 RDB, backlog, bio and fork fields are omitted because they are not implemented or
 measured.
 
+
+## OpenMetrics endpoint
+
+`--metrics-bind 127.0.0.1:PORT` (also `metrics-bind` in a startup file) enables
+one bounded, read-only HTTP listener. It is disabled by default and accepts only
+a loopback IP; startup rejects any other address. The listener serves `GET
+/metrics` with `application/openmetrics-text; version=1.0.0` and closes the
+connection after one response. Other paths return 404 and other methods 400.
+There is no authentication, TLS or command protocol on this listener: the
+supported contract is to bind loopback and scrape it locally or through a
+sidecar, exactly like the existing healthcheck binary.
+
+The body has a fixed cardinality with no key, user, client or command-name
+labels. Only histogram `le` labels are emitted. Counters are process-lifetime
+values and are reset by authenticated `CONFIG RESETSTAT`; gauges are sampled at
+scrape time. A scrape renders one internal `INFO all` snapshot plus the aggregate
+histogram, so it does not count itself as a command or connection.
+
+| Metric | Type | Unit | Source |
+| --- | --- | --- | --- |
+| `rillcache_commands_processed_total` | counter | commands | `INFO stats` |
+| `rillcache_connections_received_total` | counter | connections | `INFO stats` |
+| `rillcache_connections_rejected_total` | counter | connections | `INFO stats` |
+| `rillcache_expired_keys_total` | counter | keys | `INFO stats` |
+| `rillcache_expired_subkeys_total` | counter | fields | `INFO stats` |
+| `rillcache_evicted_keys_total` | counter | keys | `INFO stats` |
+| `rillcache_errors_total` | counter | error replies | sum of `INFO errorstats` |
+| `rillcache_audit_log_write_failures_total` | counter | failures | `INFO stats` |
+| `rillcache_audit_syslog_write_failures_total` | counter | failures | `INFO stats` |
+| `rillcache_connected_clients` | gauge | clients | `INFO clients` |
+| `rillcache_blocked_clients` | gauge | clients | `INFO clients` |
+| `rillcache_max_clients` | gauge | clients | `INFO clients` |
+| `rillcache_keys` | gauge | keys | `INFO keyspace` |
+| `rillcache_expiring_keys` | gauge | keys | `INFO keyspace` |
+| `rillcache_avg_ttl_milliseconds` | gauge | milliseconds | `INFO keyspace` |
+| `rillcache_payload_bytes` | gauge | bytes | `INFO memory` |
+| `rillcache_payload_limit_bytes` | gauge | bytes | `INFO memory` |
+| `rillcache_resident_memory_bytes` | gauge | bytes | `INFO memory`, omitted when unavailable |
+| `rillcache_pubsub_channels` | gauge | channels | `INFO stats` |
+| `rillcache_pubsub_patterns` | gauge | patterns | `INFO stats` |
+| `rillcache_aof_enabled` | gauge | 0/1 | `INFO persistence` |
+| `rillcache_aof_rewrite_in_progress` | gauge | 0/1 | `INFO persistence` |
+| `rillcache_aof_rewrite_keys_done` | gauge | keys | `INFO persistence` |
+| `rillcache_aof_rewrite_keys_total` | gauge | keys | `INFO persistence` |
+| `rillcache_aof_last_bgrewrite_ok` | gauge | 0/1 | `INFO persistence` |
+| `rillcache_aof_last_write_ok` | gauge | 0/1 | `INFO persistence` |
+| `rillcache_aof_current_size_bytes` | gauge | bytes | `INFO persistence` |
+
+`rillcache_command_latency_seconds` is a bounded aggregate histogram of network
+command dispatch latency. Bucket zero is exactly zero; bucket *n* covers
+`2^(n-1)..=2^n-1` microseconds, saturating at 32 buckets, and the series is
+cumulative with an explicit `+Inf` bucket. It is recorded only while the metrics
+listener is enabled, so the default hot path keeps a disabled-collector load.
+`CONFIG RESETSTAT` clears retained samples; the `RESETSTAT` command itself may
+be recorded after the clearing point because command accounting is its epilogue. It is an approximation, not
+an HDR or exact-percentile contract; `INFO latencystats` remains the per-command
+percentile view.
+
+The payload gauge is key and value bytes, not RSS, allocator overhead or a
+memory limit; `rillcache_resident_memory_bytes` is the platform process probe and
+is not enforced. The endpoint does not publish per-client, per-database,
+network-byte, persistence-duration or SLO data. Scrapes are sequential, bounded
+to an 8 KiB request and a 64 KiB response, and may take one bounded store turn,
+so they are not a high-frequency distributed telemetry pipeline.
+
 ## Deliberate gaps
 
 - No per-policy eviction latency or memory-pressure counters beyond `evicted_keys`.
@@ -352,8 +418,10 @@ measured.
   network-byte counter or per-database stats. `LATENCY` exposes only the two
   measured event series listed above; the commandstats histogram is opt-in and
   its bucket upper bounds are the documented unit. RSS is reported but not enforced.
-- No metrics exporter, OpenTelemetry, structured logs, health beyond PING, alerts,
-  SLOs, dashboards or long-running soak evidence.
+- The opt-in OpenMetrics listener is a fixed-cardinality exporter, not a metrics
+  platform: there is no OpenTelemetry, structured logging, alert set, SLO
+  dashboard or long-running soak evidence. No per-client, per-key or
+  per-command-name series are exported.
 - Error statistics are a bounded per-code count, not a full error log or message
   history.
 - No persistence/ACL/auth telemetry. Journal replay and rewrite durations are not
@@ -367,7 +435,10 @@ counts across two clients, reset behavior, maximum-client rejection visibility a
 lazy expiration counting. `tests/commandstats.rs` verifies per-command calls,
 failed/rejected classification, unknown-command exclusion, `INFO all` inclusion
 and `CONFIG RESETSTAT` clearing in every worker mode. `tests/errorstats.rs`
-verifies per-code counts, `INFO all` inclusion and reset clearing. These wire
+verifies per-code counts, `INFO all` inclusion and reset clearing.
+`tests/metrics.rs` runs the listener in the default, fixed-one-worker,
+four-worker and TLS modes and checks the HTTP contract, fixed label set, INFO
+counter agreement, no secret leakage and reset-visible counters. These wire
 tests parse INFO replies as real RESP bulk values rather than asserting on
 implementation strings alone. `tests/commandstats_exec.rs` covers enabling from
 a queued CONFIG with every observer initially disabled. `tests/core_dispatch.rs`

@@ -54,6 +54,7 @@ const SUPPORTED: &[&str] = &[
     "maxmemory-policy",
     "notify-keyspace-events",
     "error-dialect",
+    "metrics-bind",
     "tls-bind",
     "tls-cert-file",
     "tls-key-file",

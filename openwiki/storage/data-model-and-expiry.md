@@ -5,7 +5,7 @@ description: Owner-local entries share one keyspace and account for key and payl
 tags: [storage, expiry, ttl, accounting, eviction, watch]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T21:50:54.501Z
+    at: 2026-12-01T16:55:32.373Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -13,6 +13,8 @@ sources:
     resource: repo://docs/eviction.md
   - id: openwiki-source-14edd632e05711377b527b45
     resource: repo://docs/keyspace.md
+  - id: openwiki-source-ccfe8cc4504f25c304787a46
+    resource: repo://src/engine.rs
   - id: openwiki-source-a2e0fa8cf10aa5bb38d8c447
     resource: repo://src/engine/collection_config.rs
   - id: openwiki-source-30674e3164247caba35d0590
@@ -29,6 +31,8 @@ sources:
     resource: repo://src/engine/keyspace.rs
   - id: openwiki-source-91490506fb475e263ea9c0a2
     resource: repo://src/engine/notify.rs
+  - id: openwiki-source-1873045dd0db32850e322c32
+    resource: repo://src/engine/owner_actor.rs
   - id: openwiki-source-c705f67bddee0ab9f486f1ec
     resource: repo://src/engine/process_memory.rs
   - id: openwiki-source-ff46390327e8b07fc9fcf698
@@ -45,7 +49,7 @@ sources:
     resource: repo://tests/memory_stats.rs
   - id: openwiki-source-c2771999110ca1c32a1e6b67
     resource: repo://tests/subkey_stats.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T21:50:54.501Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T16:55:32.373Z" }
 ---
 
 # Data model and expiry
@@ -54,7 +58,11 @@ Rillcache stores each key in the owner responsible for it; within that owner,
 strings, collections and streams share one `Data::entries` map. Ownership and
 routing are described in [ownership and sharding](../architecture/ownership-and-sharding.md).
 An entry is removed from command-visible state as soon as its deadline is due,
-even if bounded physical reclamation has not yet caught up.
+even if bounded physical reclamation has not yet caught up. In multi-owner mode,
+admission still uses one shared committed-payload budget: an owner may spend only
+its current payload plus the uncommitted remainder, never another owner's already
+committed bytes. This keeps the accounting decision local to the owner lock while
+preserving a process-wide bound.
 
 ## Entries and owner-local accounting
 
