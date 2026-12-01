@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:38e6ec7fb8aa281fc059a68aededddac75998dafeb4df04e6df85ea78fd5399e",
+  "pageVersion": "sha256:64509d2ce780bd172198418f4b49cc3db007593aed1fb3475c277da9f2d4c170",
   "claims": [
     {
       "id": "claim_75dd9939d0c74e9f8fa06d6b5d17a635",
@@ -165,7 +165,7 @@
           "version": "repo-lines-v1:sha256:7db33eff1505c5b2563d70120b7307e4a8cff489151258096a9f90eac1c15255:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4MmU5MGE4NzViMTA0ZTUxNThjNGE1Mjg2N2I1ZThiZmI0NDBhZGExOTgyYjRlZDRkNWJiNmZiMmIxYTE0N2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiYzk4ZDZiMGRjNDkyYzUwMTZkZjEwODA1YTNhNTRlYjljMTg0YTVhNjEzN2U3ZjRiZWNmYTBjMjIwNTUwZDAifQ"
         },
         {
-          "resource": "repo://src/main.rs#L481-L488",
+          "resource": "repo://src/main.rs#L492-L499",
           "version": "repo-lines-v1:sha256:56605cb77bacca5154af7320e5d5e60b3c38c20a38c864fe9323d4e05a8a463c:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTg3MTRiNWIwMjVjMjhmNjUzZWQxYzkyY2E4M2QzODUwYTI2MTBjMGY5MWJjOTAwMzc4NDE5YjgzMDg3YWU5OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjc5OGFhMzc5MmY4MzBmYWMwN2IxMmU5ZWE4ZGU4NDRkODYzMzQzMzdiZjFiNmY2YWI2YzgyYjk5OWI3OGU3ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzUzYTA0YTYyMjI1YzhhZGFjMTA3OTkzYTEzODQ4YjQ0NTExMjdiOWJmZDA0YTc1MjMxOGQyYWI2YzE1YzdjNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjM1NjMyYzQ5NjhlOTkwNTg4ZjZlZTc1MjkzMTg1Nzk5NGI1MDZkODM4YTUyZTJhYzJmN2RiYjkzMThmN2QyYiJ9"
         }
       ]
@@ -369,11 +369,11 @@
       "statement": "Plaintext frame assembly has an independent monotonic deadline: the network loop tracks incomplete input, adjusts the read timeout to the remaining assembly budget, closes an expired partial frame without executing it, and clears the deadline once a complete request is buffered; completed commands can therefore wait behind CLIENT PAUSE without expiring as partial frames.",
       "evidence": [
         {
-          "resource": "repo://src/server.rs#L1520-L1670",
+          "resource": "repo://src/server.rs#L1527-L1677",
           "version": "repo-lines-v1:sha256:b058471801c6338cfa3d5a69ddb2b6a0152b31614a5da5754aa7fc4b668d22cb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwZDY3YzdlYjY0NmYxMGJhNGU3ZTIzNjcxM2E4MGY5YjdjMTZmY2YzNjcxYzUwZjQ5OTA4ZDkwMzQ4M2JmNWMxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3Y2I5Yjc2ZWMxMGU2MDQ0ZjI1MmFiYWYyMzEyNDQ1Y2ZiNTE3YzkzM2EyNzFkODZmN2ViMTVjYjllZWI3YzUyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjNTBlZDMzY2ZhYThiYTgyOTU3ZDcyYjgxY2NjMjEwM2FlOWU4NjZlOGZmMmJmNWExYzNhODVjMDlhZjQ0YTQ0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1MmI0YjZlNTY2MWFhMDJjMGI5MTQ2NDZlM2VlMjVkMzljMmUyYTUzMTVkMTIwZWU2MTY5MzNjZjViYzRjZWIzIn0"
         },
         {
-          "resource": "repo://src/server.rs#L1690-L1755",
+          "resource": "repo://src/server.rs#L1697-L1762",
           "version": "repo-lines-v1:sha256:f08a8e76e09d71fc03ed75522b14af777debb3dbea2ad72528afdddfaed100a0:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5OWQ4OTRlNjg4YTdhYTU4M2YyM2U1NWY1ZTc3NDEyZmEzMDlmOWQwZjE2NTJmOTQ4ZTVlYjY5NTAxMmQ2NGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczMGVmYzM5ZDNhOTVjZGRlY2JjMjNmNzhiZmFjMTZhNmE3NjAwMDk4Njc5NzZlNTEzNDI1MTEyNWY4OTBiMDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2ZDkxNjg5NTA1Yjc0NmNjNTM2MjdiYjVmYTBiZTU2MGU5NGJlZDJmMDNiNDBiYTkzNjdjZGE1MGRjZWJmZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0ZWYzMmQ2YTE5YTUwZDM2ZmM4Yjg4ZjExOTY5NDQ2YzUxYjFhOTg0NzcyN2YwZmNmZDgzYWU0YTk0NzBkNDQifQ"
         },
         {
@@ -387,7 +387,7 @@
       "statement": "Pending reply writes have a separate configurable stall deadline, independent of idle timeout; the pool measures time since write progress and the reactor sheds a client that remains stalled beyond the configured duration.",
       "evidence": [
         {
-          "resource": "repo://src/server.rs#L235-L243",
+          "resource": "repo://src/server.rs#L238-L246",
           "version": "repo-lines-v1:sha256:f3a8b6edacaf009e80e239482a5a3d83fd97a5d952d4d3656176e8845edf0b03:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDcxMzUzODE1MWZlOTBmZTQxMDQ2NTIwOTFiYTRiOTExNDE1ZmE5MDlhMGZiMDJhNDI1NjgyNThiZWQwYWRiZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzU0NGVkZDU1MjRiMGE4NjIxNTEyZmY0YmM1YTllZTY3YjMwZjE0YTdkZDc2ZDJmZjUxYmM2MmRiODA5ZmJhMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjZjZTQxYjA3YjAwNjVjN2JkNjZjNGZmMzhhMjU0ZTEzMDlkYWI5MGFhMWI2ODMxODdlYTUzZjQwZTMxZGJiYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWExYzRiMThiNzZjZGI0ZDRhZGQ0MjkzZDYxYzMyM2VjOWQwZDQ3OTMyYjM4ODNlM2M1MTc5NGZmMmJiNzM2MCJ9"
         },
         {
@@ -399,14 +399,14 @@
           "version": "repo-lines-v1:sha256:5b20f83d298ea2a279369eec3e95d83b74d9c29a0101522e775428310e715253:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2YzI1ODcwM2ZkMmY5MTQ0MzNmODRlNDI2YWZkNjY4MTE1NmMxZTVmOTg2YjgzNzI3Y2JmOGI1NjUzY2YyOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNzVjNzBkOTQ2MzYyNWUxMDc5ZmQ4ZmM4ZWU2MmFkMmU5MmM0MmJlYWFiZmQ4NWI3OGQ4ZTBhNDk3OWI5NGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEwMGRiMDQwZjI5MDliZjk3OGZmMGE5NTZhNTVlODNjNjUzNDE4ZGU2YmI2OGY4MDQxZGE5NzZmOGQzZDIyNzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEwMGRiMDQwZjI5MDliZjk3OGZmMGE5NTZhNTVlODNjNjUzNDE4ZGU2YmI2OGY4MDQxZGE5NzZmOGQzZDIyNzAifQ"
         },
         {
-          "resource": "repo://src/server/reactor.rs#L520-L545",
-          "version": "repo-lines-v1:sha256:9caa519ea02bd5f4cca18b98583ca42c34771ae87dfe0c13fb369afb31f92957:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ODE4MTZlZmVjNDE0YmMyMmUxNThhYjVhOGEwMTNiMmYwN2JhYzNkYWEwNjc4MDEwYWYyMWY2NzVjMTczMzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjNmExNzVlNjExZjQ2YWY5Y2M0MWY4OWYxYTgxMjk3OGI4ZTg4NmNhZmMwNjcwZGQwMmVmMzU4NWRhYWYyNDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5MDI1ZTRmODVhYTA4OGE1YzY5ZjdjYzNiMzdkZDJiZDhkODM0ODMxYTVmYTc0MTk2YjhmMGQyM2M1NGEwY2EifQ"
+          "resource": "repo://src/server/reactor.rs#L519-L545",
+          "version": "repo-lines-v1:sha256:8c9cc6af6b0922448001deba4dadfd3f2142fda890cdc38ec55d661ba30e77e0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ODE4MTZlZmVjNDE0YmMyMmUxNThhYjVhOGEwMTNiMmYwN2JhYzNkYWEwNjc4MDEwYWYyMWY2NzVjMTczMzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjNmExNzVlNjExZjQ2YWY5Y2M0MWY4OWYxYTgxMjk3OGI4ZTg4NmNhZmMwNjcwZGQwMmVmMzU4NWRhYWYyNDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5MDI1ZTRmODVhYTA4OGE1YzY5ZjdjYzNiMzdkZDJiZDhkODM0ODMxYTVmYTc0MTk2YjhmMGQyM2M1NGEwY2EifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-01T16:55:32.373Z"
+    "at": "2026-12-01T18:38:11.769Z"
   }
 }

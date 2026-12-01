@@ -5,7 +5,7 @@ description: Reference for the bounded INFO, command and latency accounting, slo
 tags: [observability, metrics, introspection, healthcheck, operations]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T16:55:32.373Z
+    at: 2026-12-01T18:38:11.769Z
 sources:
   - id: openwiki-source-4fa3524567a5716d4731b072
     resource: repo://ci/slo-v1.json
@@ -61,7 +61,7 @@ sources:
     resource: repo://tests/slo_contract.rs
   - id: openwiki-source-b07bbc792e3e438bc741cc0a
     resource: repo://tests/slowlog.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T16:55:32.373Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T18:38:11.769Z" }
 ---
 
 # Observability and health
@@ -120,10 +120,12 @@ uses direct `Store::execute`, so a scrape does not increment the counters it
 reports; an ordinary network `INFO` command does count as a dispatch. Scrapes
 are therefore read-only with respect to the reported counters, although they
 still consume a local listener connection and perform the bounded snapshot work.
-The output contains logical payload bytes, not resident memory; RSS, when
-available, is a separate observational gauge including allocator and shared-page
-overhead. The endpoint exposes no per-key, per-user or per-command metric
-series.
+The aggregate histogram is recorded only while this listener is enabled, and
+`CONFIG RESETSTAT` clears its retained samples (the reset command may then be
+recorded by the dispatch epilogue). The output contains logical payload bytes,
+not resident memory; RSS, when available, is a separate observational gauge
+including allocator and shared-page overhead. The endpoint exposes no per-key,
+per-user or per-command metric series.
 
 ### Server, memory and keyspace
 
@@ -150,6 +152,9 @@ live state.
 `INFO stats` includes connection and dispatch totals, rejected connections,
 expired keys and subkeys, evictions, Pub/Sub channels and patterns, queue-full
 Pub/Sub drops, command-budget rejections, and audit log/syslog write failures.
+`INFO replication` is a compatibility-shaped local view (`role:master` with zero
+replication offsets and no connected replicas), not evidence of replication
+service. It is included by `INFO all` but does not add replication telemetry.
 `total_connections_received` includes accepted sockets rejected at the client
 limit; `rejected_connections` counts those rejections. `total_commands_processed`
 counts network session dispatches, including admin, Pub/Sub and INFO commands,
@@ -195,12 +200,13 @@ not exact HDR percentiles.
 
 `SLOWLOG GET [count]`, `LEN`, `RESET` and `HELP` expose an in-memory bounded log.
 The default threshold is 10,000 microseconds and the default maximum is 128
-entries; negative threshold disables recording and zero maximum clears/disables
-it. Entries contain id, Unix seconds, duration, bounded/redacted arguments,
-client address and client name. Unlike commandstats, a blocking command's
-slowlog duration includes the complete wait. `MULTI` constituents are not logged
-separately; `EXEC` is one batch entry. The log is not persisted or included in
-INFO.
+entries (runtime configuration caps it at 1,000,000); negative threshold
+disables recording and zero maximum clears/disables it. Entries contain id, Unix
+seconds, duration, up to 32 bounded/redacted arguments, client address and client
+name. Each retained argument is capped at 128 bytes. Unlike commandstats, a
+blocking command's slowlog duration includes the complete wait. `MULTI`
+constituents are not logged separately; `EXEC` is one batch entry. The log is
+not persisted or included in INFO.
 
 `MONITOR` sends a best-effort simple-string command stream from other clients.
 Arguments are escaped, capped at 128 bytes each and the line at 4 KiB. Its
