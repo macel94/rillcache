@@ -404,6 +404,26 @@ pub struct ServerServices {
     command_stats: Vec<CommandStat>,
 }
 
+/// Whether an offline AOF import may replay this command. Only registered
+/// write commands are accepted; database-wide destructive commands and
+/// non-data administrative commands are rejected so a migration cannot erase
+/// unrelated state or change server configuration.
+pub fn migration_write_command(name: &[u8]) -> bool {
+    if [
+        b"flushall".as_slice(),
+        b"flushdb",
+        b"swapdb",
+        b"sort",
+        b"move",
+    ]
+    .iter()
+    .any(|denied| name.eq_ignore_ascii_case(denied))
+    {
+        return false;
+    }
+    discovery::is_write_command(name)
+}
+
 /// Synchronous, thread-confined data execution. No data reference escapes this type.
 /// The Rc marker makes the entire executor !Send and !Sync.
 pub(crate) struct ShardExecutor {

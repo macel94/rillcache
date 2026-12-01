@@ -603,24 +603,30 @@ an RDB-unsupported error, `LASTSAVE` reports `0`, and `DUMP`/`RESTORE`/`MIGRATE`
 return one explicit capability error that names the supported alternatives. Do
 not point a Redis/Valkey `DUMP` payload or an RDB file at this profile.
 
-The supported migration path is a bounded **offline** conversion of an exported
-DB 0 string dataset, followed by a verified checkpoint before first start:
+The supported migration path is the bounded **offline** import of a standard
+single-file RESP AOF, followed by verification before first start:
 
-1. export one RESP `SET key value` (or `SET key value PXAT unix-ms`) record per
-   value, with absolute expirations and binary bulk strings;
-2. run `scripts/import_string_journal.py snapshot.resp /isolated/appendonly.aof`
-   on a stopped, empty, trusted staging directory (limits: 16 MiB total, 2 MiB
-   per frame, 1 MiB per bulk argument; only `SET` records; an existing journal is
-   never overwritten and a rejected record publishes nothing);
+1. stop the source server and retain its append-only file;
+2. run `rillcache-migrate import --input appendonly.aof --dir /isolated` on a
+   stopped, empty, trusted staging directory. The tool replays supported
+   database-0 write commands, including strings, hashes, lists, sets, sorted
+   sets, streams and absolute TTL commands, and keeps a CRC-checked resume
+   checkpoint. It rejects read-only, administrative and database-wide
+   destructive commands. See [offline migration](migration.md);
 3. run `rillcache-backup create --dir ... --output ...` and
-   `rillcache-backup verify --input ...`, then start the server on the verified
-   journal and compare strings, expirations and counts with the source.
+   `rillcache-backup verify --input ...` when a portable checkpoint is wanted,
+   then start the server on the imported journal and compare keys, values,
+   expirations and counts with the source.
 
-`tests/migration_path.rs` executes that documented sequence with the real tools
-and boots the resulting journal, asserting binary values, absolute expiry and
-key count, plus fail-closed rejection of a non-`SET` record and an occupied
-target. Live cutover from a running source, native AOF/RDB conversion, non-string
-types and other databases are not supported.
+`tests/migration.rs` exercises that import with the real binary, restarts the
+server on the destination and checks binary values, collections, expiry and
+counts; it also covers checkpoint resume and fail-closed rejection. The legacy
+`scripts/import_string_journal.py` remains available for a deliberately
+exported DB 0 string snapshot, but it is not required for a standard AOF.
+
+Not claimed: RDB conversion, multipart AOF with an RDB preamble, modules,
+functions, multiple logical databases, live cutover, byte-identical
+Redis-internal encodings, or a cryptographic source signature.
 
 ## Explicit exclusions
 
