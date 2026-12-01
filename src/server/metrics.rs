@@ -165,6 +165,30 @@ fn render(store: &Store) -> String {
     );
     counter(
         &mut out,
+        "rillcache_ocsp_refresh_attempts_total",
+        "OCSP refresh passes started.",
+        field(&fields, "ocsp_refresh_attempts"),
+    );
+    counter(
+        &mut out,
+        "rillcache_ocsp_refresh_successes_total",
+        "OCSP staples validated and published.",
+        field(&fields, "ocsp_refresh_successes"),
+    );
+    counter(
+        &mut out,
+        "rillcache_ocsp_refresh_failures_total",
+        "OCSP refresh passes that published nothing.",
+        field(&fields, "ocsp_refresh_failures"),
+    );
+    gauge(
+        &mut out,
+        "rillcache_ocsp_staple_expires_at_seconds",
+        "Unix expiry of the served OCSP staple (0 when none).",
+        field(&fields, "ocsp_staple_expires_at"),
+    );
+    counter(
+        &mut out,
         "rillcache_audit_log_write_failures_total",
         "Audit log write failures since process start.",
         field(&fields, "audit_log_write_failures"),

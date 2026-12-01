@@ -23,10 +23,10 @@ const MAX_STATUS_LINE_BYTES: usize = 256;
 const MAX_HEADER_BYTES: usize = 16 * 1024;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub(super) struct Endpoint {
-    pub(super) host: String,
-    pub(super) port: u16,
-    pub(super) path: String,
+pub(crate) struct Endpoint {
+    pub(crate) host: String,
+    pub(crate) port: u16,
+    pub(crate) path: String,
 }
 
 impl Endpoint {
@@ -40,9 +40,9 @@ impl Endpoint {
 }
 
 #[derive(Clone, Copy, Debug)]
-pub(super) struct Limits {
-    pub(super) timeout: Duration,
-    pub(super) attempts: u32,
+pub(crate) struct Limits {
+    pub(crate) timeout: Duration,
+    pub(crate) attempts: u32,
 }
 
 impl Default for Limits {
@@ -131,7 +131,7 @@ pub(super) fn parse_endpoint(url: &str) -> Result<Endpoint, String> {
 /// Attempts are sequential with bounded backoff. Any transport, framing or status
 /// failure is returned as an error; the caller decides how to record it and the
 /// previously cached staple keeps its own freshness window.
-pub(super) fn fetch(
+pub(crate) fn fetch(
     endpoint: &Endpoint,
     request: &[u8],
     limits: Limits,

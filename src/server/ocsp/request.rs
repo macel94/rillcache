@@ -27,7 +27,7 @@ const TAG_NULL: u8 = 0x05;
 /// absent, self-signed or mismatched issuer is rejected before any request is
 /// produced, so a fetched response can never be validated against a key that did
 /// not sign the leaf.
-pub(super) fn build(
+pub(crate) fn build(
     chain: &[CertificateDer<'_>],
     provider: &CryptoProvider,
 ) -> Result<Vec<u8>, String> {
