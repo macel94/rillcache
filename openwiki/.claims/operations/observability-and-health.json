@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c6b843c8950b91bf9a584c531affa7b75e202f8ed49c7f974a423c16f3da71e2",
+  "pageVersion": "sha256:3a595d370286e0f4fcfe67ad5ba727d67f2270d1bc01c757e4b6a19f3b54c2f4",
   "claims": [
     {
       "id": "claim_e37653390082477fbdc6febd834939d7",
@@ -216,7 +216,7 @@
     },
     {
       "id": "claim_c9804e78d77643a48614ae20ff009310",
-      "statement": "The repository publishes v1 objectives for a controlled single-node profile of at least 800 operations per second, p50 at most 5 ms, p99 at most 150 ms, zero protocol errors, clean-restart readiness within 2 seconds and RSS at most 268,435,456 bytes; the SLO contract checks publication and linkage to a controlled runner rather than independently accepting production readiness.",
+      "statement": "The repository publishes v1 targets for a controlled single-node profile—at least 800 operations per second, p50 at most 5 ms, p99 at most 150 ms, zero protocol errors, clean-restart readiness within 2 seconds and RSS at most 268,435,456 bytes—but the current documented cohort is explicitly unvalidated because it ran on a contended shared host; the SLO checker and contract test verify that objectives and their unvalidated or measured status are documented and linked to the controlled runner, not that the service is production ready.",
       "evidence": [
         {
           "resource": "repo://ci/slo-v1.json#L1-L13",
@@ -224,11 +224,27 @@
         },
         {
           "resource": "repo://docs/slo-and-capacity.md#L1-L48",
-          "version": "repo-lines-v1:sha256:3d65b25fb330f5d6bf2c83ea5b43ee86c98d3ffdeb44901cf7612ac2f32a116e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmYWI1ZWFjMjY2OWRhZGFjMGMyODg5N2E4NjIxODBiMDBhYjhlMTYwZDk5OGU0OTgyOGZiODk1ODkyZTQyZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzNmEyNGFjYzAxYTVlYWZmMmM4YTc1MzRjNzNhYTI1NGI2NmJmNDI2MjAxM2NiYmQyNTMzY2RhYTg5ZGM5ODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyNjk2ODdhNWQ5MWYxYTVhMDRlYTkyZDkxYzc1ZmViNWRkMDFlODQyY2ZmYWQxZWZkMjY1OTljYWMzYjAyMTcifQ"
+          "version": "repo-lines-v1:sha256:8a9dded0cefb13c003ed783322576caac5c5022de92b5fd2bf10be68faf71c07:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmYWI1ZWFjMjY2OWRhZGFjMGMyODg5N2E4NjIxODBiMDBhYjhlMTYwZDk5OGU0OTgyOGZiODk1ODkyZTQyZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE2ZjQ4NjU2ODFhMzJlYWM5Zjg5Y2E2NTAyZTU2ODVmNmI5YjVlYzFiYTU1MzFiZDg4ZDE4NDhlNzM2NGI2MDQifQ"
         },
         {
-          "resource": "repo://tests/slo_contract.rs#L1-L51",
-          "version": "repo-lines-v1:sha256:87c72d8731b0eb6e5c3b6a9d2bc0fb791c594a0b9f3b59cb3d45d7ae9c47ca20:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://scripts/check_slo_baseline.py#L1-L17",
+          "version": "repo-lines-v1:sha256:73c805798bd21563766f5f1097e88d7da0e90306e9ae799f9a222f6b7496b9a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ODJjYmRiNGM4YjA3NTE4YmY0ODZjNTg5OTBmYzM5MTc4M2FhMjBhOTE2YmZiMjdhZDIxMWViMWQ1YzM2NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2MWE5MTEyYTI5MThlMmFiYTAzZTE5YTJmMjIxYTAyN2FiNGI2ZjllOTQ2YTZjMzk4MTRmNTRlMThlMDdkZmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhjYTRlMmE4N2JhODNhMTgwY2NiNjM2NmIwMTQ4NGIyOGE0MGM5NmYxYjkwNjNmYmZiZDUwMzBlMTM1ODNjMWQifQ"
+        },
+        {
+          "resource": "repo://scripts/check_slo_baseline.py#L77-L103",
+          "version": "repo-lines-v1:sha256:b1f90f191b53de3a8655ccf97a8c18e486bc8c40027bb6c44202e74003a38afe:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3ZDE4ODc3Zjc0ZmFlMzY1YTdmNTg1OGRhMjhlZDAwODkxNGViZGZmZGU2YTk2MjFlZDBlYzdlZDc5Mjk2YzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhMTY4MDljMDc1ZGIzMDllMDliYmM5YWI3ZWZlZTY5ZWZiNWY0MTliZDRkODkzMGQwMzgwNjYwMmRkMDJmZDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI4Nzg4ODc5NmM0OWZlZjczZDIxZjczZDg1ZmExMjViMjI4M2M2ODAxMTc4YWIwYmYxYTIxNWU5YzA1YTRlZTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFjMDNlNWM5ODI1ZjNiNTZjNWI1YWM0Yjg2MjRiZDEzZjU3M2M5Zjc2N2Q2NWQwZjBhODhhNjFiMDRlOGRjMWUifQ"
+        },
+        {
+          "resource": "repo://scripts/controlled_run.py#L1-L12",
+          "version": "repo-lines-v1:sha256:f6c9bee538f7dff34ce0d0e263ea97f2c31ea1a3c44527622f1d2aa6f0369f3a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ODJjYmRiNGM4YjA3NTE4YmY0ODZjNTg5OTBmYzM5MTc4M2FhMjBhOTE2YmZiMjdhZDIxMWViMWQ1YzM2NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU4Njc4OGRjOTUzMWE3ZjkxOGVkOWYxZDY3ODY5NGFhYTNmZWYzN2UxNjE2MDdiYTQxOWUzZThkMWEwNmJjNzgifQ"
+        },
+        {
+          "resource": "repo://scripts/controlled_run.py#L218-L299",
+          "version": "repo-lines-v1:sha256:4711af96cc2e1941a7c1798af4b45013ccdb5476d4620be37b07f404a3176afb:eyJzZWxlY3RlZExpbmVDb3VudCI6ODIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3MGRhMDMyZmJmZGJkMWI0MjRlODE0YzIxMmFlNTg0ODRlNzZmNTdkYzU2ZGJmZDEzYmY4MDM3MzZkMzI0YjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxMTViMDdmOWY5NTg2NTE0M2EzNGM5MmI3ZDMwYzE3OWM1MjJiMjBlYzMyNzA2OTc1YTMxYWU1NWJiNDk0NzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljMzEzMDZhNTgxZjQ0OTRjYmM5OTY4MDhhYTMwMWQ4YTQxMDZlNjUwZWMwMzg3MzU2NWQzZTYzNzdiZDdiMjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4MmQ0NDgwYmVmMTljNGFiOGM0NmRmOGU4ZDFiOTI4MjkwZmFlOTg2ZWRjNjMzY2YyNTAzZGI2Zjk4ZWNmNzEifQ"
+        },
+        {
+          "resource": "repo://tests/slo_contract.rs#L8-L61",
+          "version": "repo-lines-v1:sha256:2158fb15e862a0e284b761d0cd04fc0202b27b0ea0f5316044cac32704032185:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyY2Q0ZGI0OGEzNTBlOGYwYjQ3OTQ0YzQ2ZTNmZmRiYmExMzJkMjI5MGE5MWQ3MDEyYjU2ZWI0NmM4YWI0ZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZTQyMDhjZDZmZmI4YzRhMzU0N2IyZjU0YWRhMTk5NzhjM2YzNjVlNzhmOTUwMmVmNTE0NWNkZDJhYTg1NDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlOWVjODA5YjAwNDRhMTE2OTNjZmNjZDkyOTI5MTI3NDFlMTMzZjQyNDI4N2Q0ODI4MDM4OGRkMTdiOWQyNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         }
       ]
     },
@@ -595,6 +611,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-01T19:24:51.024Z"
+    "at": "2026-12-01T20:09:54.408Z"
   }
 }

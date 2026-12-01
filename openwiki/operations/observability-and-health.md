@@ -5,7 +5,7 @@ description: Reference for the bounded INFO, command and latency accounting, slo
 tags: [observability, metrics, introspection, healthcheck, operations]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T19:24:51.024Z
+    at: 2026-12-01T20:09:54.408Z
 sources:
   - id: openwiki-source-4fa3524567a5716d4731b072
     resource: repo://ci/slo-v1.json
@@ -17,6 +17,10 @@ sources:
     resource: repo://docs/observability.md
   - id: openwiki-source-87b43b9ea0e6d6fda3d9563a
     resource: repo://docs/slo-and-capacity.md
+  - id: openwiki-source-0aeec8340bbf1272cfe00cec
+    resource: repo://scripts/check_slo_baseline.py
+  - id: openwiki-source-dd2f779bd1f7e74e51653d2a
+    resource: repo://scripts/controlled_run.py
   - id: openwiki-source-72728abb32f3fcdc6deb8320
     resource: repo://src/bin/rillcache-audit-collector.rs
   - id: openwiki-source-ccfe8cc4504f25c304787a46
@@ -65,7 +69,7 @@ sources:
     resource: repo://tests/slo_contract.rs
   - id: openwiki-source-b07bbc792e3e438bc741cc0a
     resource: repo://tests/slowlog.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T19:24:51.024Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T20:09:54.408Z" }
 ---
 
 # Observability and health
@@ -423,12 +427,26 @@ This state flow distinguishes the probe's evidence gates from the operator's sep
 ## SLO, durability and performance evidence
 
 The v1 SLO file defines a controlled single-node profile, not a live telemetry
-contract. Its objectives are at least 800 operations per second, p50 no more
-than 5 ms, p99 no more than 150 ms, zero errors, clean restart readiness within
-2 seconds, and RSS no more than 268,435,456 bytes. The repository's SLO contract
-checks that these objectives, the dedicated-host conditions and the controlled
-runner are published and linked; it does not turn that publication into an
-independent acceptance or production-readiness decision.
+contract. Its **stated targets** are at least 800 operations per second, p50 no
+more than 5 ms, p99 no more than 150 ms, zero protocol errors, clean-restart
+readiness within 2 seconds, and RSS no more than 268,435,456 bytes
+([`ci/slo-v1.json`](../../ci/slo-v1.json#L1-L13)). They are explicitly
+**unvalidated**: the current documented cohort ran on a contended shared host,
+reported 530.7 ops/s median and 221.899 ms p99, and is retained as evidence of
+that run rather than validation ([`docs/slo-and-capacity.md`](../../docs/slo-and-capacity.md#L1-L48)).
+
+The controlled runner pins the server and generator to separate CPUs, records
+host/toolchain/load information, runs repeated workload rounds, checks the
+objectives and measures clean-restart readiness and RSS
+([`scripts/controlled_run.py`](../../scripts/controlled_run.py#L1-L12),
+[`scripts/controlled_run.py`](../../scripts/controlled_run.py#L218-L299)). The
+baseline checker requires every objective to be named in the documentation and
+to be either measured or explicitly marked `unvalidated`; it does not accept a
+contended cohort as validation ([`scripts/check_slo_baseline.py`](../../scripts/check_slo_baseline.py#L1-L17),
+[`scripts/check_slo_baseline.py`](../../scripts/check_slo_baseline.py#L77-L103)).
+The SLO contract test checks publication, linkage and the unvalidated status
+([`tests/slo_contract.rs`](../../tests/slo_contract.rs#L8-L61)); none of this is
+an independent acceptance or production-readiness decision.
 
 Durability benchmarks are a separate evidence class. The harness compares fresh,
 matched `no`, `everysec` and `always` journal runs against an AOF-off baseline,

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:bf4adf62f4ef699dad34c62a27890f8386d154cc0a811fa9877c6ae6049dd514",
+  "pageVersion": "sha256:d725b0b7d73e03f9ba812a71475df8a42c06da9dc27bce7bfd2adc9b89d3a71c",
   "claims": [
     {
       "id": "claim_b5cd236f2d98497a8b975d385e0dfae8",
@@ -186,19 +186,27 @@
     },
     {
       "id": "claim_6aa874fb0b5741ba98ac5a828f40cfe8",
-      "statement": "The stated SLO v1 is a declared standalone, dedicated-host envelope rather than an independently accepted production SLO: it specifies 800 mixed-workload operations per second, p50 at most 5 ms, p99 at most 150 ms, zero protocol errors, clean restart within 2 seconds and RSS at most 256 MiB, and the controlled run passes those checks.",
+      "statement": "The stated SLO v1 is a declared standalone envelope, not an independently validated or accepted production SLO: it specifies 800 mixed-workload operations per second, p50 at most 5 ms, p99 at most 150 ms, zero protocol errors, clean restart within 2 seconds and RSS at most 268,435,456 B. The 2026-12-01 cohort ran on a shared k3s node with a 24.34 one-minute load average and 2.54 maximum/minimum throughput spread, so it is explicitly not an SLO validation; throughput and p99 failed that run, while p50, errors, restart and RSS passed, and the objectives remain unvalidated pending isolated-host validation.",
       "evidence": [
         {
-          "resource": "repo://docs/slo-and-capacity.md#L1-L15",
-          "version": "repo-lines-v1:sha256:90178bba63ccfd01bdfb3e36db42ae5253ae4d3533b3cd45192e632850294ede:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmYWI1ZWFjMjY2OWRhZGFjMGMyODg5N2E4NjIxODBiMDBhYjhlMTYwZDk5OGU0OTgyOGZiODk1ODkyZTQyZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1NzZmMzRkMTU0MWZhMGQ3MDA4NTFhMThmNjA5MDUyNGY3ZTAwZWY5NjY1ZWY3YmRlMTY4Njk4YmUwYzgwOGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIzMWE5ODAyOGIwMTZlYjBhZmMxMjJlYjdmZmVhMWYxZmM3MWU4NTk2YzZiNDYwNTAxNzc3ZTFiMmM5MDg0NmMifQ"
+          "resource": "repo://ci/slo-v1.json#L1-L23",
+          "version": "repo-lines-v1:sha256:0d096b88f6ae16c12458bdf2e611a57fff6def8be6e3df6b7218601ab87d870d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://docs/slo-and-capacity.md#L27-L59",
-          "version": "repo-lines-v1:sha256:9eaaaeb37d2f1432cb568ebef2afc21d935ab739b88ba3ca5e71d3ffc0248edb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3YzA2YzU2MWQ1YzMyNzM0MzY4NTI2OGE0NmIzMzkxZjM5OThlZWU4OTBkMmJlNTFmMGQyMWNjNGE1M2FlNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5OWQ0M2Q3ZTZlNTAwNTI4Y2E4NWRiZGRkY2ZjMzBkNThjNzdkYTExYTE4YjRhNmYwMTJiMmU2ZjEwODQ5OGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVkZjhhYzQ3MTU5ZGZmY2RhY2E2ODc0ODViOWRmZDRhY2ZkYzg1ODEwNDkyYzNkYTI3NmU1MDFmMjM0OGYwMjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY2YTQ3NWI4MGJkNWUxYTY1MDJlYTljZjJmODRmNTExZjZkMTdkNTcyM2QwZmRmNTY2YTdjNTEzZjhjY2MwMDMifQ"
+          "resource": "repo://docs/benchmark-reports/slo-baseline-2026-12-01.md#L1-L78",
+          "version": "repo-lines-v1:sha256:60b295a56c9f3465823c62580f551f41f2b9d9db7c2314b777de154437be8bba:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzOWI5ZDRiNGVkNjMyYjU5ZDk0NDI2YjhlNjBlY2E4OWQwOWFiMWUwYmU1NGFkNmI3ODExZmE4YWFlMGQ4ZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1ODgwMmEwYjRlNDY5OTQ2MWRjM2RhMjE5MDMwM2JiYzkwMjU2NmI5ZDQ1NTRmZTdlZjZhM2QyZTAzMzQzMWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://tests/slo_contract.rs#L7-L49",
-          "version": "repo-lines-v1:sha256:61de89acca1a6f810056104228daef206506e33724c4e23f2411f2f861c06e36:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiMzY2YTM2MjU3MTMyY2JmYjUyODg0ZGJkZTM3NmIxMjNlMzE5ZGU4NjY2ZWE1NDkyZTUyODRlOTZiZGRhNjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiMGI2ZmIyNzgzZTkyN2Y0MGFiMzg0YWQxMDBkYjc3Njg2MDRiMDIzOGY3MzBlOTg1ZjJmOGNmNmYyZGNmNWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4MWUzMmFjMzliMjFiOWRhYmUxNjA2ZWFjYzE0NWI5MjNjZWVkN2FjYjEyZGMzYzgzNjc5ODNlM2FiMzI1MDcifQ"
+          "resource": "repo://docs/slo-and-capacity.md#L1-L59",
+          "version": "repo-lines-v1:sha256:5e0ff9febbfa45bc058f348d66914b1ee85579890da60704950d9383cb0b9481:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmYWI1ZWFjMjY2OWRhZGFjMGMyODg5N2E4NjIxODBiMDBhYjhlMTYwZDk5OGU0OTgyOGZiODk1ODkyZTQyZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5Nzc3ZWQyMWFjM2VhOTEwMmE4N2Y0ZDQ2MzQ0Nzk0ZTdlMGEyMTYxYjMwMTEyY2NhNGI4Mjc3MWNlOGU0MDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkNmRhOTI0MzEyNWIwMGQwNThmZWU1Y2QwOTUzYjk2ZDQxMzQ4YjEzOWFhMGZlNDY5MzE5MjdlMTE5MDU3ZTQifQ"
+        },
+        {
+          "resource": "repo://scripts/check_slo_baseline.py#L1-L114",
+          "version": "repo-lines-v1:sha256:5145568699e17c99ab30c340365b5c65b11cc47e7f44888d14aa39d2e98f3749:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkNjgyY2JkYjRjOGIwNzUxOGJmNDg2YzU4OTkwZmMzOTE3ODNhYTIwYTkxNmJmYjI3YWQyMTFlYjFkNWMzNjQyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5NjM3MjZiMDVkMzg5ZWIwOTczOTUwYTA5NDljM2UwOGIwOWFjZmY0YjY4ODcxMWMwNWMyMjIzMjA4NGIyYzRlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://tests/slo_contract.rs#L7-L60",
+          "version": "repo-lines-v1:sha256:50b94f693e3f7481f98bc3a12175f89676c8b39d5f929772fb12a74d88a2db72:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiMzY2YTM2MjU3MTMyY2JmYjUyODg0ZGJkZTM3NmIxMjNlMzE5ZGU4NjY2ZWE1NDkyZTUyODRlOTZiZGRhNjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiMGI2ZmIyNzgzZTkyN2Y0MGFiMzg0YWQxMDBkYjc3Njg2MDRiMDIzOGY3MzBlOTg1ZjJmOGNmNmYyZGNmNWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4MWUzMmFjMzliMjFiOWRhYmUxNjA2ZWFjYzE0NWI5MjNjZWVkN2FjYjEyZGMzYzgzNjc5ODNlM2FiMzI1MDcifQ"
         }
       ]
     },
@@ -452,7 +460,7 @@
     },
     {
       "id": "claim_f0d3244fdc5c41bc97546d15c0ce9477",
-      "statement": "Measured performance and recovery evidence, the declared standalone SLO and candidate acceptance are separate authorities: the v1.0.0 maintainer record accepts the performance and recovery scopes and closes F-002 and F-003, but the documented workload shape and SLO remain bounded and are not general capacity or durability promises.",
+      "statement": "Measured performance and recovery evidence, the declared standalone SLO and candidate acceptance are separate authorities: the v1.0.0 maintainer record accepts the performance and recovery scopes and closes F-002 and F-003, but the current SLO cohort is explicitly unvalidated, and the documented workload shape and SLO remain bounded rather than general capacity or durability promises.",
       "evidence": [
         {
           "resource": "repo://docs/acceptance/findings.tsv#L1-L4",
@@ -463,12 +471,16 @@
           "version": "repo-lines-v1:sha256:af3a22f9b087235412e10c333741295f743e8ba8285f378d829344ef1084cb5e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1M2E4YzM0YjlmMzkzOTBiNTY5MzQxN2EzMTQ5ZjViMzRjODY4NTk1Y2VhYWUzZDM2OTU5NDAyMTJlOTRkNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyNDgzZGNiZGI1YzUzMWIxZGQ3MzkwNjViNTI5OTQxMWE2ZjE1Mzg0ZDE2YmJiNzExNmZjYzgyMDMxYmJhZjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViNjAwMjMzMzgyOWQ1NDNjZDk1OGMzYTM4ZDQ1N2I5NGU3OWViZTVmNDkzYTQzNDkwYjQ4MjdkMDY0Yjg4M2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
+          "resource": "repo://docs/benchmark-reports/slo-baseline-2026-12-01.md#L1-L78",
+          "version": "repo-lines-v1:sha256:60b295a56c9f3465823c62580f551f41f2b9d9db7c2314b777de154437be8bba:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzOWI5ZDRiNGVkNjMyYjU5ZDk0NDI2YjhlNjBlY2E4OWQwOWFiMWUwYmU1NGFkNmI3ODExZmE4YWFlMGQ4ZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1ODgwMmEwYjRlNDY5OTQ2MWRjM2RhMjE5MDMwM2JiYzkwMjU2NmI5ZDQ1NTRmZTdlZjZhM2QyZTAzMzQzMWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
           "resource": "repo://docs/compatibility-matrix.md#L47-L63",
           "version": "repo-lines-v1:sha256:7b82f4d3cb844a2e1fb379ace1c734598419d23d808bebbaa0d069cca8ef98b5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlODA5NDBkNzkyMTNkZDliN2M0MDY1NjY5NzRiZjkxMTk1Y2ZhNzg4MzJjMzZiZmI4ZTY1MWZmMmE4ZGRhYjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhNThmZTRhZGVhZjhjNjM2YzY4ZjZmMThjMWIxZWYwOWZhOWNmZmFmYTg1ZTQwODFmNTMxZjg2MjI2NmFjODciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0NmFhMjM1Y2RmNjdlYjJmZTQ1NjQ3Yjk5ZjNhZThiODQwMTViNWQzMDIwNGEzYTU2MGExMjRlOGE3MGEzZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1OGQ1NmI0MGFjNjlkMjQ2NzdjNDNhYmI3NjQxOWZhNTFhMGI3NzEyOTJkNjI5YmRjMTljMjFhM2Y3MjVlMTEifQ"
         },
         {
           "resource": "repo://docs/slo-and-capacity.md#L1-L59",
-          "version": "repo-lines-v1:sha256:70b4e432c4630ade6c4a74b7f8a18e7656a72002c986a1f43a5046a585ae7d5a:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmYWI1ZWFjMjY2OWRhZGFjMGMyODg5N2E4NjIxODBiMDBhYjhlMTYwZDk5OGU0OTgyOGZiODk1ODkyZTQyZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5OWQ0M2Q3ZTZlNTAwNTI4Y2E4NWRiZGRkY2ZjMzBkNThjNzdkYTExYTE4YjRhNmYwMTJiMmU2ZjEwODQ5OGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY2YTQ3NWI4MGJkNWUxYTY1MDJlYTljZjJmODRmNTExZjZkMTdkNTcyM2QwZmRmNTY2YTdjNTEzZjhjY2MwMDMifQ"
+          "version": "repo-lines-v1:sha256:5e0ff9febbfa45bc058f348d66914b1ee85579890da60704950d9383cb0b9481:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmYWI1ZWFjMjY2OWRhZGFjMGMyODg5N2E4NjIxODBiMDBhYjhlMTYwZDk5OGU0OTgyOGZiODk1ODkyZTQyZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5Nzc3ZWQyMWFjM2VhOTEwMmE4N2Y0ZDQ2MzQ0Nzk0ZTdlMGEyMTYxYjMwMTEyY2NhNGI4Mjc3MWNlOGU0MDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkNmRhOTI0MzEyNWIwMGQwNThmZWU1Y2QwOTUzYjk2ZDQxMzQ4YjEzOWFhMGZlNDY5MzE5MjdlMTE5MDU3ZTQifQ"
         }
       ]
     },
@@ -521,6 +533,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-01T19:24:51.024Z"
+    "at": "2026-12-01T20:09:54.408Z"
   }
 }

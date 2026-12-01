@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:51d328655679b53e1bbe4ac06803100b9715e04f84a3c062b0da0101137c510e",
+  "pageVersion": "sha256:02bd1b92ac31ea1a5c45240758eea1a94634b1147debbe6610481b716903224b",
   "claims": [
     {
       "id": "claim_01d58708d8e143a1a2e3176b7b30b30a",
@@ -786,7 +786,7 @@
     },
     {
       "id": "claim_159b47e22bed451e8c6f6a43f3477b4b",
-      "statement": "The repository's delivery ladder distinguishes local fast checks, full worker-mode and async checks, CI smoke and core-benchmark verification, focused contract tests and separate acceptance; tests/report_workflow.rs checks worker-mode and report-publication boundaries, and make ci is not release acceptance.",
+      "statement": "The repository's delivery ladder distinguishes local fast checks, full worker-mode and opt-in async checks, CI smoke and core-benchmark verification, focused contract tests and separate acceptance; `tests/report_workflow.rs` checks worker-mode and report-publication boundaries, `tests/documentation.rs` runs the SLO checker and regression suite, and `make ci` is fast verification rather than release acceptance.",
       "evidence": [
         {
           "resource": "repo://Makefile#L31-L127",
@@ -797,16 +797,16 @@
           "version": "repo-lines-v1:sha256:cf6ac2e6d642356e0ea45007b90b4fb65cf5b521ebdb85347121bee95fc15f83:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4NTFjNWI5ZDllZmM1ZjhjMWMxNjc0YTdiNjc1OTA5YzA4OTdjYzkwOTJmNTIwM2VjNTM3NDZmZGY1ZjM0ZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmYzA3MzAzZjYxZjY3ZTRiNjJlZmFlZTY5NWEyOWIzMWU1MWZlZjNiNWQzYmU2ZmI3ZjkyODJiMjc2N2E5NDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
+          "resource": "repo://tests/documentation.rs#L570-L602",
+          "version": "repo-lines-v1:sha256:7b4d12dbddd912a9377ba8f660c0e5ab9b4115c44438512bac944849c21032f1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3ZWFhOTAzNWFmMzIxMTc2MTMyYjEwMDA5ODI1MzJiM2E5MDkxYWFkMWU0NjhhNWUzZjMxMjdmZTY1MTA4ODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2MWViMGFjNmM0NmYzZmViYzVkOGVlOWNlNjEzODFjZmZhMmU4MWU2MWNjYmQzYzFmYzBjMzJiNWU1ZTIxYzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
           "resource": "repo://tests/report_workflow.rs#L1-L59",
           "version": "repo-lines-v1:sha256:55cf42581dfdc859b4a409f31dff87c861b2772c1aba6ba406d1f60688ff4e46:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://tests/security_gate.rs#L89-L149",
           "version": "repo-lines-v1:sha256:3be35955510723c129720810c712a718a7795e5c6e60e4e794c31b1f9d795a51:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0YzY1OTUyMmNmYTEzZDJiMjc4MjI1NDAxMTU3YzVjY2NkYjA2ZjRjYzNjNmY3YzNkM2ZjZDQzYzU2OGVkMjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmOWFkNDYzYmU3MWM1ZjQyMDk0NmFmYmYwN2QwZmU5ZjVmMTFkYTgyZjFlOTQ5MDNjYzMzOTVkOGMxYTBiMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
-        },
-        {
-          "resource": "repo://tests/slo_contract.rs#L7-L51",
-          "version": "repo-lines-v1:sha256:7d26e17925db6767974c2fe9a55f00a81722cba30065f3d4387dda5cea7bbc57:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiMGI2ZmIyNzgzZTkyN2Y0MGFiMzg0YWQxMDBkYjc3Njg2MDRiMDIzOGY3MzBlOTg1ZjJmOGNmNmYyZGNmNWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -1295,10 +1295,60 @@
           "version": "repo-lines-v1:sha256:3f226b5dd95e121051e5e21990994aee12e76252336af7889e65525640aeccc5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjODZjNTM0ZGMyYWUyOWQ4NWQwODg1MzhjMTExODIyZmNlNGNhNTkzMTAxYTk0MWVlNTU5NjQ2MjY2ZTU3MWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxYmQ4ZjNkYWMwODU5OTU0ODRkNWM5OTI1NjBlYzgwNTNmNGJkNzRjMTVkODQ5NGU2MWYzNGZlMDVkYjNkZDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiYzc1NDQyM2E2NDNjMTcwNTk4MzFmZDE0NDg5NGQxMDkzMzE1NmQ4OTBhNGVlYWM3OTYzZDIyYTczNzkxN2MifQ"
         }
       ]
+    },
+    {
+      "id": "claim_1f671b40501e4970ab00a7bd46d8591f",
+      "statement": "The SLO evidence path distinguishes stated thresholds, measured cohort observations and validated evidence: `ci/slo-v1.json` supplies objective keys, `scripts/controlled_run.py` records pinned execution, host/toolchain metadata, cohort medians and round spread, and `scripts/check_slo_baseline.py` requires the committed cohort shape and documentation links while keeping contended cohorts explicitly unvalidated.",
+      "evidence": [
+        {
+          "resource": "repo://ci/slo-v1.json#L1-L23",
+          "version": "repo-lines-v1:sha256:0d096b88f6ae16c12458bdf2e611a57fff6def8be6e3df6b7218601ab87d870d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://docs/slo-and-capacity.md#L1-L42",
+          "version": "repo-lines-v1:sha256:09d0fea3a127e489aaf57f846ee25fd1f36d4187db2c6a7483f946e1d0a65311:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmYWI1ZWFjMjY2OWRhZGFjMGMyODg5N2E4NjIxODBiMDBhYjhlMTYwZDk5OGU0OTgyOGZiODk1ODkyZTQyZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0MDA1YmNiYjQwNjU4ZDhmMDFiNjdjN2ZkYWVkMjI2YjQ5OTg3YTFkM2E4ZjFhZWRhODE2MTRlNjhjNTA5MWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViOWY0ZGViNDJjYzlmNDMzYzk4ZjM4YWJmMGIwYzQwMjc2ZDczOTFmNzRmZDJlM2MwYmYxNzUzMGJjZTJlNmQifQ"
+        },
+        {
+          "resource": "repo://scripts/check_slo_baseline.py#L20-L89",
+          "version": "repo-lines-v1:sha256:fb9cf1a226361424aec8e2a4baadd7ca33583a28cafee9fdaa228363a5184c08:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0NDBhYmY0ZDM3NmViNGUzYWUxZjNiZDU3Y2FhYjlhMTg1OGJlMjBjNTdlNzRmN2YwNGExOGQ1NTI4ZGZmMWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg1ZDA4OTZjOWY5MjRjYTA5OGY5ODczZTVlZGJlY2Y5NDRlZWNmNTI1MGU0ODZkMGFmNWViNDE0MzZjYzYxNjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1NmUyMWMxZGUwMzIzYTFlODAwOThmNzUzZjkyZjAxMTU5ZGVhZDJmYzcwNTU4ZWViYjA0NTNmOGMzZjYzMTAifQ"
+        },
+        {
+          "resource": "repo://scripts/controlled_run.py#L202-L325",
+          "version": "repo-lines-v1:sha256:239bf232b2cb0eddc23be3ca1e5b846c1d92c1a09107a7afd60bfc86097ce8c7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzNGIyMTBmN2E5NTZkOTZjYjI4YjUxYjAzOTk4YTZiMWMwODZjZjA5MmUwZThhNWVjMDQ0ZWZkYTc3NmVmNDAyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmYjY0ZTkyMDAwYTE5Y2EzODU5M2E0ZTZhMGJhYzc3MDk2ZDFlOTg2OTQ5YTNiNjI4MjZiN2NlYTRmNzNkOWU5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiNDcwN2Q5ZmZkNjBiOTlkNDBmMGQ3MjZjZWExODYzYjMwZjI3MTg5OTkwMTIzMjQyMjRiMzA5Mjc4ZTY0OWU0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_1cc2af68b5db405da63f8b37605b28e2",
+      "statement": "The controlled-run helper exercises a default mixed workload plus durability-everysec and memory-bound cohorts, compares the default medians against all six SLO objectives, and returns non-zero for a failed objective; its offline tests verify spread summaries, zero-value spread handling and objective-key alignment with the documentation checker.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/controlled_run.py#L238-L325",
+          "version": "repo-lines-v1:sha256:51fc1ce3d7554f9171d77d458aa951c14b03eedd003b5a5750ffea1e45875d4c:eyJzZWxlY3RlZExpbmVDb3VudCI6ODgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3OWMwYmEyMGIzNTAzY2Q4YzNmNjU3MTVkNDI1MTAxOGY1Y2RkMzA2NTU5ZTgwOGVkNmJiNmJjYTc4MjNjODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiNjRlOTIwMDBhMTljYTM4NTkzYTRlNmEwYmFjNzcwOTZkMWU5ODY5NDlhM2I2MjgyNmI3Y2VhNGY3M2Q5ZTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNmMjQyNGI3MGI3MzU5MjhkOTFkZjRjNDkxNWI1ZmQwMzVhYjVmZjlkZDIwNTIxMzIxNTYwMGUwM2JlOWQ5NGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://scripts/test_controlled_run.py#L16-L56",
+          "version": "repo-lines-v1:sha256:d100ba09af466094a1ba51a2feae1049448c8609d253481e80919cc48a279b30:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmYTUyYmY4OWNhYWZjOTE2NzgzZjAzMzY1NzE2OGNjYzY2ZjcwYjI5NTU4ZGQ2Njg5Y2IwMmEyODcwOWY5NWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlOTNkODkzOTA2ZWVhZjJjYWRjYzY1NTg1OTdiZDkzMzBlMmViNjlkZmI2MGE5YzgxNzUyMTg1MjdlNzI2ODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhZTQ0MjZkYjYzYTFhNGVlZjM4M2Q0Y2M4Zjg3N2IwNTUzNWM1OTZiYjJjYjVhOWY1ZGU2NWI4YTA0OTk3OWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_efa342f064344e7c8548dde446cd41e4",
+      "statement": "The documentation contract prevents SLO evidence overstatement without executing the workload: `tests/slo_contract.rs` requires target, unvalidated-status, load-average, cohort-link, durability-floor and objective-key content, while `tests/documentation.rs` runs the checker and its Python regression suite.",
+      "evidence": [
+        {
+          "resource": "repo://tests/documentation.rs#L570-L602",
+          "version": "repo-lines-v1:sha256:7b4d12dbddd912a9377ba8f660c0e5ab9b4115c44438512bac944849c21032f1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3ZWFhOTAzNWFmMzIxMTc2MTMyYjEwMDA5ODI1MzJiM2E5MDkxYWFkMWU0NjhhNWUzZjMxMjdmZTY1MTA4ODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2MWViMGFjNmM0NmYzZmViYzVkOGVlOWNlNjEzODFjZmZhMmU4MWU2MWNjYmQzYzFmYzBjMzJiNWU1ZTIxYzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/slo_contract.rs#L7-L61",
+          "version": "repo-lines-v1:sha256:a0e2063179c258034dc168df5bc826a95fc375b176999a400598a0cc3b0f167d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZTQyMDhjZDZmZmI4YzRhMzU0N2IyZjU0YWRhMTk5NzhjM2YzNjVlNzhmOTUwMmVmNTE0NWNkZDJhYTg1NDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiMGI2ZmIyNzgzZTkyN2Y0MGFiMzg0YWQxMDBkYjc3Njg2MDRiMDIzOGY3MzBlOTg1ZjJmOGNmNmYyZGNmNWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-01T19:24:51.024Z"
+    "at": "2026-12-01T20:09:54.408Z"
   }
 }
