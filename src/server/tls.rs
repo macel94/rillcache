@@ -1272,3 +1272,57 @@ mod tests {
         drop(peer);
     }
 }
+
+#[cfg(test)]
+mod ocsp_refresh_tests {
+    use super::*;
+
+    /// A failed pass must never replace the published staple or the reload token.
+    #[test]
+    fn failed_refresh_keeps_the_published_staple_and_token() {
+        let work = std::env::temp_dir().join(format!(
+            "rillcache-ocsp-refresh-unit-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = std::fs::remove_dir_all(&work);
+        std::fs::create_dir_all(&work).expect("work dir");
+        let staple = work.join("staple.der");
+        let trigger = work.join("token");
+        std::fs::write(&staple, b"validated-bytes").expect("staple");
+        std::fs::write(&trigger, b"seed").expect("token");
+
+        let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/tls");
+        let mut pem = std::fs::read(fixtures.join("server.crt")).expect("leaf");
+        pem.extend_from_slice(&std::fs::read(fixtures.join("ca.crt")).expect("issuer"));
+        let chain: Vec<CertificateDer<'static>> = CertificateDer::pem_slice_iter(&pem)
+            .collect::<Result<Vec<_>, _>>()
+            .expect("chain");
+        let provider = rustls::crypto::ring::default_provider();
+        // A closed port makes every attempt fail before any publication.
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+        let addr = listener.local_addr().expect("addr");
+        drop(listener);
+        let endpoint =
+            super::super::ocsp::parse_ocsp_endpoint(&format!("http://{addr}/ocsp")).expect("url");
+        let mut token_counter = 0;
+        let outcome = refresh_staple(
+            &staple,
+            &trigger,
+            &endpoint,
+            super::super::ocsp::OcspFetchLimits {
+                timeout: Duration::from_millis(100),
+                attempts: 1,
+            },
+            &chain,
+            &provider,
+            Duration::from_secs(300),
+            &mut token_counter,
+        );
+        assert!(matches!(outcome, OcspRefreshOutcome::Failed(_)));
+        assert_eq!(std::fs::read(&staple).expect("staple"), b"validated-bytes");
+        assert_eq!(std::fs::read(&trigger).expect("token"), b"seed");
+        assert_eq!(token_counter, 0);
+        let _ = std::fs::remove_dir_all(&work);
+    }
+}
