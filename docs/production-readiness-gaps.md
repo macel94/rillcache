@@ -1934,11 +1934,12 @@ This is checklist state, not a production claim.
   retest evidence. `--require-all` is the release gate, and `--outstanding` prints the
   exact missing signatures. Negative controls live in
   `scripts/test_check_acceptance.py`, and `make acceptance-check` runs both.
-  Signed: `profile` and `release`, both by the maintainer on candidate `b27da344`.
-  Outstanding signatures recorded by `--outstanding`:
-  `security`, `performance` and `recovery` are `unassigned`; findings F-001,
-  F-002 and F-003 record the missing decisions. The named maintainer can review
-  and accept these scopes, without claiming independent review.
+  Signed for the released candidate `f69d992c` (`v1.0.0`): **all five scopes** by
+  the maintainer on 2026-11-30, per `docs/acceptance/owner-acceptance-v1.0.0.md`.
+  The earlier `b27da344` rows stay in the registry as history; `--outstanding` now
+  reports nothing and `--candidate f69d992c… --require-all` passes. Findings F-001,
+  F-002 and F-003 are closed with disposition and retest evidence. Independent
+  review was not performed and is not claimed (`SO-2` stays outstanding).
   **Complete (2026-11-30): maintainer acceptance for the 1.0.0 candidate.**
   The maintainer recorded scoped decisions for `security`, `performance`,
   `recovery`, `profile` and `release` for the 1.0.0 candidate, closed findings
