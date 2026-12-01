@@ -1356,6 +1356,16 @@ impl MultiOwner {
 
     // -- maintenance -------------------------------------------------------
 
+    pub(crate) fn evict_over_budget_blocking(&self) -> usize {
+        let mut total = 0usize;
+        for owner in self.all_owners() {
+            if let Ok(count) = self.owner_op(owner, |executor| executor.evict_over_budget()) {
+                total = total.saturating_add(count);
+            }
+        }
+        total
+    }
+
     pub(crate) fn purge_expired_blocking(&self, limit: usize) -> usize {
         let mut total = 0usize;
         for owner in self.all_owners() {
@@ -1530,6 +1540,9 @@ impl Execution for MultiOwner {
     }
     fn purge_expired(&self, limit: usize) -> usize {
         self.purge_expired_blocking(limit)
+    }
+    fn evict_over_budget(&self) -> usize {
+        self.evict_over_budget_blocking()
     }
     fn auto_rewrite_if_due(&self) -> bool {
         self.auto_rewrite_blocking()

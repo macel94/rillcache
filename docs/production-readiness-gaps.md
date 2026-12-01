@@ -1281,11 +1281,10 @@ This is checklist state, not a production claim.
   released when a pause ends. Evidence: `tests/expiry_eviction_pause.rs` runs the
   matrix in the default, fixed-one and four-worker modes and pins the exact
   replies (`$-1`/`:0`/`:-2` for the expired key, `+OK` for the deferred write,
-  the pushed-element replies and the `*-1` blocked timeout). Background eviction
-  remains a separate open item under O7's successor work (see P-series): there is
-  still no periodic background eviction loop, so "background eviction" in the
-  original text is not claimed; the eviction that runs during blocked commands is
-  the on-write path.
+  the pushed-element replies and the `*-1` blocked timeout). Background reclamation
+  arrived with #866: the owner maintenance tick expires due keys and evicts down to
+  the payload budget, journaling one `DEL` per evicted key so replay keeps the same
+  survivors, and `CONFIG SET maxmemory` now shrinks through that journaling path.
   **Closes when:** background eviction and the supported interaction matrix are
   documented and tested, including expiry under pause, eviction during blocked
   commands and ordering.
