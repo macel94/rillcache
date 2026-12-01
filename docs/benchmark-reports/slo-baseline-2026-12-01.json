@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "slo": {
+    "throughput_ops_per_second_min": 800,
+    "p50_ms_max": 5,
+    "p99_ms_max": 150,
+    "errors_max": 0,
+    "restart_seconds_max": 2,
+    "rss_bytes_max": 268435456
+  },
+  "environment": {
+    "cpu_model": "AMD EPYC Processor (with IBPB)",
+    "pinned_cpus": [
+      0,
+      1
+    ],
+    "kernel": "Linux 6.12.113+deb13-cloud-amd64",
+    "binary_version": "rillcache 1.0.0",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "loadavg_1min": 24.34,
+    "nproc": 6
+  },
+  "cohorts": {
+    "default": {
+      "configuration": [
+        "default"
+      ],
+      "rounds": [
+        {
+          "seconds": 20.01,
+          "ops": 25388,
+          "ops_per_second": 1268.8,
+          "p50_ms": 1.523,
+          "p99_ms": 90.236,
+          "errors": 0
+        },
+        {
+          "seconds": 20.19,
+          "ops": 10717,
+          "ops_per_second": 530.7,
+          "p50_ms": 3.533,
+          "p99_ms": 221.899,
+          "errors": 0
+        },
+        {
+          "seconds": 20.01,
+          "ops": 10000,
+          "ops_per_second": 499.7,
+          "p50_ms": 3.705,
+          "p99_ms": 259.178,
+          "errors": 0
+        }
+      ],
+      "medians": {
+        "ops_per_second": 530.7,
+        "p50_ms": 3.533,
+        "p99_ms": 221.899,
+        "errors": 0,
+        "restart_seconds": 0.026,
+        "rss_bytes": 5001216
+      },
+      "spread": {
+        "ops_per_second": {
+          "min": 499.7,
+          "median": 530.7,
+          "max": 1268.8,
+          "ratio_max_min": 2.539
+        },
+        "p50_ms": {
+          "min": 1.523,
+          "median": 3.533,
+          "max": 3.705,
+          "ratio_max_min": 2.433
+        },
+        "p99_ms": {
+          "min": 90.236,
+          "median": 221.899,
+          "max": 259.178,
+          "ratio_max_min": 2.872
+        }
+      }
+    },
+    "durability-everysec": {
+      "configuration": [
+        "--appendonly",
+        "yes",
+        "--appendfsync",
+        "everysec",
+        "--appendfilename",
+        "slo.aof"
+      ],
+      "rounds": [
+        {
+          "seconds": 20.22,
+          "ops": 27840,
+          "ops_per_second": 1377.0,
+          "p50_ms": 1.246,
+          "p99_ms": 92.325,
+          "errors": 0
+        }
+      ],
+      "medians": {
+        "ops_per_second": 1377.0,
+        "p50_ms": 1.246,
+        "p99_ms": 92.325,
+        "errors": 0
+      },
+      "spread": {
+        "ops_per_second": {
+          "min": 1377.0,
+          "median": 1377.0,
+          "max": 1377.0,
+          "ratio_max_min": 1.0
+        },
+        "p50_ms": {
+          "min": 1.246,
+          "median": 1.246,
+          "max": 1.246,
+          "ratio_max_min": 1.0
+        },
+        "p99_ms": {
+          "min": 92.325,
+          "median": 92.325,
+          "max": 92.325,
+          "ratio_max_min": 1.0
+        }
+      }
+    },
+    "memory-bound": {
+      "configuration": [
+        "--memory-bound-bytes",
+        "134217728",
+        "--memory-bound-headroom-bytes",
+        "33554432"
+      ],
+      "rounds": [
+        {
+          "seconds": 20.01,
+          "ops": 23944,
+          "ops_per_second": 1196.6,
+          "p50_ms": 1.294,
+          "p99_ms": 103.449,
+          "errors": 0
+        }
+      ],
+      "medians": {
+        "ops_per_second": 1196.6,
+        "p50_ms": 1.294,
+        "p99_ms": 103.449,
+        "errors": 0
+      },
+      "spread": {
+        "ops_per_second": {
+          "min": 1196.6,
+          "median": 1196.6,
+          "max": 1196.6,
+          "ratio_max_min": 1.0
+        },
+        "p50_ms": {
+          "min": 1.294,
+          "median": 1.294,
+          "max": 1.294,
+          "ratio_max_min": 1.0
+        },
+        "p99_ms": {
+          "min": 103.449,
+          "median": 103.449,
+          "max": 103.449,
+          "ratio_max_min": 1.0
+        }
+      }
+    }
+  },
+  "checks": {
+    "throughput_ops_per_second_min": false,
+    "p50_ms_max": true,
+    "p99_ms_max": false,
+    "errors_max": true,
+    "restart_seconds_max": true,
+    "rss_bytes_max": true
+  },
+  "coverage": [
+    "mixed GET/SET/HSET/XADD traffic, 512-key space, 256-byte values, 8 pipelined-free clients",
+    "default profile, durability everysec and a 128 MiB payload bound",
+    "does not cover TLS, ACL-heavy traffic, large payloads, replication or WAN latency"
+  ]
+}
