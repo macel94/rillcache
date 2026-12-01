@@ -5,14 +5,18 @@ description: How Rillcache assigns mutable data to thread-confined owners, route
 tags: [ownership, sharding, mailboxes, concurrency, atomicity, blocking]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T18:38:11.769Z
+    at: 2026-12-01T19:24:51.024Z
 sources:
+  - id: openwiki-source-305ffd806180900c66f1a2a1
+    resource: repo://docs/availability.md
   - id: openwiki-source-ccfe8cc4504f25c304787a46
     resource: repo://src/engine.rs
   - id: openwiki-source-084743025f42ef1296943886
     resource: repo://src/engine/blocking.rs
   - id: openwiki-source-39b0609b5d3153459fb6d632
     resource: repo://src/engine/bridge.rs
+  - id: openwiki-source-350cb0ce838ab0c30fe785a9
+    resource: repo://src/engine/journal.rs
   - id: openwiki-source-241f8c6fa81fab831059d7e2
     resource: repo://src/engine/mailbox.rs
   - id: openwiki-source-1873045dd0db32850e322c32
@@ -37,7 +41,7 @@ sources:
     resource: repo://tests/journal_ownership.rs
   - id: openwiki-source-231e0f89c89fa04fc6819752
     resource: repo://tests/sharded_pubsub.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T18:38:11.769Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T19:24:51.024Z" }
 ---
 
 # Ownership and sharding
@@ -246,10 +250,35 @@ stop after a reservation decision. An owner failure or control acknowledgement
 failure requests server shutdown rather than leaving a partially serving
 process.
 
+```mermaid
+flowchart LR
+    Client["socket worker and session"] -->|owned command| Router["process-local router"]
+    Router --> OwnerA["owner 0: thread-confined Data"]
+    Router --> OwnerB["owner 1..63: thread-confined Data"]
+    OwnerA --> Journal["one append-only journal writer"]
+    OwnerB --> Journal
+    Recovery["restart or verified archive restore"] -->|must claim lock first| Journal
+```
+This topology shows separate socket and data ownership converging on one local journal writer; recovery is not a second writer.
+
 Append-only journal ownership is process-exclusive: startup claims
-`<journal>.lock`; a second process using the same journal is rejected, a stale
-lock can be reclaimed, and clean shutdown removes the lock. Owners do not
-replicate the journal or permit concurrent appenders.
+`<journal>.lock` before opening the journal, and a second process using the same
+journal is rejected. This is a local-filesystem advisory lock, not shared-
+filesystem or distributed coordination; shared or network filesystems are
+outside the supported availability boundary. On Linux, a stale lock is
+reclaimed only when the recorded process is gone or its PID has been reused.
+Malformed, unreadable or unverifiable lock state fails closed rather than being
+treated as proof that the old writer stopped. Clean shutdown removes only the
+lock record belonging to that process. Owners do not replicate the journal or
+permit concurrent appenders.
+
+Recovery must therefore stop or otherwise positively account for the previous
+process, then start exactly one server against the directory (or restore into a
+verified empty destination). It must not promote a replacement while the old
+writer may still be alive, and it must not start a second writer merely because
+replay is needed. The backup reader uses the same ownership lock and will not
+repair a live source or truncate a torn source tail; recovery and backup are
+single-writer boundaries, not failover or cluster coordination.
 
 ## Focused verification
 

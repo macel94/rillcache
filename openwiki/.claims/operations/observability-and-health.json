@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0b157e432170f550619b4373ad4654523d5ad91f1ee7dce3f974fefc03825ced",
+  "pageVersion": "sha256:c6b843c8950b91bf9a584c531affa7b75e202f8ed49c7f974a423c16f3da71e2",
   "claims": [
     {
       "id": "claim_e37653390082477fbdc6febd834939d7",
@@ -531,10 +531,70 @@
           "version": "repo-lines-v1:sha256:e8e1b0bdbe6a948bc9d37cecc20aa1a0cb690e1a79ca8c09f93af1f0af9d5257:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjOTk0NDgwNDVjNTViZmJjODg0NzkzY2NhZGI4ZmE1OGYyODdkNWE4YzgyNjA3M2Y4MGVhNTY4NmU5NGUyZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4N2IxZjQ2Njc1MTRjZmE5NjFlOTI1MDdjYjhkNTdiM2I2MDdiMWY0YjI2NzcxYTJlMWM1MWMwMDc0Njg5MWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIxNDI3ZmZhYTBmNjk2N2U4NzYwODBjOTNkOTdkZWMyYmVkNGI4MmNkNDAxMzdmNTY5YmZkYzVjNmU5YjZmMzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVlNGQyODQxY2QxN2M3ZTM0ODU2OWM0ZjczNjIxYjgyMWY4MDkwZDllMzEzMzdjOTk4N2JhNzE2MDRjZTk4MDAifQ"
         }
       ]
+    },
+    {
+      "id": "claim_be6b9ac14e424bb082a400cddfd4ebb6",
+      "statement": "The default `--healthcheck` is a read-only service probe that uses one one-second deadline across connection, optional TLS, authentication, PING and reply validation, and succeeds only for the exact `+PONG\\r\\n`; journal and payload checks are opt-in extensions.",
+      "evidence": [
+        {
+          "resource": "repo://src/healthcheck.rs#L111-L249",
+          "version": "repo-lines-v1:sha256:9b2b9b49d2e17e0f906e4329f6bb3854e181129d456ab3327d0046c9d08f6246:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlNDhmMTZiMDQ4NGJiMjM3OWU5M2E0YTczMDRiM2Y2Y2QyY2RhMDZjZjRmZWZkOThkNDNmYWYyY2ZjZWY0YzUxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJhYWU0YzRiNDJhODQzMTYyNjBkN2QyNGQ4M2U2M2FlMGI0ZDgyNDYzOWY3OWEzNjA0ZmZmNWVjN2RlNDEzN2ExIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwN2NhZWU5ZGIwZDllZjhkNTM3NmVlMWEyMDFjOGNmMTkwYTM5NjgxMDlhY2U1OGVlZTc1Mjc4YWU1NDg3Yjg1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5MTYzZDRjZjZiMmQzYThmNDQ3NDZiY2Y2YTJiMjJhYmFjMmFjNmMxZDA0Mzg0MDY5OTYyZWY0MDUxMmI3N2RjIn0"
+        },
+        {
+          "resource": "repo://src/main.rs#L32-L32",
+          "version": "repo-lines-v1:sha256:d2699842ea107142e900bfd244ac0a0bdb4d39c75d48bfd8e89be5d6fa7389ca:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDI2OTk4NDJlYTEwNzE0MmU5MDBiZmQyNDRhYzBhMGJkYjRkMzljNzVkNDhiZmQ4ZTg5YmU1ZDZmYTczODljYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDI2OTk4NDJlYTEwNzE0MmU5MDBiZmQyNDRhYzBhMGJkYjRkMzljNzVkNDhiZmQ4ZTg5YmU1ZDZmYTczODljYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2M5OThkNDE2MTJlZmE5NDg4YTRiZGQ2YTY5NTBlMDI2MTBlZWUwN2IxMDk2M2QwMGVkNTIxYjFiNDJkN2RmNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODVhNWY5MzY5ODVhNDYxNWE0MGJlMjE3ZTdlZTQ2ZTQxYjViOWNmNzlkMWEzNGQ2ZDQ2OGIyMDRmNmQ1MmRkZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_94e97ac643024e96ada4f41a3006304a",
+      "statement": "`--healthcheck-require-aof` validates bounded `INFO persistence` evidence and accepts only a non-loading server with an enabled journal and `ok` last-write and last-rewrite statuses; the optional AOF write probe additionally writes, syncs and removes a temporary byte and requires the journal-status check.",
+      "evidence": [
+        {
+          "resource": "repo://src/healthcheck.rs#L197-L244",
+          "version": "repo-lines-v1:sha256:9d0b0dafa2165359916baefa9f2c46b081387a38b1155b1d488fd85eb66e883f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5ZWZjM2I0MTQzYjliZDJkYWIyMTVhNTIyNWNiNmMwZTBkZmExZDRkMjc0ZWQ4MTRhYTk5NWRhMmRiMjM0MzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4MzYyN2UwM2IwMzRhMjU1Yzg0NDI2ZWM0OGFjMzAyN2YyZTk5NDVjNjM3ZGIwNDQ3NmZmNWViMzRhNmQ0ZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE3MGM1Yjc2NGNiOWNhYWE5Yzg0ZmIyNWVjZTA0YzNkYmU1MWMwOTllNmIwYzk3YzYzYWMxZmM2YTFmNTMzMDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxNDQ4NWVhODg2ZGEzODE3ZWE2MjRiZmUxZjRiNWY1ODc5OTRjNjNjM2Y4NzA5NTQ1Zjc2MmY5NDdhMWE5M2YifQ"
+        },
+        {
+          "resource": "repo://src/healthcheck.rs#L248-L305",
+          "version": "repo-lines-v1:sha256:61aa65960b04c9ea53fc72fe42a26e3eb33d8593f341e020d395437eb4625b65:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4MWM4ZjZkODg5N2QxZTUzY2RkZDE2MzI4MTgwMjIzM2JiNzM5YzVjMmY3NTFiNDRlN2RhYTUxMzIyNWViNmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzNTBlMDE0NWY1ODJhNzc5ZWYyZDI3MDBiZmVhYTdmMWVkMDNlNTg3NTM2YzIyMTM5NjU1NDc4Y2MwY2FlOGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxNDQ4NWVhODg2ZGEzODE3ZWE2MjRiZmUxZjRiNWY1ODc5OTRjNjNjM2Y4NzA5NTQ1Zjc2MmY5NDdhMWE5M2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1YjZkNmIxOWVmNjgyMmQ1YTZhODY1NmY1NzY1NzViODVhYmJjY2I0NTE1MmE4NTQ4OGM3ZjZiZGY2ZDcwZmMifQ"
+        },
+        {
+          "resource": "repo://src/healthcheck.rs#L433-L470",
+          "version": "repo-lines-v1:sha256:a445edbd553f82c7fcd52a353465475b29cd9b99488cdb37a49d4ed1150a2d1e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwOWIyMDhmYmY3ZWE5Y2UzY2I0YjBhYzFlZjVmNDZhMzUwNzRjMDJlMjM4MTdjNmY4MGQyNzQwMDA1ZjBhYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgwYTQwNDA5MmU0MmY2YzgzNzJlYmZkNDdhODQ1ODEzNTNkNGRkZmJlZTkxNmQ4YmVkNTY5NWUyMTc2NjI4OTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxMzYwZTc4OTM3Mjc0OTA3NjlhYzM4ZTYxMjRhNzZhMGIyOGZkZGJiZjFlYTM1ZDJiOTk4MDYzMjNiMWZjODUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8dc1d9f71f1042c1a8f398739616af6e",
+      "statement": "`--healthcheck-min-payload-headroom` validates a single numeric logical key/value headroom field with scope `key_and_value_bytes_not_RSS`; it is distinct from RSS observation and fails closed on malformed, duplicated, insufficient or differently scoped data.",
+      "evidence": [
+        {
+          "resource": "repo://src/healthcheck.rs#L220-L244",
+          "version": "repo-lines-v1:sha256:fee85729ae3f377984c3626f525682dc58567401eed989d4484c21d312e67776:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2OTgyNTE3OTI0ZmU4ZDNlMTU2NjcxMTViMWY1YTIwMThlMGQ1NWNlNWEwMDFiMWUyZDVlMzFiOGIyNDEyMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4MzYyN2UwM2IwMzRhMjU1Yzg0NDI2ZWM0OGFjMzAyN2YyZTk5NDVjNjM3ZGIwNDQ3NmZmNWViMzRhNmQ0ZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkMTA2NWIwMTUwYjBmY2QwNWMzNjY2ZjZiZTIzYTEwODMzNDM2ZTM3NWYzNDc4OGEwNjU3NjU3Nzg5OWRlYzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxNDQ4NWVhODg2ZGEzODE3ZWE2MjRiZmUxZjRiNWY1ODc5OTRjNjNjM2Y4NzA5NTQ1Zjc2MmY5NDdhMWE5M2YifQ"
+        },
+        {
+          "resource": "repo://src/healthcheck.rs#L384-L431",
+          "version": "repo-lines-v1:sha256:7005c2651bc3a909e9027e6ec0c2fc922adb66a28f141c7b93be3239af44e185:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlMDM3NTBkY2ZmM2E5YWQ5YWE5ZWIyOWRhZDMzNWFhZjkyMmI3Mzg4YmRjZTY1ZTdiYTczZGIxNTQwOWE2Y2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1N2I2YzJjMDhjZGQwMTdmYTRmMWMwYzZkODk4ZjE3YjNiYzI5MGQ4MGRjNDg5YTJhZWZiZTA5NTAwMDljY2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyZTg1NzVlMTNjYWFjYTU5ZTVhNzZjMDNhYzEzMGE5ZjE2ZjE2NGE0ZTkxNWZhMjMzNmQ4OWRiNzE1YWYyM2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxMTc4MjM5N2M4ODM1NzZmNThmZjU1MTVlMmZkY2I1ZmQ0YmVhYzVhZGU2NWI1MWNmZWNkZDIxM2I5ZGJjZjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_151f6d8b722940109d4c1f97367189ba",
+      "statement": "Healthcheck success is server evidence rather than routing policy: the observability contract verifies failure under client-admission saturation, failure when a required journal is disabled, failure for impossible headroom, and recovery after capacity is released, while operators must choose how supervisors or load balancers route, restart or page.",
+      "evidence": [
+        {
+          "resource": "repo://docs/availability.md#L20-L28",
+          "version": "repo-lines-v1:sha256:abe8ea4d820164eeb188a24028baa067ab597193793bb508eb0eb43e683d170a:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTc2ZmQxMDU2YWJmMGVlNzgxZmEwMDRiNDA4ZDQ5MmU5NjgwMTY4ZWRkMWQwOTZjMmEwNTQwOTNmZjM5YTk1NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmQ0MzJkOGU1OWQ1NmY2OTg2YTljYmExMDA1MzVlZTgwNjlkMTU5OWM0OGQ1NzQ2ZjNjNzRiYTQ0MGFlODIwYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTBkMDkxNmMwMzAwZDM1MTRiODU0OTE2ZjkyZjRhYmZmNmRjZGUzMzE2YmVhZDU2N2M0ODZjNmVmOTk0ZWM0ZCJ9"
+        },
+        {
+          "resource": "repo://tests/observability_contract.rs#L85-L161",
+          "version": "repo-lines-v1:sha256:77b5294acd1d12bc809e1043791a5e13a37e4c3dd5f22e531e018dff8cfc3c79:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiOTBmMTQ3YjM4NDJhODFkMjkwODVhMzFkOTlhZjU0NjJlMzQzZmY3MmEwYmZjMGVlYWQ1ZjFhYmUwMjVmYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-01T18:38:11.769Z"
+    "at": "2026-12-01T19:24:51.024Z"
   }
 }

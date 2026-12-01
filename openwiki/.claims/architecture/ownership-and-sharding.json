@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2d8e00e42926625931e1a2ae22fc80a708fe6b3474d8031915f1f0fa24253a89",
+  "pageVersion": "sha256:863364d49a1552790beb55fa4b4c1b8d052e45be27c02cf145ad12a23f04f34a",
   "claims": [
     {
       "id": "claim_fc3b4cad3713425e8e480b0353bea427",
@@ -507,10 +507,82 @@
           "version": "repo-lines-v1:sha256:ecfbbe4a2cf49ebdb88b5adf96736b7c58d48b78e6989e19d2cf0b6a76a52f22:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxMjQyODg2YzE3OTEwNThkM2EzZWE4MGNjMGU2YzMxMzAxY2JmZTM5ZTFkNzc5NzhiNjJhY2ZmN2RmN2M3YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcwNzJjZjE2NWQ3ZTUwMjM2ZWQwOGI3Mzk3MGQ4MzU0YjMzNDJmMTdmNDU3OTQ2ZTFjOTE4ZjMxY2RhNDgzZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmZjY0NWU3OGQ2NjJjMWVkMjAwNmRkMzg5NmE5Yjk1MWY0YWUzMTFmYjM4ZmQ4MWJiMWQzNGM0OTM0ZmIwMDMifQ"
         }
       ]
+    },
+    {
+      "id": "claim_c399c9c709c94ff889e5393c3d6a2f18",
+      "statement": "Journal ownership is a local-filesystem advisory lock, not shared-filesystem or distributed coordination: startup claims <journal>.lock before opening the journal, rejects a live owner, reclaims a lock only when the recorded process is gone or its PID has been reused, and fails closed when ownership cannot be verified.",
+      "evidence": [
+        {
+          "resource": "repo://docs/availability.md#L24-L31",
+          "version": "repo-lines-v1:sha256:ccd22264e743142fbb252d7a0f897817c4879e72cc696f24d1a3ba694c7b309a:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjU2Mzg4NzYyNWZhYWVkOWFiZGY4NmFkNDBmNzJlODRlOWNlNzczY2M5MzJmYzYzMjhhMTFkNjZlOWI4MTQzYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjM4Y2VlZWM3NGI4MjEzNGQyZmYyM2IyNmU5NzFlMzY1ZmMxOThmYjVlYzQwZTNlOTlmYmMwZGJmYjAyZDdkNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzdjMDBjM2Y4Yzg5NWFkMDJjMDk4MmUwMDIwNDZlOTUxYjcyMWQ4MjdlYmU2NDcyYjU4ZDRmMjhkOWZjOTJkNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWExZmFmMDBkZmEwYWQ4OTk3NTY3YjdmMWI0NzZiMDBjMTg1Y2EzN2YzNmY1ZjI0YTFjNmNmZjQwNDdmY2I3MiJ9"
+        },
+        {
+          "resource": "repo://src/engine/journal.rs#L573-L704",
+          "version": "repo-lines-v1:sha256:575015275accec4526ca70d1ac668c7a8f241361634cdd3cd987862233a22358:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3MWE0Y2M3MzFmZTU0MzQzOTczMTQyY2ZiYzQwMTcwYmM3NTI0ZjgxNjgwZmNiYWYzODdlZmEyNmQ2YmZmZGYyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmZjU5MWQwNzg1OTc1ZDE0NTljMzViZWYwMmFiZDY0ZWRiNzczNzQyMTYxNjNhZjYxYzEwMDViNGJhMzkyNDI2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyMzk2ZmQ0YTg2ZmExNjc4N2RjZWZmNzk5ODQ3N2Y2MjljMzY5NWY0YzA2YjAzNWY4YTU4NzcwOTM1NzNjM2U1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxZTAxYzc0NTBhZWE1MWM0NjJiY2RlYjllNjEyYmZlOGJiYzFhOWZmNjc2NDZhNGQxODA1MGM5ODE0Y2E4ZjYyIn0"
+        },
+        {
+          "resource": "repo://tests/journal_ownership.rs#L73-L137",
+          "version": "repo-lines-v1:sha256:c6f316e89a93d87ddf9071a1b0bced0842e33686877b4f9e9eb87fa76b349652:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkZDQ5YWU3ZjYzNjk1YmFlNmNlMWQ5MGI5YmE5YjU3NzA5MmM2NDIxZDBhMzJmZjVlZWY1Yjk5MzU0ZDY0OTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1NTRlMDhlMDA4ZDUwNmY3NWFlZTUzNzQ2M2VjNWUwZjA2YmEzNGEzOGE3MjdjZTBiNDhkYjAxMzk3NTBlZTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1YWM3YTQwZmZlODQyOGQ4NzBjMDk2OWNlYzJkNGQ1ZTY3YzZmZWUyYjY5YmNiNTZlMDhhYjU4OTMwMWY5MzgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_20517911c6754f839c20b42827985f79",
+      "statement": "Recovery must preserve the single-writer boundary: it must not start a replacement while the previous process may still be alive, and the supported recovery model is restart or verified archive restore rather than promotion, failover or cluster coordination.",
+      "evidence": [
+        {
+          "resource": "repo://docs/availability.md#L1-L14",
+          "version": "repo-lines-v1:sha256:399fe8f652f0c5c9717783865c3986ccb996d90608bb3a1ae8cfac74716de9b3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1OTFmMzNkYWE5NDIyMGNmNmQxNTgwYjJjNmMwNWUzY2U5Yjg0NTg5MmQ4OGI5MTg0MWViMmMzNWFkZjgwYTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhMDhjNTg4MjFkYzI2ZjdkNDU1Y2ZlNDVhNDAyYTkxZmI0NmVhMjYxYWJmYTRkZjdlZDM0MjkzZGNiZDA0NWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiZmNhZWZjYzFiNjE3MGI3MjA1MzNiNTdkNTI0OGY0ZTk4ZTk4OGJiODBlYmQwMzdlMzkwNGFmMjU0YTc4ZTgifQ"
+        },
+        {
+          "resource": "repo://docs/availability.md#L105-L119",
+          "version": "repo-lines-v1:sha256:bb6714c59b0c84da655bd5aa1a332e849cd3b2632dfa70ee80096b87b3cd9e06:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllNTIyMDIyMWE1ZDJjOWUzNTAzYjFkMGMxMGRkZDkwNTM4MjI1MTNhMTZhNjQ2ZjA5MDE5MzJmZjg3MzQzMWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1MWU1ZmI5OTBiMDI1MDg0NGMzOTkwYmNkYTdkNzY1MWQwODIyMmY3YWIzYjU0NmVjYjZkOTYzYTAyOWRhMTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkZDIzNTM4YjA3ODkxNmYyYzYyZDE1ZWU4ZjZmMmU4M2RkYjQ3YzNlYzQyZGE2NjY0OWNiY2NhZDQ4YzMxMTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0YzliM2RhODMxMmRkODQ5YWYzMDdkZDkxMGVhYmZjYTkxMDg5YTc0M2QwOGM4YWI2MThlMDEwYTEyNDY3Y2IifQ"
+        },
+        {
+          "resource": "repo://src/engine/journal.rs#L573-L704",
+          "version": "repo-lines-v1:sha256:575015275accec4526ca70d1ac668c7a8f241361634cdd3cd987862233a22358:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3MWE0Y2M3MzFmZTU0MzQzOTczMTQyY2ZiYzQwMTcwYmM3NTI0ZjgxNjgwZmNiYWYzODdlZmEyNmQ2YmZmZGYyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmZjU5MWQwNzg1OTc1ZDE0NTljMzViZWYwMmFiZDY0ZWRiNzczNzQyMTYxNjNhZjYxYzEwMDViNGJhMzkyNDI2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyMzk2ZmQ0YTg2ZmExNjc4N2RjZWZmNzk5ODQ3N2Y2MjljMzY5NWY0YzA2YjAzNWY4YTU4NzcwOTM1NzNjM2U1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxZTAxYzc0NTBhZWE1MWM0NjJiY2RlYjllNjEyYmZlOGJiYzFhOWZmNjc2NDZhNGQxODA1MGM5ODE0Y2E4ZjYyIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_37d7ab5b94bf4b8bb00509578eb59ab0",
+      "statement": "The journal backup path takes the same ownership lock as normal startup and refuses to repair or truncate its source, so backup and recovery cannot safely use a concurrently live writer or an unverified source.",
+      "evidence": [
+        {
+          "resource": "repo://docs/availability.md#L24-L31",
+          "version": "repo-lines-v1:sha256:ccd22264e743142fbb252d7a0f897817c4879e72cc696f24d1a3ba694c7b309a:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjU2Mzg4NzYyNWZhYWVkOWFiZGY4NmFkNDBmNzJlODRlOWNlNzczY2M5MzJmYzYzMjhhMTFkNjZlOWI4MTQzYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjM4Y2VlZWM3NGI4MjEzNGQyZmYyM2IyNmU5NzFlMzY1ZmMxOThmYjVlYzQwZTNlOTlmYmMwZGJmYjAyZDdkNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzdjMDBjM2Y4Yzg5NWFkMDJjMDk4MmUwMDIwNDZlOTUxYjcyMWQ4MjdlYmU2NDcyYjU4ZDRmMjhkOWZjOTJkNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWExZmFmMDBkZmEwYWQ4OTk3NTY3YjdmMWI0NzZiMDBjMTg1Y2EzN2YzNmY1ZjI0YTFjNmNmZjQwNDdmY2I3MiJ9"
+        },
+        {
+          "resource": "repo://src/engine/journal.rs#L785-L814",
+          "version": "repo-lines-v1:sha256:16732a4d830d04e2820e01d0a3d45eb7a475e58ddc5bb2b3243f70d84ece6a2a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2YTlhYWVjMzEzYjc1NDMyMjY4MzY4YzA4NGIwOGU3ZjM0NjNkMzY4ZjNkNzQxYzJmM2U3M2E5MmZiNDg2ODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0ZDVhODFlMGUyMWU4MjYzOWQxODdlYzcyZjIwY2ZjMTQ4MmRkODdlMDgwM2EwNzc2Mzg3ZDEwZDA2ODc3MGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4YWJmMTllNTIwMTJkMWY1YmNhZGFiNDZmYTc5OTQyOTdhNjcwNGE3MzcyZjkyMWRhMTI1NWRjYmRjNDNjOWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzMDUxM2ViZDZiMDZjZTQ3Yjc5YjYxY2E0MDNjOWNmOTZjMWVlMzYwMGMxYzZmZmU4ODZiMTU5Mzc5ZGY0ZmUifQ"
+        },
+        {
+          "resource": "repo://tests/journal_ownership.rs#L139-L168",
+          "version": "repo-lines-v1:sha256:caa4d4f5a8c9ae1f6ba134493563ea1cfcf9f0d13070cf012a5a80ed87a3573c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5Y2E4OTFiZmY3YWMxZjdjZWFhZTQwZWYwNTEwNjZiZTllZmU0N2I0ZTQyODFlODZjMzE5YmUyYzU1ZWJjZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2Mjg4ZTg2ZGQ2NTNmZDEyY2Y1ZmFmYjMwNGYwNTExMThhZTVmOTQ2NWNmNzYyY2UyYjY4Y2JhNDEzMWU5MzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjMzRmNTE1MTkwZjQ5NWNhYWIyNWMwYWQwMzAyZjNmOGRjZDdkNjE2ODc2NTJiOWQxNmRkMjc0ZTNiYWM1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9854faf0f7ac4bebb196e4d6aac17e1d",
+      "statement": "In multi-owner mode, the server starts the fixed owner workers, seeds them from the initial replayed entries, and only then enters the multi-owner serving path; this is a process-local ownership layout rather than replication or failover.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/owner_actor.rs#L68-L127",
+          "version": "repo-lines-v1:sha256:de78dc55e50d23a1e2ff6bd63199f66132fdc2814d6c18f2afd3fab8589ec0eb:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzMzBiYWE3NTU1MTQ4ZTE4MzM5ODA4YTAzMjRmNTAyNjA5Yjk2MjlhNWQ1NTY3YjgzMmJhNjY5M2E3MzI2NGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVkMjkzYjE2YmE2NzQ4MTBmNTU5ZjlhYjEzYWIwODljNmZmZGFlZjVjM2NjOTU2MjRhZWFlYjZiMmJjZDM1ZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYzYWYyOGQwN2YxYWI3MGUxYWEyZDdjMjVhYmNlNDY1ZjY0MjljNThhNDA0YWE5NGEzODkyMzczZDg1MWQzODAifQ"
+        },
+        {
+          "resource": "repo://src/engine/partition.rs#L39-L106",
+          "version": "repo-lines-v1:sha256:e2d1d5e667b27351668faf01751281e1cecc8ea289d37c15c60bbcc4f9d58eab:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjMTk0M2JmZTgzMjgwODFkZmU2MzI5ODE3YjMxMzJjMDJmNjlmZTIwZGQwNTJiZDdjN2FhOTBkYjk4YjBmMDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwZTZlZTZjMjA4NDQ3MDc1ODAzY2YyZDNjZGQxMmE1ZmRjZmNkYzRiNzNlMmI3YTZjNzNjMDkzMTgyZDk4NzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5NDczMjY0ODdhNDUzYjRmYTI4ZjQ3ZmFhNjBmNzE3Zjg2OTJiMDE4M2ExZGY1ZTAwMjk4YTk0YmZiMTBlODEifQ"
+        },
+        {
+          "resource": "repo://src/server.rs#L1159-L1179",
+          "version": "repo-lines-v1:sha256:9ae14b37b2c1945a2219ead6e8e0594ed802657f7e8d6b30e177cfac1cfb4acb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjMGVlOWNhMDFkNTc0NDc4YTNiNTlmOWJiYWVjYzdlNGQxYWEwZjc3ZmM4N2ExNGYxMDVkMTVlZGJiYmQzZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNzVjNzBkOTQ2MzYyNWUxMDc5ZmQ4ZmM4ZWU2MmFkMmU5MmM0MmJlYWFiZmQ4NWI3OGQ4ZTBhNDk3OWI5NGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjN2IxMTg1NGFiYTE2MmE5NGMwZDdlMjllM2NjYjI2NjQ2YmRlNTM3ZDVmYTNmOGI1MTdmMWIyZTVhY2VjNGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmZjk0ZmQwODE3ZmMzNDBjZGQwZTE3NjM5NjE3Y2VlMGY2NDU0OThlZTRkMDM0MjZmYWVkMmVkYTViODQxN2QifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-01T18:38:11.769Z"
+    "at": "2026-12-01T19:24:51.024Z"
   }
 }

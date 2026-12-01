@@ -5,10 +5,12 @@ description: How Rillcache’s append-only journal records and authenticates mut
 tags: [persistence, journal, aof, recovery, fsync, rewrite, checksum, hmac, backup]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T18:38:11.769Z
+    at: 2026-12-01T19:24:51.024Z
 sources:
   - id: openwiki-source-00dcc6b01295d2c14ac718cc
     resource: repo://ci/upgrade-pins.json
+  - id: openwiki-source-305ffd806180900c66f1a2a1
+    resource: repo://docs/availability.md
   - id: openwiki-source-22a3c0b93000f81a593a9bcb
     resource: repo://docs/durability-benchmarks.md
   - id: openwiki-source-333ab6197d938918b7da1534
@@ -17,10 +19,12 @@ sources:
     resource: repo://docs/persistence.md
   - id: openwiki-source-1f6f7a7ec2db791c07d6d0cd
     resource: repo://docs/recovery-matrix.md
+  - id: openwiki-source-fa043690383fe9ca182e8cdf
+    resource: repo://docs/runbooks/single-node-recovery.md
+  - id: openwiki-source-a8bebf0f03c812b0d5f9466c
+    resource: repo://scripts/availability_drills.py
   - id: openwiki-source-42a59452d704ac0058be5dab
     resource: repo://scripts/durability_measure.py
-  - id: openwiki-source-6cedff6d5f86ac1640f361d0
-    resource: repo://scripts/restore_drill.py
   - id: openwiki-source-a5f3190cc60ab94a8c1b8e8d
     resource: repo://scripts/test_durability_measure.py
   - id: openwiki-source-6c57ef3ba5b213ea200e8af5
@@ -57,7 +61,7 @@ sources:
     resource: repo://tests/waitaof.rs
   - id: openwiki-source-ffeb9f2d8f9cde98f744eef4
     resource: repo://tests/xadd_journal_delta.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T18:38:11.769Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T19:24:51.024Z" }
 ---
 
 # Persistence and recovery
@@ -117,17 +121,20 @@ sequenceDiagram
     participant Store
     participant Journal
     Client->>Executor: mutating command
-    Executor->>Store: execute and capture ordered mutation
+    Executor->>Store: execute and capture final state in order
     Executor->>Journal: append RESP rebuild and integrity markers
-    alt append and required sync succeed
-        Journal-->>Executor: durable boundary available
-        Executor-->>Client: original success reply
-    else append or sync fails
+    alt always: append and sync succeed
+        Journal-->>Executor: fsync acknowledgement
+        Executor-->>Client: success reply
+    else everysec or no: append succeeds
+        Journal-->>Executor: OS write accepted
+        Executor-->>Client: success reply
+    else append or required sync fails
         Journal-->>Executor: error and failed latch
         Executor-->>Client: append-only error
     end
 ```
-Caption: A mutating command is appended before its successful reply is returned.
+Caption: Publication of a successful mutation reply follows the configured append and fsync acknowledgement; a failure latches the journal.
 
 Mutation, state capture and append run in exclusive transaction order. A bounded
 ordered mutation history of 65,536 entries supplies changed keys; overflow falls
@@ -287,14 +294,26 @@ flowchart TD
 ```
 Caption: The pinned upgrade drill separates upgrade evidence from the traffic-cutover rollback path.
 
-For an operational rollback, stop or quiesce the writer, keep the newer journal,
-verify the selected archive, restore it into a new empty directory, start the
-matching binary with matching journal name and limits, and validate key values,
-absolute expiry deadlines and accounting before switching traffic. A restored
-archive represents its quiescent checkpoint; later acknowledged writes are not
-recoverable from it. The isolated restore and upgrade drills are current test
-boundaries, not guarantees of a deployment's RPO, RTO, power-loss behaviour or
-production readiness.
+For an operational rollback, remove the endpoint from health routing, stop or
+quiesce the writer, and keep the newer journal, configuration and credentials.
+Verify the selected archive, restore it into a new empty directory, and start the
+matching binary with the matching journal basename, HMAC settings and resource
+limits. On an isolated endpoint, validate key values, key count, absolute expiry
+deadlines and logical payload accounting before traffic cutover; confirm that a
+post-checkpoint write is absent. A restored archive represents its quiescent
+checkpoint, so later acknowledged writes are outside its recovery point.
+
+The repository's single-node availability contract records measured drill results
+for one candidate, host and dataset: restart replay, `SIGKILL` recovery and local
+archive restore are examples of server-side timing observations, not guaranteed
+RTOs. Its availability drills distinguish `always` zero-loss process-kill evidence
+from the policy-described `everysec` loss window and the unbounded `no` policy;
+`SIGKILL` retains the page cache and therefore does not model host or power loss.
+`SKIP` means the required privilege was unavailable and never counts as a pass.
+Archive recovery is offline, single-node recovery from the newest verified archive;
+it is not replication, online backup, failover or point-in-time recovery. The
+restore and upgrade drills therefore do not establish deployment RPO, RTO,
+power-loss behaviour or production readiness.
 
 ## Offline migration from a standard AOF
 
