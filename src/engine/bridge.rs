@@ -449,6 +449,11 @@ impl Store {
     pub fn purge_expired(&self, limit: usize) -> usize {
         self.call(move |executor| executor.purge_expired(limit))
     }
+    /// Evict down to the payload budget outside a client command and journal the
+    /// removals; used by the periodic maintenance tick.
+    pub fn evict_over_budget(&self) -> usize {
+        self.call(ShardExecutor::evict_over_budget)
+    }
     pub fn stats(&self) -> Stats {
         self.call(ShardExecutor::stats)
     }
@@ -555,6 +560,7 @@ pub(crate) trait Execution: std::ops::Deref<Target = ServerServices> {
     fn waitaof_probe(&self, local: i64, replicas: i64) -> Result<(u64, u64), &'static [u8]>;
     fn journal_sync(&self) -> std::io::Result<()>;
     fn purge_expired(&self, limit: usize) -> usize;
+    fn evict_over_budget(&self) -> usize;
     fn auto_rewrite_if_due(&self) -> bool;
     fn shutdown_command(&self, args: &[&[u8]], output: &mut Vec<u8>);
 }
@@ -572,6 +578,9 @@ impl Execution for ShardExecutor {
     }
     fn purge_expired(&self, limit: usize) -> usize {
         ShardExecutor::purge_expired(self, limit)
+    }
+    fn evict_over_budget(&self) -> usize {
+        ShardExecutor::evict_over_budget(self)
     }
     fn auto_rewrite_if_due(&self) -> bool {
         ShardExecutor::auto_rewrite_if_due(self)
@@ -646,6 +655,9 @@ impl Execution for Store {
     }
     fn purge_expired(&self, limit: usize) -> usize {
         Store::purge_expired(self, limit)
+    }
+    fn evict_over_budget(&self) -> usize {
+        Store::evict_over_budget(self)
     }
     fn auto_rewrite_if_due(&self) -> bool {
         Store::auto_rewrite_if_due(self)
@@ -861,6 +873,9 @@ impl Execution for StoreHandle {
     }
     fn purge_expired(&self, limit: usize) -> usize {
         self.0.purge_expired(limit)
+    }
+    fn evict_over_budget(&self) -> usize {
+        self.0.evict_over_budget()
     }
     fn auto_rewrite_if_due(&self) -> bool {
         self.0.auto_rewrite_if_due()

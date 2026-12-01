@@ -3173,3 +3173,45 @@ fn rollback_anchor_detects_a_rewritten_chain() {
     );
     let _ = std::fs::remove_file(&path);
 }
+
+#[test]
+fn idle_eviction_reclaims_the_bound_and_replays_the_same_survivors() {
+    let path = aof_path("idle-eviction");
+    {
+        let store = Store::with_auth_and_journal(
+            1 << 20,
+            Auth::default(),
+            &path,
+            FsyncPolicy::Always,
+            Limits::default(),
+            None,
+        )
+        .unwrap();
+        store.set_eviction_policy(crate::engine::EvictionPolicy::AllKeysRandom);
+        for key in [b"a".as_slice(), b"b", b"c", b"d"] {
+            assert_eq!(run(&store, &[b"SET", key, b"1234"]), b"+OK\r\n");
+        }
+        assert_eq!(run(&store, &[b"DBSIZE"]), b":4\r\n");
+        // Shrinking the budget is an idle eviction: no command performs it.
+        store.set_payload_limit(6);
+        assert!(store.stats().evicted_keys >= 1);
+        let survivors = run(&store, &[b"DBSIZE"]);
+        assert_ne!(
+            survivors, b":4\r\n",
+            "the budget must evict at least one key"
+        );
+        drop(store);
+        let store = Store::with_auth_and_journal(
+            1 << 20,
+            Auth::default(),
+            &path,
+            FsyncPolicy::Always,
+            Limits::default(),
+            None,
+        )
+        .unwrap();
+        // Replay must land on exactly the survivors the eviction left behind.
+        assert_eq!(run(&store, &[b"DBSIZE"]), survivors);
+    }
+    let _ = std::fs::remove_file(&path);
+}
