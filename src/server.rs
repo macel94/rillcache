@@ -298,6 +298,14 @@ pub struct Config {
     pub tls_ocsp_file: Option<PathBuf>,
     /// Require a configured OCSP staple for the default and every SNI identity.
     pub tls_require_ocsp: bool,
+    /// Opt-in bounded OCSP responder URL refreshed with the default identity.
+    pub tls_ocsp_fetch: Option<String>,
+    /// Per-attempt connect/read/write deadline for an OCSP fetch.
+    pub tls_ocsp_fetch_timeout_ms: u64,
+    /// Bounded attempts per OCSP fetch pass.
+    pub tls_ocsp_fetch_attempts: u32,
+    /// Refresh once the cached staple expires within this margin.
+    pub tls_ocsp_refresh_margin_seconds: u64,
     /// Optional client CA. Setting it requires client certificates.
     pub tls_client_ca_file: Option<PathBuf>,
     /// Optional DER CRL bundle; requires a client CA and rejects unknown/expired status.
@@ -389,6 +397,13 @@ impl std::fmt::Debug for Config {
                 &self.tls_client_cert_users_file,
             )
             .field("tls_reload_trigger", &self.tls_reload_trigger)
+            .field("tls_ocsp_fetch", &self.tls_ocsp_fetch)
+            .field("tls_ocsp_fetch_timeout_ms", &self.tls_ocsp_fetch_timeout_ms)
+            .field("tls_ocsp_fetch_attempts", &self.tls_ocsp_fetch_attempts)
+            .field(
+                "tls_ocsp_refresh_margin_seconds",
+                &self.tls_ocsp_refresh_margin_seconds,
+            )
             .field("tls_sni_certificates", &self.tls_sni_certificates)
             .field("tls_handshake_timeout", &self.tls_handshake_timeout)
             .finish()
@@ -449,6 +464,10 @@ impl Default for Config {
             tls_client_cert_users: BTreeMap::new(),
             tls_client_cert_users_file: None,
             tls_reload_trigger: None,
+            tls_ocsp_fetch: None,
+            tls_ocsp_fetch_timeout_ms: 2000,
+            tls_ocsp_fetch_attempts: 3,
+            tls_ocsp_refresh_margin_seconds: 300,
             tls_sni_certificates: Vec::new(),
             tls_handshake_timeout: Duration::from_secs(5),
         }
@@ -601,6 +620,17 @@ impl Config {
                 .tls_reload_trigger
                 .as_ref()
                 .is_some_and(|path| path.as_os_str().is_empty())
+            || (self.tls_ocsp_fetch.is_some()
+                && (self.tls_bind_addr.is_none()
+                    || self.tls_ocsp_file.is_none()
+                    || self.tls_reload_trigger.is_none()))
+            || self
+                .tls_ocsp_fetch
+                .as_ref()
+                .is_some_and(|url| url.is_empty() || url.len() > 2048)
+            || !(100..=10_000).contains(&self.tls_ocsp_fetch_timeout_ms)
+            || !(1..=5).contains(&self.tls_ocsp_fetch_attempts)
+            || self.tls_ocsp_refresh_margin_seconds > 86_400
             || (self.tls_client_crl_file.is_some() && self.tls_client_ca_file.is_none())
             || self
                 .tls_client_crl_file
@@ -635,7 +665,7 @@ impl Config {
         {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,
-                "idle timeout must be positive and frame assembly timeout absent or 1 ms..=600 s; frame limit must be at most 512 MiB, bulk limit must fit within frame limit, requirepass must be 1..=1024 bytes, requirepass and aclfile are mutually exclusive, the audit log needs a nonempty path and a 1 KiB..=1 GiB bound, AOF authentication needs a nonempty key path, --appendonly yes and no migration flag without a key, and a rollback anchor needs both authentication and the journal, TLS needs a distinct bind address plus certificate and key, client-certificate ACL mappings require an mTLS CA and valid enabled ACL users, a mapping file requires the mTLS CA and reload trigger and cannot be combined with inline mappings, SNI names must be unique valid DNS names with at most 128 identities, and the journal needs a basename without path separators in a nonempty directory",
+                "idle timeout must be positive and frame assembly timeout absent or 1 ms..=600 s; frame limit must be at most 512 MiB, bulk limit must fit within frame limit, requirepass must be 1..=1024 bytes, requirepass and aclfile are mutually exclusive, the audit log needs a nonempty path and a 1 KiB..=1 GiB bound, AOF authentication needs a nonempty key path, --appendonly yes and no migration flag without a key, and a rollback anchor needs both authentication and the journal, TLS needs a distinct bind address plus certificate and key, client-certificate ACL mappings require an mTLS CA and valid enabled ACL users, a mapping file requires the mTLS CA and reload trigger and cannot be combined with inline mappings, SNI names must be unique valid DNS names with at most 128 identities, OCSP fetching needs a TLS listener, an OCSP staple file and a reload trigger, an http:// identifier, a 100..=10000 ms timeout, 1..=5 attempts and a refresh margin of at most one day, and the journal needs a basename without path separators in a nonempty directory",
             ));
         }
         if self.secure_secret_files {
@@ -929,6 +959,17 @@ impl Server {
             }
             None => (None, None),
         };
+        let ocsp_refresh = config
+            .tls_ocsp_fetch
+            .as_ref()
+            .map(|url| tls::OcspRefreshPlan {
+                url: url.clone(),
+                timeout: std::time::Duration::from_millis(config.tls_ocsp_fetch_timeout_ms),
+                attempts: config.tls_ocsp_fetch_attempts,
+                refresh_margin: std::time::Duration::from_secs(
+                    config.tls_ocsp_refresh_margin_seconds,
+                ),
+            });
         let (tls_listener, tls_acceptor) = match config.tls_bind_addr {
             Some(addr) => {
                 let acceptor = tls::TlsAcceptor::from_files(tls::TlsSettings {
@@ -942,6 +983,7 @@ impl Server {
                     client_crl_file: config.tls_client_crl_file.as_deref(),
                     sni_certificates: &config.tls_sni_certificates,
                     reload_trigger: config.tls_reload_trigger.as_deref(),
+                    ocsp_refresh: ocsp_refresh.as_ref(),
                     client_cert_users: tls_client_cert_users.as_ref(),
                     client_cert_users_file: config.tls_client_cert_users_file.as_deref(),
                     services: store.services_handle(),

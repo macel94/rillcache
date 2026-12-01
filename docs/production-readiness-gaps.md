@@ -981,6 +981,20 @@ This is checklist state, not a production claim.
   `docs/acceptance/owner-acceptance-v1.0.0.md`. Delegated signers, extension
   carry-over and automatic fetching remain documented non-claims, and the
   external-terminator contract is not claimed.
+  **Extended (2026-12-01): bounded automatic fetch for the default identity
+  (issue #869).** `--tls-ocsp-fetch` sends one unsigned RFC 6960 request (single
+  SHA-256 CertID, no nonce or extensions) to the operator-configured `http://`
+  responder, validates the answer with the same load-time validator, and
+  publishes it plus a new reload token by atomic rename. Revoked, unknown,
+  expired, malformed, oversized, timed-out or unreachable answers publish
+  nothing, and startup refuses to build a generation it could not publish, so
+  the deployment fails closed instead of serving unvalidated status.
+  `tests/ocsp_fetch.rs` runs the real server against a local responder serving
+  OpenSSL-produced responses in every worker mode, and
+  `scripts/ocsp_interop.py` exercises the same path end to end. SNI identity
+  staples stay operator-managed, `https://` responders are refused, delegated
+  signers and nonce/extension carry-over remain non-claims, and this extension
+  does not add a new independent review.
 
 - [x] **S6. Live deauthentication/session revocation is missing.** [P1]
   **Complete (2026-11-14): documented and tested administrative revocation.**

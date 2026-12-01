@@ -21,6 +21,18 @@ use rustls::crypto::CryptoProvider;
 use rustls::pki_types::CertificateDer;
 
 mod authentication;
+mod fetch;
+mod request;
+
+pub(super) use fetch::{
+    Endpoint as OcspFetchEndpoint, Limits as OcspFetchLimits, fetch as fetch_ocsp,
+};
+pub(super) use request::build as build_ocsp_request;
+
+/// Parse the operator-configured responder URL.
+pub(super) fn parse_ocsp_endpoint(url: &str) -> Result<OcspFetchEndpoint, String> {
+    fetch::parse_endpoint(url)
+}
 
 /// Allowed clock skew for `producedAt`/`thisUpdate` in the future.
 const CLOCK_SKEW_SECONDS: u64 = 300;
