@@ -42,6 +42,22 @@ fn advisory_comparison_harness_passes_offline_checks() {
 }
 
 #[test]
+fn availability_contract_and_recovery_runbook_match_the_implemented_bounds() {
+    let output = Command::new("python3")
+        .arg("scripts/test_check_availability_runbook.py")
+        .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")))
+        .env("PYTHONDONTWRITEBYTECODE", "1")
+        .output()
+        .expect("Python 3 is required by the existing offline policy checks");
+    assert!(
+        output.status.success(),
+        "{}\n{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
 fn readme_ping_set_get_example_works_without_configuration() {
     let server = Server::bind(Config {
         bind_addr: "127.0.0.1:0".parse().unwrap(),

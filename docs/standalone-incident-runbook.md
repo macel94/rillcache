@@ -11,7 +11,7 @@ This runbook applies only to one Rillcache process and its owner-local data path
 
 ## Disk errors or suspected corruption
 
-Treat write, sync, filesystem, and device errors as possible data loss. Stop application writes and preserve the original device/image and logs; do not delete, truncate, repair-in-place, or replay uncertain files as an experiment. Follow the platform/storage incident procedure and restore only from a separately verified backup using a recovery procedure validated for the exact format/version. This project has not validated ENOSPC/device-failure recovery or backup/restore as a complete operator drill. If there is no known-good backup, do not claim recovery; retain the evidence and escalate.
+Treat write, sync, filesystem, and device errors as possible data loss. Stop application writes and preserve the original device/image and logs; do not delete, truncate, repair-in-place, or replay uncertain files as an experiment. Follow the platform/storage incident procedure and restore only from a separately verified backup using a recovery procedure validated for the exact format/version. ENOSPC recovery is exercised by the [incident drills](incident-runbook.md), and the backup/restore path by the [single-node recovery runbook](runbooks/single-node-recovery.md) with the [executed availability drills](availability.md). Those drills are bounded: device failure or corruption beyond a torn journal tail still requires a verified archive restore. If there is no known-good backup, do not claim recovery; retain the evidence and escalate.
 
 The configured journal, when enabled, is not a backup. `max_data_bytes` is not a disk quota. See [persistence limitations](persistence.md) and the [durability plan](plans/durability-and-recovery.md).
 
