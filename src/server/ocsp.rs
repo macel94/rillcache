@@ -21,6 +21,7 @@ use rustls::crypto::CryptoProvider;
 use rustls::pki_types::CertificateDer;
 
 mod authentication;
+mod request;
 
 /// Allowed clock skew for `producedAt`/`thisUpdate` in the future.
 const CLOCK_SKEW_SECONDS: u64 = 300;

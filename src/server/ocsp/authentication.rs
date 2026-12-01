@@ -77,7 +77,7 @@ pub(super) fn verify(
     )
 }
 
-struct Signed<'a> {
+pub(super) struct Signed<'a> {
     message: &'a [u8],
     algorithm: &'a [u8],
     signature: &'a [u8],
@@ -99,17 +99,17 @@ fn signed_sequence<'a>(fields: &mut Reader<'a>) -> Result<(Signed<'a>, &'a [u8])
     ))
 }
 
-struct Certificate<'a> {
-    issuer: &'a [u8],
-    subject: &'a [u8],
-    serial: &'a [u8],
-    key_algorithm: &'a [u8],
-    key: &'a [u8],
-    signed: Signed<'a>,
+pub(super) struct Certificate<'a> {
+    pub(super) issuer: &'a [u8],
+    pub(super) subject: &'a [u8],
+    pub(super) serial: &'a [u8],
+    pub(super) key_algorithm: &'a [u8],
+    pub(super) key: &'a [u8],
+    pub(super) signed: Signed<'a>,
 }
 
 impl Certificate<'_> {
-    fn verifies(&self, provider: &CryptoProvider, signed: &Signed<'_>) -> bool {
+    pub(super) fn verifies(&self, provider: &CryptoProvider, signed: &Signed<'_>) -> bool {
         provider
             .signature_verification_algorithms
             .all
@@ -124,7 +124,7 @@ impl Certificate<'_> {
     }
 }
 
-fn certificate(bytes: &[u8]) -> Result<Certificate<'_>, String> {
+pub(super) fn certificate(bytes: &[u8]) -> Result<Certificate<'_>, String> {
     let mut der = Reader::new(bytes, "X.509 certificate framing");
     let content = required(&mut der, TAG_SEQUENCE, "certificate")?;
     der.finish()?;
