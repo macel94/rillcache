@@ -12,6 +12,7 @@ using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Caching.StackExchangeRedis;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using PilotChecks;
 using StackExchange.Redis;
 
 internal sealed record CheckResult(string Name, bool Passed, string Detail);
@@ -22,6 +23,10 @@ internal static class Program
 
     private static async Task<int> Main(string[] args)
     {
+        if (args.Contains("--benchmark"))
+        {
+            return await BenchmarkMode(args);
+        }
         string server = "127.0.0.1:6379";
         string label = "rillcache";
         for (int index = 0; index < args.Length; index++)
@@ -216,6 +221,102 @@ internal static class Program
             InstanceName = "pilot:",
         };
         return new RedisCache(new OptionsWrapper<RedisCacheOptions>(options));
+    }
+
+    private static async Task<int> BenchmarkMode(string[] args)
+    {
+        string label = "rillcache";
+        string server = "127.0.0.1:6379";
+        int connections = 32;
+        int inflight = 1;
+        int keys = 10_000;
+        int valueBytes = 1024;
+        double readRatio = 0.8;
+        double ttlSeconds = 300;
+        double warmupSeconds = 300;
+        double runSeconds = 900;
+        int runs = 3;
+        string? fingerprint = null;
+        string? output = null;
+        for (int index = 0; index < args.Length; index++)
+        {
+            string? next = index + 1 < args.Length ? args[index + 1] : null;
+            switch (args[index])
+            {
+                case "--benchmark":
+                    break;
+                case "--label":
+                    label = next!;
+                    index++;
+                    break;
+                case "--server":
+                    server = next!;
+                    index++;
+                    break;
+                case "--connections":
+                    connections = int.Parse(next!);
+                    index++;
+                    break;
+                case "--inflight":
+                    inflight = int.Parse(next!);
+                    index++;
+                    break;
+                case "--keys":
+                    keys = int.Parse(next!);
+                    index++;
+                    break;
+                case "--value-bytes":
+                    valueBytes = int.Parse(next!);
+                    index++;
+                    break;
+                case "--read-ratio":
+                    readRatio = double.Parse(next!, System.Globalization.CultureInfo.InvariantCulture);
+                    index++;
+                    break;
+                case "--ttl-seconds":
+                    ttlSeconds = double.Parse(next!, System.Globalization.CultureInfo.InvariantCulture);
+                    index++;
+                    break;
+                case "--warmup-seconds":
+                    warmupSeconds = double.Parse(next!, System.Globalization.CultureInfo.InvariantCulture);
+                    index++;
+                    break;
+                case "--run-seconds":
+                    runSeconds = double.Parse(next!, System.Globalization.CultureInfo.InvariantCulture);
+                    index++;
+                    break;
+                case "--runs":
+                    runs = int.Parse(next!);
+                    index++;
+                    break;
+                case "--tls-cert-fingerprint":
+                    fingerprint = next!;
+                    index++;
+                    break;
+                case "--out":
+                    output = next!;
+                    index++;
+                    break;
+                default:
+                    Console.Error.WriteLine($"unknown benchmark argument {args[index]}");
+                    return 2;
+            }
+        }
+        BenchmarkOptions options = new(
+            label,
+            server,
+            connections,
+            inflight,
+            keys,
+            valueBytes,
+            readRatio,
+            TimeSpan.FromSeconds(ttlSeconds),
+            TimeSpan.FromSeconds(warmupSeconds),
+            TimeSpan.FromSeconds(runSeconds),
+            runs,
+            fingerprint,
+            output);
+        return await Benchmark.RunAsync(options);
     }
 
     private static bool Detail(bool passed, string detail)
