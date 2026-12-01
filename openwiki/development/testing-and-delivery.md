@@ -5,7 +5,7 @@ description: Repository-specific guidance for selecting local checks, protected 
 tags: [testing, continuous-integration, compatibility, benchmarks, release, pull-requests, security]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T23:54:50.855Z
+    at: 2026-12-01T16:55:32.373Z
 sources:
   - id: openwiki-source-d9332865c23c8b4a4c8af05d
     resource: repo://.github/pr-workflow-gates.json
@@ -127,13 +127,17 @@ sources:
     resource: repo://tests/config_schema.rs
   - id: openwiki-source-6379d286f608c9f7e3ff7e87
     resource: repo://tests/documentation.rs
+  - id: openwiki-source-2f9c767bcfca953553c05d19
+    resource: repo://tests/durability_crash.rs
+  - id: openwiki-source-e1b9a63022b9e84ddc8bdf84
+    resource: repo://tests/durability_faults.rs
   - id: openwiki-source-46f55b5544267461612a33c1
     resource: repo://tests/report_workflow.rs
   - id: openwiki-source-dd0f2e18f85f0b69b20826c3
     resource: repo://tests/security_gate.rs
   - id: openwiki-source-b6ada455759c2274aaf2834c
     resource: repo://tests/slo_contract.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T23:54:50.855Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T16:55:32.373Z" }
 ---
 
 # Testing and delivery
@@ -196,12 +200,27 @@ policy forbids application `unsafe` code and the crate enables `unsafe_code =
 
 Focused tests preserve boundaries rather than merely increasing count. The
 configuration suite checks documented defaults, precedence, unknown keys and
-invalid values before binding. `tests/security_gate.rs` preserves explicit
-refusals for scripting, replication/failover, cluster and module surfaces.
+invalid values before binding. The standalone binary handles `--check-config`
+first, validates the merged file and CLI options without starting a server, and
+only otherwise dispatches to healthcheck or `run_server`; this is the entrypoint
+contract exercised by `tests/config_schema.rs`, not evidence that every runtime
+configuration is production-safe. `tests/security_gate.rs` preserves explicit
+refusals for scripting, replication/failover, cluster and module surfaces across
+`None`, one-worker and four-worker server configurations. `tests/command_matrix.rs`
+replays the documented command and wire-behaviour matrix in those worker modes.
 `tests/slo_contract.rs` checks the published SLO and durability floors.
 `tests/report_workflow.rs` keeps benchmark inference separate from repository
 write access. `tests/documentation.rs` runs the readiness, advisory, gate-scope,
 release-notes and acceptance-registry controls in the Rust test graph.
+
+Failure evidence is deliberately more specific than a passing suite. The
+crash tests kill the real process and check the acknowledged-prefix and
+`WAITAOF` recovery contracts; the Linux fault drill uses a real bounded tmpfs to
+exercise `ENOSPC`, short writes and rewrite failure, and fails rather than
+silently skipping when enabled without mount privileges. These tests do not
+cover device-level I/O errors, power loss or filesystem corruption. They are
+separate from ordinary `make test` because they need a Linux mount, while CI
+runs them as a prerequisite and retains their artefacts.
 
 ## Protected merge contexts
 
@@ -326,6 +345,17 @@ sequenceDiagram
 ```
 
 Caption: advisory comparisons preserve comparability and refusal decisions without feeding merge or release approval.
+
+## Repository freshness and evidence maintenance
+
+OpenWiki freshness is a repository check, not a content-generation shortcut. The
+`openwiki-freshness` workflow runs on pushes to `main` and on its weekly schedule;
+it installs the pinned OpenWiki resolver, tests the audit fixtures, then checks
+every grounded Claim and source reference against the checked-out source head.
+Stale findings open or update an issue and are not silently re-signed; a clean
+run closes the issue. This page should therefore be refreshed when source claims
+change, rather than treating an old green visualisation or generated timestamp as
+current evidence.
 
 ## Acceptance, readiness and release publication
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:df8a31cb1e3fe1ae7151856b717986a854361520f0eb513dbcde27d8c83964f1",
+  "pageVersion": "sha256:ac2e9d6a162bf15b8d57219d0c13edbe67cb50713fbd477e937b77d4949c5505",
   "claims": [
     {
       "id": "claim_b5cd236f2d98497a8b975d385e0dfae8",
@@ -621,10 +621,56 @@
           "version": "repo-lines-v1:sha256:70b4e432c4630ade6c4a74b7f8a18e7656a72002c986a1f43a5046a585ae7d5a:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmYWI1ZWFjMjY2OWRhZGFjMGMyODg5N2E4NjIxODBiMDBhYjhlMTYwZDk5OGU0OTgyOGZiODk1ODkyZTQyZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5OWQ0M2Q3ZTZlNTAwNTI4Y2E4NWRiZGRkY2ZjMzBkNThjNzdkYTExYTE4YjRhNmYwMTJiMmU2ZjEwODQ5OGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY2YTQ3NWI4MGJkNWUxYTY1MDJlYTljZjJmODRmNTExZjZkMTdkNTcyM2QwZmRmNTY2YTdjNTEzZjhjY2MwMDMifQ"
         }
       ]
+    },
+    {
+      "id": "claim_569a13732c45434f8ed9df6c76bf3f3d",
+      "statement": "The RESP request parser bounds frame size, bulk-string size and argument count before command execution; it returns an incomplete result for partial frames, rejects malformed terminators and limits argument storage so untrusted advertised counts do not cause unbounded eager allocation.",
+      "evidence": [
+        {
+          "resource": "repo://src/protocol.rs#L1-L31",
+          "version": "repo-lines-v1:sha256:be25dc1b03577a6bedd5432c847f7e1bc4589287b98506fcfed4e928a2749152:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwYTM3MmY5MTIzMDI2MWJmOWYzYWZkOTVmODVkNWRjNGIwM2FlYzY0NjRhYzJkNTVkNzAyN2E5NzMwNGVlMzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0NTgyNTcyNGI3ZGZkNjg4MjM4MTlmZjE1NTJjM2ExNjk1ZDIyNzE2NzdmMmZlNGMzNzJjNmM1ZWJjNGI2YTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3NjQ4YTk1YTczMDEzNDRkNTM3ZDViZmViNmFmMTU1OWIxYzY3MzIwNzhlODNhOGE0YTUwMTVmMWNhZWM2MzkifQ"
+        },
+        {
+          "resource": "repo://src/protocol.rs#L248-L338",
+          "version": "repo-lines-v1:sha256:cb8d7136134376ce6e6eaf98996e031924486501d664ef718397ac87666a6ce5:eyJzZWxlY3RlZExpbmVDb3VudCI6OTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxNjIxZGUxZGY5ODkwMjg0MjMwMzhiNzFmNDQ0YzU2N2I2YzYwMjE1ODg4MDkwZDdmMGZjYjU1NGMxY2RjNzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4MDNmM2NmOWRhZjBkNjZiMTVkYWU2Yjc1N2FjZGQ5YzQ5Y2IwM2Q2OGM0MTIxODg4NjM2MTczYzdhNTY4ZmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzZWYyMWZmOGUxNDlkMzFmODBiMDE1OGQ3ZWI5NzRhZDc0NDFlY2IxMjRiZmIwODQ5MjgzMDc0MmQ0MTI2MTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmZWIzNTViZmNiNGIzNjZiYWY0YjA3YWI5ODc4NzA0MDBmYWVkYjY0ZjAxYjI0N2VmYjNmNWUwYmRlZTkxYTAifQ"
+        },
+        {
+          "resource": "repo://src/protocol.rs#L73-L115",
+          "version": "repo-lines-v1:sha256:9ed78a7608008f5b02f8c718abd173c6c181f3bd51b2dbfb6af7fbd2f4017d9a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1Y2RlZjgwODVhZTc0YWI2MzZkNjQ1OWY1YzZkNWZiZmIwZGIyNjRmMWIwZDc1YmFjNTE5YzliM2Y2NzE3YWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmZWJkYzQ5MzgwNTcxNDYxYjI2YTUwM2M5NTUwYTk0NDU0MzEyYjA0NjdmMjFkOTFmN2IzMmY2MmMzYjZkMjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1MWQ3OGU2YzViNTAzNTlmOWQ4YThkMWI2NzA0ZTk5YzJjODE3NDIxZjg0MjM2ZmVhYjA5ZmMzMGE4ZTY4OWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a1b57a5b44ce4427a5998cdf8f49bca0",
+      "statement": "Command discovery is derived from the family-owned command registry: the registry is flattened and strictly name-sorted, and COMMAND, COMMAND COUNT, COMMAND LIST and COMMAND INFO expose that registry's metadata rather than establishing behavioural equivalence with Redis.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/discovery/mod.rs#L1314-L1360",
+          "version": "repo-lines-v1:sha256:63e2469ab5ddad261b5c6dd01fbc5e39444f192679c69d39f4c2542b1912a0d0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkMTEyZjZkOTRiN2E0MzRlOTVlZmRkZmM0ZjA3OTkxNGE0ZDBkMDEyMWFkOTk5ZDlkYTEzMDRhYjQ1Zjg3ZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2MGZjMjY5MDYzZGNhZmUzNThkNTRiZTQ0OTA3YWRlYzdhYjI3ZWJmY2FhNmFlNzIyM2E5NjA2ZmM0Mjk3MGQifQ"
+        },
+        {
+          "resource": "repo://src/engine/discovery/mod.rs#L1560-L1608",
+          "version": "repo-lines-v1:sha256:e3783804be18b06f85b7f2722044383534178d1e482410d91c0864acea8dcdb4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3MWRhM2Q2YWZhNTc4MWE5YjAxMDgzNWIyZTFiN2RmYzc3OWQxZTdmNDc4YTI1MDI5YjNjNjA3NWMyZTFkYjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1MGRlMGE2NTM3NzM2MTYyYmNlNzAzODUyOTIwMTM5ZDMwN2NhM2FlZjEwMjRlYjIzMTRjN2E2YzVhODk0MWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1OGVhOWE5MzYwMDk1M2UxMzQ5ZDI2NzNhZGFjN2UyYWVkYmEzZWQwZTRlMjkxZTI4YzA4OWMzMTE5YjFmMTMifQ"
+        },
+        {
+          "resource": "repo://src/engine/discovery/mod.rs#L28-L84",
+          "version": "repo-lines-v1:sha256:24ff03cc3b9f1a1c9d2d1638090198250c031da015d745972530fa1052a5702a:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkZGNjMDFhYWZhNTljMmU2MzNkMGVmZDliNDYwMmJlZDU4Nzg5NTQyYzJlYTFhNWJlOTlmYjk5YWU3YTJhYzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhYjRhZTA0MWFkYzVhMDgzNDljYzBkYzM2MDJiMTU0YzhmNDZmODkxYjU2ZDQ3NzliYTQwZjFlOWE1ZTRmYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljNjZlZmU5Y2I1MGM2ODYwMjk1ODAyYmYyMDNkOGQ3NjQ1ZDE3MDgxNTIwMTAyNTBhNjI2MTFlYzJlMjdiN2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2ODBkOTQxMmE4OTI2ZGQ4NDI4ZDNkOWNiODY4ZDIyZWQ4Mzc3NmJlNmQwODM3M2QzNDQxM2M3ZWIzZGVhMTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_55e79a1fb0d140c7979db6ff8eab2829",
+      "statement": "The executable command matrix checks advertised and absent upstream command behaviour in default, one-worker and four-worker modes, making registry drift or an unexpectedly successful excluded command a test failure.",
+      "evidence": [
+        {
+          "resource": "repo://tests/command_matrix.rs#L8-L59",
+          "version": "repo-lines-v1:sha256:e26b8264b1a2ca679dad1434294357787e86f480f2b677a6aebf9e2d2a3129fc:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzNDI5MzczYjVmYzA0NTg5M2EyM2ZiZTZjYjg2Mjc0ZTM5Yzg4NmM1YThmNDNmNWFhYzEwZDM5ODgxYWRkODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYmU4NjFjMGJmYjI3ODBiMGNiNjFiNGMxNzNiMDBhMzI1MGEzYjJhYzYyZmM2YzlkNWU0NWM2YWIyOTUzMTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiNTQwYjYzOGQzZDBjYzZlOTA0M2ZhMzk4ZmZkOTEyNzRkZjkzZmRlM2NjZWJlOTVmNTBkNDBjZTZkN2IwZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4MWUzMmFjMzliMjFiOWRhYmUxNjA2ZWFjYzE0NWI5MjNjZWVkN2FjYjEyZGMzYzgzNjc5ODNlM2FiMzI1MDcifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-30T23:14:51.557Z"
+    "at": "2026-12-01T16:55:32.373Z"
   }
 }

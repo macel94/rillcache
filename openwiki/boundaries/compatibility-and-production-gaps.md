@@ -5,7 +5,7 @@ description: Evidence-backed limits of Rillcache’s tested Redis and Valkey pro
 tags: [compatibility, unsupported, production-readiness, redis, boundaries]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T23:14:51.557Z
+    at: 2026-12-01T16:55:32.373Z
 sources:
   - id: openwiki-source-4fa3524567a5716d4731b072
     resource: repo://ci/slo-v1.json
@@ -59,6 +59,8 @@ sources:
     resource: repo://src/engine/discovery/mod.rs
   - id: openwiki-source-f9ac37fcb58515328264e06d
     resource: repo://src/engine/unsupported.rs
+  - id: openwiki-source-b138603b71267515f1605cc6
+    resource: repo://src/protocol.rs
   - id: openwiki-source-bf6cda76234f60dd7eecaa7f
     resource: repo://src/session/mod.rs
   - id: openwiki-source-e7728f321a4d96d57770bdef
@@ -87,7 +89,7 @@ sources:
     resource: repo://tests/stream_pel_tombstones.rs
   - id: openwiki-source-752ca826b2e5c2d392344065
     resource: repo://tests/unsupported_surface.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T23:14:51.557Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T16:55:32.373Z" }
 ---
 
 # Compatibility and production gaps
@@ -142,6 +144,27 @@ reference server (`tests/redis_cli_interop.rs#L5-L20`, `tests/reference.rs#L34-L
 The local differential corpus is deliberately bounded: current accounting records
 201 of 247 advertised names with explicit dispositions for the remainder. This is
 coverage accounting, not full equivalence (`docs/reference-conformance.md#L70-L82`).
+
+## Wire and discovery boundaries
+
+The request path is deliberately bounded before command execution. RESP arrays and
+bulk strings are parsed without interpreting payloads as UTF-8; incomplete frames
+return a need-more-data result, while invalid terminators, oversized bulk strings,
+frames, or argument lists fail with protocol errors. Small commands use stack-held
+argument references and larger commands use a capped vector, so an advertised
+argument count is not allowed to trigger an unbounded allocation
+(`src/protocol.rs#L1-L31`, `src/protocol.rs#L73-L115`, `src/protocol.rs#L248-L338`).
+
+Discovery is generated from the same family-owned registry used for lookup and
+execution metadata. The registry is flattened, strictly name-sorted and exposed
+through `COMMAND`, `COMMAND COUNT`, `COMMAND LIST` and `COMMAND INFO`; these
+surfaces therefore prove internal registry consistency and key metadata, not
+Redis-wide behavioural equivalence or support for unadvertised options
+(`src/engine/discovery/mod.rs#L28-L84`, `src/engine/discovery/mod.rs#L1314-L1360`,
+`src/engine/discovery/mod.rs#L1560-L1608`). The executable matrix reruns the
+advertised/absent-command comparison in default, one-worker and four-worker modes,
+so a registry drift or newly successful excluded command is visible in the gate
+rather than silently becoming a compatibility claim (`tests/command_matrix.rs#L8-L59`).
 
 ## Explicit exclusions and delivery boundaries
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5b696cb7b05bda4e771deca1674c0c0374c1111383036a3d12c0738efa5f2788",
+  "pageVersion": "sha256:f097d14adb230555d4c3ea2ffdbb01fc7d00f52a87931533b5adfe19f4b4d2ec",
   "claims": [
     {
       "id": "claim_e37653390082477fbdc6febd834939d7",
@@ -40,14 +40,14 @@
     },
     {
       "id": "claim_29e3d48a1b174842bd0df772a68f19aa",
-      "statement": "INFO stats exposes connection, command, rejection, expiry, subexpiry, eviction, Pub/Sub, queue-drop, command-budget and audit failure counters, while INFO clients exposes connected, maximum and blocked client counts plus auth limits and a zero cluster-connection count.",
+      "statement": "INFO stats exposes connection and dispatch totals, rejected connections, expiry and subexpiry, evictions, Pub/Sub and queue-drop, command-budget and audit sink failure counters; INFO clients exposes connected, maximum and blocked client counts, authentication limits and a zero cluster-connection count.",
       "evidence": [
         {
-          "resource": "repo://docs/observability.md#L15-L55",
-          "version": "repo-lines-v1:sha256:06af6e55eebe6ae2e310b6c9600a0102511dd6d839b14ba48a157841a0eb258e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhZmVmNmVmMWEyNzM2MzdlYTA4NmYzNjRiZGYxMTY3YWYzNzExYTAzMTRjODUzY2YyZGFkMjE0ZWVkY2NhMDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwZGM3N2YzOWJiNmFkMDI1YTA2ZTBkMDliYjJiZmU2ZTBiNGRlZDNlZjc4Yjc5NjU2MzkyZmQxMWM0OGIxMGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5NTYxODNjNTEwYmQwZjhlNGI3MzVlMGE2YjNkMTBiZjEwYjIxYTM5NWFhNzQ3MjQ0ODhkZDIyYmQ1OTNiYWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwYTlhOWZmODNhMWY1ZDk3ODBkMWY5YzM5YjQ4NTJjNGJkZDkyYWZjOGRjMjgzMGU4ZjQyZTI1OWQ2ZjEzOGQifQ"
+          "resource": "repo://docs/observability.md#L15-L56",
+          "version": "repo-lines-v1:sha256:17747b728071fa8538eb9f0ff4cf41d5813c5c6bcb8613e8958567536fdde7bb:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhZmVmNmVmMWEyNzM2MzdlYTA4NmYzNjRiZGYxMTY3YWYzNzExYTAzMTRjODUzY2YyZGFkMjE0ZWVkY2NhMDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwZGM3N2YzOWJiNmFkMDI1YTA2ZTBkMDliYjJiZmU2ZTBiNGRlZDNlZjc4Yjc5NjU2MzkyZmQxMWM0OGIxMGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5NTYxODNjNTEwYmQwZjhlNGI3MzVlMGE2YjNkMTBiZjEwYjIxYTM5NWFhNzQ3MjQ0ODhkZDIyYmQ1OTNiYWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwYTlhOWZmODNhMWY1ZDk3ODBkMWY5YzM5YjQ4NTJjNGJkZDkyYWZjOGRjMjgzMGU4ZjQyZTI1OWQ2ZjEzOGQifQ"
         },
         {
-          "resource": "repo://src/engine.rs#L1045-L1085",
+          "resource": "repo://src/engine.rs#L1087-L1127",
           "version": "repo-lines-v1:sha256:8ca8a03bb832f4292465267180eb57a969bf066e2ed9ac2efe6ddda1d0cd8b80:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwN2RjY2JmMmU3NjU0YzRhNGNmOGRiZjJkZTdmNzdhMGNlNWIzMTQzODQ0N2Q5NjFhNjRkMTNlOTAyOTRiNWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0NWUxNDAxMTE2MmY1NjE3MjYyNTliMmRhNGIwM2MwYWQ5YmE0OTNmNzQzMGM0MTMxMzFiMGZiMjEyZTA4N2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzZmM5Mjk2ZmYxNTRhNjJmOGEzNTVkMDgwZTYyODBhODg4OWJmYWY0YzBmMThhOGIyZTBmOTNhNWRkYjM4ZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlMmVjODlkY2UwN2RiMDZkMmM4Mzg2YWZhMmI5NmQ0NWFjZjNkMzNmYmYzZmQ3NWM5Mjk2N2Q3MjM0ZDg5MzcifQ"
         },
         {
@@ -69,22 +69,22 @@
           "version": "repo-lines-v1:sha256:5a4334faf01f6b61acb9fe3effa96c04b26fc9c03ec4b5334ecc701fda6ae3d7:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmQ1OTA1Mzg1MTMyOTA2M2VjOTA3NjE0YWVkZTI1NmFmNjEwYTFhMDdlNTZkNzcwZGM0YjljNDQ5ZGE2Nzc4ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjVkNTE2YzkxNmIyYTNmMTNmYWI2ZGI4NzBjMjBiMDA1YWRmNWNhNWUxOWVkYjFkNjI3MWFkMzVhMzVhZmU0ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDlhN2ZmZTdhNzBkMTAyOTllMzQwMDhmNGYzY2E3NDNhMTJhMmI3YzkzNDEwZTU5NmI1Y2M5MWY2ZjY0ZTM2ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjdlZjljNzE0YWI3N2M1MjE1YTRjZjdlMTUyZjEzZTg0M2IyYjRiMTgzNDczMDlmNjMyOWU1OGY5ZGIzZWY5YSJ9"
         },
         {
-          "resource": "repo://src/engine.rs#L841-L846",
+          "resource": "repo://src/engine.rs#L850-L855",
           "version": "repo-lines-v1:sha256:7a3db8c7e899689685b8ee6bf5f09613100c22182592b9fb48caa14c22673b40:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYThmNjIzMmQwMjUzNzJhMzBjZTM0ZTBmZjhmZTI3N2UwN2EzOTUyNTJlOTU0M2YwYzA5NWRjZDE0MTk4ZDA4OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGM3MDkwYjllYjNjYzQyYjgxMWY1ODZiYzRhN2U2NDhjZjVlNTE0MTViZDYwM2VlMDdiZjY1YTZmOGRlNzk5YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWRlMzY1YjJjNDdlZTRhYTQzODdkMzQ5OWZhNjM3ZGYyNjA5ODVjY2NiZGM2ODFhM2I0ZWZiYzQyZmY3MWZmYyJ9"
         }
       ]
     },
     {
       "id": "claim_467d6b68d16c4780b2aa1268c463c1af",
-      "statement": "INFO commandstats is opt-in, counts network Session dispatches and excludes separately counted MULTI constituents, measures dispatch time without blocking wait, classifies top-level failed and NOAUTH/NOPERM rejected calls, and resets when re-enabled after being disabled.",
+      "statement": "INFO commandstats is opt-in, counts network Session dispatches, excludes separately recorded MULTI constituents, measures dispatch time without blocking wait, classifies top-level failed and NOAUTH/NOPERM rejected calls, and starts an empty table on each disabled-to-enabled transition.",
       "evidence": [
         {
-          "resource": "repo://src/engine.rs#L925-L980",
-          "version": "repo-lines-v1:sha256:cb2a1ddca09bb32cde5f36ef0d9776f269f3190a7096864634479cef5f010790:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExNDdiYTNlZWI4OWJlYzc1NzAyZjE2MDFmMjc5ODcwMjIwZjU2ZGQ2ZWY3YWQyNzAzMDcyMDQ4Y2U1YTMyNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkZmFiOTY5NDc5N2I5ODU2NzQ3OTllYmVkODJkYWE3YTY0OGU1Yzk2OGVkYjRkM2JlODhhODZlMzYyNmExYTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmNjk1ZDU3MDVjYWE1YmExOTdiYWUxZjQyNTY4MGVkNGQ2MDk3NGE3M2RhYzI5ZTVhMjZhNGI0Y2M0MDgwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdjYWI0OWFkMDM2YTA2NmRmOTFhYmRjMTgzMGJlMzMxNzVlMWEyYmI4OTkxMjc1YmI3NzRjNjc0NThhNDUyZWQifQ"
+          "resource": "repo://src/engine.rs#L860-L900",
+          "version": "repo-lines-v1:sha256:2eb0318a12d4e5e192a5a44f70b20f69db6db12b546c0931be548568001e8be2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlNWZkZDUzNzkxYmVkNjcxM2IwNGQxMzY5MWYzYWEwMTcwMTcxZDQzNjljNDZmMjZhY2VlNmI3NTg4ZDEzMTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjM2JhNWU0ODkyMTQ1ZWE4OTFkNTk2MWFmNjdiMDJkYWJhNzQxOWNjZDQ1NjU4MzllZTczMzllYTcwZmFjN2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyM2RiNWEyNzZlMjYxZmI2Mjk2OTY2N2EwYmQ1MjVkYzMxNTIwYjFmMTkzMzNjMmQwMjIwZmM0OWVlZmRkZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyMDI1MTIxYzJmNTExMWY4ZjI3MmY2OTI1NDg0YmMxY2Y2NTAzMGVlNWY0ODA4YTE1NmE0NTcxNjQ0NDI5MTAifQ"
         },
         {
           "resource": "repo://src/session/mod.rs#L200-L315",
-          "version": "repo-lines-v1:sha256:ba63d7c086b0d3ae723d837cd60a29314a7e9db102077c7691f6e6816e32bed5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwYzRiZDE2MjY2NzNhM2UwNTZmM2JiZWZjNzk2ZDA4MzFhMTY0ZTI0Y2IyNGY0NDQwODQ5YjU0NTE4NDYwNmM2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1NTIyYzQyY2QxOWM2ZDAzZDgwOGM0NTI3MjA1NTI4MjViN2VhMWM1YjQ5MWIyMTg1MTFjYWM3NDE1Y2Y5ZDliIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwNGRhZjIyMTY2ZmExOWI2MjIyYjI3YjIwNTIyZDhlOGFhNzRhYzQzNWQ5MGQ2MjIxMThiZDczYmYxMzBiMTFiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyNTg3ZGZiZjYzZTJiMjFhYTQ0MGM1M2EyNDI4Mzk2ZjVkNmY2Njc3YjRiYzA1NWJmMTY0YjNhNTU4YTA4NzVlIn0"
+          "version": "repo-lines-v1:sha256:f396a5630ecb5a90492db20350aa0bdc7fdc4988fa36b7ef182bb3c0fe151c0e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwYzRiZDE2MjY2NzNhM2UwNTZmM2JiZWZjNzk2ZDA4MzFhMTY0ZTI0Y2IyNGY0NDQwODQ5YjU0NTE4NDYwNmM2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NGY3ZmQ3ZTgxMjc2MTliZGMwNzJiYWU5NzI4NzI3YzE0YmY4N2M3YzA3NjVkNjllMDVhYmM2NjY1OTIyMmVjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwNGRhZjIyMTY2ZmExOWI2MjIyYjI3YjIwNTIyZDhlOGFhNzRhYzQzNWQ5MGQ2MjIxMThiZDczYmYxMzBiMTFiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzMDdiNTI1ZGMwZjM1NzMyOTFkYWViYjE4YzYzZTEyN2NhMzY5MTYxYTc5NjE3N2FiZWRhY2QzYzRiNzVjMzA1In0"
         },
         {
           "resource": "repo://tests/commandstats.rs#L145-L220",
@@ -97,7 +97,7 @@
       "statement": "SLOWLOG defaults to 10,000 microseconds and 128 entries, bounds the maximum at 1,000,000, truncates arguments and redacts authentication, ACL and requirepass credentials.",
       "evidence": [
         {
-          "resource": "repo://docs/observability.md#L146-L181",
+          "resource": "repo://docs/observability.md#L147-L182",
           "version": "repo-lines-v1:sha256:1e98f33408851066ebfcc2a3b67b7b8b1b0449363d2a018b7c19ab9984c4b318:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzNjEyOTBhMDJiMDM2ZTVkMjgwNTE1ODhjYjA5NjdlNjU4NDAzOGYzNWU2YmUwNzc5YWY0NGM5Nzg2OTc0YTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRkZTVkM2VkZWFmNmMzNjhiODkxMzllYTIwMmVhZjJlOGY5YjQzOGUyODFmOGYwMGFkZDNiMTgzYzRkZDVlZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljMjZlNGEyODk2YmE0NjgxMWVjNGUzNGVlNGNkYmFmYjUxMjZhMjgwNWNjNTUwYjE2ODRiZThmZDRiN2FkMTQifQ"
         },
         {
@@ -115,7 +115,7 @@
       "statement": "LATENCY retains at most 160 samples per event series and records only thresholded command-attempt and expiry-cycle events; GRAPH is explicitly unsupported, while HISTOGRAM is supported through the bounded commandstats histogram rather than the event-history series.",
       "evidence": [
         {
-          "resource": "repo://docs/observability.md#L130-L190",
+          "resource": "repo://docs/observability.md#L131-L191",
           "version": "repo-lines-v1:sha256:1779833a2f924b25bb069d6245c1fbdec7297f0ccda9e3a1b007dbebaa7364d9:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0YTM2ZjQxZjc2ZmVkOWNjMDc1MjRjMmFiYjFmMjNiMmMzYWFkNjBlMzg2MDU1NzAxNzhmODIxOTUxN2FjNDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0MjY2N2Y4MzY0YmM4NTg5NTEwNDgzMTNhNzQ4OTY4YTUzMzhhMTY0MWMzYTNmYmEzOGU0ODJhMGJhOGY2ZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZDk2NWIyYmJlMDU4YmE0NDliZmUzYTBiZDQ0YTRlODMxNmQwZDMxMzRiOGIwZTJiM2RkMTM2NGFlMzljNGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxOGZlYjY1NGRiYjhhMTdkYjhkMjRlYWNhNDI0NjFmYzVhYzZlY2YwOWMzMTE0Yzc3NjBjNDk3OTM1NTMzNzYifQ"
         },
         {
@@ -187,7 +187,7 @@
       "statement": "INFO latencystats and LATENCY HISTOGRAM expose the same bounded logarithmic per-command latency buckets produced by commandstats, with approximate percentile upper bounds rather than exact HDR percentiles.",
       "evidence": [
         {
-          "resource": "repo://src/engine.rs#L980-L1045",
+          "resource": "repo://src/engine.rs#L1022-L1087",
           "version": "repo-lines-v1:sha256:5231a07535e7f2a2053f09ce3eb2b23a06a7d5a8872029312b52a7753c3ae69d:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkZmFiOTY5NDc5N2I5ODU2NzQ3OTllYmVkODJkYWE3YTY0OGU1Yzk2OGVkYjRkM2JlODhhODZlMzYyNmExYTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwN2RjY2JmMmU3NjU0YzRhNGNmOGRiZjJkZTdmNzdhMGNlNWIzMTQzODQ0N2Q5NjFhNjRkMTNlOTAyOTRiNWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlOTM3MGQ4N2ZkYjU5ZjQwM2RlNDU1NGIyOWI1NzlkMDQ3YjIyNjg0MTA5NmQ1YmQzNmFjZjUzNDVhNTQ1ZWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3ZDViNzc2Y2Y2YTIzM2NhZDg5Yjg2YmY5ZTcwNWEzMWQ5ZTZmYWZhNTM0YmE5YzRlNjNiZjNjN2Q5ZjI1YzIifQ"
         },
         {
@@ -262,15 +262,15 @@
     },
     {
       "id": "claim_b98877481bca4841958171c0402792b7",
-      "statement": "Command statistics record executed top-level network dispatches rather than MULTI queueing constituents: queued commands are not recorded individually and EXEC is recorded once for the batch, while the separate overall dispatch counter includes queueing commands.",
+      "statement": "Command statistics record top-level network dispatches rather than MULTI queueing constituents: queued commands are not recorded individually and EXEC is recorded once for the batch, while the separate overall dispatch counter includes queueing commands.",
       "evidence": [
         {
-          "resource": "repo://docs/observability.md#L73-L94",
+          "resource": "repo://docs/observability.md#L74-L95",
           "version": "repo-lines-v1:sha256:3648ce8d423181790d0019583768ce84904b90278fc040b531825478d8e8112d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MGRlYTNlMDJmODNkY2NkYjYxODFkYzFkZGYyZjNjMDNhNTQxMmMzMjM5ZjQ5NDc1NTJlODUyMDA1Mzk1N2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiNjA0Y2FjODA1MWZmMjVhNDkyYmJmNDFiYzJkOTkxZDBiNmFjNzQ5MTZjZDYyNzI2MzEwYTJkZjUyNTI0MmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVhN2MxZmI0MjJlZGJlNjAzOTVlMTRmZGI3NTY3MmQxNjk1N2ZkMzYwYTU4MzExOGYxNjhhYTRhZTZmMGU0ODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExOWNjY2JhN2M5YTU1ZGRiODkzMDMwMDY4NmJjYjA0NzhjNjI5ZWExZTNmZWNmMTM3NTc2ZmMyNWJkZGY1MGYifQ"
         },
         {
-          "resource": "repo://src/session/mod.rs#L270-L312",
-          "version": "repo-lines-v1:sha256:6683811e745efba612f0cd36e837ea27dc7ed4ff931aa72bec254d7e0abc100e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3YWM0OTA1ZTZkMGM4YTI1ZDUxYTk2OGNjYjVmZGUxZGY5ZjhkZDc4NTllY2ZkN2U1MWRlMjY2NTU5NGYxOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxZWYwYWY4MTEyM2NhMWM4Nzg3OTRkYWRiNzI2MTBjNGEwZGIzOWZmMDViYjcwODQ1MGI1ZDZhNWZiM2NkN2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkNzkyMmZjODk5ZmYxY2VmN2MwNzJjNzVmN2ZmMDQ5MzQ2NzE2NjIxOTQ4ODQ4ZjJhZDE0MGMyZDhmOWIxMzEifQ"
+          "resource": "repo://src/session/mod.rs#L271-L316",
+          "version": "repo-lines-v1:sha256:df74163bd5135d304e4ab2768efc5948cc7dba08e500d95fb4af389e5fbbe2eb:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3YWM0OTA1ZTZkMGM4YTI1ZDUxYTk2OGNjYjVmZGUxZGY5ZjhkZDc4NTllY2ZkN2U1MWRlMjY2NTU5NGYxOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxZWYwYWY4MTEyM2NhMWM4Nzg3OTRkYWRiNzI2MTBjNGEwZGIzOWZmMDViYjcwODQ1MGI1ZDZhNWZiM2NkN2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkNzkyMmZjODk5ZmYxY2VmN2MwNzJjNzVmN2ZmMDQ5MzQ2NzE2NjIxOTQ4ODQ4ZjJhZDE0MGMyZDhmOWIxMzEifQ"
         },
         {
           "resource": "repo://tests/commandstats.rs#L199-L249",
@@ -327,8 +327,8 @@
           "version": "repo-lines-v1:sha256:1897c209224a231d8a5e7fce96a5cdea98e38f13476ff4bf214058c5c4d551bd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1NmVjOTMyMzc0YWE3NjAzODg1MjJjYTMyMmQ3ZDkyNGQxNjU3NDhjNjM1ZDkxYWJiNjdkMGQzMzkzOWJiODNkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyOTZmMTc1YjRhNzI2ZGFhN2RkYzI1NTEzZDkwYTNlNTU0NTIwY2RiNmJlMThlOGVlOTgzNjU4ZmYzZGM4NTlkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0ZmFmMDE3NWJiNzE5N2RiMzJlOThiM2ZjNmE1NzY0Y2RkMjkxNjZjNDk0YjZmYzNjZWM4MWI4NjQzMDFkMzNhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiMzM5ZTMzODA4NTc1OGFkY2U5N2VlYjIxMjA5NDIxYjFmOTE4ZjUxMjA0MTc2NGFmMDg0ODAzYjhlZWQ2M2RlIn0"
         },
         {
-          "resource": "repo://src/session/mod.rs#L181-L308",
-          "version": "repo-lines-v1:sha256:0f7922ad83e842e08febfb751f53666e55ede6cb5dc819b00ce7d224b2cd50da:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwOWNjNjJkZGJlNmFlNWEzMDZhMWIyZDEwNjg1ZTY4YThiMjIzZThjY2QxNzRlZjM4MmEwYjgxYWZlZmI5ZGM2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2Zjk4MWU2NjIyODY2OWQ5YTZiNWFiMjE2ODM1Nzc1MjllN2RkNThmNDg5NmVhMzYxY2JhMjM1ZWIxOGYxN2YyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyMDdkYWFjNTBiYWQ1NDEzZDcyY2RjMGQ0MjU5NWE5MjA5YTVhOWM0ZjIzYTdiMzhjM2JhYjQ5MWMwYTYyMTAyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1YjdiNTI3ZDBjZWQ5MzU1ZmNkODMyNmVkOTM3MDZlNmY4YTVjMDRhOTU5YmVhMTIzZDAxZGU0ZGU5ZGU4ZGY4In0"
+          "resource": "repo://src/session/mod.rs#L181-L312",
+          "version": "repo-lines-v1:sha256:f61c91dff4f13664fc09fa46a66e10a43c70ab0e09622cb9cb1645fe5ebd421b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwOWNjNjJkZGJlNmFlNWEzMDZhMWIyZDEwNjg1ZTY4YThiMjIzZThjY2QxNzRlZjM4MmEwYjgxYWZlZmI5ZGM2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2Zjk4MWU2NjIyODY2OWQ5YTZiNWFiMjE2ODM1Nzc1MjllN2RkNThmNDg5NmVhMzYxY2JhMjM1ZWIxOGYxN2YyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyMDdkYWFjNTBiYWQ1NDEzZDcyY2RjMGQ0MjU5NWE5MjA5YTVhOWM0ZjIzYTdiMzhjM2JhYjQ5MWMwYTYyMTAyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1YjdiNTI3ZDBjZWQ5MzU1ZmNkODMyNmVkOTM3MDZlNmY4YTVjMDRhOTU5YmVhMTIzZDAxZGU0ZGU5ZGU4ZGY4In0"
         }
       ]
     },
@@ -393,7 +393,7 @@
       "statement": "Command-budget overload admission precedes execution and observer accounting: rejected commands return an overload error and increment the rejection counter without execution, slowlog, latency or command-stat recording, while AUTH, HELLO and QUIT remain admissible.",
       "evidence": [
         {
-          "resource": "repo://src/session/mod.rs#L239-L276",
+          "resource": "repo://src/session/mod.rs#L240-L277",
           "version": "repo-lines-v1:sha256:592fd82d6afe38bc997468b1eb2688f54138237bba45906c286605c6652d2125:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3MzU2OWVkZGJiMTBiMDkxMTFjNWM2NWYxYTE4MGM4ZjMxNDFiMmU0YzJmOWY3MDAyMTMxOGFkNzczOTU0NzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlNDJkYjNjZTkwYzA1ODU0YTM5YWRjMGIxMzM2ZWZjZTYwODAxYzA3YWNjZjYwODZjNzU5OGJmYTg2OWQ2YjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjMjQ0MzQ0M2RkZTUwNjVmY2VhNDFiZjM5MWExYjZkMDFhYjdmNzg3MWU2OTk5MGIyYTdhNDE1MzkzMjJlYTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkNDM4Y2Y3YjQ5Y2ZiZTg0ZjBkZDc4OWE2YTZiNDY0YzkwNDVmMzQ3MWUwN2NlN2Q2ODRlOWRhMDhkOGU4MmUifQ"
         },
         {
@@ -411,8 +411,8 @@
           "version": "repo-lines-v1:sha256:650036f114516244b84ca968c01ed834ee9ddb0d3a7998d0c13dddab2495fd6d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhOTg2NDVkMzI3ZjRiOTEyNDc2M2M0MjBhYWIxMjE5MmM4NjE5MGI1NTg3MTMwZWEyMzdmYzIyNzY1MzMxOGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNjY2E0NzRkMzEyYWVhN2Q0OTcxZmYzOGYzZDc2Y2UyYjY4OTk3Y2NiOGFmZmYzNzE4YjgyOGJhMmY2MTUzMTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwY2JmNjE0ODdkYjQ2YzRhNzJhMjZmNzY2NjI3MTM0M2Q1YzkxNjZhMTZjNGNkODM1NDdjZTJiODgxMGUxNjkifQ"
         },
         {
-          "resource": "repo://src/session/mod.rs#L287-L327",
-          "version": "repo-lines-v1:sha256:c20f6a93fa1b4e56b2f53ebec6d05ed858e73d1bb3758bbb2e538b94c3d1f818:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlZTJkYThmYjZmNTQ2ZDMzY2I5MjIxZWM4OTNmMWUyMDk0YThmZjg4NjExNTk5ZDEyYjNlMTcwNzFhYjI2NTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwMWIwMGU2OTc1YzU0MDYzNjFkYjg1YTE2ZTM1YWU1OWEzNTBhMTNjYjMzODU1MGZlMjE0N2E1YWE5YjU0NzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyZjk3Mzg2MzhlMjFhOTZjZGNiY2Q0OGZlYmU1MDdkOTZhOWM1MDE1NjRiNjY0YjMzOTA2MzZiYWIyZDM1Y2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiYjJiNzVlMGU1N2I4OGI1MzkyNzAzMWE4MDE1NmVmMGI5ZDc2ZGUzNTNjM2UwNGNhOWM0Y2Y4NGRmN2FjMjMifQ"
+          "resource": "repo://src/session/mod.rs#L288-L331",
+          "version": "repo-lines-v1:sha256:f0bdc64a0188641123d4140aea1318df4b0a3c0a66a693fa06d5df3f069f2e8a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlZTJkYThmYjZmNTQ2ZDMzY2I5MjIxZWM4OTNmMWUyMDk0YThmZjg4NjExNTk5ZDEyYjNlMTcwNzFhYjI2NTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwMWIwMGU2OTc1YzU0MDYzNjFkYjg1YTE2ZTM1YWU1OWEzNTBhMTNjYjMzODU1MGZlMjE0N2E1YWE5YjU0NzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyZjk3Mzg2MzhlMjFhOTZjZGNiY2Q0OGZlYmU1MDdkOTZhOWM1MDE1NjRiNjY0YjMzOTA2MzZiYWIyZDM1Y2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiYjJiNzVlMGU1N2I4OGI1MzkyNzAzMWE4MDE1NmVmMGI5ZDc2ZGUzNTNjM2UwNGNhOWM0Y2Y4NGRmN2FjMjMifQ"
         },
         {
           "resource": "repo://tests/commandstats.rs#L174-L245",
@@ -437,10 +437,50 @@
           "version": "repo-lines-v1:sha256:daeef6af15353da843e772eb6e8e3b96e96d2a3136e998ecbc82024bef9ffc35:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzOWRjZmU3ZTc5Y2IwMzg1NmRhZTFkN2U0NmQ2ZGE1NzExYzYzMzRlY2FmYThlOGVhY2MzOTgxODA0NTMwN2M0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
+    },
+    {
+      "id": "claim_3b5fb533980142f7a07f46a45fd2c6b0",
+      "statement": "The optional OpenMetrics listener is a loopback-only, bounded HTTP surface: it accepts only GET /metrics, bounds requests and responses, emits fixed-cardinality metrics without key, user or command-name labels, and renders from a direct internal INFO snapshot so scraping does not increment the counters it reports.",
+      "evidence": [
+        {
+          "resource": "repo://src/server.rs#L916-L923",
+          "version": "repo-lines-v1:sha256:46676fb45b2d6cdfb415f526d3b41ce2f2c6c605251d410390583eb632f6b809:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTRkYjBmOTc5MzkxMmE0NTRlNmRlY2QwNzMwZjkwODdmMWUyZjM0ODQ1NWRhNGFkMzEyMmQ2MWQ1YWZmMTRlMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTUyMmM0MmNkMTljNmQwM2Q4MDhjNDUyNzIwNTUyODI1YjdlYTFjNWI0OTFiMjE4NTExY2FjNzQxNWNmOWQ5YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzViNTI1NDMyZDJkYzQ5MjYxOTVhZGYxZmQxZGI4ZmQ0OGEwMGU1YTI3NzBjYTQ2Yzg0NTQ4MjUxMjgwNTNlNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDExMjNiZDU3ZDg2NjBjNmY3ZTFlZmI2YmMxOTFmYTNhMTU2NWMzYjcwOGY5ZTBhNDFmMzlkOWY3NWFmMzA3YiJ9"
+        },
+        {
+          "resource": "repo://src/server/metrics.rs#L1-L113",
+          "version": "repo-lines-v1:sha256:a50a6334f3d84d93b8df01cb3020e1723e9fde41da999af3e6dc6806b2e60175:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3MDBjNjQ3NzU1Zjk2ZDMyMTgyMWY1MmVmNjc4ZTQ2MjJiZmJmZGYxM2M2OWM0ZjQ0Zjk1YmM1ZjZlYzNlZmQ4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3NDYwY2E2N2ZhZTU4NDU2ZmVjMmNmMDliYjViYjgxYTMxOTA0Y2IzY2IzOTc5MTljN2YwYjAwNjUyOTMxMmYwIn0"
+        },
+        {
+          "resource": "repo://src/server/metrics.rs#L116-L217",
+          "version": "repo-lines-v1:sha256:9a58eca827c0dce20bac10ecff8c8ab725596925ca4061b8c1928e2b9ef6227c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4N2E4MDA1NWIyNTMyZjM5ZmI1MmVlMGVlYTdkMDBkYWFiODdlNzAyNjBjNjBmZDIwZDQwYzE2NmMzNjkwNzA0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxZTU3MmVjNDU3Y2MyNjg3NWY0MjEyZGRkYWM2ZDUwOWE4MmI0MzNhNmI2YTQwYjYwNTMzOGE0NDYwNWI2ZTNmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhNjlhMzk4YTFhNmQ0OGNiMjA0ODQ3MDVkMGEwODQ2ZmIwYjcwMmVhZTk1MDQ3YTNjMDc5MjFiMTUzMzNjNDBjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2NjIwZjgxZGQyZDhhMTY4MjczOGNmMjBiNTZiZjgzODczZjFkMWE4MjY5MzViZDk2YmVkNjc4MzlhZjY1OTU1In0"
+        },
+        {
+          "resource": "repo://tests/metrics.rs#L117-L223",
+          "version": "repo-lines-v1:sha256:549faa6c26fa95d9afb51121dcf3f289d1f30e8388e3c2906b26ac4dc98b01be:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkODhiYTgyNTdjOWFiMGY4NzRjMmU4NjNlZDczYTc1NmE2YjIyMGYwZTY5NGU4MmNmMGE0ODQ1ODBkZDc0MWI5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyMjZmM2RiYjEwYjI3YTI3NjViYjAzZGE0YWRhZDBhNTliODU1Y2I0ZTFlNDU1NDBmOTg5MThiMDg2MTVkMmU2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmZjAyYjcxMmRmZTk1NTFlOWE1MTg5ODdiMDkyYzljZTAwYTdlNzEwZTBkYmM2ZGJhOTQ2MzRiOWYzOTM0OTI2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2Zjc1MWQ3NTFmMTY2ZmViMmRlOWMxNTkxOWIxNmM1ZWEzMWU0NzBjMjIyOTQyNjhlYjMxNDk5MjcwMjY2ZTZhIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_3eaf243703e34548ae45fcedbcc54973",
+      "statement": "The OpenMetrics surface distinguishes logical key/value payload bytes from optional process RSS and exposes an aggregate bounded logarithmic command-latency histogram; it does not provide durable remote monitoring or an external monitoring contract.",
+      "evidence": [
+        {
+          "resource": "repo://src/server/metrics.rs#L206-L246",
+          "version": "repo-lines-v1:sha256:f710438147c21fa2a28986812cb8aa3a766078d9649d17aaea2abd7ea5596b9d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5NDE2NzE5MzQ3OTYxOTFiYTU2NDcxNTdhZjM5ZjQ4YmVkMDU5ZmQyMTAzNTdmNjI2OWQxMWFjZmZmYzkzMDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5NTUxMzVmMmIzZDk2MmMzZTg3MzI1YTQ2OTllZDI5ZGRlODg3ZDY2ZTk2YjVhMDZlOTQ0N2QwZTIxYmQzY2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhMGNjY2FjYWMyMmUyZDAzM2VkZjVkZjhlMTAzODNhZjQ2NzI4NDAyYmUxNmI0YjJiZDVmOGExOTIzOGFhM2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhY2VmYjI1YzQ2MWMxNWNhZWZmYzU3ODI2ZDgzM2Y4MjMwZjVhZWFmYjZkMjcyYzg4NzAzNzQ2NGRjMmNjNmQifQ"
+        },
+        {
+          "resource": "repo://src/server/metrics.rs#L320-L352",
+          "version": "repo-lines-v1:sha256:dbe51409a8f8b0472fa41d568b870b350ddc47e206ff6aadbc90b44eafec7ecc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0MjkwZjg5MWRiOWZjMzhkZmE5NjkzNjc0YzE4MGI3YWY1ZTU1MjJjOWU5NmE2ZmU4Njg5OGRkMTYzMDU3NzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzMmJkZTRkZGQyYzJiODFkN2QxN2I5NjljOWNmY2NlYzA5NDQzZmM3OGYyOWE0ZjBmZGI4MjAxZjRmYzg3Y2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiN2Q4MjFjZjRjMGM3Yzk4NDg5MDgwMGRkNmY5YTQ5NjJhYmI0Yzc1MTg2MGVlODQwODhkNDZjYTc3ZTI3MWIifQ"
+        },
+        {
+          "resource": "repo://tests/metrics.rs#L117-L223",
+          "version": "repo-lines-v1:sha256:549faa6c26fa95d9afb51121dcf3f289d1f30e8388e3c2906b26ac4dc98b01be:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkODhiYTgyNTdjOWFiMGY4NzRjMmU4NjNlZDczYTc1NmE2YjIyMGYwZTY5NGU4MmNmMGE0ODQ1ODBkZDc0MWI5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyMjZmM2RiYjEwYjI3YTI3NjViYjAzZGE0YWRhZDBhNTliODU1Y2I0ZTFlNDU1NDBmOTg5MThiMDg2MTVkMmU2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmZjAyYjcxMmRmZTk1NTFlOWE1MTg5ODdiMDkyYzljZTAwYTdlNzEwZTBkYmM2ZGJhOTQ2MzRiOWYzOTM0OTI2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2Zjc1MWQ3NTFmMTY2ZmViMmRlOWMxNTkxOWIxNmM1ZWEzMWU0NzBjMjIyOTQyNjhlYjMxNDk5MjcwMjY2ZTZhIn0"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-30T21:50:54.501Z"
+    "at": "2026-12-01T16:55:32.373Z"
   }
 }

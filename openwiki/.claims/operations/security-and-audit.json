@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6368c64299688ac325c3aae3a7c708001c40c5dce87e34bfb8810c3b699a639e",
+  "pageVersion": "sha256:2b9f5ee1839b185a782eae6c04cbf48ea626b1f4825fbfb19282b9b1375f609b",
   "claims": [
     {
       "id": "claim_c4f4b2bdaf5e4265b73469851519a393",
@@ -142,19 +142,23 @@
     },
     {
       "id": "claim_c002fa4f40764209892d0eb8e4b88877",
-      "statement": "Secret-file handling is an explicit boundary: requirepass files reject empty or oversized input, secure-secret-files requires sensitive configured paths to be regular owner-only files and requires a configured requirepass to be at least 16 bytes, and the audit collector applies the same permissions check to HMAC key files.",
+      "statement": "Secret-file handling is an explicit boundary: requirepass files strip at most one trailing newline and reject empty or over-1,024-byte input; --secure-secret-files requires configured requirepass values to be at least 16 bytes and, on Unix, requires configured ACL, audit/AOF key and anchor, TLS private-key, reload-trigger and certificate-user-mapping paths to be regular files without group/other permissions; the audit collector applies the same check to its HMAC key or keyring.",
       "evidence": [
         {
-          "resource": "repo://src/bin/rillcache-audit-collector.rs",
-          "version": "repo-file-v1:sha256:99a74ece135a6b51ef0863d2b4abbe46d1bbbf0aff0b1c88b0a5be0a508abd59"
+          "resource": "repo://src/bin/rillcache-audit-collector.rs#L168-L234",
+          "version": "repo-lines-v1:sha256:47917aa0a1b8da45d5ad23252450349674749d4b7b0a4d7fdd78172dd9546084:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYmRiOWY1ZTA3NTRjMWIzMDc3MmI4NTU2NGU1YTBhNjRhY2JkNDhiYTY3ZThlZTJiYjQ1ODAzNGMwNGZiY2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2YjQwOWMxYTE2YWY3ZDU0NWQzMzdmYzJkMmQ3ZmFmZThlZWY0MWIzMzIwNWVlNTVkOGVlODY5NGI4ZjY5ODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2MGNmN2Y2MDAzYzg3MDhiZWFjZTkxNTJlYzEwOGRmNjMyMDc2YzFkYzFiMDFhZjk0N2VhOGQxZmVlZmRmM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkwNTlkNjUzMmQ1MGYzYTI0NGQ2MmIwYjZkOGEwMTlhNzI0YWYzNGU3MGIwYTI1MzBlODhlMjI5NmEwYmFkNWMifQ"
         },
         {
-          "resource": "repo://src/main.rs",
-          "version": "repo-file-v1:sha256:bde73be6663fc8a8cb41d46ee78810730832e86798cff233e6920a43597cf5e7"
+          "resource": "repo://src/engine/auth.rs#L801-L820",
+          "version": "repo-lines-v1:sha256:132a4142e5400135bdaeab07c29f6e7731610c1224ff085ced6ce8fc405158b4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzZDg4NmYwYTBkNGI0NmU3ZmE4N2UzNTQ5YmU2ZjE3YmZkZTgwYmQzZWY5MzIyY2E2N2Q4MGRlYWE5NzUyNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0NTQ4ZjgwY2FiMTU4NWY0NWNlMDU2YTYzYzU5YWQ5NTQxMjViZmRiMzAwOGVkZWY3ZTFjMWUxY2IxZTZkZjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjMGE5YzBlMzJkYTAzMTIzYTVjZDU4MzMyMmFjNjQxZWI3MGI3ZTg0NWM3YTFjMjhkMDdlN2E3ODNkMTI5MjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwODYwYzFlNzJhZDlhN2EwNTBjMDlhNDJmMzQxZjk4Mzk0ZmQ0ZTE0ZWM4OTNhMzlhNTI3MmYwZjhkZTY0ZGEifQ"
         },
         {
-          "resource": "repo://src/server.rs",
-          "version": "repo-file-v1:sha256:8fdd89caf9599e651f06f70613de78a0209baa06c710605c965ebafe23881b07"
+          "resource": "repo://src/main.rs#L584-L604",
+          "version": "repo-lines-v1:sha256:bb35396c8ad01ffbc042893777eb32804a6462830f287aab65f6c0f398f9872e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4MGU2YzZiOGNkOTMzYzg4OTU5NzlkMjg2MGFhYWVlODRlYWE1MDBlNWVlMDUxMzUwYzk2YTBmZDBmOGI0NDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiNGU4N2RkMWQ5NzNhNTc4MmUzOGQ2NmNhMjI3NmNhZjk4ZWQ0M2FmMWY2NGU0Y2MzYjFkMzhmMmQ1NTQ0ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3M2E0N2FhOTdkZDYzZDhiY2VhZGNlNDUzMTcxODAxMGNiNDUwYzk4ODhlY2FkYjJkZGY2NDMyYmY2YjA1ODgifQ"
+        },
+        {
+          "resource": "repo://src/server.rs#L635-L730",
+          "version": "repo-lines-v1:sha256:a225795fab0379b5303436a2f43a54361d8ae5cc30bb5e98528e7aed2fe5b970:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzZDg4NmYwYTBkNGI0NmU3ZmE4N2UzNTQ5YmU2ZjE3YmZkZTgwYmQzZWY5MzIyY2E2N2Q4MGRlYWE5NzUyNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlYTBlZmYwMzU3YWU3YjViY2Q2ZDE0YjRmNTNjZWJhMjJmYzQ5MGNkMjM4OTllNWQ5NjA2YzkwMGE1NjRkODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjliNDY1OTY0YWYyNTgxYmExYjU3MzUxMzlmMWQyNWQwOTA5NGVjZWEzNjgxOThlYzdhNDEzYTZiNmRkZGNmOTcifQ"
         }
       ]
     },
@@ -163,7 +167,7 @@
       "statement": "TLS client-certificate identity is separate from transport authentication: mapped fingerprints must identify enabled ACL users before RESP, the mapped identity is subject to ordinary ACL rules, AUTH may switch users, and RESET returns to the certificate identity.",
       "evidence": [
         {
-          "resource": "repo://src/engine.rs#L612-L645",
+          "resource": "repo://src/engine.rs#L621-L654",
           "version": "repo-lines-v1:sha256:ff097ea628eedb26d9b00cfb813052e40a982ba17a9636cbac0b6275e11a528f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxNDY2Mzc1ZTgwMWZkZDgyYzBlMjJjNWNlZmNlNzAxZTMzZWNlZGEwODMwM2EwMjU5MmI0NmMyNDIzODc3MjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4Mzc3ZWRjODU4YTdhYThmNjcyYTY4Y2ZjMGNmZTE2ODZhODY0NmUxYmE2ZmFkOWNkMmNiNDkyNmIxYjUwNmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwZjg0ODNmOWYzN2ViOTRhM2RiZDEzOTliYTU0OTkxNGM4Mzk0OGU0NWJjMzlmMDQ1MzRjM2FmNzdkYmU2ZWUifQ"
         },
         {
@@ -485,6 +489,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-30T23:14:51.557Z"
+    "at": "2026-12-01T16:55:32.373Z"
   }
 }

@@ -5,7 +5,7 @@ description: A compact route map for coding agents and maintainers working on Ri
 tags: [quickstart, navigation, architecture, operations, security, delivery, compatibility]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T23:14:51.557Z
+    at: 2026-12-01T16:55:32.373Z
 sources:
   - id: openwiki-source-d9332865c23c8b4a4c8af05d
     resource: repo://.github/pr-workflow-gates.json
@@ -57,7 +57,7 @@ sources:
     resource: repo://tests/native_tls.rs
   - id: openwiki-source-46f55b5544267461612a33c1
     resource: repo://tests/report_workflow.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T23:14:51.557Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T16:55:32.373Z" }
 ---
 
 # Rillcache wiki quickstart
@@ -95,9 +95,13 @@ redis-cli -2 PING
 `src/main.rs` installs signal supervision around `Server::bind` and
 `Server::run_until`; signal shutdown stops admission, joins workers within the
 configured deadline and reports journal-flush failure through the server result.
-Native TLS 1.3 is an optional, distinct listener, so enabling it does not remove
-plaintext. See [runtime overview](architecture/runtime-overview.md) before
-changing listeners, worker topology, I/O mode or shutdown.
+On Unix the normal path uses readiness I/O (Mio-style); `--io-mode tokio` is an
+explicit alternative, while storage owners and socket workers change the
+ownership and hand-off topology rather than the protocol contract. Native TLS
+1.3 is an optional, distinct listener, so enabling it does not remove plaintext;
+an optional loopback metrics listener is separate again. See [runtime
+overview](architecture/runtime-overview.md) before changing listeners, worker
+topology, I/O mode or shutdown.
 
 ## Route a change
 
