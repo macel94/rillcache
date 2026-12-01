@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:64509d2ce780bd172198418f4b49cc3db007593aed1fb3475c277da9f2d4c170",
+  "pageVersion": "sha256:d4dc510742d5e05728f30395c6bec8661ff6040a2cc47ebd3b670c6b493b3faa",
   "claims": [
     {
       "id": "claim_75dd9939d0c74e9f8fa06d6b5d17a635",
@@ -165,7 +165,7 @@
           "version": "repo-lines-v1:sha256:7db33eff1505c5b2563d70120b7307e4a8cff489151258096a9f90eac1c15255:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4MmU5MGE4NzViMTA0ZTUxNThjNGE1Mjg2N2I1ZThiZmI0NDBhZGExOTgyYjRlZDRkNWJiNmZiMmIxYTE0N2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiYzk4ZDZiMGRjNDkyYzUwMTZkZjEwODA1YTNhNTRlYjljMTg0YTVhNjEzN2U3ZjRiZWNmYTBjMjIwNTUwZDAifQ"
         },
         {
-          "resource": "repo://src/main.rs#L492-L499",
+          "resource": "repo://src/main.rs#L496-L503",
           "version": "repo-lines-v1:sha256:56605cb77bacca5154af7320e5d5e60b3c38c20a38c864fe9323d4e05a8a463c:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTg3MTRiNWIwMjVjMjhmNjUzZWQxYzkyY2E4M2QzODUwYTI2MTBjMGY5MWJjOTAwMzc4NDE5YjgzMDg3YWU5OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjc5OGFhMzc5MmY4MzBmYWMwN2IxMmU5ZWE4ZGU4NDRkODYzMzQzMzdiZjFiNmY2YWI2YzgyYjk5OWI3OGU3ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzUzYTA0YTYyMjI1YzhhZGFjMTA3OTkzYTEzODQ4YjQ0NTExMjdiOWJmZDA0YTc1MjMxOGQyYWI2YzE1YzdjNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjM1NjMyYzQ5NjhlOTkwNTg4ZjZlZTc1MjkzMTg1Nzk5NGI1MDZkODM4YTUyZTJhYzJmN2RiYjkzMThmN2QyYiJ9"
         }
       ]
@@ -201,7 +201,7 @@
           "version": "repo-lines-v1:sha256:451e75dae460e7fa6f38e2fa19cdea43c5f900de79543dc5757199608520bf4c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3OTQxYTY1MTZmZTQ2ZjE1NjhiZjllMzc0ZjNhNGY5NDM2NWMyNDEzZDMxYzQzZDY1NGRmZDdjZDNiODQ2MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3ZjUzYTIxZjg3M2UzZjQyMDY1YzFiMzVlZDczMzZlNWU1ZWNiMzNiMjdlNWMzZWMxNWQ4MTY4NjQyMzdhYjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3MzdiZmQ2ZjY1ZTQ5MTUxZjg1NGU4NDJkMDU4OGVhZWU3YTUwYTI5YjJlZWU4NjQ0YTIzOWRkMWY2Zjc2MmYifQ"
         },
         {
-          "resource": "repo://src/engine/discovery/mod.rs#L1380-L1430",
+          "resource": "repo://src/engine/discovery/mod.rs#L1384-L1434",
           "version": "repo-lines-v1:sha256:d7db384864b299b42556e76e72a9c6b3a553ae1ad1d289d27e55ff42c8b34a80:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1N2Q2NjljMDY1ZTg4MTI1MmNlY2RjYWFkMzgxZWUzNzg2OGM4YTBkZDNlMDZmN2FhZmMyYzkyYWIyMjNiNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3MjYwZTQxZmIyOTgzMGE1ZDkxMWY0Yjk2MjdlMDk5MzQyY2E2ZWJlZjBlMzQ4YjQ1ZmNmY2I4ODQzYjM1NTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhMDZmMDFiNTA1YjJlZTAzNjIzZDA1ZjNiODJkNGVmYzVkNDJlZTk0Y2ZlYTk5ZGI3ZDcwNGNiYWYyMGFjODQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkwMjZkZDAzMGJmZjE1NWU1YTQ3ZWUwZWZmYzhkMzg0ZGE1NTdkYjIwODdkMzU4ZTMxZWRiOWFmNjY1MTk1YWEifQ"
         },
         {
@@ -369,11 +369,11 @@
       "statement": "Plaintext frame assembly has an independent monotonic deadline: the network loop tracks incomplete input, adjusts the read timeout to the remaining assembly budget, closes an expired partial frame without executing it, and clears the deadline once a complete request is buffered; completed commands can therefore wait behind CLIENT PAUSE without expiring as partial frames.",
       "evidence": [
         {
-          "resource": "repo://src/server.rs#L1527-L1677",
+          "resource": "repo://src/server.rs#L1569-L1719",
           "version": "repo-lines-v1:sha256:b058471801c6338cfa3d5a69ddb2b6a0152b31614a5da5754aa7fc4b668d22cb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwZDY3YzdlYjY0NmYxMGJhNGU3ZTIzNjcxM2E4MGY5YjdjMTZmY2YzNjcxYzUwZjQ5OTA4ZDkwMzQ4M2JmNWMxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3Y2I5Yjc2ZWMxMGU2MDQ0ZjI1MmFiYWYyMzEyNDQ1Y2ZiNTE3YzkzM2EyNzFkODZmN2ViMTVjYjllZWI3YzUyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjNTBlZDMzY2ZhYThiYTgyOTU3ZDcyYjgxY2NjMjEwM2FlOWU4NjZlOGZmMmJmNWExYzNhODVjMDlhZjQ0YTQ0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1MmI0YjZlNTY2MWFhMDJjMGI5MTQ2NDZlM2VlMjVkMzljMmUyYTUzMTVkMTIwZWU2MTY5MzNjZjViYzRjZWIzIn0"
         },
         {
-          "resource": "repo://src/server.rs#L1697-L1762",
+          "resource": "repo://src/server.rs#L1739-L1804",
           "version": "repo-lines-v1:sha256:f08a8e76e09d71fc03ed75522b14af777debb3dbea2ad72528afdddfaed100a0:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5OWQ4OTRlNjg4YTdhYTU4M2YyM2U1NWY1ZTc3NDEyZmEzMDlmOWQwZjE2NTJmOTQ4ZTVlYjY5NTAxMmQ2NGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczMGVmYzM5ZDNhOTVjZGRlY2JjMjNmNzhiZmFjMTZhNmE3NjAwMDk4Njc5NzZlNTEzNDI1MTEyNWY4OTBiMDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2ZDkxNjg5NTA1Yjc0NmNjNTM2MjdiYjVmYTBiZTU2MGU5NGJlZDJmMDNiNDBiYTkzNjdjZGE1MGRjZWJmZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0ZWYzMmQ2YTE5YTUwZDM2ZmM4Yjg4ZjExOTY5NDQ2YzUxYjFhOTg0NzcyN2YwZmNmZDgzYWU0YTk0NzBkNDQifQ"
         },
         {
@@ -403,10 +403,42 @@
           "version": "repo-lines-v1:sha256:8c9cc6af6b0922448001deba4dadfd3f2142fda890cdc38ec55d661ba30e77e0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ODE4MTZlZmVjNDE0YmMyMmUxNThhYjVhOGEwMTNiMmYwN2JhYzNkYWEwNjc4MDEwYWYyMWY2NzVjMTczMzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjNmExNzVlNjExZjQ2YWY5Y2M0MWY4OWYxYTgxMjk3OGI4ZTg4NmNhZmMwNjcwZGQwMmVmMzU4NWRhYWYyNDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5MDI1ZTRmODVhYTA4OGE1YzY5ZjdjYzNiMzdkZDJiZDhkODM0ODMxYTVmYTc0MTk2YjhmMGQyM2M1NGEwY2EifQ"
         }
       ]
+    },
+    {
+      "id": "claim_4b8d651fdfb7438785e0f51865f70360",
+      "statement": "Session dispatch handles RESET before authorization, then gates other non-exempt commands through authentication and ACL authorization: protected unauthenticated clients receive NOAUTH, ACL denials produce NOPERM variants and audit records, and denied commands dirty an active MULTI transaction; AUTH, HELLO, and QUIT are exempt handshake commands.",
+      "evidence": [
+        {
+          "resource": "repo://src/session/auth.rs#L235-L277",
+          "version": "repo-lines-v1:sha256:46af57a5ee377f9ff618e7a9dbaec786aee520881726aba2dd44bfb60fbf7035:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4MmMzZmRhMmRhM2M2NGY2MjNiMzVmNTBjNjIxNjY2YjI3NmRmZjJkMmZhMjVjYzZiZDg0NjM3MzMxMGYwMjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzNzJiODQ3YmVkOTA2ZTE5YTU4Y2Y0MDAwNWU1MjdjMTRlNmVlZDIxMGI0NTJiZjgyOTNkNzljYjVhYzNiNjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBiYzU3NjljOTRmMWM5NDgwOGNjZmI3YzU2ZjkyMjY0ZDhhY2JmY2YyZTI4NmViNWYxZTY1ODJiZTk4MTEyNzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5YTliODYxYWRkNDg3YWVmYjI1MDUxZDE1MTM2Yjg0ZWU0NWM5MjUxMDQzM2EyZmNmNTIwZjI5NDY4MzhiZGUifQ"
+        },
+        {
+          "resource": "repo://src/session/dispatch.rs#L138-L220",
+          "version": "repo-lines-v1:sha256:3d63aeeeadd23bd22c85c99124c0c951f9c2ab1db01d1433c1ecec20a3011275:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1ODAxMmU4YTkzZjJiYjZjZGMxNmIxMjMzODVkNjQxNTlhNjE0YjRmYjk1NzViYzJmODMzYWExNmEyYTRhN2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk4OWQzNDFkYTdmNjY2ZDk0OGI3NzI4NDQzNzFiYzAyMTE5Zjc0YzlkY2FiYTkxOWQzZjJkOWJiOGVkOGMwMGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhZDlhZjUzYmVkMjY3MTE5YjM4MDllNTlmZTYwZTdmNDZhOTZiYjAwOGNmYWI5MTU0M2NiNjcwZjYzN2Y3NGQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_23e27e3c4ffa4ba5badcd656fdea911e",
+      "statement": "The focused compatibility tests cover exact error-dialect selection and wording, and an optional redis-cli integration test exercises the supported negotiation and command surface only when a client binary is available or explicitly required.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/error_dialect.rs#L12-L78",
+          "version": "repo-lines-v1:sha256:b5b54b6352f3bafe01bc0d6fdb59a8380fd5487a24b3cca42eb0ecde0201616c:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjOTgyYmI0ZTNhNzNmYjE2NWQ5NjQyMWUxMDhiZWE2OWYyYzVkNDU1YjgyODZiOTYyNDM0MmUxZTFjMjkyNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlMGFmM2ZkNGE0YzNhMWQ0N2M3ZjQ3MGVkMGQ4NmQ5MGQ5ZGUyMTBhNWViMTQ1NWZiZDk0NDgyYTQ3NjViNzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0M2M2NTEyNWYyNmE2MDg5NTUzYjUwMDk1ODJjOTU0OWU1Yjc4N2M2OTI0YzVhNDg3MThmNGUzNmE0NWNiMDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiZTk5NjVjZTRhMzJmOTdmOWYzM2M1NTM4Y2VmOWQxNDY3OGIxNDRkODg4NWQ2NjI5OGE2ZGUyYzg4NzU2ZTEifQ"
+        },
+        {
+          "resource": "repo://tests/error_dialect.rs#L22-L104",
+          "version": "repo-lines-v1:sha256:2c218afc5c74ee4765d910b46ab126abf7dfc69600390591a189426a5859e3ef:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxNWI0Y2RiYjMyNjIwNDA0NmYwMzhkYjZlOTg3NzgwMzc3MWMwYTkyM2VhYjYxZTgwNWY0NjQxMGMzYzkxZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwM2Y1NjA0NGNlN2UxNGNiMDU2YTVjMDYzZDFhMGM0NmQ4N2M3ODE4NzNiMzdhNDk2YmMwY2Q4MmFiMjRkZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0NjEyZWIxMWFkMDMyNjIwMTU4YWM4OGQ2ODFkMDQwNjFkNzEzOGRiNGRjN2Y4NmYxOTQ3ODU5ZWRjOTAyNGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViYTBjOGQwYjljNmIwODczMzBlNzlhMDA2MjQxZTc4YWYwZDE4ZGJkNTE5MjZlNjNhMWIyOTk0MTY4NTdmMDMifQ"
+        },
+        {
+          "resource": "repo://tests/redis_cli_interop.rs#L1-L31",
+          "version": "repo-lines-v1:sha256:aa9ed06ea5274fc85de5327faf27434f13c395d8a3aa001dad2dfb4c162964b6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhY2MyMzdjMTVlYWY4ZTY2ZTg4OWFhMjBjNTY4NTNiMzc1Mzc5YTAzMWIxNmRhYTFjMWMxNzM5YTg1YTE3N2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk2MTkxOGM2MzYxNmIxMTg3MjAzM2JjMzljMmJjZDk0YTg0MmVhNTFhMGVjMmEzZjFhZmUyNDQ2ZGU0MTgxYjEifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-01T18:38:11.769Z"
+    "at": "2026-12-01T20:41:26.228Z"
   }
 }

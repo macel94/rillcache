@@ -5,7 +5,7 @@ description: Owner-local entries share one keyspace and account for key and payl
 tags: [storage, expiry, ttl, accounting, eviction, watch]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T18:38:11.769Z
+    at: 2026-12-01T20:41:26.228Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -55,7 +55,7 @@ sources:
     resource: repo://tests/memory_stats.rs
   - id: openwiki-source-c2771999110ca1c32a1e6b67
     resource: repo://tests/subkey_stats.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T18:38:11.769Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T20:41:26.228Z" }
 ---
 
 # Data model and expiry
@@ -293,6 +293,12 @@ bytes. `COUNT` defaults to 10 and is capped at 10,000, but is only a bounded wor
 hint: filters and hash collisions can produce short or empty pages. Concurrent
 insertions and deletions can change a traversal; the cursor is not a stable key
 identity and there is no restart guarantee.
+
+## Implementation anchors
+
+The primary invariants are implemented in [`Entry` and `Data`](../../src/engine/data.rs#L347-L477), including the inclusive `alive` boundary, payload counters, expiry index, field-TTL counters and bounded lifecycle queues. Expiration and bounded reaping are in [`Data::expire_key` and `Data::reap`](../../src/engine/data.rs#L779-L911); candidate sizing and the admission hook are in [`Data::reserve`](../../src/engine/data.rs#L947-L1015). The owner publishes queued lifecycle effects only after the command turn in [`ShardExecutor::execute`](../../src/engine.rs#L1663-L1734). Multi-owner payload credit and local admission limits are defined beside [`sync_payload_credit` and `payload_limit`](../../src/engine.rs#L1610-L1661).
+
+Collection commands use the same reserve-before-publish boundary; for example, the in-place set path admits the delta before applying it ([`set_add`](../../src/engine/collections.rs#L133-L238)). The supported policy set is the enum in [`eviction.rs`](../../src/engine/eviction.rs#L8-L49), and notification classes are parsed by [`NotifyFlags`](../../src/engine/notify.rs#L8-L84). Startup memory-bound derivation and fail-closed validation are in [`memory_bound::resolve`](../../src/memory_bound.rs#L45-L106).
 
 ## Tests and related contracts
 

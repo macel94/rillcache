@@ -5,7 +5,7 @@ description: How Rillcache models strings, collections, streams, geospatial valu
 tags: [data-types, collections, streams, geo, hyperloglog, commands]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T18:38:11.769Z
+    at: 2026-12-01T20:41:26.228Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -79,7 +79,7 @@ sources:
     resource: repo://tests/streams.rs
   - id: openwiki-source-752ca826b2e5c2d392344065
     resource: repo://tests/unsupported_surface.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T18:38:11.769Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T20:41:26.228Z" }
 ---
 
 # Data types and commands
@@ -199,14 +199,18 @@ resetting its PEL or activity; a new name returns 1.
 
 Geo data is an ordinary sorted set. Its score is a 52-bit interleaved WGS-84
 geohash (26 longitude and 26 latitude bits), so `TYPE`, expiry, `ZADD`/`ZREM`,
-`COPY`, `RENAME` and payload accounting apply directly. `GEOADD` validates every
-coordinate before writing. `GEOPOS`, `GEODIST`, `GEOHASH`, `GEOSEARCH`,
+`COPY`, `RENAME` and payload accounting apply directly. Coordinates are bounded to
+longitude `-180..180` and latitude `-85.05112878..85.05112878`; `GEOADD` validates
+every triple before writing. `GEOPOS`, `GEODIST`, `GEOHASH`, `GEOSEARCH`,
 `GEORADIUS*` and `GEOSEARCHSTORE` share the coordinate checks and haversine
 calculations.
 
-Searches scan the source sorted set linearly, with O(N) complexity in set size;
-there is no native neighbour index. `GEOSEARCHSTORE` replaces its destination
-atomically and clears its TTL; an empty result deletes the destination.
+Searches build the center cell and neighbouring geohash cells, sort bounded source
+references by score/member, and scan the candidate ranges. Because the implementation
+has no native skiplist neighbour index and may inspect the sorted references for each
+of up to nine cells, worst-case work is O(N log N) with O(N) temporary references;
+`COUNT ... ANY` can stop early during cell traversal. `GEOSEARCHSTORE` replaces its
+destination atomically and clears its TTL; an empty result deletes the destination.
 
 ## Scans and administration
 

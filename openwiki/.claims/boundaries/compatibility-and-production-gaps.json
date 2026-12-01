@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d725b0b7d73e03f9ba812a71475df8a42c06da9dc27bce7bfd2adc9b89d3a71c",
+  "pageVersion": "sha256:89fe0fb7b8363319e620b922e57bcac8befa65add03cd82a8d5f0cef3e490714",
   "claims": [
     {
       "id": "claim_b5cd236f2d98497a8b975d385e0dfae8",
@@ -298,7 +298,7 @@
     },
     {
       "id": "claim_5c554ccfbec94d0e9774c252eee7919c",
-      "statement": "The documented stream contract supports pending-entry redelivery after client disconnect, while recovery of consumer pending state across a server restart is not validated; the journal implementation nevertheless contains replay logic for consumer objects, PEL ownership, delivery counts, timestamps and bounded tombstones, so this is an implementation path rather than a general durable-delivery guarantee.",
+      "statement": "The documented stream contract supports pending-entry redelivery after client disconnect, while consumer pending state does not survive a server restart; the journal implementation nevertheless contains replay logic for consumer objects, PEL ownership, delivery counts, timestamps and bounded tombstones, so this is an implementation path rather than a general durable-delivery guarantee.",
       "evidence": [
         {
           "resource": "repo://docs/persistence.md#L708-L738",
@@ -507,11 +507,11 @@
       "statement": "Command discovery is derived from the family-owned command registry: the registry is flattened and strictly name-sorted, and COMMAND, COMMAND COUNT, COMMAND LIST and COMMAND INFO expose that registry's metadata rather than establishing behavioural equivalence with Redis.",
       "evidence": [
         {
-          "resource": "repo://src/engine/discovery/mod.rs#L1314-L1360",
+          "resource": "repo://src/engine/discovery/mod.rs#L1318-L1364",
           "version": "repo-lines-v1:sha256:63e2469ab5ddad261b5c6dd01fbc5e39444f192679c69d39f4c2542b1912a0d0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkMTEyZjZkOTRiN2E0MzRlOTVlZmRkZmM0ZjA3OTkxNGE0ZDBkMDEyMWFkOTk5ZDlkYTEzMDRhYjQ1Zjg3ZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2MGZjMjY5MDYzZGNhZmUzNThkNTRiZTQ0OTA3YWRlYzdhYjI3ZWJmY2FhNmFlNzIyM2E5NjA2ZmM0Mjk3MGQifQ"
         },
         {
-          "resource": "repo://src/engine/discovery/mod.rs#L1560-L1608",
+          "resource": "repo://src/engine/discovery/mod.rs#L1564-L1612",
           "version": "repo-lines-v1:sha256:e3783804be18b06f85b7f2722044383534178d1e482410d91c0864acea8dcdb4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3MWRhM2Q2YWZhNTc4MWE5YjAxMDgzNWIyZTFiN2RmYzc3OWQxZTdmNDc4YTI1MDI5YjNjNjA3NWMyZTFkYjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1MGRlMGE2NTM3NzM2MTYyYmNlNzAzODUyOTIwMTM5ZDMwN2NhM2FlZjEwMjRlYjIzMTRjN2E2YzVhODk0MWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1OGVhOWE5MzYwMDk1M2UxMzQ5ZDI2NzNhZGFjN2UyYWVkYmEzZWQwZTRlMjkxZTI4YzA4OWMzMTE5YjFmMTMifQ"
         },
         {
@@ -533,6 +533,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-01T20:09:54.408Z"
+    "at": "2026-12-01T20:41:26.228Z"
   }
 }

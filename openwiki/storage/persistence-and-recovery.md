@@ -5,7 +5,7 @@ description: How Rillcache’s append-only journal records and authenticates mut
 tags: [persistence, journal, aof, recovery, fsync, rewrite, checksum, hmac, backup]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T19:24:51.024Z
+    at: 2026-12-01T20:41:26.228Z
 sources:
   - id: openwiki-source-00dcc6b01295d2c14ac718cc
     resource: repo://ci/upgrade-pins.json
@@ -61,7 +61,7 @@ sources:
     resource: repo://tests/waitaof.rs
   - id: openwiki-source-ffeb9f2d8f9cde98f744eef4
     resource: repo://tests/xadd_journal_delta.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T19:24:51.024Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T20:41:26.228Z" }
 ---
 
 # Persistence and recovery
@@ -101,7 +101,11 @@ Linux kernel start time, rejects a live second owner, and reclaims a stale lock
 only after the owner has gone or its PID has been reused. On platforms without
 that process-identity source, an existing lock fails closed. It is a local
 advisory lock, not a shared-filesystem lease; network and shared filesystems are
-unsupported.
+unsupported. This is a **single-process, single-writer** boundary: one server owns
+the journal, and backup or restore tools must acquire or respect that ownership
+before reading or publishing it. There is no distributed lease, replica writer,
+quorum or failover path. A stale or unreadable lock is not guessed away; the
+server fails closed so an operator can verify that the previous process is gone.
 
 ## Capture and journal format
 

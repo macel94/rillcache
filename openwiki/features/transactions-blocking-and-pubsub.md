@@ -5,7 +5,7 @@ description: Session-local transactions, optimistic watches, blocked commands, p
 tags: [transactions, watch, blocking, pubsub, notifications, sessions]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T18:38:11.769Z
+    at: 2026-12-01T20:41:26.228Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -33,6 +33,8 @@ sources:
     resource: repo://src/engine/transaction.rs
   - id: openwiki-source-e1669575eac993a1c0965ce5
     resource: repo://src/session/blocking.rs
+  - id: openwiki-source-398af0f08423ef84077edcbb
+    resource: repo://src/session/command.rs
   - id: openwiki-source-24a66ac673c5f61cbcd03906
     resource: repo://src/session/dispatch.rs
   - id: openwiki-source-bf6cda76234f60dd7eecaa7f
@@ -55,7 +57,7 @@ sources:
     resource: repo://tests/pubsub.rs
   - id: openwiki-source-231e0f89c89fa04fc6819752
     resource: repo://tests/sharded_pubsub.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T18:38:11.769Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T20:41:26.228Z" }
 ---
 
 # Transactions, blocking and Pub/Sub
@@ -70,9 +72,12 @@ durable storage or replication state.
 
 `MULTI` starts queueing on one session and returns `+OK`; nested `MULTI` is an
 error. Queue-time validation checks the command table, arity, queue limit (10,000)
-and session restrictions. Unknown commands, arity errors, session/connection
-commands, blocking commands and `SHUTDOWN` produce an immediate error and mark
-the transaction dirty, so `EXEC` returns `EXECABORT` without running it.
+and session restrictions. Unknown commands, arity errors, and session/connection commands (including
+`BLPOP` and `BRPOP`) produce an immediate error and mark the transaction dirty,
+so `EXEC` returns `EXECABORT` without running it. The queue-time guard is a
+command classification rule, not a blanket rule for every command whose name
+starts with `B`; commands not classified as session commands can still be
+queued and are executed by the owner path at `EXEC`.
 `WATCH` inside `MULTI` is rejected without dirtying the queue. `PUBLISH` and
 `SPUBLISH` are queueable and publish only when replayed by `EXEC`.
 

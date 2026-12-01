@@ -5,7 +5,7 @@ description: Evidence-backed limits of Rillcache’s tested Redis and Valkey com
 tags: [compatibility, unsupported, production-readiness, redis, boundaries]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T20:09:54.408Z
+    at: 2026-12-01T20:41:26.228Z
 sources:
   - id: openwiki-source-4fa3524567a5716d4731b072
     resource: repo://ci/slo-v1.json
@@ -81,7 +81,7 @@ sources:
     resource: repo://tests/stream_consumer_activity.rs
   - id: openwiki-source-752ca826b2e5c2d392344065
     resource: repo://tests/unsupported_surface.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T20:09:54.408Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T20:41:26.228Z" }
 ---
 
 # Compatibility and production gaps
@@ -182,10 +182,10 @@ import (`docs/migration.md#L1-L18`, `docs/migration.md#L76-L103`,
 Pub/Sub is process-local and at-most-once: bounded queues can lose delivery on
 disconnect, pressure, restart or crash, and it is not replicated. Stream consumer
 groups provide acknowledged redelivery after client disconnect, with pending state
-recorded in the journal; pending state across server restart is not validated as a
-general delivery guarantee. Recovery beyond the process or host needs an external
-durable transport (`docs/compatibility.md#L81-L88`, `docs/streams.md#L108-L125`,
-`tests/stream_claim.rs#L373-L425`).
+recorded in the journal; the documented contract explicitly does not promise that
+consumer pending state survives server restart. Recovery beyond the process or host
+needs an external durable transport (`docs/compatibility.md#L81-L88`,
+`docs/streams.md#L108-L125`, `tests/stream_consumer_activity.rs#L330-L376`).
 
 ## Evidence boundary
 
@@ -225,10 +225,12 @@ election or promotion (`docs/availability.md#L1-L42`,
 At restart, a complete checksum-verified journal prefix is replayed and an
 incomplete final transaction is discarded; a corrupt middle section fails startup.
 The measured RPO/RTO rows are candidate-, host- and dataset-specific, not promises
-for every storage or failure mode (`docs/availability.md#L43-L101`). There is no
-service-level objective: the contract explicitly excludes automatic failover,
-cross-host RPO/RTO, online backup, archive-retention automation and device or
-filesystem guarantees (`docs/availability.md#L102-L124`).
+for every storage or failure mode (`docs/availability.md#L43-L101`). A declared
+standalone SLO v1 exists, but it is not a general service guarantee or an
+independently validated production SLO. The availability contract still explicitly
+excludes automatic failover, cross-host RPO/RTO, online backup, archive-retention
+automation and device or filesystem guarantees (`ci/slo-v1.json#L1-L23`,
+`docs/slo-and-capacity.md#L1-L59`, `docs/availability.md#L102-L124`).
 
 ## Resource, performance and release boundaries
 

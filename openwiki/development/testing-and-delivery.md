@@ -5,7 +5,7 @@ description: Repository-specific guidance for selecting local checks, protected 
 tags: [testing, continuous-integration, migration, compatibility, benchmarks, release, security]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T20:09:54.408Z
+    at: 2026-12-01T20:41:26.228Z
 sources:
   - id: openwiki-source-d9332865c23c8b4a4c8af05d
     resource: repo://.github/pr-workflow-gates.json
@@ -151,17 +151,25 @@ sources:
     resource: repo://tests/durability_faults.rs
   - id: openwiki-source-4a20a701ca5a8f135e07d2be
     resource: repo://tests/migration.rs
+  - id: openwiki-source-c9210d71e41208cc0892f414
+    resource: repo://tests/model_suite.rs
+  - id: openwiki-source-decd3d2436e24c1119cf9879
+    resource: repo://tests/native_tls.rs
   - id: openwiki-source-8b1cf066d6cb019122f073f8
     resource: repo://tests/network_modes.rs
   - id: openwiki-source-e7135c9351944d256035411e
     resource: repo://tests/persistence.rs
+  - id: openwiki-source-3e417a0d5d866383075e6dba
+    resource: repo://tests/pr_policy.rs
+  - id: openwiki-source-0bc71f0932833b3c08525798
+    resource: repo://tests/protocol_fuzz.rs
   - id: openwiki-source-46f55b5544267461612a33c1
     resource: repo://tests/report_workflow.rs
   - id: openwiki-source-dd0f2e18f85f0b69b20826c3
     resource: repo://tests/security_gate.rs
   - id: openwiki-source-b6ada455759c2274aaf2834c
     resource: repo://tests/slo_contract.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T20:09:54.408Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T20:41:26.228Z" }
 ---
 
 # Testing and delivery
@@ -242,6 +250,53 @@ controls in the Rust test graph. Its SLO test invokes
 `scripts/check_slo_baseline.py` and its offline regression suite, so the
 repository checks both the documentation and the checker rather than treating a
 benchmark result as acceptance.
+
+### Behavioural proof by test family
+
+The integration tests are deliberately narrower than a compatibility claim. They
+prove selected invariants at the boundary where a contributor can reproduce them:
+
+- `tests/model_suite.rs` applies a seeded sequence of `SET`, `GET`, `DEL`,
+  `APPEND`, `EXPIRE`, `PERSIST` and `EXISTS` operations to a live TCP server and
+  a small model, checking observable state after each step in the default, one-
+  and four-worker modes. The printed seed and operation history make a failure
+  replayable; the model covers this corpus, not every command or timing
+  interleaving.
+- `tests/protocol_fuzz.rs` uses deterministic xorshift inputs to exercise binary
+  RESP frames, every fragmentation boundary, pipelines, random bytes and tight
+  frame/bulk/argument limits. It asserts that valid frames round-trip, incomplete
+  prefixes do not dispatch, and malformed input neither panics nor executes more
+  than once. This is a bounded parser/property corpus, not coverage of all
+  adversarial inputs.
+- `tests/native_tls.rs` runs TLS 1.3 and explicitly rejects TLS 1.2, checks
+  plaintext remains available, fragmented TLS pipelines preserve reply order,
+  SNI selects the intended certificate, mTLS and certificate-to-ACL mapping are
+  enforced, and handshake/idle deadlines, reload atomicity, CRL and OCSP failure
+  behaviour are bounded. The fixtures and selected worker modes make these
+  protocol and security contracts reproducible; they do not constitute an
+  independent security review.
+- `tests/durability_crash.rs` starts the real binary, kills it without a graceful
+  flush and verifies acknowledged-write recovery for `appendfsync always`, the
+  contiguous recovered prefix for `everysec`, and `WAITAOF` acknowledgements for
+  `no` and `everysec`. It is process-crash evidence on the same host; it does not
+  prove power-loss, device-failure or filesystem-corruption recovery.
+- `tests/command_matrix.rs` starts fresh servers in the default, one- and
+  four-worker modes, then runs `scripts/command_matrix.py` against the documented
+  absent-command and wire-behaviour matrix and its offline invariants. A matrix
+  pass therefore protects the documented compatibility boundary rather than
+  proving complete Redis compatibility.
+- `tests/pr_policy.rs` is a policy test, not application behaviour: it checks
+  that the tracked rules and workflows retain required contexts, exact-head and
+  read-only boundaries, four-CPU gate ingredients, and the branch-updater/report
+  publication restrictions. It cannot prove that GitHub's live settings match;
+  use `python3 scripts/pr_gate_policy.py --live` where permissions allow.
+
+`tests/model_suite.rs`, `tests/protocol_fuzz.rs`, `tests/native_tls.rs` and
+`tests/durability_crash.rs` are valuable focused filters during editing, but a
+focused pass never replaces `make test`, `make ci`, the required performance
+contexts, or the protected compatibility and container checks. Keep failing
+seeds, raw protocol/crash output and benchmark losses: failed evidence is part of
+the delivery record, not a reason to rerun until green.
 
 ### SLO-evidence proof path
 

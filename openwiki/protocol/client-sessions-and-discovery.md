@@ -5,7 +5,7 @@ description: RESP2 and bounded RESP3 negotiation, binary-safe request framing, c
 tags: [protocol, resp, sessions, client, discovery, compatibility]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T18:38:11.769Z
+    at: 2026-12-01T20:41:26.228Z
 sources:
   - id: openwiki-source-b043a13fb5b305282e0ccf86
     resource: repo://docs/client-sessions.md
@@ -43,15 +43,19 @@ sources:
     resource: repo://src/session/mod.rs
   - id: openwiki-source-cf4980b5015623603aeae602
     resource: repo://src/session/reply.rs
+  - id: openwiki-source-e49a657af539053c276a344e
+    resource: repo://tests/error_dialect.rs
   - id: openwiki-source-b02c1992776a5de81c5a8eb9
     resource: repo://tests/frame_assembly_deadline.rs
   - id: openwiki-source-4eb47f72d938bbcb9929760d
     resource: repo://tests/protocol_resp3_hash.rs
+  - id: openwiki-source-26f7552c4be3cb3adc2d2112
+    resource: repo://tests/redis_cli_interop.rs
   - id: openwiki-source-e7df2c90b7ec740840811e6f
     resource: repo://tests/resp3_client_subset.rs
   - id: openwiki-source-fdf89b772c3fe634921300db
     resource: repo://tests/sessions.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T18:38:11.769Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-01T20:41:26.228Z" }
 ---
 
 # Client sessions and discovery
@@ -137,6 +141,40 @@ can request connection closure according to the configured failure limit. The
 credential, ACL, TLS identity and throttling boundary is described in [security
 and audit](../operations/security-and-audit.md); this page only defines how that
 state is carried by a connection.
+
+After the handshake, dispatch treats `RESET` as an escape hatch and then gates
+all other non-exempt commands through authentication and ACL authorization. An
+unauthenticated protected session gets `NOAUTH`; an authenticated but restricted
+session can instead get `NOPERM` for the command, key, keyspace or channel. The
+denial is recorded in the ACL audit path, and a denied command queued inside
+`MULTI` marks the transaction dirty. `AUTH`, `HELLO` and `QUIT` remain handshake
+exempt, while `RESET` is handled before the gate.
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant S as Session
+    participant A as Auth and ACL
+    participant E as Store executor
+    C->>S: AUTH or HELLO AUTH
+    S->>A: authenticate and apply source limits
+    A-->>S: identity or WRONGPASS
+    C->>S: ordinary command
+    S->>A: authenticate and authorize
+    alt allowed
+        A-->>S: Allowed
+        S->>E: execute or defer
+        E-->>S: RESP2 reply
+        S-->>C: reply in negotiated mode
+    else denied
+        A-->>S: NOAUTH or NOPERM
+        S-->>C: error reply
+    end
+```
+
+This sequence shows the client-visible boundary: negotiation and credentials are
+committed atomically, authorization precedes store execution, and only the
+session converts the resulting reply for RESP3.
 
 RESP3 conversion is frame-aware and recursive: RESP2 null bulk and null array
 frames become `_`, while binary bulk payloads are copied unchanged even if their
@@ -296,6 +334,10 @@ excluded-feature errors; `tests/protocol_resp3_hash.rs` covers the
 metadata, listing, Pub/Sub counts, filters, kill behaviour, authentication,
 worker hand-off and database selection. `tests/discovery.rs` pins sorted truthful
 metadata, count/list/info behaviour and key extraction across worker modes.
+`tests/error_dialect.rs` pins exact Redis/Valkey divergence and defaulting, while
+`tests/redis_cli_interop.rs` is an optional pinned real-client check for the
+supported negotiation and command surface; it skips unless `redis-cli` is
+available (or required by its environment setting).
 
 The practical contract is RESP2 plus a deliberately limited RESP3 subset,
 bounded requests, connection-local state, explicit assembly/write deadlines,
