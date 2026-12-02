@@ -42,9 +42,9 @@ class GatePolicyTests(unittest.TestCase):
         for path in ("main-ruleset.json", "pr-workflow-gates.json"):
             shutil.copyfile(ROOT / ".github" / path, root / ".github" / path)
 
-    def test_all_thirteen_workflows_six_pr_workflows_and_fourteen_contexts_are_accounted_for(self):
+    def test_all_fourteen_workflows_six_pr_workflows_and_fourteen_contexts_are_accounted_for(self):
         inventory = gate.audit_local()
-        self.assertEqual(13, len(inventory))
+        self.assertEqual(14, len(inventory))
         self.assertEqual(6, len(gate.required_workflows()))
         checks = gate.required_checks()
         self.assertEqual(14, len(checks))
