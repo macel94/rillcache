@@ -1,12 +1,14 @@
 ---
 type: architecture
 title: Network frontends
-description: How Rillcache accepts plaintext RESP, optional native TLS RESP and loopback-only OpenMetrics connections. Describes admission, TLS validation and reload, bounded I/O, execution selection and hand-off into the session runtime.
-tags: [networking, resp, tls, openmetrics, backpressure]
+description: How Rillcache accepts plaintext RESP, optional native TLS RESP and loopback-only OpenMetrics connections. Describes admission, TLS validation and reload, bounded I/O, OCSP refresh and execution hand-off into the session runtime.
+tags: [networking, resp, tls, openmetrics, ocsp, backpressure]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T18:38:11.769Z
+    at: 2026-12-02T05:27:02.334Z
 sources:
+  - id: openwiki-source-b138603b71267515f1605cc6
+    resource: repo://src/protocol.rs
   - id: openwiki-source-dfa02c19f5d8e4215d36f9c0
     resource: repo://src/server.rs
   - id: openwiki-source-c3dea3a700b281662bc6753a
@@ -19,6 +21,8 @@ sources:
     resource: repo://src/server/ocsp.rs
   - id: openwiki-source-6547ad77aa21e207968c77ed
     resource: repo://src/server/ocsp/authentication.rs
+  - id: openwiki-source-94bbce60fa0b6823c92fd093
+    resource: repo://src/server/ocsp/fetch.rs
   - id: openwiki-source-826a4ccc1ae5223deb619db9
     resource: repo://src/server/pool.rs
   - id: openwiki-source-c2ebcdb8436eca5e8dd3652a
@@ -39,7 +43,7 @@ sources:
     resource: repo://tests/tls_write_stall.rs
   - id: openwiki-source-5ba236a56b1d53c865b1b6c1
     resource: repo://tests/transport_topology.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T16:55:32.373Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T05:27:02.334Z" }
 ---
 
 # Network frontends
@@ -194,15 +198,53 @@ sequenceDiagram
 
 ### OCSP and reload
 
-OCSP is read from a configured file; the server does not fetch from an OCSP
-responder. The file is bounded to 1 MiB and must contain a successful
-`id-pkix-ocsp-basic` response. Parsing examines at most 256 `SingleResponse`
-entries, and issuer authentication requires exactly one entry matching the
-served leaf and issuer. The response must be `good`, have acceptable
-`producedAt` and `thisUpdate`, and provide an unexpired `nextUpdate`.
-Malformed, revoked, unknown, stale or freshness-indeterminate staples reject
-the generation. `tls-require-ocsp` requires a staple for the default and every
-SNI identity; it does not replace the client's certificate-ID binding check.
+OCSP is bounded, validated and fail-closed. A configured staple file is at most
+1 MiB and must contain a successful `id-pkix-ocsp-basic` response. Parsing
+examines at most 256 `SingleResponse` entries; every entry must be `good`, have
+acceptable `producedAt` and `thisUpdate`, and provide an unexpired
+`nextUpdate`. Cryptographic authentication requires the served leaf followed
+by its issuer, a valid issuer signature, and exactly one response whose
+SHA-256 `CertID` identifies that leaf and issuer. Malformed, revoked, unknown,
+stale or freshness-indeterminate staples reject the generation.
+`tls-require-ocsp` requires a staple for the default and every SNI identity; it
+does not replace the client's certificate-ID binding check.
+
+Optional `tls-ocsp-fetch` refreshes only the default identity. Its endpoint must
+be an operator-specified `http://` URL: HTTPS, userinfo, fragments, queries,
+unsupported host syntax and redirects are not accepted. Each bounded POST has
+connect, read and write deadlines, a 1 MiB response cap and at most the
+configured attempts with bounded backoff. The fetched bytes pass the same
+semantic and cryptographic validator before atomic publication. Startup fails
+if fetching is configured but no usable staple can be published; later failures
+leave the previous generation in place, and the refresh thread is joined on
+drop. SNI identities retain their operator-provisioned staples rather than
+being guessed from a responder URL.
+
+```mermaid
+sequenceDiagram
+    participant Startup as TLS startup
+    participant Refresher
+    participant HTTP as HTTP responder
+    participant Validator
+    participant Generation
+    Startup->>Refresher: Parse http endpoint and warm staple
+    Refresher->>Validator: Validate cached staple
+    alt Missing or expiring staple
+        Refresher->>HTTP: Bounded OCSP POST
+        HTTP-->>Refresher: Response bytes
+        Refresher->>Validator: Validate status times signature and CertID
+        Validator-->>Generation: Atomically publish staple and reload trigger
+    else Usable staple
+        Validator-->>Generation: Keep current staple
+    end
+    alt Startup validation fails
+        Generation-->>Startup: Refuse to start
+    else Refresh later fails
+        Generation-->>Startup: Retain last valid generation
+    end
+```
+
+*Figure: OCSP refresh uses HTTP only and publishes only responses accepted by the same validator used at TLS startup.*
 
 A reload trigger is checked when a handshake starts. Rillcache builds the full
 certificate, SNI, OCSP, CA/CRL and client-mapping generation before atomically
@@ -222,9 +264,10 @@ timeouts, and returns at most 64 KiB before closing.
 
 Only a plain `GET` request line with an `HTTP/1.x` version is accepted. `GET
 /metrics` returns `application/openmetrics-text; version=1.0.0; charset=utf-8`;
-other paths return 404 and non-GET or malformed requests return 400. This tiny
-HTTP/1.1 wire parser is an operational scrape adapter, not a general HTTP
-server and does not enter the RESP session runtime.
+other paths return 404 and non-GET or malformed request lines return 400. A
+request that exceeds the 8 KiB bound is rejected by the bounded reader and the
+connection is closed. This tiny HTTP/1.1 wire parser is an operational scrape
+adapter, not a general HTTP server and does not enter the RESP session runtime.
 
 The body is rendered from one internal `INFO all` snapshot and a bounded latency
 histogram, ends with `# EOF`, and uses fixed metric names with no labels for
@@ -250,8 +293,13 @@ sequenceDiagram
 
 ## Bounded I/O and failure behaviour
 
-All RESP frontends bound input, output and inactivity. If an incomplete RESP
-frame exceeds `max_frame_bytes`, the connection receives
+All RESP frontends bound input, output and inactivity. The default configuration
+uses a 2 MiB `max_frame_bytes` limit (with a 1 MiB `max_bulk_bytes` limit), a
+30-second `idle_timeout`, a 60-second `frame_assembly_timeout` and a
+30-second `write_stall_timeout`; each timeout can be disabled or tuned within
+configuration validation bounds where the option permits it. The frame limit is
+also capped at 512 MiB, and `max_bulk_bytes` cannot exceed it. If an incomplete
+RESP frame exceeds `max_frame_bytes`, the connection receives
 `-ERR Protocol error: request frame limit exceeded` and closes. An incomplete
 frame uses `frame_assembly_timeout`; idle connections use `idle_timeout`; a
 pending reply uses `write_stall_timeout`, capped by `idle_timeout` where both
@@ -301,11 +349,15 @@ Focused tests cover the contracts rather than benchmark assumptions:
 - `tests/network_modes.rs` and `tests/server.rs` exercise fragmented and
   pipelined RESP, live limits and plaintext worker modes.
 - `tests/native_tls.rs` covers TLS 1.3, SNI, mTLS and CRL policy, OCSP capture,
-  handshake deadlines and generation reload retention.
+  handshake deadlines and generation reload retention. `tests/ocsp_fetch.rs`
+  covers HTTP-only endpoint parsing and bounded responder behaviour.
 - `tests/metrics.rs` checks loopback binding, OpenMetrics content and fixed
   cardinality, rejection of non-GET/unknown paths, agreement with `INFO`, and
   operation in worker and TLS modes. `tests/cli.rs` checks configuration
   rejection of non-loopback metrics addresses.
+- `src/server/tokio_io_tests.rs` exercises saturated local and remote admission
+  queues and joined shutdown; `tests/frame_assembly_deadline.rs` and
+  `tests/tls_write_stall.rs` cover the bounded RESP and TLS I/O deadlines.
 
 Use Mio for the supported default Unix plaintext deployment. Use Tokio only
 when its explicit opt-in and filesystem-backed configuration constraints are

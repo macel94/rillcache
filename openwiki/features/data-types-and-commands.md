@@ -5,7 +5,7 @@ description: How Rillcache models strings, collections, streams, geospatial valu
 tags: [data-types, collections, streams, geo, hyperloglog, commands]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T18:38:11.769Z
+    at: 2026-12-02T05:27:02.334Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -47,6 +47,8 @@ sources:
     resource: repo://src/engine/hll.rs
   - id: openwiki-source-bf29b82edaf42d2255c8c96c
     resource: repo://src/engine/keyspace.rs
+  - id: openwiki-source-74d568dc47e4ce6770c164e9
+    resource: repo://src/engine/router.rs
   - id: openwiki-source-ff46390327e8b07fc9fcf698
     resource: repo://src/engine/scan.rs
   - id: openwiki-source-2d83b8f3eb99936a26e47924
@@ -67,6 +69,8 @@ sources:
     resource: repo://tests/collections.rs
   - id: openwiki-source-e7728f321a4d96d57770bdef
     resource: repo://tests/command_matrix.rs
+  - id: openwiki-source-f683c7c5baa82aba0ace4509
+    resource: repo://tests/geo.rs
   - id: openwiki-source-a1002570441352749aceeea9
     resource: repo://tests/hll_interchange.rs
   - id: openwiki-source-be9020a50103783bebfa89fb
@@ -79,7 +83,7 @@ sources:
     resource: repo://tests/streams.rs
   - id: openwiki-source-752ca826b2e5c2d392344065
     resource: repo://tests/unsupported_surface.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T18:38:11.769Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T05:27:02.334Z" }
 ---
 
 # Data types and commands
@@ -199,14 +203,18 @@ resetting its PEL or activity; a new name returns 1.
 
 Geo data is an ordinary sorted set. Its score is a 52-bit interleaved WGS-84
 geohash (26 longitude and 26 latitude bits), so `TYPE`, expiry, `ZADD`/`ZREM`,
-`COPY`, `RENAME` and payload accounting apply directly. `GEOADD` validates every
-coordinate before writing. `GEOPOS`, `GEODIST`, `GEOHASH`, `GEOSEARCH`,
+`COPY`, `RENAME` and payload accounting apply directly. Coordinates are bounded to
+longitude `-180..180` and latitude `-85.05112878..85.05112878`; `GEOADD` validates
+every triple before writing. `GEOPOS`, `GEODIST`, `GEOHASH`, `GEOSEARCH`,
 `GEORADIUS*` and `GEOSEARCHSTORE` share the coordinate checks and haversine
 calculations.
 
-Searches scan the source sorted set linearly, with O(N) complexity in set size;
-there is no native neighbour index. `GEOSEARCHSTORE` replaces its destination
-atomically and clears its TTL; an empty result deletes the destination.
+Searches sort bounded sorted-set references by score/member and scan the sorted-set
+payload linearly; they do not walk native neighbouring geohash cells. The simpler
+index-free implementation therefore has O(N log N) worst-case work from sorting and
+O(N) temporary references. `COUNT ... ANY` can stop early during the scan.
+`GEOSEARCHSTORE` replaces its destination atomically and clears its TTL; an empty
+result deletes the destination.
 
 ## Scans and administration
 
@@ -295,6 +303,13 @@ need per-connection state and are handled by the session layer. `EXEC` rechecks
 permissions, then the transaction executor calls the same engine command path for
 each queued command; the transaction marker itself is not routed as a store
 command.
+
+For commands whose keys span owners, the router fences all participating owners in
+increasing order, gathers only the addressed entries into a bounded scratch
+executor, validates and executes once, then scatters only touched keys back. The
+scratch copy is capped at 32 MiB; over-limit requests return an error without
+publishing a partial mutation. This is the cross-owner atomicity boundary, distinct
+from the single-owner request/reply hop ([`src/engine/router.rs`](../../src/engine/router.rs#L851-L965)).
 
 ## Proof-oriented command coverage
 

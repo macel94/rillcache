@@ -4,7 +4,7 @@ okf_version: "0.2"
 
 # Files
 
-- [Quickstart](quickstart.md) - A compact route map for coding agents and maintainers working on Rillcache’s runtime, storage, protocol, operations, boundaries and proof. It also points to the measured single-node availability contract and recovery procedure without implying replication or production readiness.
+- [Quickstart](quickstart.md) - A route map for coding agents and maintainers changing Rillcache’s runtime, protocol, storage, operations, compatibility and delivery boundaries. It points to owning evidence pages and preserves the early-stage, single-node status caveats.
 
 # Directories
 

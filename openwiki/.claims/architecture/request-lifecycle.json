@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4f0ff0a092065a3f0298789acc186733876e8236adfa73371cd791b6685058b5",
+  "pageVersion": "sha256:e199ab22235626f82d39ddbabb31e353f260b9ac94af6aa9dd443fdd342e1272",
   "claims": [
     {
       "id": "claim_781d8e19dfb64a53a737bd52b8852132",
@@ -67,11 +67,11 @@
       "statement": "ShardExecutor executes a command in one synchronous owner turn, refreshing configuration as needed, then commits journal capture and publishes lifecycle effects before returning to the session; no data borrow survives socket I/O.",
       "evidence": [
         {
-          "resource": "repo://src/engine.rs#L1633-L1662",
+          "resource": "repo://src/engine.rs#L1681-L1710",
           "version": "repo-lines-v1:sha256:a2130b4be4ca9435d8a525f7b1504d153e5b0b24ae35512241d1ba735867cb0a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4ZTg5NDQzODM2ZjJhMmQ5ZTg2ZmQxNDYyYzEzNDYxY2YyZDk4N2ViYmMwY2ExYWJhOWE2MTc0NTg1MDg1MjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMDk0ZGY3NTBjNTE5YzRkNGVjZTIwMGNjYWM2MDhjODI1NjEzNWIzNGU1MmI1NjBkNzZiZmRlMTE2MGE4N2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhZmY1YWYwY2I0ZjVlNDIzMWE1Yjc2N2NmZDcxYmIzZGJiNzAyYmMwNjRmY2Q2N2RlMWIxNDkyOGY2ZGVkYTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyYzA2YmI1NjQ0YjVmYTJlZjExMzEyNTNiYWI0MzY1NTI5ZDViYTRjY2ZjMWI1MWUwMjM0MzNlYTYzYjlhZjYifQ"
         },
         {
-          "resource": "repo://src/engine.rs#L1662-L1692",
+          "resource": "repo://src/engine.rs#L1710-L1740",
           "version": "repo-lines-v1:sha256:d4cee2917f04d33964fdbe1e1dd18982913b582584ada49ff8b5c3871c0df5e0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMDk0ZGY3NTBjNTE5YzRkNGVjZTIwMGNjYWM2MDhjODI1NjEzNWIzNGU1MmI1NjBkNzZiZmRlMTE2MGE4N2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjODA2Yzc5ZWNiYzQzNTE1MjM4ZTg4NjJmNzgxMjEzZDA5N2E5OTQ2ZTBiMzUxNmNhMmVmOWU1MGIxNTRlZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlOTkzOWM3MmYzODlmNzI3ZDRlZDg3YmJlMmFmYzc4ZmM4MWFiN2M2OWMzYWZiN2RjNDcwNDFkYTEyOGNmNWMifQ"
         }
       ]
@@ -257,7 +257,7 @@
           "version": "repo-lines-v1:sha256:437a263c0dd03e03d9faac7678d2cd4937d10659b8af8c976e170a3587d2e830:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmMGEzNzJmOTEyMzAyNjFiZjlmM2FmZDk1Zjg1ZDVkYzRiMDNhZWM2NDY0YWMyZDU1ZDcwMjdhOTczMDRlZTM4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2ZTBhN2YyYjczYzQ4M2MyYzJkOTE5NGUzOTkyZDM4ZTc1YWExMDk5ZmJjNjFkNmJhODlkZGJiOWI4YWZkNjEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxNWYxNWJkM2VlODI1MDIzZGQ4ODZmNzYxMTFiYTE3ZTY5MGI1MmNjYTAwZGFkYzljNjVhNTQ2MTVmNGQ5Y2QzIn0"
         },
         {
-          "resource": "repo://src/server.rs#L1545-L1653",
+          "resource": "repo://src/server.rs#L1587-L1695",
           "version": "repo-lines-v1:sha256:1eff00afa8e855bda36e8682e94f578ad9ab26e5f5012c301d909e48a3b189bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmZWMyYWVmY2YwZDVlY2Y5N2NjOTZlMGFiNTg1NWZmOGVmNjg4YzdhMDE2ZjU2OWQwMGM3ZThhY2YwZjNmNDgzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJhYThhODBhOGQ0YmI3NTRlMzcxYTllNWQ0MDc0MjBlYzdlYjEzOWVhNTNiODY5MGU1OWU5NzYxYmZkOWUzZThhIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzM2NjMTcyYTRjZjMxNzU2ZTNkYTBhMTk1NDVjZGMyOGJhYTZkZWNiMWU4ZjE1YTllOWIxY2FiYjZhMDVlZmQyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0YjAzZDQxNDFhNDZjZjgyOTc0Y2FjNmIwZmYyNjNlNzg0MWMwMGY0ZDU3NTA5MzI2N2E5ODAyZjgwN2M2YTFiIn0"
         },
         {
@@ -365,7 +365,7 @@
       "statement": "Close actions are drained through the frontend rather than discarding queued replies, while pending output stops further parsing and applies backpressure; worker reactors migrate before transaction, subscription, blocking, pause or data-owner state is touched.",
       "evidence": [
         {
-          "resource": "repo://src/server.rs#L1585-L1653",
+          "resource": "repo://src/server.rs#L1627-L1695",
           "version": "repo-lines-v1:sha256:9378bf67d3111a83b62bddecef8d5086df0202fbd974377edde9058985529a32:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhOGE4MGE4ZDRiYjc1NGUzNzFhOWU1ZDQwNzQyMGVjN2ViMTM5ZWE1M2I4NjkwZTU5ZTk3NjFiZmQ5ZTNlOGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg1YjcyNmFiZTljNjk5ZDZlYmZkMTUzYjc1ZThkNGFhODMzNWE3NzY5ZTQ3NzY2MjJkYjdkYjZiMTJkMzMwMDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiMDNkNDE0MWE0NmNmODI5NzRjYWM2YjBmZjI2M2U3ODQxYzAwZjRkNTc1MDkzMjY3YTk4MDJmODA3YzZhMWIifQ"
         },
         {
@@ -443,7 +443,7 @@
       "statement": "Session dispatch has a guarded bare-PING fast path only for eligible plain sessions and retains its observation and accounting behaviour; other requests use the common gates before connection-local or store execution. The owner dispatcher separately handles PING, the GET/SET/ECHO hot path and command-family routing.",
       "evidence": [
         {
-          "resource": "repo://src/engine.rs#L1640-L1660",
+          "resource": "repo://src/engine.rs#L1688-L1708",
           "version": "repo-lines-v1:sha256:74b824299d7b05aad3540b6a0e6b35700dbf91f7807792c847e18a0616f2d59f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmMjk0Y2ZlOGUwZTQ3ZDZlYTdjMGJkZWQ5NzA5Y2I4YmRkYjY4YjBjNmJmMTcyOGQ3NDUzYTU5M2U1ZWRjOTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhNTExZGYyMThhMjY3NjQ0M2ZlYmQ3MDYyOGQ0NjNlYmY0MGNiYjEzOTVmZTE5NWU1YWEyYmYwNGI3ZjUxOGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiOWY0MTFiMjdkMGRkMTdlNzZhOTdiZTVlNjFkYTRlYjAyNjJkYzg2Njk4YzUyN2NjZTk0MGE2ZGEzZTIzNzgifQ"
         },
         {
@@ -599,10 +599,102 @@
           "version": "repo-lines-v1:sha256:13145b041b896722f3b38f3ca6ae71bf11aceb7c32d03a6de4bcd0e4218fd6d6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2YjI2Zjk1MDhjYjZmZDM3YmIzODA3NzU1MTYwZGJhZTE2MjM5NTIxMDEzNjE3Y2Y0MDg2OTkzNDRjZmIyM2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzYWFjMWU0NjcwY2ExNjkwZTYzMDA5ZmMwM2Q2OTk3Nzg2MGY4YWY4YmRkNzI4ZDI0NTI4ZmNmMzYwZDMxZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExYTY0ODNhNGIzMTZhOWNhNTkwNTM3M2E0NzgxODI1MmY5MGM0ZWU4YzI4Y2E1M2NmOThkZTMwOGE2NjY0ZjcifQ"
         }
       ]
+    },
+    {
+      "id": "claim_76b1e0f6947c44c084d91e26266bdd54",
+      "statement": "The request path distinguishes incomplete input from malformed complete input, command admission rejection, journal failure, and transport teardown: incomplete input is retained until its assembly deadline, protocol errors emit an error and close, overload rejection returns without execution, journal append failure suppresses publication, and EOF or drain timeout closes the connection.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/journal.rs#L1686-L1818",
+          "version": "repo-lines-v1:sha256:e19dce691f7a3c30be066e91ec1a50f02a21edd90a466108e6d946095a12842a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2NTc2ZDMyNWNkNTU5Njc0MTNmYTI3ZGZhY2MyM2Q1NTVjMWY4YWE1MTYzYWJjZmI3YzYzNDdhYTU0MTJlMTkzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJkZDQ1MDA0ZjVjNjc1NzMyZWQzNGFmNzQyNDgzNzQxN2EzYjdmNTQyM2FmMWVjYjZlZGQ3OTUxOWE2ZTcxZjNlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjMDdjOGFiMDlhMzNhOTBmZDcyNTg2ODcxMDNkMjFiYmNjZDQ4MmVmYTg1OTJhNjBlZmEzOTVlOGRiNTExNjNkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyOTY0ZTgzMjIwOTk2NjU0ZGZjZGE2YWQ1MTNmY2M0MmQ1Yjc3ZTAwZDYyNjcwMTZhOThmMTE4ZDlkN2VjZDdjIn0"
+        },
+        {
+          "resource": "repo://src/protocol.rs#L72-L126",
+          "version": "repo-lines-v1:sha256:5ba193bb9c4c0ca98172c3e1b938162a16783d3f416a67349f90a598df06dbcb:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3OGY1ZTJhODBhOWM5OTk4NDA2MWJmM2ZhYWU3OTY0MDVmZTU3ZDBjMDJiOWI1NDA5ZWM2NWY1Y2RkOTMwZmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzNGFmNmE5NTA0NTJkOTIwY2YzNDI0NzI5NGViNzAzOWM4ODNmMTkxODZkOGU1YzFkNDBjMzU5YzUzNDAyNjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhYzNlMmNjYzc4MjJjZTJkNTM1NzhhYWJjZTY3YzBjZjYxOWU1MzJmYTQyNzA2YmRhOTdiZTI3MjcyOTJmMmEifQ"
+        },
+        {
+          "resource": "repo://src/server/pool.rs#L331-L389",
+          "version": "repo-lines-v1:sha256:53d700d25054a72ddfb18d71d6faca32a33128e60c5c04b3a4e0b3e09c6cf6e1:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2MTQyZTE0Y2MwNjZlZGJlOTIwODJhN2Y3YzExNDRlNTJjZDEyYTgwMjBiZDRkYjIzNTc3Y2I4MjNhYjhiYjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyMzNhODVkZDY2NDZjOGQ4NmQ4ZTQzMDc4NjFlODVlMWQ2NjllYTI3ZmE0ZGFkMTI2YmJjMjA5ZTY0MGQwYzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI3NWQ4NDU2NDQyNmFmMTE5NGM0ODRmYTM3YTQ2MjQ2MjQ4NmZlYjQxZGIxYzBmYjBkZjQ1YjgxODc1YTdhYjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxN2Y3MzJhMGIwYTYwODMyOTI2ZjQ5ZWIzNDY1MWJkOWRmZTNhOTcxNDQ0NzM1NTk2MjY2NWZiMGZhOTJlY2YifQ"
+        },
+        {
+          "resource": "repo://src/session/mod.rs#L231-L286",
+          "version": "repo-lines-v1:sha256:baae1a37b39afd15195c6f7d99e18c65f690bff6b0d9c52552e56b76eda241aa:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkYjMzOWMxN2Q0Y2M1NGU3MGM0ZmNmZWNiNjExYmI5ZTdkMzYzZjI1YjE4ZTA5MjNhMWQzMDZjYzk1OTI0ZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2NmU1ZWFiZjkwMzU4Njk5OTU3NGM4YjQ2N2VmYjhlZDQzMTMyMWUxNGZlZmViODBlZDU5N2JiMDFkZGE3YzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2YjhmYmUyZWIyNjUyZTE1YjdhMGMwNzQzYTU4YjBkZGU5MTkzZTk3YzA1YTkwOWZhZmY0MTc4MWJjYjZhMGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkNDRmNDgxZTZhMGU5ZTdiZjY0MjFjZTI5ZTQ0ZTkyZGU4YzM2YTcyMWJjYzg2Yzc5OTZjZWJmNWI4ODE2NjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b151e7f49c514fd4afc71932f4097009",
+      "statement": "The focused core dispatch tests verify that authentication and ACL precede storage, RESP3 conversion preserves null and binary framing, MULTI/EXEC preserves queue order, and subscriber behavior differs correctly between RESP2 and RESP3.",
+      "evidence": [
+        {
+          "resource": "repo://tests/core_dispatch.rs#L1-L122",
+          "version": "repo-lines-v1:sha256:d38ccac4c70c830f87a02cdf3616575eb27388c17c238b75ff800c385f964a99:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMWQ3ODQzMjYzYmI0YjYxNTAyYjdhZTlkOTJhYzdiMTIxYjhkNzBlNGYxNDIxYWZkNzE5YmZmYzVlODk4ZjU1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_6bec90607ca44050810ff366af545016",
+      "statement": "The multi-owner reactor gives each connection at most one active deferred run, groups eligible commands into bounded same-owner batches, polls owner replies without blocking the reactor, emits only contiguous original pipeline slots, and holds a synchronous tail behind earlier deferred work.",
+      "evidence": [
+        {
+          "resource": "repo://src/server/multi.rs#L1-L13",
+          "version": "repo-lines-v1:sha256:f9259215f176238b83654449801d4a07c07cf2dc9040ba45f5dc83625341247f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiZGI1ZmU1ZGMzYWQwNjhiMWE4NDg5ODIyMzIxZjEwNzE2NzM0ZjEwYWJjMzEwZGE0ODJjNjM4YjUwMmFmZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmODM1NWI0ODJjZWRmZGQzMDI0ODE4ZmE1ZDJiYzVjNTQzOGEwNzViMmI1MmQxYmIxZGU4YjU4YTBmMGI2YjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2YTkyOGQ5NmViMTBmMTAxZTk0MjUwZWNmODBhYzVjZTdlYjk1ZmE1ZjJhY2I4YmI3Njg5MDBlYWNjOTQzNDQifQ"
+        },
+        {
+          "resource": "repo://src/server/multi.rs#L40-L151",
+          "version": "repo-lines-v1:sha256:7108dbb0edd58204e66ff70102bb269fa077c1a99fbf5331714e50ddd6a30259:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzZDcyYjhhNDc2OTA2ZDE4OGM2ZTRmY2M2ZTgxOTFlYzVlMjc1YjViMzA4MDU1NmZiYWI2ZjZjZTE2NzY0YTFiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxN2UyMjcyNmJjNzdjN2ZiN2VlNWY2MDliNmIyOTM5OWI2ZWMzYzgzMDhiMmI2ZmZjYTRjYjc4MTc1NGIwZWY2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2M2ZjODE1YTk2NjQwOWI1YzBmNzQwMTY2OTU4Y2QyMTBhMDFhYzhlOTI1MjEwYjkxY2VjOTViOGI3MWY1YjE3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1ODAzOWIzMmRiOGVlZTI1OTMzODJjZWViOGU0NmRiOTU5ZWVhNjRiZmZhNjg5NTIyN2U2YmEwODAxMTI3OGNmIn0"
+        },
+        {
+          "resource": "repo://src/server/multi.rs#L481-L610",
+          "version": "repo-lines-v1:sha256:e95f61e6caa0654f10c4531dfbf34dc777f341c142e7229c5fa84de0a8cdb8a0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0OWRmZGM2YTE5OTE0OWE4M2ZhMTBiNDdlZTJhOGJkYTE3NWI5OTUwMzNmYTEzMmFiMjliNzljMjc3MjAxYWU2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwYzg3NTQ5ZWE5MWRlZWZmM2UzYWQ5NmQxNzlhODFiNTA5ZDMwYWUzNWRjZTIzMzY5MGQxMjkyZDRmMmU3MjEyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0OGU4NDc5MzQ1MTU1ZWZlODBhZmU2MjdkZjk1MGEwN2MzN2Y4M2M2ZWQyODA5MTAxMTNlNzUyZmEzNWI1NmM3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmYjQ2ZWMzMTFhNWJmNzFkZGIzODJhMDRmNDVjMTFmNjAwYjc3MGVjMzhlNTViZTc1YWU5YzUyYmUyZGNiMmQzIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_bb267e4fa4964aac9f633a6505952e85",
+      "statement": "An owner actor fences data turns during multi-owner reservations: reservation stages progress from granted to decided to applied before release, control work remains available while data is fenced, and a failed scoped operation marks the owner failed and requests shutdown.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/owner_actor.rs#L1-L10",
+          "version": "repo-lines-v1:sha256:17c0868f35270afbafec881c26ad6ea6228a1e6b8dc8e712dd6e8f8515657146:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyZDQwNDcxYjY5YWYxMDBlMjA0N2JhODNlNzAzNmZkN2IwZDg3MzY0NzMyNjJjYzNmYjRmNWQyOWQwZWJlNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4NWViNGRhOWM5NmJhNjI1MGQzYTA0NGJmMTRiODBkMDRlMDJkM2RmNjQ4NTMxZGI3MGQxZjY4NGMwODUwYjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0YzI0Y2Y4NzIwNDUzZmNmYjRhYWNlOTM0NTgwMTI4ZjRiOGQyMDNmYjg4NjVkZDIwYjRhODRhMjZlMDM4N2QifQ"
+        },
+        {
+          "resource": "repo://src/engine/owner_actor.rs#L238-L335",
+          "version": "repo-lines-v1:sha256:fc61778ec91cbc2d10a0d3376805bb84de7644ebb1b4b1aa4b23f26338d152ab:eyJzZWxlY3RlZExpbmVDb3VudCI6OTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzMzBiYWE3NTU1MTQ4ZTE4MzM5ODA4YTAzMjRmNTAyNjA5Yjk2MjlhNWQ1NTY3YjgzMmJhNjY5M2E3MzI2NGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA2ODE0OGE3MmM2MzlkOWFkMDg3NjJkMWFiMjNmMmU5ZDFhMTFhNWQ5YmY4OTE0MGViZmY2NTAzNGE2YTg2N2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2MTJiNmQwMmJhOGQ5YTYzMTVmOTZhNDFlMDJmZjBkOGU4OWU0YmU3YmFmYzEzMjgwOTQ2OWU4MjAwMmQxMDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_13b8acaae20b4854b68807e04e2475e2",
+      "statement": "The compatibility bridge keeps argument copying inside bounded admission and converts a stopped or failed owner into an owner-failed state plus shutdown request instead of continuing data service.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/bridge.rs#L301-L369",
+          "version": "repo-lines-v1:sha256:cf50781025be108974e2ad8dcdd0e7d03c03ba7d8c865ddf061379862345f99d:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmOTg5YjcxNTE4YWM3NzVlN2ZlMjVhYzU5NWU3NGRlNGU3MWNhNTNjMzM1NWQ3OGY2ZjU0NTMzYTFlYzJiODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkN2QyMTU1YTZjZDQzYmVlZTExODBkOWQxYzhhNzZkZjQ3OTZkZDAxOTRlZTU2MTY4NzFjODY5ZDMzNWY4MDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4YjA0ZDMzNjI4ZjI2Nzg4YzU5Zjk3N2E3YzY3MmUzZWJmM2M2YTMxZWNhMDg1NTM2M2FlM2YzYjk1MDQ1MWQifQ"
+        },
+        {
+          "resource": "repo://src/engine/bridge.rs#L381-L430",
+          "version": "repo-lines-v1:sha256:b39e65adfc5f534a37ee796677c9bc242b6aaa6ca8d47829b6d382298cd3a3df:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiM2EyMTlhZTQxMmU2MjA3MjgxMTRkZDhlZTgyOGQ1YmZkZTBmODViMjJjYTc3NTMxNDk1ZDcyODIyOTVjYTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkZTU1MDQ2ZjQzZDU3MjRhYmVlOTUxYjNjMzM5ODVmMmNjMWI2NjVkZDNlMzk2Y2I0MGMxMTc0NmNmNmRmNWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiZmMxMTIzZGI0Y2FmZjI5ZDQzNTk1OGQyODQxZDVkNDcwOGFiOWQwY2ZiNTc1ZjA1NDQ0ZDBjYTMwMDhmYzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxMGQzOWRlYzdjZDI3OGFkYTRhNzc3Y2ZhMTM0MWYxMDc2NWIwOWRkNmIyYjg2YTY4OTI4Yjg1YmRkNDExMGIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9c3cde25d069408599e510deaa475fa3",
+      "statement": "Deferred commands are admitted only when transactions, subscriptions, monitoring, blocking, pause state, latency and commandstats are inactive, connection-control commands are excluded, and a full deferred lane returns original owned commands for later retry.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/router.rs#L128-L156",
+          "version": "repo-lines-v1:sha256:9d7c4c0bddb5cf6a43f78c09e64e191127dedb627c1617388e63b6e3b21bd911:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5ZWEwYTg4YTc0MGZiNzhiZjQ5ZTU4MTcyYWVhYWNmZTI4YmNlZTgzZTQzODZmMmNhODBmODNmZWQwODBiYWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjNDczNDk2MDI0YTkxOGEyOTc4OWZmYzU1MjUzYmE2ZDdkZjgxYTdkMzRhZTIwMGE1M2M1YTFmMmYwMDZkNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRkNTg0NzNlMmQzMjM0M2Q0NzNjNWZhMGYzMmEyOTc0NjYwMjZmMzRkNzRhMTE5ZTBiOWRlZTBlZDYzNmIxOWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA2MjQzYWY4Yzk3YWExYTk5Mzc3Y2YxZjhiNTkxMWZkZjMzNjcxMDcyNjE0ZjFjNzE5YzMzNWY5MzIxYjlmMDYifQ"
+        },
+        {
+          "resource": "repo://src/session/dispatch.rs#L63-L112",
+          "version": "repo-lines-v1:sha256:b9095df5c8545854c0ab858dfbf51afc4b5c3b0c8b992f21b3f31185f2cb69e3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzMDFlNGQxNTg5NTI3ZGMxNmJkMDdkNDY1OWNmZjJmYjYyNTRjMmJkYzRmMjMzZDY4N2E2ZWU0NDNjNzcwMWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2YmMyZDE5MjFkZmIxMWIxNDBjODBjNzNhZGJiMzU0NzNhYWU0MTVmYWUyZmEzNTUxOTA1NWY0YmZmOTc2YmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5ZDlhNmE5MDM0OWM5NDNiYTBhYmEzNzVlMzAyYTU1ZjM3OTY3MDIxMjZjMDVjYTRmOTA5MDQwYTEzMzgxOWIifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-01T18:38:11.769Z"
+    "at": "2026-12-02T05:27:02.334Z"
   }
 }

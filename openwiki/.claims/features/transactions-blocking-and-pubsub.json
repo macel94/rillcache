@@ -1,14 +1,22 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5526bd5b0626cfdbd4a1edf5beff244a9b8a2bf7aea12b57ebe8fd13ae4cafba",
+  "pageVersion": "sha256:bec7620f97f6190487bf09d72b2ed9a00a0b536006e46ba52d3194f2839f2ff3",
   "claims": [
     {
       "id": "claim_d70107cc891a4fceb6d508f0245eb2d3",
-      "statement": "MULTI stores commands by value in connection-local state with a 10,000-command bound; unknown, arity-invalid, session, blocking and SHUTDOWN commands mark the transaction dirty and cause EXECABORT.",
+      "statement": "MULTI stores commands by value in connection-local state with a 10,000-command bound; unknown, arity-invalid, and commands classified as session commands (including BLPOP and BRPOP) mark the transaction dirty and cause EXECABORT, while the queue-time guard is not a blanket prohibition on every blocking-named command.",
       "evidence": [
         {
-          "resource": "repo://src/session/transaction.rs#L1-L189",
-          "version": "repo-lines-v1:sha256:2b21f56447198ece662207f99047762b91a78018e3a98f2639782e873be3a520:eyJzZWxlY3RlZExpbmVDb3VudCI6MTg5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjMTAwYTk2YTEyMTU0NjZmMjQwNWFmMzY0MGU5M2QzZjAxOWZhNDNkZjI2ZGMyYjBlMzRhYWEyYWQ4ZmJkMjBjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5OTYzODJmNGU4ZDQxYjgyZDlmOGRmNmU3MTgxOWYyMzBiOGYxNTI5ZjY3MDYwYzFmNTA1OWZjNGI4OGE3MWRjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5ZDg4MGY5OTI5MDI5MDQ1YTY3MDBjOWI4NWYyZDFmMTI2YTgyY2Y1NGQ2MmI3ZTk3OTMwY2ZkOTAyMmU5OWY5In0"
+          "resource": "repo://src/session/command.rs#L15-L36",
+          "version": "repo-lines-v1:sha256:7f449461cc5128b7f5b728f014eacfed055551502e49ef5f1b4a452847fa0204:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3YTMwYTE4NjY4ZmZhZTJiZTNmOGE0YmI1NTA4MDQxYzAxNDQ5YmY4MzM4ZjQyM2NlYTNiZDMwODQzZjZmYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4ZDQ3Y2RjYzlkOWEzMjdhZjBkY2MxMzIxMWM0ZGVjNzg3MjQ0MDQxZmM1NDUxNDdlZWY2MzA3NDYxOGM2ZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk4Mjg2YTAyN2M0ZWUyNzg4NjRkNGI5MGI4ODdlYzAzMjQ0OTU1YTI0MTcyZTdmOWUxM2E4NTI5Y2IyN2EwYjgifQ"
+        },
+        {
+          "resource": "repo://src/session/transaction.rs#L1-L23",
+          "version": "repo-lines-v1:sha256:3f8a9802dec34e6bdc02cc684c1e8783ca3b206d2a0b648b70a1d15ca427c25b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxMDBhOTZhMTIxNTQ2NmYyNDA1YWYzNjQwZTkzZDNmMDE5ZmE0M2RmMjZkYzJiMGUzNGFhYTJhZDhmYmQyMGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhMjcyZGI3MzQyYjE5MjYwNzkyZjM3YjU1OGU5NGJlNWYzNDMxMmQwODYxZWJiZThmMWYxMzkxN2Q4NWRhMDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4NzU5Mjc0NzIyNzI0MjYwMmE0NWE0YzcyNzM4NzE0MTMyMWVlYTI3OTgxNTBkOTU0N2JkMWQ3NjQyYzNhOTMifQ"
+        },
+        {
+          "resource": "repo://src/session/transaction.rs#L150-L199",
+          "version": "repo-lines-v1:sha256:c6e845ad971772579f8161e8b5355dff0f032507793a72dee8a77922e7ade0ca:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhMjcyZGI3MzQyYjE5MjYwNzkyZjM3YjU1OGU5NGJlNWYzNDMxMmQwODYxZWJiZThmMWYxMzkxN2Q4NWRhMDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4OGQwMmJlZjk4MjBkYTM5YTFhYWJiMWM1MTQyNTljOTg4NTVlMjQwZTZjMTdlMjk0ZDJmMzAyZTA4YWZmZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -643,10 +651,32 @@
           "version": "repo-lines-v1:sha256:7b69ae00c4796fe2a705c05fd2b32a80d98f0386ea685a18ec9cb4a9be968df2:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwMjM4NzA5YmQwMWI2YjI0ZGMyZWQ4MmFiYWRkODBmODdiMDZlZTZjYmQ3MTg0Yjk1MGU3YTQ5MTJkOTQ5YWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzOTBmYTBmMGM5ZDI2NzFjNTMyYmNhOWFhZjU0MDYyODMyZWVjNzJjZDIyMTQ4Y2E3ZTcxOTE5MDg4NGY3NjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU2MzY1NzQxM2MxZThjYWEzMzc5MWM4OWMxMjYzNGY4M2U4YjlmZDA3NDk4NjljNDQ3MzQ4MWY1MDE2NThmNDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4OGExM2ZhMWU2YTQ1YmQ5NGY1NGQ4YWE0OTQyNjMzMDZlNWY3NmMwODk0OTJhYzNlYWQzNWY2ZGJlNDdhNjEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_2b4e5e897ecb4fd1870251ee269d6df7",
+      "statement": "Blocking stream reads reuse the session-local blocked continuation and polling path, while XREADGROUP records consumer-group delivery state that can be inspected as pending entries and removed with XACK; this provides consumer identity and acknowledgement-oriented coordination that a destructive list pop does not.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/streams.rs#L1906-L1927",
+          "version": "repo-lines-v1:sha256:24337257ca57768fcbd6424bb6977ef978b20c7037d88c1bbed48f4323fdec9f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlMjU5YzkwMGVhMDVmZTllMDMzMGQ2YjVmN2YzZTljOTFiYTlhMGEzMWY4ZGUwNWNkNjVkNzFiZjk3MmI1YmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNlOGY0YjBkYWI0ZWQ2Yjc4YzFjM2Y0ZDNlZmNmYzE0MjcyNWUyM2ZjOWMxMDMxM2JjODgzNjFkYTcxZmVmOTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdhMTI5YTU1NWVjZmNlYmFmYmNkOTU1ZjVjN2VlZjY0OWI2YzA0MjMyODBmZTlkZTM0OGIzZDFjZGUyMWVhNmMifQ"
+        },
+        {
+          "resource": "repo://src/engine/streams.rs#L641-L708",
+          "version": "repo-lines-v1:sha256:74b1993483680f7ca763b307401bd63eb933e26729f11270b65dc1b8c2327e07:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1Y2RlZjgwODVhZTc0YWI2MzZkNjQ1OWY1YzZkNWZiZmIwZGIyNjRmMWIwZDc1YmFjNTE5YzliM2Y2NzE3YWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlYjY5ZDI1OTQ0YTU3Mjc5NTVhNjI4MzYzNjQzODAzYzhiZDE2ZWZiOGY3NmJlZTlmNGYzOTg4NjIzYjMzYWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmNzI3NGVkNmYwMTUxOTVhZjVlZWU2MjY0YjVkOTdlNjFlMjhiOTNiMzllOTg4YjM4MWYzZTZkNGE0YjA4ODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5N2ZhZThlZGFiNDk1MTdjOWIxZTA0ODMxMjg0NDlkYTcyZTc1NTc5OGRiMGQ2ODI5ZjdjZDgwMTVlYWJhNGEifQ"
+        },
+        {
+          "resource": "repo://src/session/blocking.rs#L436-L550",
+          "version": "repo-lines-v1:sha256:28114022322a112bc7793a8d9a30041bd0875790dc4d7ab6f492fb89fd14fd71:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyMTc4MTJmMmM2ZDJmMTU5N2VkNzJiN2ZjMTU1YmZkYjE0ZTkyNDgwMmNjZjc2YzUwZTNlNmRhNjcxNzJjMWY2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiNjA0NzNhNjBhYWRlODA1ZDhhNzdkNmI4YTQ0Y2E3NjQyMmY0MjE5MDY2NTE0OTg2N2RlNTVjZmNmMjExM2MyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4ZTdlMzcwZjJiZTUyY2JiZjc4MjUwN2FjODhjZDc5MjFmMTM3ZDNkZWNkNjAzYzUyY2M2MzY2MmM5NTQ4YzhmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmNDNkNTg3MzQzYWY1MjNjZDdiY2JhMmU3ZmE3MmUyNTY1OWMwOTY5ZGQ0N2YzZTFkYmViNTNmY2M5ZmY2NTRiIn0"
+        },
+        {
+          "resource": "repo://tests/stream_block_group.rs#L101-L164",
+          "version": "repo-lines-v1:sha256:e5f4243d517eaef49b2bb1ea1a1858720b9baa958c0d68656e794d3fc3c61fb6:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2YWJjZDAzYjg0OTk2OTVhOGJlMWFkMGQ3OWNkZmU5Zjk5OGUyZWQzODNjMmZiNWEyZGNlYzBkNzE5ZjRlNzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4Y2M0MWJlMTBlZmZhYTM1ODFmMWY5YTcyZWVjM2FkNGUwYmYwMGNhNzE2YjFkYWNlNDUyZmJkMTY1ODIwMzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyM2UyNmNjYzVmMmI2ZjJjZmFjYWQ5ZDIwN2YxZjI4YTAwOThhZGI0ZjZhNjc4N2I1NDEyOWY3NjQ2MDk5NWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1ZTAzMmI3MWZmZmFhMjA3NDFlZWZhY2EyNmUzYTUwMmY2ZTk4NDc5MzE4ZDE4OGI1OTkyZTRmNDAwZDU0M2MifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-01T18:38:11.769Z"
+    "at": "2026-12-02T05:27:02.334Z"
   }
 }

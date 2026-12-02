@@ -5,7 +5,7 @@ description: How Rillcache’s append-only journal records and authenticates mut
 tags: [persistence, journal, aof, recovery, fsync, rewrite, checksum, hmac, backup]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T19:24:51.024Z
+    at: 2026-12-02T05:27:02.334Z
 sources:
   - id: openwiki-source-00dcc6b01295d2c14ac718cc
     resource: repo://ci/upgrade-pins.json
@@ -61,7 +61,7 @@ sources:
     resource: repo://tests/waitaof.rs
   - id: openwiki-source-ffeb9f2d8f9cde98f744eef4
     resource: repo://tests/xadd_journal_delta.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T19:24:51.024Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T05:27:02.334Z" }
 ---
 
 # Persistence and recovery
@@ -101,7 +101,21 @@ Linux kernel start time, rejects a live second owner, and reclaims a stale lock
 only after the owner has gone or its PID has been reused. On platforms without
 that process-identity source, an existing lock fails closed. It is a local
 advisory lock, not a shared-filesystem lease; network and shared filesystems are
-unsupported.
+unsupported. This is a **single-process, single-writer** boundary: one server owns
+the journal, and backup or restore tools must acquire or respect that ownership
+before reading or publishing it. There is no distributed lease, replica writer,
+quorum or failover path. A stale or unreadable lock is not guessed away; the
+server fails closed so an operator can verify that the previous process is gone.
+
+The journal follows the storage-owner boundary rather than bypassing it. External
+work is admitted through the bounded bridge, while each owner keeps its data on
+its executor; replayed entries are moved into the owners before listeners serve
+clients. A mutating command executes and captures its changed keys on that owner,
+then appends the resulting RESP rebuild while the mutation turn is still ordered.
+If the append fails, the command's in-memory effect is not rolled back: its reply
+becomes an append-only error and the journal's failed latch rejects later journal
+writes. This prevents a caller from mistaking an in-memory success for a durable
+one, but it does not provide a transaction across multiple storage owners.
 
 ## Capture and journal format
 
@@ -267,6 +281,8 @@ require the matching key for HMAC validation. This is not online backup,
 retention automation, replication-based snapshotting or point-in-time recovery.
 
 ## Upgrade, rollback and restore-drill boundaries
+
+The operational procedure is the [single-node recovery runbook](../../docs/runbooks/single-node-recovery.md): it covers process restart, host loss, torn tails, disk-full handling and occupied restore destinations. Those scenarios are deliberately single-node boundaries: there is no replica promotion, quorum, fencing or reconciliation, and a lost host is recovered only from a verified archive.
 
 The repository also contains an isolated exact-binary upgrade drill, but it is
 evidence for one pinned pair rather than a compatibility promise. The current

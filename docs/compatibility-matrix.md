@@ -19,6 +19,7 @@ fails through `tests/documentation.rs`.
 | Dragonfly | 2.0.2 | `ci/daily-pins.json` | `.github/workflows/benchmarks.yml` — daily comparison only, never a gate |
 | Garnet | 2.2.5 | `ci/daily-pins.json` | `.github/workflows/benchmarks.yml` — daily comparison only, never a gate |
 | dotnet | 10.0.14 | `ci/daily-pins.json` | `.github/workflows/benchmarks.yml` — daily comparison only, never a gate |
+| dotnet_sdk | 10.0.404 | `ci/daily-pins.json` | Disposable pilot host only (`ci/pilot-host-cloud-init.yaml`); never a gate or runtime dependency |
 
 No other Redis, Valkey, Dragonfly or Garnet release is tested. A newer or older
 release has no evidence here; adding one means updating the pin and exercising it.

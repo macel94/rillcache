@@ -1,0 +1,138 @@
+#cloud-config
+# Disposable pilot benchmark host (issue #888).
+#
+# Rendered by `scripts/pilot_host.py`, which substitutes every placeholder below.
+# All benchmark logic lives here in the repository; the pipeline only calls the
+# script. The host always writes a sentinel and powers itself off after
+# @@MAX_LIFETIME_MIN@@ minutes, so a lost client cannot keep billing running.
+package_update: true
+packages:
+  - build-essential
+  - ca-certificates
+  - cmake
+  - cpufrequtils
+  - curl
+  - git
+  - jq
+  - libssl-dev
+  - linux-tools-common
+  - linux-tools-generic
+  - openssl
+  - pkg-config
+  - python3
+  - rsync
+  - time
+  - xz-utils
+write_files:
+  - path: /usr/local/sbin/pilot-run.sh
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      # Pilot benchmark recipe: build, isolate, measure, record, stop.
+      set -euo pipefail
+      export HOME="${HOME:-/root}"
+      export USER="${USER:-root}"
+      export DEBIAN_FRONTEND=noninteractive
+      export DOTNET_CLI_TELEMETRY_OPTOUT=1
+      export DOTNET_NOLOGO=1
+      REPO='@@REPO@@'
+      COMMIT='@@COMMIT@@'
+      PROFILE='@@PROFILE@@'
+      STATE=/var/lib/pilot
+      EVIDENCE="$STATE/evidence"
+      mkdir -p "$EVIDENCE/env" /root/.cache/pilot-dotnet
+      exec > >(tee -a "$STATE/run.log" -a "$EVIDENCE/run.log") 2>&1
+      echo "pilot run @@RUN_ID@@ profile=$PROFILE commit=$COMMIT"
+      # If anything fails the sentinel still records the failure and the host
+      # powers off, so the client never waits past its own deadline.
+      # The independent runcmd timer owns shutdown. Leave the host up long
+      # enough for the client to see the sentinel and collect the evidence.
+      trap 'status=$?; printf "%s\n" "$status" > "$STATE/EXIT"; printf "%s\n" "$status" > "$EVIDENCE/env/exit.txt"; cp "$STATE/run.log" "$EVIDENCE/run.log" 2>/dev/null || true; touch "$STATE/DONE"' EXIT
+
+      # --- clock, topology and isolation evidence -----------------------------
+      date -u > "$EVIDENCE/env/started.txt"
+      lscpu > "$EVIDENCE/env/lscpu.txt" 2>&1 || true
+      cat /proc/cmdline > "$EVIDENCE/env/cmdline.txt" 2>&1 || true
+      uname -a > "$EVIDENCE/env/uname.txt"
+      grep -m1 'model name' /proc/cpuinfo > "$EVIDENCE/env/cpu-model.txt" 2>&1 || true
+      cpupower frequency-set -g performance > "$EVIDENCE/env/cpupower.txt" 2>&1 \
+        || echo "cpupower unavailable" >> "$EVIDENCE/env/cpupower.txt"
+      cpupower frequency-info > "$EVIDENCE/env/cpufreq-info.txt" 2>&1 || true
+      nproc > "$EVIDENCE/env/nproc.txt"
+      free -b > "$EVIDENCE/env/free.txt"
+      grep -E '^(cpu |btime|processes|procs_running|procs_blocked)' /proc/stat \
+        > "$EVIDENCE/env/proc-stat-start.txt" || true
+
+      # --- source --------------------------------------------------------------
+      git clone --filter=blob:none "$REPO" "$STATE/repo"
+      cd "$STATE/repo"
+      git checkout --detach "$COMMIT"
+
+      # --- toolchains (pins come from the checked-out commit, one source) ------
+      curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+        | sh -s -- -y --profile minimal --default-toolchain none
+      . "$HOME/.cargo/env"
+      read -r sdk_url sdk_hash <<<"$(python3 - <<'PY'
+      import json
+      pin = json.load(open("ci/daily-pins.json", encoding="utf-8"))["dotnet_sdk"]
+      print(pin["url"], pin["sha512"])
+      PY
+      )"
+      [ -n "${sdk_url:-}" ] || { echo "missing ci/daily-pins.json dotnet_sdk pin"; exit 3; }
+      curl -sSL "$sdk_url" -o /tmp/sdk.tar.gz
+      got=$(sha512sum /tmp/sdk.tar.gz | cut -d' ' -f1)
+      [ "$got" = "$sdk_hash" ] || { echo "dotnet sdk hash mismatch: $got != $sdk_hash"; exit 3; }
+      mkdir -p /root/.cache/pilot-dotnet/sdk
+      tar -xzf /tmp/sdk.tar.gz -C /root/.cache/pilot-dotnet/sdk
+      export DOTNET_ROOT=/root/.cache/pilot-dotnet/sdk
+      export PATH="$DOTNET_ROOT:$PATH"
+
+      # --- build ---------------------------------------------------------------
+      rustup show > "$EVIDENCE/env/rust-toolchain.txt" 2>&1
+      "$DOTNET_ROOT/dotnet" --version > "$EVIDENCE/env/dotnet-sdk.txt" 2>&1
+      cargo build --locked --offline --release --bins
+      make competitors
+      for family in redis valkey; do
+        version=$(sed -n "s/^$(echo "$family" | tr a-z A-Z)_VERSION := //p" benchmarks/targets.mk)
+        make -C "target/competitors/$family-$version" clean >/dev/null 2>&1 || true
+        make -C "target/competitors/$family-$version" BUILD_TLS=yes -j"$(nproc)"
+      done
+      redis_version=$(sed -n 's/^REDIS_VERSION := //p' benchmarks/targets.mk)
+      valkey_version=$(sed -n 's/^VALKEY_VERSION := //p' benchmarks/targets.mk)
+      candidate=target/release/rillcache
+      valkey=target/competitors/valkey-"$valkey_version"/src/valkey-server
+      client=target/competitors/redis-"$redis_version"/src/redis-benchmark
+      sha256sum "$candidate" "$valkey" "$client" target/release/rillcache-backup \
+        > "$EVIDENCE/env/binary.sha256"
+
+      # --- measure -------------------------------------------------------------
+      if [ "$PROFILE" = gate ] || [ "$PROFILE" = both ]; then
+        # The gate harness validates 40-hex source SHAs and refuses refs such as
+        # `origin/main`, so resolve the checked-out commit first.
+        source_sha=$(git rev-parse HEAD)
+        printf '%s\n' "$source_sha" >> "$EVIDENCE/env/binary.sha256"
+        python3 scripts/pr-performance-gate.py \
+          --candidate "$candidate" --valkey "$valkey" --client "$client" \
+          --base-source "$source_sha" --candidate-source "$source_sha" \
+          --head-source "$source_sha" \
+          --valkey-version "$valkey_version" --out "$EVIDENCE/gate"
+        python3 scripts/controlled_run.py --binary "$candidate" \
+          --json > "$EVIDENCE/controlled-cohort.json"
+      fi
+      if [ "$PROFILE" = matrix ] || [ "$PROFILE" = both ]; then
+        export GITHUB_ACTIONS=true
+        python3 scripts/upstream/daily_prepare.py
+        python3 scripts/upstream/daily.py --smoke
+        cp -r target/upstream/evidence/daily-smoke "$EVIDENCE/dotnet-matrix"
+      fi
+
+      # --- final evidence ------------------------------------------------------
+      cat /proc/stat > "$EVIDENCE/env/proc-stat-end.txt"
+      date -u > "$EVIDENCE/env/finished.txt"
+      du -sh "$EVIDENCE" > "$EVIDENCE/env/size.txt" 2>&1
+      echo "pilot run complete"
+runcmd:
+  - [bash, -lc, "nohup /usr/local/sbin/pilot-run.sh >>/var/log/pilot-run.log 2>&1 &"]
+  # Independent safety net: power off even if the recipe never starts.
+  - [bash, -lc, "shutdown -h +@@MAX_LIFETIME_MIN@@ >/dev/null 2>&1 || true"]
+final_message: "pilot host ready"

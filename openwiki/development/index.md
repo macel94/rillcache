@@ -1,3 +1,3 @@
 # Files
 
-- [Testing and delivery](testing-and-delivery.md) - Repository-specific guidance for selecting local checks, protected CI evidence, migration and runtime-mode coverage, advisory performance measurements and delivery acceptance without overstating production readiness.
+- [Testing and delivery](testing-and-delivery.md) - Maps focused tests, full CI, compatibility checks, security and durability drills, benchmark policies, and candidate-specific hosted evidence to their actual proof boundaries. Explains local validation, protected PR gates, and release review without treating any single green result as production approval.

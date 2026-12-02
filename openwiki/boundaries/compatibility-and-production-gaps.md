@@ -5,8 +5,12 @@ description: Evidence-backed limits of Rillcache’s tested Redis and Valkey com
 tags: [compatibility, unsupported, production-readiness, redis, boundaries]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T19:24:51.024Z
+    at: 2026-12-02T05:27:02.334Z
 sources:
+  - id: openwiki-source-14cac9eba6718a2e04e05589
+    resource: repo://ci/daily-pins.json
+  - id: openwiki-source-4fa3524567a5716d4731b072
+    resource: repo://ci/slo-v1.json
   - id: openwiki-source-4eea667aeacec0bf591770a7
     resource: repo://ci/upstream/profile-v1.json
   - id: openwiki-source-f0f3eb987050f57075387e68
@@ -15,6 +19,8 @@ sources:
     resource: repo://docs/acceptance/owner-acceptance-v1.0.0.md
   - id: openwiki-source-2ebd60ec7fcf22573068e5c5
     resource: repo://docs/acceptance/signoffs.tsv
+  - id: openwiki-source-4f3b6ca710ccb3d07084499d
+    resource: repo://docs/benchmark-reports/slo-baseline-2026-12-01.md
   - id: openwiki-source-13b88bc68a8f7d3107a6a226
     resource: repo://docs/compatibility-matrix.md
   - id: openwiki-source-491734283c0612f21b1858f0
@@ -43,6 +49,10 @@ sources:
     resource: repo://docs/upstream-ci.md
   - id: openwiki-source-fe3b2704e0fc84c0566a1b10
     resource: repo://scripts/check_acceptance.py
+  - id: openwiki-source-0aeec8340bbf1272cfe00cec
+    resource: repo://scripts/check_slo_baseline.py
+  - id: openwiki-source-6a04ba8233a9f7d53ce168fa
+    resource: repo://scripts/production_readiness.py
   - id: openwiki-source-48c84a451bc541a1bb256a33
     resource: repo://src/engine/discovery/mod.rs
   - id: openwiki-source-f9ac37fcb58515328264e06d
@@ -63,6 +73,8 @@ sources:
     resource: repo://tests/migration.rs
   - id: openwiki-source-26f7552c4be3cb3adc2d2112
     resource: repo://tests/redis_cli_interop.rs
+  - id: openwiki-source-a353bdd30a04fa6967165033
+    resource: repo://tests/reference_baseline.rs
   - id: openwiki-source-fbeacbafb7704906bae36231
     resource: repo://tests/reference.rs
   - id: openwiki-source-e7df2c90b7ec740840811e6f
@@ -75,7 +87,7 @@ sources:
     resource: repo://tests/stream_consumer_activity.rs
   - id: openwiki-source-752ca826b2e5c2d392344065
     resource: repo://tests/unsupported_surface.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T19:24:51.024Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T05:27:02.334Z" }
 ---
 
 # Compatibility and production gaps
@@ -114,11 +126,15 @@ authoritative (`docs/compatibility.md#L9-L28`, `docs/production-profile.md#L31-L
 
 The pinned client cases are redis-py `5.2.1`, node-redis `6.4.0` and go-redis
 `v9.14.0`. Dragonfly `2.0.2`, Garnet `2.2.5` and dotnet `10.0.14` are daily
-comparisons only, not compatibility gates. The protected load shape is RESP2
-loopback traffic from 16 clients at pipeline 1 and 16 using `ping`, `set`, `get-hit`,
-`get-miss` and `incr`, with 64-byte values and a 1,024-key namespace. It excludes
-TLS, persistence, mixed workloads, client saturation, corrected tail latency and
-other hardware generations (`docs/compatibility-matrix.md#L14-L63`).
+comparisons only, not compatibility gates; dotnet SDK `10.0.404` is a disposable
+pilot-host dependency and never a gate or runtime dependency. The protected load
+shape is RESP2 loopback traffic from 16 clients at pipeline 1 and 16 using `ping`,
+`set`, `get-hit`, `get-miss` and `incr`, with 64-byte values and a 1,024-key
+namespace, 30,000 warm-up requests, 300,000 measured requests, six repetitions
+and one fixed server worker. It excludes coordinated-omission-corrected tails,
+client saturation and queueing, mixed read/write or TTL-churn workloads, large
+values, TLS, persistence and a second hardware generation
+(`docs/compatibility-matrix.md#L14-L63`, `ci/daily-pins.json#L1-L32`).
 
 Optional `redis-cli` interop skips when the CLI is unavailable unless
 `RILLCACHE_REQUIRE_REDIS_CLI=1` is set; reference comparisons require a disposable
@@ -127,6 +143,14 @@ The local differential corpus is deliberately bounded: its accounting records
 assertions for 201 of 247 advertised names with explicit dispositions for the
 remainder. This is coverage accounting, not full equivalence
 (`docs/reference-conformance.md#L70-L82`, `docs/reference-conformance.md#L124-L150`).
+
+The local baseline corpus is executable in the default, one-worker and four-worker
+modes; it covers binary and empty values, pipelines, fragmented requests, expiry,
+transactions, collections, streams, pub/sub and the supported command families.
+Its optional native-reference comparison is ignored unless a disposable reference
+address is supplied, so a green local baseline is not a full differential or
+support result (`tests/reference_baseline.rs#L180-L231`,
+`tests/reference_baseline.rs#L2059-L2088`, `tests/reference.rs#L34-L58`).
 
 ## Wire, discovery and client boundaries
 
@@ -163,7 +187,8 @@ are rejected. `SAVE` and `BGSAVE` reject RDB persistence, while `DUMP`, `RESTORE
 `MIGRATE` reject Redis serialization interchange with one capability error. These
 are explicit profile decisions, not dormant implementations
 (`docs/unsupported.md#L1-L49`, `docs/compatibility.md#L60-L104`,
-`tests/unsupported_surface.rs#L91-L220`).
+`src/engine/unsupported.rs#L1-L220`, `tests/replication_boundary.rs#L1-L220`,
+`tests/security_gate.rs#L1-L150`, `tests/unsupported_surface.rs#L91-L260`).
 
 The supported migration route is offline `rillcache-migrate import` from a bounded
 standard Redis/Valkey AOF command stream into the private journal. It accepts the
@@ -176,10 +201,10 @@ import (`docs/migration.md#L1-L18`, `docs/migration.md#L76-L103`,
 Pub/Sub is process-local and at-most-once: bounded queues can lose delivery on
 disconnect, pressure, restart or crash, and it is not replicated. Stream consumer
 groups provide acknowledged redelivery after client disconnect, with pending state
-recorded in the journal; pending state across server restart is not validated as a
-general delivery guarantee. Recovery beyond the process or host needs an external
-durable transport (`docs/compatibility.md#L81-L88`, `docs/streams.md#L108-L125`,
-`tests/stream_claim.rs#L373-L425`).
+recorded in the journal; the documented contract explicitly does not promise that
+consumer pending state survives server restart. Recovery beyond the process or host
+needs an external durable transport (`docs/compatibility.md#L81-L88`,
+`docs/streams.md#L108-L125`, `tests/stream_consumer_activity.rs#L330-L376`).
 
 ## Evidence boundary
 
@@ -219,10 +244,12 @@ election or promotion (`docs/availability.md#L1-L42`,
 At restart, a complete checksum-verified journal prefix is replayed and an
 incomplete final transaction is discarded; a corrupt middle section fails startup.
 The measured RPO/RTO rows are candidate-, host- and dataset-specific, not promises
-for every storage or failure mode (`docs/availability.md#L43-L101`). There is no
-service-level objective: the contract explicitly excludes automatic failover,
-cross-host RPO/RTO, online backup, archive-retention automation and device or
-filesystem guarantees (`docs/availability.md#L102-L124`).
+for every storage or failure mode (`docs/availability.md#L43-L101`). A declared
+standalone SLO v1 exists, but it is not a general service guarantee or an
+independently validated production SLO. The availability contract still explicitly
+excludes automatic failover, cross-host RPO/RTO, online backup, archive-retention
+automation and device or filesystem guarantees (`ci/slo-v1.json#L1-L23`,
+`docs/slo-and-capacity.md#L1-L59`, `docs/availability.md#L102-L124`).
 
 ## Resource, performance and release boundaries
 
@@ -235,17 +262,30 @@ and fixed workers provide no CPU fairness or latency deadline
 
 The stated SLO v1 is a declared standalone envelope, not a general capacity promise:
 800 mixed-workload operations/second median, p50 at most 5 ms, p99 at most 150 ms,
-zero protocol errors, clean restart within 2 seconds and RSS at most 256 MiB. Its
-controlled run passes those checks, but it does not establish TLS or persistence
-performance, multi-host capacity or general production tails
-(`docs/slo-and-capacity.md#L1-L59`, `tests/slo_contract.rs#L7-L49`).
+zero protocol errors, clean restart within 2 seconds and RSS at most 268,435,456 B.
+The current 2026-12-01 cohort ran on a shared k3s node with a 24.34 one-minute load
+average and a 2.54 maximum/minimum throughput spread, so it is explicitly **not an
+SLO validation**: throughput and p99 failed that run, while p50, errors, restart and
+RSS passed. The objectives remain unvalidated until the procedure is rerun on
+isolated hardware; the checker and contract test mechanically require each objective
+and the unvalidated status to remain documented (`ci/slo-v1.json#L1-L23`,
+`docs/slo-and-capacity.md#L1-L59`,
+`docs/benchmark-reports/slo-baseline-2026-12-01.md#L1-L78`,
+`scripts/check_slo_baseline.py#L1-L114`, `tests/slo_contract.rs#L7-L60`).
 
-The canonical readiness checklist records a draft-profile decision with explicit
-exclusions and a remaining C11 geospatial-complexity limitation. Its gate table is
-checklist state, not a general production claim; geospatial scaling, reproducible
-container rebuilds and independent third-party security review remain stated
-limits (`docs/production-readiness-gaps.md#L49-L74`,
-`docs/production-readiness-gaps.md#L374-L378`, `docs/build-reproducibility.md#L1-L15`).
+This evidence does not establish TLS or persistence performance, multi-host capacity,
+general production tails or production readiness. The canonical readiness checklist
+contains contradictory generations: its opening header says `PRODUCTION READY`,
+while the executable documentation checks require an explicit not-ready status and
+its V5 record says the acceptance verdict is **STOP** with no production acceptance
+claimed. C11 geospatial complexity remains an open checklist item. Treat the
+not-ready early-stage boundary, the open C11 item and the STOP verdict as the
+limitation; a maintainer acceptance row or a checklist gate summary cannot widen
+it (`docs/production-readiness-gaps.md#L1-L16`,
+`docs/production-readiness-gaps.md#L374-L378`,
+`docs/production-readiness-gaps.md#L1981-L2047`,
+`scripts/production_readiness.py#L20-L31`,
+`scripts/test_check_acceptance.py#L104-L123`).
 
 Release acceptance has five scopes: `profile`, `security`, `performance`, `recovery`
 and `release`. A valid decision is tied to the exact candidate, names the reviewer
@@ -253,12 +293,17 @@ and scope, cites evidence and records findings and retest evidence. Maintainer
 acceptance is permitted but is not independent review
 (`docs/release-acceptance.md#L8-L25`, `docs/release-acceptance.md#L37-L91`).
 
-For `v1.0.0`, the owner record accepts those five scopes and records F-001, F-002
-and F-003 closed, while explicitly making no independent-review claim. The separate
-signoffs TSV still displays `unassigned` rows for security, performance and recovery;
-that registry projection must not be mistaken for independent signatures
-(`docs/acceptance/owner-acceptance-v1.0.0.md#L1-L37`,
-`docs/acceptance/signoffs.tsv#L1-L6`).
+The current signoff registry is candidate-specific rather than a blanket release
+certificate. It records signed maintainer profile and release rows for
+`b27da3441219514a2e9badb777be3dfbcd0904dd`, but leaves that candidate's security,
+performance and recovery rows `unassigned`; a later `f69d992c1584889aaf2fd2a4895ae89c7951a009`
+candidate has maintainer signatures for all five scopes, while the independent
+security row remains unfilled. The acceptance checker permits maintainer or
+independent human reviewers, validates full candidate SHAs, evidence, review scope,
+findings and dates, and `--require-all` is the mode that requires every scope
+(`docs/acceptance/signoffs.tsv#L1-L11`, `scripts/check_acceptance.py#L2-L16`).
+These records are review evidence, not independent assurance or a production
+certification.
 
 ## How to verify a boundary change
 

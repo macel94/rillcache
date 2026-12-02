@@ -48,6 +48,7 @@ project's front page.
 - [Supported platforms](platforms.md): the tested platform, the built-but-untested targets and the local-filesystem contract.
 - [Standalone topology](replication.md) and [unsupported capabilities](unsupported.md): honest replication, cluster and module boundaries.
 - [Single-node availability](availability.md) and the [recovery runbook](runbooks/single-node-recovery.md): operator duties, per-fsync RPO, measured RTO and the executed drill matrix.
+- [Disposable pilot benchmark host](pilot-benchmark-host.md): one command that rents a dedicated-CPU host, runs the pilot matrix and destroys it.
 - [Controlled-host benchmark record](acceptance/pilot-gate-f2ae4df3.md): the protected 20-condition Valkey gate measured on a rented dedicated-CPU host.
 
 ## Command reference
