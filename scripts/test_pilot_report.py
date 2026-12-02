@@ -69,6 +69,16 @@ class ReportTests(unittest.TestCase):
         self.assertIn("EUR 2.55", text)
         self.assertIn("not bare metal", text)
 
+    def test_smoke_and_incomplete_cohorts_are_labelled_non_evidence(self):
+        root = evidence()
+        matrix = root / "dotnet"
+        matrix.mkdir()
+        status = matrix / "status.json"
+        for smoke, label in ((True, "Short smoke"), (False, "Incomplete benchmark")):
+            with self.subTest(smoke=smoke):
+                status.write_text(json.dumps({"smoke": smoke, "complete": False, "managed": True}))
+                self.assertIn(f"{label} — not pilot qualification evidence", pilot_report.render(root, "EUR 0"))
+
     def test_gate_manifest_is_reported_with_its_verdict(self):
         root = evidence()
         gate = root / "gate"

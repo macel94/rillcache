@@ -100,7 +100,10 @@ class RenderTests(unittest.TestCase):
         text = pilot_host.render(pilot_host.TEMPLATE, self.values())
         references = set(re.findall(r"scripts/[A-Za-z0-9_./-]+\.py", text))
         self.assertIn("scripts/pr-performance-gate.py", references)
-        self.assertIn("scripts/upstream/daily.py", references)
+        self.assertIn("scripts/dotnet_benchmark.py", references)
+        self.assertIn('scripts/dotnet_benchmark.py --managed', text)
+        self.assertIn('--output "$EVIDENCE/dotnet"', text)
+        self.assertNotIn("scripts/upstream/daily.py --smoke", text)
         for reference in sorted(references):
             self.assertTrue((ROOT / reference).is_file(), f"recipe references missing {reference}")
 
@@ -151,6 +154,15 @@ class PaidHourTests(unittest.TestCase):
     def test_explicit_opt_in_allows_a_short_run(self):
         self.assertIsNone(pilot_host.paid_hour_check("gate", 50, True))
         self.assertIsNone(pilot_host.paid_hour_check("gate", 10, False))
+
+    def test_matrix_requires_enough_time_before_a_token_is_needed(self):
+        for profile in ("matrix", "both"):
+            with self.subTest(profile=profile), mock.patch.object(pilot_host, "read_token") as token:
+                with self.assertRaises(SystemExit) as raised:
+                    pilot_host.main(["run", "--ssh-key", "pilot", "--profile", profile,
+                                     "--max-lifetime", "600"])
+                self.assertEqual(raised.exception.code, 2)
+                token.assert_not_called()
 
     def test_utilisation_counts_full_billed_hours(self):
         self.assertEqual(pilot_host.utilisation(47 * 60)[:2], (47, 1))
