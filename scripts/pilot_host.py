@@ -73,7 +73,6 @@ def create_arguments(
     *, name: str, server_type: str, location: str, image: str, ssh_key: str, user_data: Path
 ) -> list[str]:
     return [
-        "hcloud",
         "server",
         "create",
         "--name",
@@ -121,8 +120,25 @@ def hcloud(
     )
 
 
+def server_off(*, token: str, name: str) -> bool:
+    """Return true when hcloud reports a terminal powered-off/deleting state."""
+    result = hcloud(["server", "describe", name, "--output", "json"], token=token)
+    if result.returncode != 0:
+        return False
+    try:
+        status = json.loads(result.stdout)["server"]["status"]
+    except (KeyError, TypeError, ValueError):
+        return False
+    return status in {"off", "deleting"}
+
+
 def wait_for_sentinel(
-    *, ip: str, user: str, deadline: float, interval: float = 15.0
+    *,
+    ip: str,
+    user: str,
+    deadline: float,
+    interval: float = 15.0,
+    host_off=lambda: False,
 ) -> bool:
     """Poll for the run sentinel; cheap ssh rather than cloud API calls."""
     ssh = [
@@ -141,6 +157,9 @@ def wait_for_sentinel(
     while time.monotonic() < deadline:
         if subprocess.run(ssh, capture_output=True, check=False).returncode == 0:
             return True
+        if host_off():
+            print("error: pilot host powered off before writing its sentinel", file=sys.stderr)
+            return False
         time.sleep(interval)
     return False
 
@@ -221,7 +240,12 @@ def run(settings: RunSettings, token: str) -> int:
             return 1
         ip, server_name = parse_server(created.stdout)
         print(f"server {server_name} is up at {ip}; waiting for the recipe")
-        if not wait_for_sentinel(ip=ip, user=settings.ssh_user, deadline=deadline):
+        if not wait_for_sentinel(
+            ip=ip,
+            user=settings.ssh_user,
+            deadline=deadline,
+            host_off=lambda: server_off(token=token, name=name),
+        ):
             print("error: the recipe did not finish before --max-lifetime", file=sys.stderr)
             return 1
         collect(ip=ip, user=settings.ssh_user, destination=settings.evidence)
@@ -323,7 +347,7 @@ def main(argv: list[str] | None = None) -> int:
             user_data=Path("<rendered cloud-init>"),
         )
         print("cloud-init bytes:", len(rendered))
-        print("would run:", " ".join(command))
+        print("would run:", " ".join(["hcloud", *command]))
         print("then: wait for", SENTINEL, "and rsync", EVIDENCE_DIR)
         print("finally: hcloud server delete pilot-<run>")
         return 0
