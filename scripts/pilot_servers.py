@@ -152,6 +152,11 @@ def main(argv: list[str] | None = None) -> int:
             str(KEY),
             "--appendonly",
             "no",
+            # The adapter benchmark opens one physical connection per client and
+            # StackExchange.Redis may add a second, so the default 128-client cap
+            # is too close to a 32-connection run.
+            "--max-clients",
+            "512",
         ],
         "redis": [str(pinned["redis"]), str(redis_conf)],
         "valkey": [str(pinned["valkey"]), str(valkey_conf)],
