@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a32ad831b66c612d33ee737bef28c467acd89c196d32da252f07292612543f34",
+  "pageVersion": "sha256:3992e697d599f98302888bdcbd426107077c4908a7f59aa05b23445ed78ec783",
   "claims": [
     {
       "id": "claim_b5cd236f2d98497a8b975d385e0dfae8",
@@ -573,10 +573,28 @@
           "version": "repo-lines-v1:sha256:2d739c411f287cfd5b263dbb19ea5485bffd0e9ef66e7547b067735a647e277b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkNWUyNDJhMTc4NDhhZDUxZTg3ZGUxMTAyZjY3NzZkOTg5ZjAwMTc1NTFkM2IxYmQyYjA3OTM4NmYwNjZkNzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0ZDExNDFiMzExMDIwNmZiOWQ1ODZjNWQyZmE4YWIxZDMyNDc2MDc5MDFmMDk5ZDRiZGMxNWY1ZGExOGE0OTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5MGMzNjdmYmFlMGIxOGIxOTVlYjhjNWYwZjRkOTM0NzA1OWVkY2Y0OGQ2ZWVkNTI1MmExMzA0MzVlMjUxM2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxMjY5YTBiODZhOGE1YjM1ZWM3YzQ2ZWYwOGI5YzhmMmFiMzRkYWRhMTlhOTI1OWQzNzQyNWEyMDI3Y2VlMzAifQ"
         }
       ]
+    },
+    {
+      "id": "claim_9c2fa19bc5b54021af0afdc5382b4b04",
+      "statement": "The local baseline corpus runs against a live Rillcache server in default, one-worker and four-worker modes and exercises binary and empty values, pipelining, fragmented requests, expiry, transactions, collections, streams, pub/sub and other supported command families; its native-reference comparison is ignored unless a disposable reference address is supplied.",
+      "evidence": [
+        {
+          "resource": "repo://tests/reference.rs#L34-L58",
+          "version": "repo-lines-v1:sha256:d5a69add7eedb89325a70e7e151ff591c5320b6fd7817241ba8c79f718676f5d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxYzZiYmNjN2MwZDg2NjNjNmFhOGViNDgzMTNjNzlmMjBmYmIyMGFmN2QwMDc3N2UyZDY2ZWI2MWQ4N2Y0ZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3NWY2MDkwNjk0MTEwMzM1NTU0MGRhY2NmYWYzNDZhYjYyZTk3YjZiNzlhMDY4MmM0ZGNhODQ4NWNlZDlhNWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQzZjliZTJlMDMyYzVmMDE0YjYzNzg1NTMwYjUzZWU2YmEyNDQ0NTcxYmZhYTczZmZhOGU0M2M1NmZlNzJhMmQifQ"
+        },
+        {
+          "resource": "repo://tests/reference_baseline.rs#L180-L231",
+          "version": "repo-lines-v1:sha256:a5fb0ec03c45a272bdf572e50a04669cf47fd826df3e3a5a68e3ec2490b53577:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwYTZiODUwYTg3ZTlkMWY2ZTBhMWQzNWQzNjJiZjA4ZmNkNzlhZjM5YmY3NWNjYjcyYjFiNzMyMGJlNGFhOTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmNDhlZWU3YjU0MDE1ODcyODU5ZjQ0YTA0Y2Q0MGQ2NzJiYzIzMjRlOWNiZjUzYTZiMTYzMTYyOTQ2YmEzYzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkNzFmNTQ3NWIyMTkwNmYyYzc2N2M5MjUwNjcxNWE4MjI2OGZkZmY2ZmNiNDg0YmYyZGZmM2Q4ZDA1MzFlNzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmMDY1NDk2MjY2OTcyZWIyNGE2NzI1MzdjYWEzZGEwNDI2ZjdhMTRjYTY2MjA4MWI0NTI0NTU0MmRkMTBlNzAifQ"
+        },
+        {
+          "resource": "repo://tests/reference_baseline.rs#L2059-L2088",
+          "version": "repo-lines-v1:sha256:61d91feba829666986a3da7a8f11c31fc78deaa70d64fab4947489f455949ffe:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxYzFhYjE4Yzg4YWFiMWMwNDBjN2MyNmI2YzUwMjU5ZGI3N2E2YzljOTU2MTZhMTdjNmI4OTdhYWE1YTA4NmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyZTI4OTgzZjg4OWFiYTYwMWRjNzE5NDIyNDA4MzYxNjY4Y2MxMWUyY2RhYjZlMDc2NmU4NWY1ZTcyNzZiOTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmOWFkNDYzYmU3MWM1ZjQyMDk0NmFmYmYwN2QwZmU5ZjVmMTFkYTgyZjFlOTQ5MDNjYzMzOTVkOGMxYTBiMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEzYzE5ZDI4ZTJhNjQ4NTA2OWVmMDBjMzVhMjI5NzZmZGUwYmE0NmMzZjBkYThlOGQ0NjNmYzBhZjI0NWMwZDkifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T01:01:21.733Z"
+    "at": "2026-12-02T05:27:02.334Z"
   }
 }

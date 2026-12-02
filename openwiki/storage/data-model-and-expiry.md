@@ -5,7 +5,7 @@ description: Owner-local entries share one keyspace and account for key and payl
 tags: [storage, expiry, ttl, accounting, eviction, watch]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T20:41:26.228Z
+    at: 2026-12-02T05:27:02.334Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -55,7 +55,7 @@ sources:
     resource: repo://tests/memory_stats.rs
   - id: openwiki-source-c2771999110ca1c32a1e6b67
     resource: repo://tests/subkey_stats.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T20:41:26.228Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T05:27:02.334Z" }
 ---
 
 # Data model and expiry
@@ -100,6 +100,19 @@ key itself is counted once in addition to `payload_len`; expiry maps, collection
 nodes and representation capacity are not. A successful mutation records the
 payload high-water mark and mutation sequence, even when the logical value is
 unchanged.
+
+The payload budget and process-memory observation are intentionally separate:
+`max-data-bytes` (and its `maxmemory` compatibility setting) limits the counted
+logical payload, while `/proc/self/status` `VmRSS` includes allocator metadata,
+thread stacks, socket buffers and shared pages and is observational only. A
+configured `--memory-bound-bytes` with positive
+`--memory-bound-headroom-bytes` is the bridge between them: startup validates the
+bound against the readable cgroup limit and baseline RSS, then derives
+`min(max-data-bytes, bound - headroom - baseline)` as the payload limit. It is a
+bounded-RSS design rather than a hard RSS cap; an unreadable baseline or invalid
+bound fails closed. In multi-owner mode, each owner admits against its current
+payload plus only the uncommitted remainder of the shared budget, then publishes
+its contribution; a single owner enforces the full budget locally.
 
 Accounting is deliberately not a promise that every command has the same
 mutation shape. Large hash/set updates can mutate an existing representation in

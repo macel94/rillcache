@@ -1,18 +1,26 @@
 ---
 type: workflow
 title: Testing and delivery
-description: Repository-specific proof and delivery workflow for lane classification, acceptance validation, pinned comparisons and disposable pilot-host evidence, with explicit boundaries on what each check proves.
-tags: [testing, continuous-integration, acceptance, benchmarks, delivery, security]
+description: Maps focused tests, full CI, compatibility checks, security and durability drills, benchmark policies, and candidate-specific hosted evidence to their actual proof boundaries. Explains local validation, protected PR gates, and release review without treating any single green result as production approval.
+tags: [testing, continuous-integration, compatibility, security, durability, benchmarks, delivery]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T04:30:14.993Z
+    at: 2026-12-02T05:27:02.334Z
 sources:
   - id: openwiki-source-d9332865c23c8b4a4c8af05d
     resource: repo://.github/pr-workflow-gates.json
+  - id: openwiki-source-164e2da859b5277df81c7d94
+    resource: repo://.github/workflows/ci.yml
   - id: openwiki-source-b6c17b83ab773985589883f6
     resource: repo://.github/workflows/pilot-benchmark.yml
+  - id: openwiki-source-bb116eaf4dabfeff99afa5ff
+    resource: repo://.github/workflows/pr-multicpu-quality.yml
+  - id: openwiki-source-8d7f403260329864df4ebf64
+    resource: repo://.github/workflows/pr-quality.yml
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
+  - id: openwiki-source-32d526603f5b582dbbb36a36
+    resource: repo://benches/core.rs
   - id: openwiki-source-14cac9eba6718a2e04e05589
     resource: repo://ci/daily-pins.json
   - id: openwiki-source-3e3faf27548c150a6f704268
@@ -25,6 +33,8 @@ sources:
     resource: repo://docs/compatibility-matrix.md
   - id: openwiki-source-bd13155505f4cd65c449e3bf
     resource: repo://docs/parallel-work-lanes.md
+  - id: openwiki-source-e600869a83d04cf90374b713
+    resource: repo://docs/pr-quality-gate.md
   - id: openwiki-source-c23acd0ff2503357d054416d
     resource: repo://docs/production-readiness-gaps.md
   - id: openwiki-source-012f2c78e3b1446dfc35803f
@@ -37,6 +47,8 @@ sources:
     resource: repo://scripts/lane_check.py
   - id: openwiki-source-7f85b81d10a090802da0489a
     resource: repo://scripts/pilot_host.py
+  - id: openwiki-source-09a820a7145b3cd5f8ae5126
+    resource: repo://scripts/pr_gate_policy.py
   - id: openwiki-source-a940a1d796e3291af6f12314
     resource: repo://scripts/test_check_acceptance.py
   - id: openwiki-source-ef8292ab5964f6c76fc323b6
@@ -45,59 +57,66 @@ sources:
     resource: repo://tests/documentation.rs
   - id: openwiki-source-2f9c767bcfca953553c05d19
     resource: repo://tests/durability_crash.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T04:30:14.993Z" }
+  - id: openwiki-source-c9210d71e41208cc0892f414
+    resource: repo://tests/model_suite.rs
+  - id: openwiki-source-4a19ec6c6a60611aca93dc56
+    resource: repo://tests/platform_matrix.rs
+  - id: openwiki-source-0bc71f0932833b3c08525798
+    resource: repo://tests/protocol_fuzz.rs
+  - id: openwiki-source-dd0f2e18f85f0b69b20826c3
+    resource: repo://tests/security_gate.rs
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T05:27:02.334Z" }
 ---
 
 # Testing and delivery
 
-Rillcache separates editing feedback, merge gates, comparisons, pilot evidence and
-human acceptance. A green check is evidence for its declared scope; it is not a
-production-readiness decision. In particular, do not infer readiness from a
-passing test, a sign-off row, a benchmark result or a disposable-host run.
-Historical passes cannot be reused, losing cases must not be hidden, and a run
-must not be repeated merely until it becomes green.
+Rillcache uses several evidence lanes rather than one test command. Focused local
+checks provide fast feedback; full CI validates the repository contract; protocol,
+compatibility, security and durability suites prove selected invariants; benchmark
+gates enforce explicit comparison policies; and release review combines exact-head
+checks with human decisions. A result is evidence only for the scope it declares.
+A green test, benchmark, sign-off row or hosted run is not by itself production
+approval.
 
-For the command and client scope exercised by the compatibility and benchmark
-lanes, see [compatibility and production gaps](../boundaries/compatibility-and-production-gaps.md).
-This page describes the evidence workflow rather than duplicating that matrix.
+For supported clients and known production gaps, see [compatibility and production
+gaps](../boundaries/compatibility-and-production-gaps.md). For persistence limits,
+see [persistence and recovery](../storage/persistence-and-recovery.md).
 
 ## Evidence lanes
 
 ```mermaid
 flowchart TD
-    edit["Changed files"] --> lane["lane_check advisory classification"]
-    lane --> focused["Focused local checks"]
-    focused --> full["make test or make ci"]
-    full --> gates["Protected PR gates"]
-    gates --> compare["Pinned daily or advisory comparison"]
-    compare --> pilot["Optional disposable pilot evidence"]
-    gates --> accept["Exact-candidate human acceptance"]
-    pilot --> accept
-    accept --> release["Release-owner delivery decision"]
-    release --> boundary["Readiness limits remain explicit"]
+    changed["Changed files"] --> advisory["lane_check local advisory"]
+    advisory --> focused["Focused tests"]
+    focused --> local["make test and make check"]
+    local --> ci["make ci and CI dependencies"]
+    ci --> pr["Protected PR checks"]
+    pr --> compat["Compatibility matrix"]
+    pr --> bench["Scoped benchmark gates"]
+    bench --> hosted["Optional candidate-specific hosted measurements"]
+    compat --> review["Exact-candidate release review"]
+    hosted --> review
+    pr --> review
 ```
 
-Caption: checks supply scoped evidence in sequence; none of the automated lanes grants production approval.
+Caption: validation widens from local feedback to protected evidence, while compatibility, benchmark and release decisions remain separate scopes.
 
-| Lane | Entry point | What it establishes | What it does not establish |
+| Lane | Entry point | Establishes | Does not establish |
 | --- | --- | --- | --- |
-| Local advisory | `python3 scripts/lane_check.py` | Classifies changed paths and exposes shared or unowned surfaces before review. | A merge requirement, code correctness or ownership approval. |
-| Local contracts | `make dev-check`, focused Cargo tests and `make test` | Reproducible editing and behaviour feedback across selected modes. | Complete compatibility, operational safety or release acceptance. |
-| Protected merge | `Tests and offline CI`, `Valkey performance gate`, `Valkey 4-CPU performance gate` and the other contexts in `.github/pr-workflow-gates.json` | The exact PR head satisfies the repository's declared merge policy. | A broad support promise, an SLO, independent review or production approval. |
-| Daily comparison | The pinned daily workflow and `ci/daily-pins.json` | A time-bounded comparison against the committed daily references. | A merge gate or a claim that the references are supported in production. |
-| Pilot | `python3 scripts/pilot_host.py` and `ci/pilot-host-cloud-init.yaml` | Candidate-specific measurements with recorded host, toolchain and failure evidence. | Portable absolute performance, power-loss proof or production readiness. |
-| Acceptance | `make acceptance-check` and exact-candidate sign-off validation | Registry and reviewer invariants, plus recorded human decisions. | Independent review when the reviewer is a maintainer, or acceptance of a different SHA. |
+| Local classification | `python3 scripts/lane_check.py` | Changed-path ownership and shared/unowned surface warnings. | Correctness, review approval or a merge requirement. |
+| Focused tests | Filtered Cargo tests, `make dev-check` | A selected invariant or subsystem is reproducible on the local toolchain. | Complete command, mode, compatibility or operational coverage. |
+| Full local validation | `make test`, `make check`, `make ci` | The repository's offline test, mode, smoke and core-benchmark contracts. | Shared-runner performance superiority or release acceptance. |
+| Protected PR | Required GitHub contexts in `.github/pr-workflow-gates.json` | The exact, up-to-date PR head satisfies the declared merge policy. | Universal performance, production SLOs or independent human review. |
+| Compatibility | `upstream-compatibility.yml`, `make command-matrix` | Declared wire/client behavior against the documented matrix. | Support beyond tested clients, commands and versions. |
+| Benchmark | Valkey and four-CPU Valkey gates | Strict comparison under the gate's fixed workload and evidence rules. | Stable hardware claims, realistic mixed traffic or production readiness. |
+| Hosted/advisory | Manual comparison or pilot workflows | Candidate-specific measurements with retained environment and failure data. | A merge gate, portable absolute performance or power-loss proof. |
+| Acceptance/release | `make acceptance-check` and exact-SHA review | Machine-checked registry invariants plus scoped human decisions. | Acceptance of another SHA or independent review by a maintainer. |
 
-## Lane classification is advisory
+## Advisory lane classification
 
-`scripts/lane_check.py` compares the merge base with the working tree and groups
-paths using its explicit `LANE_PATTERNS`. The `tooling` lane includes scripts,
-CI, `Makefile`, `ci/daily-pins.json`, `ci/pilot-host-cloud-init.yaml` and the
-compatibility-matrix documentation; cross-cutting files are reported as the
-`surface` lane and paths matching no rule are `unowned`. The report is useful for
-finding accidental spill from a feature lane.
-
-Use the human or machine-readable report as appropriate:
+`scripts/lane_check.py` compares the merge base with the working tree and applies
+ordered lane patterns. It reports named feature lanes, cross-cutting `surface`
+paths and `unowned` paths, with text or JSON output:
 
 ```sh
 python3 scripts/lane_check.py
@@ -106,19 +125,20 @@ python3 scripts/lane_check.py --strict
 python3 scripts/lane_check.py --allow-shared
 ```
 
-`--strict` returns failure for shared or unowned edits, while `--allow-shared`
-allows an intentional surface-lane change. This remains a local advisory: it is
-not wired into required CI and cannot replace review, tests or the protected
-merge policy. Its regressions are offline-tested by `scripts/test_lane_check.py`.
-Declare an intentional shared-surface change in the PR rather than disguising it
-as a feature-lane edit.
+`--strict` fails for shared or unowned edits; `--allow-shared` permits an
+intentional shared-surface change. This is a local preflight, not a required CI
+check and not an ownership approval. Its behavior is regression-tested by
+`scripts/test_lane_check.py`; declare intentional cross-cutting work in the PR
+instead of disguising it as a feature-lane edit.
 
 ## Local validation ladder
 
-During editing, run the narrowest relevant check, then widen it after the logical
-change is complete:
+Run the narrowest relevant test while editing, then widen after the logical change
+is complete. Cargo commands use the pinned toolchain, lockfile and offline mode.
 
 ```sh
+cargo test --locked --offline --lib FILTER
+cargo test --locked --offline --test TARGET FILTER
 make fmt-check
 make lint
 make dev-check
@@ -127,76 +147,160 @@ make check
 make ci
 ```
 
-`make dev-check` runs formatting, locked offline all-target Clippy and one library
-pass. `make test` runs the Cargo graph with `RILLCACHE_TEST_THREADS=0`, `1` and
-`4`; `make check` adds readiness-loop, constrained and opt-in Tokio coverage.
-`make ci` adds release smoke and the core benchmark. `make command-matrix`
-replays the documented command and wire-behaviour matrix against a disposable
-binary. `make acceptance-check` validates the registry, reports outstanding
-scopes and runs checker regressions.
+`make dev-check` runs formatting, all-target/all-feature Clippy and one offline
+library pass. `make test` runs the full Cargo graph with `RILLCACHE_TEST_THREADS`
+set to `0`, `1` and `4`. `make check` adds the readiness-loop, constrained
+single-CPU and opt-in Tokio paths. `make ci` adds release smoke, reply-validated
+standalone checks and the harness-free core benchmark. `make command-matrix`
+checks the documented command matrix against a fresh binary. `make test-storage-faults`
+is a privileged/opt-in real tmpfs fault drill, not part of ordinary `make test`.
 
-These targets are filters and contracts, not interchangeable delivery evidence.
-The focused suites cover selected invariants: `tests/model_suite.rs` compares a
-seeded operation sequence with a model; `tests/protocol_fuzz.rs` bounds parser
-and fragmentation cases; `tests/network_modes.rs` covers declared reactor and
-Tokio scenarios; and `tests/durability_crash.rs` checks process-crash recovery.
-Their limits matter: none proves all commands, all timings, power loss, device
-failure or a complete security review. Preserve failing seeds, logs and raw
-outputs; a failure is evidence, not a prompt to rerun until green.
+Focused tests are contracts, not coverage claims:
 
-## Protected merge gates and pinned comparisons
+- `tests/model_suite.rs` applies a seeded operation sequence to a live TCP server
+  and a model, reporting the seed needed to replay a mismatch.
+- `tests/protocol_fuzz.rs` exercises binary frames, every fragmentation boundary,
+  random bytes and tight frame/bulk/argument limits; it checks bounded execution,
+  not all protocol behavior.
+- `tests/network_modes.rs`, `tests/declared_modes.rs` and the server suites cover
+  declared reactor/Tokio and worker-mode behavior. `tests/platform_matrix.rs`
+  keeps the documented platform/support boundary aligned with container builds.
+- `tests/security_gate.rs` verifies that scripting, replication, failover, cluster
+  routing and module loading remain explicit refusals and do not mutate state.
+  `tests/policy.rs` enforces the reviewed dependency allowlist; ACL, auth, TLS,
+  audit and secret-source suites test their respective security surfaces.
+- `tests/durability_crash.rs` starts the real binary and kills it to check
+  append-only recovery and `WAITAOF` behavior. `tests/durability_faults.rs` and
+  the storage-fault CI job cover bounded ENOSPC, short-write and rewrite-fault
+  drills when the host can mount the test medium. These are not power-loss or
+  device-failure proofs: same-host SIGKILL evidence cannot establish host-loss or
+  power-loss behavior, and the crash suite explicitly leaves ENOSPC, fsync failure
+  and permission-loss injection open.
+- `benches/core.rs` is a harness-free microbenchmark of parser, dispatch, encoding
+  and store operations. Its seven samples and median are local engineering
+  feedback; it is not the protected Valkey comparison.
 
-The repository policy requires an up-to-date PR head and the protected
-`Tests and offline CI`, `Valkey performance gate` and `Valkey 4-CPU performance
-gate`. The full required-context inventory is
-`.github/pr-workflow-gates.json`; use `python3 scripts/pr_gate_policy.py --live`
-where permissions permit to inspect live protection rather than assuming the
-tracked inventory is active. `CONTRIBUTING.md` and `AGENTS.md` prohibit direct
-pushes, administrator bypass, omitted losing cases, threshold relaxation and
-historical-pass reuse.
+Preserve failing seeds, logs, raw outputs and exit status. A failure is evidence
+to diagnose, not a reason to omit a case or rerun until it becomes green.
 
-The Valkey gates are scoped benchmark policies, not general compatibility or
-production SLOs. They require the declared workload and all rows to remain
-visible; ties, losses, invalid evidence and incomplete runs block the gate. The
-four-CPU lane uses the unchanged official benchmark and its own comparison. A
-passing gate says only that this candidate met that protected workload policy on
-that run.
+## Full CI and compatibility boundaries
 
-`ci/daily-pins.json` pins Dragonfly 2.0.2, Garnet 2.2.5, the private .NET runtime
-10.0.14 and SDK 10.0.404 with URLs and hashes. These references belong to daily
-or pilot comparisons, not application runtime dependencies. The compatibility
-matrix records that Dragonfly, Garnet and the .NET references are daily-only and
-that `dotnet_sdk` is pilot-only. A pin makes input provenance reproducible; it
-does not make a comparison a merge gate or turn a vendor result into support.
+The `Tests and offline CI` job depends on the upgrade/rollback, isolated
+backup/restore and real storage-fault jobs before running `make ci`. Those jobs
+retain artifacts on failure. A `SKIP`, missing privilege or unavailable tool is not
+a pass and contributes no readiness proof. CI also runs the release build and smoke
+checks; the successful main path packages checksummed Linux binaries for testing,
+not automatic public production deployment. Container verification and native amd64/arm64 builds
+are separate workflow contexts, and the platform tests distinguish built
+architectures from behaviorally supported platforms.
 
-## Acceptance and sign-off evidence
+The compatibility workflow builds its pinned TCP tools and runs every catalogued
+Redis/Valkey Tcl reference and suite context. Its auxiliary command, client,
+replication-exclusion and ACL checks are dependencies rather than silently optional
+rows. `make command-matrix` is a local replay of the repository's declared command
+and wire behavior. Neither path implies that an untested client, command, target,
+TLS combination or version is supported.
 
-Acceptance is a human decision constrained by machine validation. The registry
-`docs/acceptance/signoffs.tsv` has five scopes: `profile`, `security`,
-`performance`, `recovery` and `release`. A signed row must identify the full
-40-character candidate SHA, a named reviewer and reviewer kind, evidence,
-review-scope text, ISO date and valid findings. `unassigned` and `withheld` rows
-remain visible and do not count. Maintainer acceptance is not independent
-review.
+## Protected PR policy
 
-The checker `scripts/check_acceptance.py` fails closed on malformed rows, missing
-evidence, open or unknown findings, missing review fields and invalid candidate
-SHAs. Ordinary validation is distinct from release validation:
+Changes reach `main` only through a protected pull request; direct pushes,
+administrator bypass, hidden losing cases, threshold relaxation and reuse of
+historical passes are prohibited. The tracked inventory in
+`.github/pr-workflow-gates.json` names the PR workflows, jobs, matrix members and
+non-PR studies. Run this local audit to detect inventory/workflow drift:
+
+```sh
+python3 scripts/pr_gate_policy.py
+python3 scripts/pr_gate_policy.py --live
+```
+
+The required contexts include `Tests and offline CI`, `Valkey performance gate`,
+`Valkey 4-CPU performance gate`, container verification/native builds, all
+catalogued Tcl contexts and PR policy self-tests. The live option checks effective
+GitHub protection and active workflows; a tracked JSON file alone is not proof of
+live enforcement. The PR head must be current, and policy, benchmark, CI and
+safety/build changes require the configured code-owner review.
+
+### Benchmark gates are deliberately narrow
+
+The original Valkey gate compares the candidate and pinned Valkey over 20 fixed
+workload/profile/pipeline rows, with alternating server order, three repetitions,
+reply validation, source and binary identity, and all raw records retained. Every
+candidate median must be strictly higher: ties, losses, incomplete or corrupt
+cohorts fail. It is a shared-runner merge policy for that workload, not a stable
+hardware SLO, realistic mixed-traffic result or universal win.
+
+The independent four-CPU gate uses the unchanged official `valkey-benchmark`, five
+workloads at pipeline 1 and 16, five repetitions and ten Valkey comparisons. Its
+parallel row jobs retain host fingerprints and the aggregator fails closed on
+missing, duplicate, mismatched or corrupt evidence. Dragonfly rows are diagnostic;
+only Valkey rows decide the required context. Inconclusive intervals are not wins,
+resolved losses fail, and complete losing evidence remains visible. This gate still
+measures logical CPU placement on CI runners, not four physical cores or production
+saturation.
+
+`ci/daily-pins.json` makes daily-only Dragonfly, Garnet and .NET inputs reproducible;
+those pins do not turn daily comparisons into merge gates or support commitments.
+The local `bench-core`, `make bench` and advisory comparison outputs must not be
+presented as protected-gate results. Candidate admission should record a mechanism,
+prediction, matched baseline and rejection condition before an expensive experiment;
+two failed experiments or 30 minutes without new evidence trigger diagnosis rather
+than knob changes.
+
+## Candidate-specific hosted evidence
+
+Manual comparison workflows and the pilot are separate from PR gates. The pilot
+workflow is `workflow_dispatch` only, invokes `scripts/pilot_host.py`, uploads an
+artifact and is explicitly non-gating. Its driver reads `HCLOUD_TOKEN` from the
+environment or a file and passes it through the child environment, never argv or
+cloud-init. It bounds waiting, requires a published success status, collects
+`DONE` evidence and destroys a created host by default; `--keep-on-failure` is an
+explicit billing-risk exception.
+
+```mermaid
+sequenceDiagram
+    participant Driver as pilot_host.py
+    participant Cloud as Cloud provider
+    participant Host as Disposable host
+    participant Evidence as Retained evidence
+    Driver->>Cloud: Create labelled host with rendered cloud-init
+    Cloud-->>Host: Boot and schedule independent shutdown
+    Host->>Host: Verify pins and build exact candidate
+    Host->>Host: Run selected gate or daily profile
+    Host->>Host: Publish status, logs and DONE
+    Driver->>Evidence: Collect evidence after DONE
+    Driver->>Cloud: Destroy host by default
+```
+
+Caption: the pilot publishes bounded candidate evidence before normal cleanup; the hosted measurement remains non-portable and non-gating.
+
+The cloud-init recipe records host metadata, checks out the requested commit,
+verifies the pinned SDK archive, performs a locked offline build and records
+competitor/candidate identities. Its exit trap writes status and `DONE`; an
+independent shutdown timer limits a host even if the recipe never starts.
+Retained evidence can diagnose partial or failed runs, but a hosted VM does not
+prove bare-metal performance, portability, power-loss recovery, compatibility
+beyond the selected profile or production readiness.
+
+## Acceptance and release review
+
+`docs/acceptance/signoffs.tsv` defines five scopes: `profile`, `security`,
+`performance`, `recovery` and `release`. `scripts/check_acceptance.py` fails
+closed on malformed rows, missing evidence, open or unknown findings, missing
+review fields, invalid dates and non-full candidate SHAs. Use:
 
 ```sh
 make acceptance-check
 python3 scripts/check_acceptance.py --outstanding
 python3 scripts/check_acceptance.py --require-all
-python3 scripts/check_acceptance.py --candidate <full-candidate-sha>
+python3 scripts/check_acceptance.py --candidate FULL_CANDIDATE_SHA
 ```
 
-`--outstanding` reports gaps and is not authorisation. `--require-all` rejects
-unassigned or withheld scopes. `--candidate` requires all five scopes for that
-exact SHA and rejects stale or duplicate rows. The committed registry contains
-historical rows and currently visible unassigned historical scopes; that is not
-evidence that a new candidate has five sign-offs. The separate readiness
-checklist records declared-profile limits and does not replace exact-candidate
-acceptance or independent review.
+`--outstanding` reports gaps; it does not authorize release. `--require-all`
+rejects unassigned or withheld scopes, and `--candidate` requires all five scopes
+for that exact SHA while rejecting stale or duplicate rows. Documentation tests
+run acceptance/checker regressions, but they do not manufacture human sign-offs or
+independent review.
 
 ```mermaid
 stateDiagram-v2
@@ -204,126 +308,16 @@ stateDiagram-v2
     Evidence --> Candidate: exact SHA and valid evidence
     Candidate --> Review: checker passes
     Candidate --> Blocked: missing, stale or open evidence
-    Review --> Accepted: human scope signed
+    Review --> Accepted: scoped human decision
     Review --> Blocked: unassigned or withheld
     Accepted --> ReleaseDecision: all five scopes for candidate
     ReleaseDecision --> [*]
 ```
 
-Caption: the registry records a candidate-specific human decision; automated validation only enforces its shape and invariants.
+Caption: automated checks validate the registry and candidate identity; release remains a scoped human decision.
 
-## Disposable pilot-host execution
-
-The pilot is deliberately separate from protected merge gates. The manual
-`.github/workflows/pilot-benchmark.yml` workflow is `workflow_dispatch` only and
-uploads the evidence as an artefact; it is never a merge gate. Its driver
-`scripts/pilot_host.py` rents one labelled dedicated-CPU host, renders
-`ci/pilot-host-cloud-init.yaml`, waits for `/var/lib/pilot/DONE`, collects
-`/var/lib/pilot/evidence` with `rsync`, and destroys the host. `--dry-run` renders
-without contacting the provider; `cleanup --label ...` removes labelled leftovers
-after a client failure.
-
-Token secrecy is an invariant: `HCLOUD_TOKEN` is read from the environment or a
-file and supplied to the `hcloud` child through that child process's environment,
-never as a command-line argument or cloud-init content. The rendered recipe
-contains no credential. After a host has been created, the driver destroys it on
-success, failed completion and evidence-collection failure by default.
-`--keep-on-failure` is the explicit billing-risk exception: it keeps a failed host
-and prints the deletion command. A failed create has no host to destroy.
-
-The client deadline is `--max-lifetime` minus one minute. Independently, cloud-init
-schedules `shutdown -h +<max-lifetime>` when the host is initialised, including if
-the recipe never starts. On normal or failed recipe exit, its trap writes the
-numeric status to `/var/lib/pilot/EXIT`, mirrors it to `evidence/env/exit.txt`,
-and touches `/var/lib/pilot/DONE`; the client collects the evidence and rejects a
-missing or non-zero published status before its normal destruction path. If the
-host powers off before `DONE`, the driver reports that boundary and stops waiting.
-A collection error is a failure, not a successful pilot, but the default cleanup
-still runs. These boundaries leave the retained logs, exit status and partial
-results available when collection succeeds.
-
-The cloud-init recipe records CPU, kernel, memory, governor and process metadata,
-checks out the requested commit, verifies the pinned .NET SDK hash, builds the
-candidate and references, records binary checksums, and runs either the gate
-profile, the daily matrix profile or both. Its evidence is exact-candidate
-measurement on one hosted VM: it does not prove bare-metal performance,
-portability, power-loss recovery, compatibility beyond the declared scope or
-production readiness. `scripts/test_pilot_host.py` tests token handling,
-complete rendering, command secrecy and success, failure, cleanup, collection
-failure, powered-off-host and lifetime behaviour without contacting the provider.
-
-```mermaid
-sequenceDiagram
-    participant Driver as pilot_host.py
-    participant Cloud as Cloud provider
-    participant Host as Disposable host
-    participant Store as Retained evidence
-    Driver->>Cloud: Create labelled host with rendered cloud-init
-    Cloud-->>Host: Boot and schedule shutdown timer
-    Host->>Host: Run recipe and trap writes EXIT and DONE
-    Driver->>Host: Poll DONE until client deadline
-    Driver->>Store: Collect evidence with rsync
-    Driver->>Cloud: Destroy host by default
-```
-
-Caption: the client waits to its deadline, collects evidence after DONE and then destroys the labelled host unless the explicit billing-risk exception is selected.
-
-## What the repository checks in CI
-
-`tests/documentation.rs` runs documentation and checker regressions in the Rust
-test graph, including the acceptance controls and readiness contracts. This
-prevents documentation/checker drift; it does not execute the hosted pilot or
-create human sign-offs. The workflow artefacts for fault, restore, upgrade and
-benchmark jobs are candidate evidence and must be retained on failure. A `SKIP`,
-missing privilege or unavailable tool is not a pass and contributes no readiness
-proof.
-
-Before review, preserve the exact candidate SHA, command, pin files, host metadata,
-raw measurements, failed rows and exit status. For a release, combine protected
-merge evidence with exact-candidate acceptance, release validation and an
-explicit review of the limits collected in [compatibility and production gaps](../boundaries/compatibility-and-production-gaps.md).
-Never collapse those distinct facts into “tests passed, therefore production
-ready”.
-
-## Grounded claims
-
-- **Lane classification is advisory:** `repo://scripts/lane_check.py#L1-L14`,
-  `repo://scripts/lane_check.py#L181-L239` and
-  `repo://docs/parallel-work-lanes.md#L96-L108` define the classifier, its
-  shared/unowned handling and its local-only strict mode; regression coverage is
-  `repo://scripts/test_lane_check.py#L31-L95`.
-- **The local ladder has explicit boundaries:** `repo://Makefile#L35-L104` defines
-  `dev-check`, the worker matrix, constrained/Tokio paths and `ci`; focused
-  behaviour limits are exercised by `repo://tests/model_suite.rs`,
-  `repo://tests/protocol_fuzz.rs` and `repo://tests/durability_crash.rs`.
-- **Acceptance is fail-closed and candidate-specific:**
-  `repo://scripts/check_acceptance.py#L1-L18`,
-  `repo://scripts/check_acceptance.py#L119-L207` and
-  `repo://scripts/check_acceptance.py#L265-L323` enforce evidence, findings,
-  reviewer, exact-SHA and `--require-all` rules; the required scopes and current
-  rows are visible in `repo://docs/acceptance/signoffs.tsv#L1-L11`.
-- **Acceptance regressions are part of the proof path:**
-  `repo://Makefile#L107-L116`, `repo://scripts/test_check_acceptance.py#L1-L13`
-  and `repo://tests/documentation.rs#L249-L293` run and test the controls.
-- **Daily inputs are pinned but non-gating:** `repo://ci/daily-pins.json#L1-L32`
-  records versions and hashes, while `repo://docs/compatibility-matrix.md#L15-L31`
-  distinguishes daily-only and pilot-only references.
-- **Pilot secrets and lifecycle are bounded:**
-  `repo://scripts/pilot_host.py#L21-L66`, `repo://scripts/pilot_host.py#L100-L169`
-  and `repo://scripts/pilot_host.py#L207-L338` keep tokens out of argv, bound
-  waiting, collect evidence and clean up; `repo://ci/pilot-host-cloud-init.yaml#L21-L43`,
-  `repo://ci/pilot-host-cloud-init.yaml#L113-L129` show the exit trap, independent
-  shutdown timer and recipe work. `repo://scripts/test_pilot_host.py#L1-L12`,
-  `repo://scripts/test_pilot_host.py#L49-L86` and
-  `repo://scripts/test_pilot_host.py#L124-L217` preserve rendering, token,
-  cleanup, collection-failure and powered-off-host invariants.
-- **The hosted pilot is manual and non-gating:**
-  `repo://.github/workflows/pilot-benchmark.yml#L1-L12`,
-  `repo://.github/workflows/pilot-benchmark.yml#L35-L99` define manual dispatch,
-  the driver invocation and retained artefact upload; the policy inventory marks
-  it non-PR and never a merge gate in
-  `repo://.github/pr-workflow-gates.json#L131-L139`.
-- **CI checks documentation rather than manufacturing acceptance:**
-  `repo://tests/documentation.rs#L249-L293` invokes acceptance controls, while
-  `repo://AGENTS.md#L1-L18` and `repo://CONTRIBUTING.md#L8-L32` prohibit bypass,
-  hidden losses, historical-pass reuse and direct-main delivery.
+For a release, retain the exact SHA, commands, toolchain and pin files, raw
+measurements, failed rows, artifacts and exit status. Combine protected checks,
+compatibility limits, durability/security evidence and exact-candidate acceptance
+in review. Do not summarize the result as “tests passed, therefore production
+ready.”
