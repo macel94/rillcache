@@ -122,9 +122,12 @@ def validate_record(record: dict, config: dict, label: str, server: str, tls: bo
     runs = record["runs"]
     if len(runs) != config["runs"]:
         raise ValueError(f"{label}: incomplete repetitions")
+    # The client's millisecond cancellation timer and high-resolution stopwatch
+    # can differ by a few ticks. Do not mistake rounding for a shortened cell.
+    minimum_seconds = config["run_seconds"] - 0.010
     for number, run in enumerate(runs, 1):
         if (run["run"] != number or run["errors"] != 0 or run["operations"] <= 0
-                or not math.isfinite(run["seconds"]) or run["seconds"] < config["run_seconds"]
+                or not math.isfinite(run["seconds"]) or run["seconds"] < minimum_seconds
                 or not math.isfinite(run["operations_per_second"]) or run["operations_per_second"] <= 0
                 or not 0 <= run["hit_rate"] <= 1):
             raise ValueError(f"{label}: invalid repetition {number}")
