@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:186908151bb7b6059aefa70e6cd58662b4e391e452735d239b5b185d0a8080eb",
+  "pageVersion": "sha256:c943f90755eb769ddd932770ab7c489eb570d26add3a6158ac8d14b7838e7886",
   "claims": [
     {
       "id": "claim_781d8e19dfb64a53a737bd52b8852132",
@@ -765,10 +765,66 @@
           "version": "repo-lines-v1:sha256:1676f37422168a006a8fe95f6c3d3c9ddd0e3e6209ac2c75e93910a9e5212fa6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTg0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0Yjg0NTQwNmU3OTg3Y2RjMzAzNWRhYTQ4ZTExODZkMGU0NjE2MjczM2QyMjZlZTMzZWE2ZDdiMmNlMTUxNDI3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5MTA5MGU1ZDI3NWZkNTZmNTIwODYyNzRjNzgyYzJhZjEwZmE2ZDhjMjYyMGM3Y2I4NGZlNzE5ZTdhOWRmNDdiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
+    },
+    {
+      "id": "claim_9486921f1784409fb7ff9d8d9d1ef9c1",
+      "statement": "The request parser invokes its callback only for one complete command, borrows RESP argument slices from the input buffer, owns inline-decoded tokens only during the callback, and reports the exact bytes consumed so pipelined commands remain separate.",
+      "evidence": [
+        {
+          "resource": "repo://src/protocol.rs#L75-L126",
+          "version": "repo-lines-v1:sha256:7721264ebd34817c4f7933a8adabbc8f22ba5d2ed80f1660da885168442734a5:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3OGY1ZTJhODBhOWM5OTk4NDA2MWJmM2ZhYWU3OTY0MDVmZTU3ZDBjMDJiOWI1NDA5ZWM2NWY1Y2RkOTMwZmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhOWFkMjIzMzZiOGM0YzU5OGRjYmY3ZDUzZDY1OThjYzMxMjlmZmU5YTExYmJhNjdlOGI5ZWMyNjUwZjQxMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhYzNlMmNjYzc4MjJjZTJkNTM1NzhhYWJjZTY3YzBjZjYxOWU1MzJmYTQyNzA2YmRhOTdiZTI3MjcyOTJmMmEifQ"
+        },
+        {
+          "resource": "repo://tests/protocol_fuzz.rs#L32-L220",
+          "version": "repo-lines-v1:sha256:4720afe9c1dfca07da51d872159636a62a133afaca417480d27d12307e872723:eyJzZWxlY3RlZExpbmVDb3VudCI6MTg5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxZjk3Yjc0MjIzZjdjNGUwOWRmYWEwZGY0NTFhZDJhM2VkZWM3YzEwNzk1NjgwMzY0NWJkMWY0NDgyNzg0Yzk1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlNTc2MWE3ZGJlN2EzYTk4YzM5NWViMTllZTg5YmJmM2MwMWM3MmVkYzcyODZjZWVmZmFiODhjY2I5M2ViY2Y2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwMTdkMmQ1NzA3N2QzYjg0ODI4YjIxMDAzNzdiNmVkY2Y1MGNhNDVjMWUxNjViODYyZjJiMzNkOWNjN2M3MzgzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkODQyNDA4NWMzMzAxNDBlN2NlMjNiM2JlNjAzNjFmYzg0Mjk3MWU0NGZhMjQxOGJhZDJiMmQ4NjBiZTRhNWYyIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_6c93bfc12cfd4c95a53725b7312380ef",
+      "statement": "A multi-owner connection has at most one active deferred run; owner batches are polled without blocking, mapped back into original pipeline positions, and emitted only as a contiguous prefix so later completions cannot overtake earlier commands.",
+      "evidence": [
+        {
+          "resource": "repo://src/server/multi.rs#L1-L151",
+          "version": "repo-lines-v1:sha256:e43d75339f7d26153730fc02cda19fc8e3b7ad21f4b71021ba3c652693afcdcd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiYmRiNWZlNWRjM2FkMDY4YjFhODQ4OTgyMjMyMWYxMDcxNjczNGYxMGFiYzMxMGRhNDgyYzYzOGI1MDJhZmVhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxN2UyMjcyNmJjNzdjN2ZiN2VlNWY2MDliNmIyOTM5OWI2ZWMzYzgzMDhiMmI2ZmZjYTRjYjc4MTc1NGIwZWY2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1ODAzOWIzMmRiOGVlZTI1OTMzODJjZWViOGU0NmRiOTU5ZWVhNjRiZmZhNjg5NTIyN2U2YmEwODAxMTI3OGNmIn0"
+        },
+        {
+          "resource": "repo://src/server/multi.rs#L481-L610",
+          "version": "repo-lines-v1:sha256:e95f61e6caa0654f10c4531dfbf34dc777f341c142e7229c5fa84de0a8cdb8a0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0OWRmZGM2YTE5OTE0OWE4M2ZhMTBiNDdlZTJhOGJkYTE3NWI5OTUwMzNmYTEzMmFiMjliNzljMjc3MjAxYWU2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwYzg3NTQ5ZWE5MWRlZWZmM2UzYWQ5NmQxNzlhODFiNTA5ZDMwYWUzNWRjZTIzMzY5MGQxMjkyZDRmMmU3MjEyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0OGU4NDc5MzQ1MTU1ZWZlODBhZmU2MjdkZjk1MGEwN2MzN2Y4M2M2ZWQyODA5MTAxMTNlNzUyZmEzNWI1NmM3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmYjQ2ZWMzMTFhNWJmNzFkZGIzODJhMDRmNDVjMTFmNjAwYjc3MGVjMzhlNTViZTc1YWU5YzUyYmUyZGNiMmQzIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_5914bb2c0aeb4c50b8448ca0cd5e9d63",
+      "statement": "For a journaled mutation, the owner captures data changes and notifications, appends journal records before publication, and replaces the command reply while suppressing publication when journal capture or append fails.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/journal.rs#L1686-L1870",
+          "version": "repo-lines-v1:sha256:e215624e157e489b8a54b6cbe00ec5c221bdefe958925c05d9027356c8b01d8c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTg1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2NTc2ZDMyNWNkNTU5Njc0MTNmYTI3ZGZhY2MyM2Q1NTVjMWY4YWE1MTYzYWJjZmI3YzYzNDdhYTU0MTJlMTkzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyNmIyNmY5NTA4Y2I2ZmQzN2JiMzgwNzc1NTE2MGRiYWUxNjIzOTUyMTAxMzYxN2NmNDA4Njk5MzQ0Y2ZiMjNiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjMDdjOGFiMDlhMzNhOTBmZDcyNTg2ODcxMDNkMjFiYmNjZDQ4MmVmYTg1OTJhNjBlZmEzOTVlOGRiNTExNjNkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2OTFkZTAyNDkyYTQ3NWZmMDA3ZjlhM2FiMzQ5OWYzMzA5M2I1MDUzZjZjNWM3YzBmMDk4ZjQ3OGFmNjE2YWE5In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_65179b32f98c4bb494edb8ca37fb7e53",
+      "statement": "Protocol errors and partial EOF close the connection, while owner or router failure poisons the store and fills pending deferred slots with internal-store-error replies rather than retrying potentially partial work.",
+      "evidence": [
+        {
+          "resource": "repo://src/server/multi.rs#L110-L139",
+          "version": "repo-lines-v1:sha256:b6581e1d4eeb9321637ca5aae0c9dc35705df8c21b38009ab51946072350d4b0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3YzliYTQyYmViYjllOGRjMzQ2YjQ5NWMzN2Q5NTZiZDdkZGY2MWYxMzUzNzViY2VkZDJkZDVlMmRmNzU4ZjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiZWQzZjliZWJjOWQ3ZmFhZGYxMzBjZWMwODAwZDk1ZmJlOGRhZjc4MzZmMDI5ZjU1YmJkYzNmZjFmZjU3NzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlYTFjNTJhOGRkOGVlMzE5ZTlkZWFhMTgxODRmOTYxYzFkYTI1YTNkZmVkYmRlMmIwYTJiNzU3NzllNzU1M2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUifQ"
+        },
+        {
+          "resource": "repo://src/server/multi.rs#L431-L455",
+          "version": "repo-lines-v1:sha256:ffe05c5d8715fc8267de66819214b2b5768d32a8bd283e863935bccc3f6a7927:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljODBkMThjZDZhMzA0NjZkYzc2YTc4ZjUwOTQ0N2M0NDQyZmYxNzZlNDcyNTZiMWZmZjI0NTNkODY1MDhjZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxMTUzMGI0ZDVhZDAxNWFmMzNmODFmNzU4MjNiODAwOWJkM2E3ZmYwYWUwZDc2ZWRiNWFjODUxZTFmNzlhZmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkMDc4NzdiMTg1MDU0YWM3YWE1ZWVlOWJlY2MyMGIyYTAzZjRhZDQzZjU2NmIwZjAwNDY4YzVmOWFlNWFlNWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0MGUwOWUyZWZjNmZhODYyZTU5ZmIxM2M3MDg1YTJiZmExYTZlYzQzNzc4ZjIzODNiMjk1MDRkYjM1NGMyODUifQ"
+        },
+        {
+          "resource": "repo://src/server/multi.rs#L572-L610",
+          "version": "repo-lines-v1:sha256:52686706e9a9d052484fb71d3c1e9cc2bc92997fb09df7770a5b08958d721b63:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhZDE0Y2EzZWY5NTIzNDY2MTg3ZTM2NWVlMThiOWU4YjRlYmU3YmZhOGFjZjllNDRiOWFlYWM1MjJjNWM5YWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjODc1NDllYTkxZGVlZmYzZTNhZDk2ZDE3OWE4MWI1MDlkMzBhZTM1ZGNlMjMzNjkwZDEyOTJkNGYyZTcyMTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzYWYyZGJmODQ0MmY5MjE1MDUyMGMyNTg2M2YzODgzZmNhMjY4YmVjMjE1Yjc1MzFjMDRjZDliYTZhMzM4ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiNDZlYzMxMWE1YmY3MWRkYjM4MmEwNGY0NWMxMWY2MDBiNzcwZWMzOGU1NWJlNzVhZTljNTJiZTJkY2IyZDMifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T07:42:51.447Z"
+    "at": "2026-12-02T08:38:52.484Z"
   }
 }

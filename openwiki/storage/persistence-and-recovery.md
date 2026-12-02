@@ -5,7 +5,7 @@ description: How Rillcache’s append-only journal records and authenticates mut
 tags: [persistence, journal, aof, recovery, fsync, rewrite, checksum, hmac, backup]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T07:42:51.447Z
+    at: 2026-12-02T08:38:52.484Z
 sources:
   - id: openwiki-source-00dcc6b01295d2c14ac718cc
     resource: repo://ci/upgrade-pins.json
@@ -55,13 +55,15 @@ sources:
     resource: repo://tests/journal_rewrite_pause.rs
   - id: openwiki-source-4a20a701ca5a8f135e07d2be
     resource: repo://tests/migration.rs
+  - id: openwiki-source-e7135c9351944d256035411e
+    resource: repo://tests/persistence.rs
   - id: openwiki-source-2fff72c1c0d14bf29553fcc9
     resource: repo://tests/recovery_matrix_contract.rs
   - id: openwiki-source-c128690f9a8a3704b0b700fb
     resource: repo://tests/waitaof.rs
   - id: openwiki-source-ffeb9f2d8f9cde98f744eef4
     resource: repo://tests/xadd_journal_delta.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T07:42:51.447Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T08:38:52.484Z" }
 ---
 
 # Persistence and recovery
@@ -399,24 +401,34 @@ set with `--max-data-bytes`, `--max-frame-bytes`, `--max-bulk-bytes` and
 `--max-arguments`. Validate `DBSIZE` and representative values, expiries and
 collection state after import before traffic cutover.
 
-## Fault evidence and release boundaries
+## Focused verification and release boundaries
+
+The persistence tests cover the contracts at their boundaries rather than treating
+an append as a transaction rollback. `tests/persistence.rs` exercises replay,
+automatic rewrite, append-after-rewrite, collections, expiry and stream state;
+`tests/journal_rewrite_pause.rs` checks that `BGREWRITEAOF` reports progress,
+serves concurrent writes and preserves those writes in the replacement journal.
+`tests/waitaof.rs` verifies that a local AOF acknowledgement forces a sync and
+returns `(1, 0)`, while the standalone server always reports zero replica
+acknowledgements. `tests/aof_anchor.rs` covers anchor creation, growth beyond a
+pinned boundary, rejection of truncation and wrong-key authentication.
 
 The focused fault tests use real filesystem conditions: `ENOSPC` on append and
 rewrite, a kernel short write, failed-state latching and an unwritable startup
 directory. The mount-backed fault drill is gated by `RILLCACHE_MOUNT_FAULTS=1`
 and requires mount privileges; it is a real-storage test, not a simulated error.
 Crash tests run the real binary through `SIGKILL` on host-directory and ext4-loop
-filesystems, with CRC32 and HMAC framing and `always` and
-everysec. They assert that `always` recovers every acknowledged write and
-`everysec` recovers a contiguous acknowledged prefix. The published 32-cell
-matrix observed zero lost acknowledged writes and first `PING` recovery between
-21.3 and 30.2 ms on one development host.
+filesystems, with CRC32 and HMAC framing and `always` and `everysec`. They assert
+that `always` recovers every acknowledged write and `everysec` recovers a
+contiguous acknowledged prefix. The published 32-cell matrix observed zero lost
+acknowledged writes and first `PING` recovery between 21.3 and 30.2 ms on one
+development host.
 
-These are process-kill and page-cache observations, not power-cut guarantees.
-They do not establish device-level `EIO`, power loss, block-device rotation,
-filesystem corruption, or a crash during fsync. There is no distributed lease,
-RDB compatibility, interoperable Redis AOF contract, journal encryption,
-fork-based rewrite, online/PITR backup or automatic key rotation/keyring.
+These tests do not turn process-kill evidence into a power-loss guarantee. They do
+not establish device-level `EIO`, power loss, block-device rotation, filesystem
+corruption, or a crash during fsync. There is no distributed lease, RDB
+compatibility, interoperable Redis AOF contract, journal encryption, fork-based
+rewrite, online/PITR backup or automatic key rotation/keyring.
 
 The durability harness compares matched `set` workloads for AOF-off, `no`,
 `everysec` and `always`, including throughput, batch p99 and `PING` during

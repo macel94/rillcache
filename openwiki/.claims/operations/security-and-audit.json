@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6ee6f734152f3cc9e19f81372338b8affe1934a0cffd97c3361a9e5ea8812f29",
+  "pageVersion": "sha256:cdb769332f05b2dd1fa112a6d6ce656a8282d0a9ed2218552b0a786f264e2e22",
   "claims": [
     {
       "id": "claim_c4f4b2bdaf5e4265b73469851519a393",
@@ -675,10 +675,102 @@
           "version": "repo-lines-v1:sha256:b52c752dbbaec52061e497dccd1baa2db67ac5b8f08f7ab54306b9da2c4218ac:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZGEyZGIwM2IzN2IxNzg3MDIwYWRmNGRlZjNlMzQwNjNjYzI4Zjk3YzYzYWE1ZDU1N2VmYTYxZjQ3YjJiZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0ODNmN2FhZDM3M2QxMzFhYzAzNDMxOGI1MzA4OGQwZDk5ZjJkYzRlMjIyMWU5ZTcyYTQ1NGY2MTMyNGE5NGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiMWMyOTZjZDYyMzA1ZGNlN2U0NWU4YTFlYjRkYjQ2YWZkNjkxN2EzY2MzYmE4YWQwZDA3NGRiYjYxNTBhOWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1ZmUwYTBmMjFhZmRhNzlkNmFjMDUxZjlkZWE1N2EwY2E1MmY2OTI3YzNlNjFkZDc5MDVhNmIyNmIxYzljZmQifQ"
         }
       ]
+    },
+    {
+      "id": "claim_52f223bb02cc4c52944b5a496d17a2a9",
+      "statement": "The startup configuration parser is bounded and fail-closed: it caps each file at 1 MiB and the aggregate at 4 MiB, accepts one directive and value per line, and rejects unsupported or multi-value directives instead of silently ignoring them.",
+      "evidence": [
+        {
+          "resource": "repo://src/config_file.rs#L1-L165",
+          "version": "repo-lines-v1:sha256:2c967e92d396bba6baa5d0bebb45c7fa846a479e5691ef38b732f93f688a1c94:eyJzZWxlY3RlZExpbmVDb3VudCI6MTY1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1YjhkNjExMzA5NTQ1MWZiNGVlNTllZDllYjBlODliYjNlMTgzYmU1YzFkYTIxZmM2NTk4Y2Q2ZmFiODcxODg0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1MDVhZmQyYzY0YTJlNDI0NWRhN2M1NGMwOGU2OTk3Njg1M2UyZTI2M2IyNGFlYzMxODRjMmNlNDQwZDBjZWI3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlMTViNDQwYzJkNGMxODA4YWExOGMzZjYyZDViOWExYzBhODQ5MTI2NDU4NGRkZWQ3ZTZhYzViZDM4MTg1MDc3In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_088c187f6bd04522b3f674126843a89d",
+      "statement": "Server startup validates and loads authentication, TLS certificate-user mappings, audit HMAC material, and journal authentication before accepting clients; invalid inputs fail startup rather than enabling a weaker configuration.",
+      "evidence": [
+        {
+          "resource": "repo://src/config_file.rs#L80-L165",
+          "version": "repo-lines-v1:sha256:bd228189d8888ca56044918e81d89e6a2bcfa93b3f4114b0501fb6e0f1f48381:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2ODNjMzU4YzBhNDg5OTBjMjdhZmQ5ZTIwNTg2ZjQzOGY5YmM3NjVkMWZhYmZlMzMyOTNjOTVkM2ViYzBkN2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwNWFmZDJjNjRhMmU0MjQ1ZGE3YzU0YzA4ZTY5OTc2ODUzZTJlMjYzYjI0YWVjMzE4NGMyY2U0NDBkMGNlYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5MTg5YTdiNjNjZTMwZGU3N2RjYmI4NWIzN2QyNjFkMTNmZWNlNGQ4ZjgxYTMzMmQ3MTUwNjMyZGY5NmJiMTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxNWI0NDBjMmQ0YzE4MDhhYTE4YzNmNjJkNWI5YTFjMGE4NDkxMjY0NTg0ZGRlZDdlNmFjNWJkMzgxODUwNzcifQ"
+        },
+        {
+          "resource": "repo://src/server.rs#L781-L944",
+          "version": "repo-lines-v1:sha256:42e37375bc3ff2d780d48bc1571bd76262965740697e0aa8e43fd20d0616a428:eyJzZWxlY3RlZExpbmVDb3VudCI6MTY0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxMjNlNDZkOTJiZGQzNmI2NTMxM2Y4Zjc2M2QzN2VjNTFjZmI3ZWY1MDBhNDc2OGMwNzY5ZjA5Y2ZkN2NkZmJiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWFjMGExYmMyNGVjODYzYzYzZDViM2FhOWFlMDBlYzI1YTM4ZGNmN2I3NDg3ZDA1ODQwMDI1OWFmNDk3MjczIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiOGJiYWExMTg4Y2EyMGM3YzlmN2U5YWJkM2M3MmIzMTQ3NTg5OWYwNTU4NmZlZWJkNzZhMjBkZjgxMzZlNzcxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhMWM3ODk4ZjZkY2JiZjIzYWU5NGNjZTViNzBhOGFhMmE2OWJhNTBmZjUyYzhhMGFlZWFhMDRhN2M4YjA0NGIxIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_c864618433f74c8783fc64ae8cc81729",
+      "statement": "Security controls have distinct failure semantics: authentication and authorisation gates and new TLS generations fail closed, bounded budgets constrain selected resources without providing tenant isolation, and denial-audit delivery is best-effort and does not determine the command result.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/acl_log.rs#L24-L61",
+          "version": "repo-lines-v1:sha256:2f0293bff1209da66cb1d39d886843c5af902cd2d6db49967f50fb5a89d60cc3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlYWY5Nzc0YWI3YzNjYzAzMTRjNWNiMTQ5NzU1Y2U2YzVlYjc2ODExMjIyOWVmOWU0MzU0ZTgyNmY3OThhZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1YzA4MWRjMGY1ODc1ZTAzYzE1MDYwOTU2ZjQ0NTllYzRhZTAyMDQ4NGNlOWYxYWVjZDk3ZWFhOGVhYjQ4ODQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgifQ"
+        },
+        {
+          "resource": "repo://src/engine/audit_syslog.rs#L1-L41",
+          "version": "repo-lines-v1:sha256:eab12ceb2b6354e3f4f3fc022bb931ff635ac1c574ba2c2bac9bc95483fff935:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3ODYwMmU1YWE3Yzk2YTdlZTkzOWJlN2JmZWVlNTBlYTU3MWE3N2I2NDk4N2I5NjI2YmJhNDFiMjkwYzNjMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/engine/auth_guard.rs#L1-L165",
+          "version": "repo-lines-v1:sha256:08484d468ca3904943d7b2046c610812ad792755a708570fbd2a99c08ceb66f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTY1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlOWViODQ5NmQ4MjlkNGUxOWJlYWQ5MTVkMmJlY2Y2Njk1ODkwYjg5NzJmZjQxNjdkMWRkMzYyNjFkNGFhOGZlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJhNjI2NGEwMWJhOTc3Y2Q3MmY0YjUxODA3YjMxMzUxMThhYzRjOTAzY2ZiNWNkYzc1OWU1OWZmMDM0NDFkYTY3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxMmZhNTE0ODkxM2ZhNTZlNTU2MGI3ZGQxZDEyZmY4ZDc4M2NhZjc2NGNiOGIyOTg3Y2Y3MWQxY2QxYjc5NjliIn0"
+        },
+        {
+          "resource": "repo://src/server/tls.rs#L513-L637",
+          "version": "repo-lines-v1:sha256:5770bb203a36dffeba629fee66bd5220d6159bc78cb26acf8f33def28d3efae8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMmJjMjRhODliNWJlZmY4YTMxZjBlYmNkNDg4NWQ5ZDI5ZjhlMTI2MjkyMzkyMDJkYzVhYjBmYjJhOWYzY2VhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmZDA2MjM2NTAyNmIwMzkyYWRhNjIxOWRlOGYwMjkwNThhYmIyZjIzYzM5ODYyNThjZmI4YmVhMzRmYTZhNjBkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0YWU2ZDg2MzczMzliNjE2YjM0ZTRmZThkODFiM2JiYWUzNWI1ZWRlNzJmMGY4MGMyNmQ5ZWM5ODk4ZWQ1ZTcyIn0"
+        },
+        {
+          "resource": "repo://src/session/dispatch.rs#L141-L210",
+          "version": "repo-lines-v1:sha256:ac854452586d11d08790b94904cc2ac196e147337c3dbe59147a030635cdb9b6:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjNjUxZTFjNjQwY2FmMTFhZWY2OTYxMzliN2Q4NWI4NTcyZmMzZGE3YjZhNTg3YzQ4Nzk3N2JkZmMzOGQyMmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3YTVmZmEzZTA5NWRmMDViNmIzMzMzODcxYWJhMWMxYjNlMjVhYjNkYmYxZDQ5MmYxNTRjMmNjMmIxMjJmNTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlNDYwNzRlM2EzMjJiZjMzMjQyZTA3MDE1NGJkNmE3MDExYzkxYWFlMDg5MjEyOGM2ZjYzZTU2NWU3MjY0ZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmMzg0NGU4NDIxNjMxZjk3YWJlMzI4ZTc1ODY5YmI4MGZjYTVjZTAzNDY5ZjNkMTI2ZjJhY2ZiYzQ5NmExNGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c4d84bdfed3e4b798382859ba41f32f1",
+      "statement": "The focused security tests exercise ACL and transaction revocation, authentication failure budgets, secret-file permissions, authenticated journals, HMAC audit records, UDP audit shipping, native TLS and OCSP/reload behaviour, bounded OCSP fetching, and explicit refusal of excluded scripted or distributed features.",
+      "evidence": [
+        {
+          "resource": "repo://tests/acl.rs#L1-L220",
+          "version": "repo-lines-v1:sha256:3f4f4e4db45ee2864c2c29a143e9d6e14922c406e5ea2c756b5687908dd71a82:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMWQ3ODQzMjYzYmI0YjYxNTAyYjdhZTlkOTJhYzdiMTIxYjhkNzBlNGYxNDIxYWZkNzE5YmZmYzVlODk4ZjU1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmYWI1NWY5N2UyZDI2NmRiNWRkOGNlMmQwNmMxNzdjYTg1NDRkM2U2YWJjN2YxZGI3NzgzNzE4MTBjZWY2OGU0IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5YjkyYTgyZmQyOWU1NjZjZDdjZjgxYTliODMwYTYxZmE4YzkzNWU0MmM2MzAwYTE5ZWZjY2Q5NGY0ZTAyNzVjIn0"
+        },
+        {
+          "resource": "repo://tests/aof_auth.rs#L115-L177",
+          "version": "repo-lines-v1:sha256:00da450d998e278b77d37fee2843312a358a664b3c20da87f979164798a73771:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljNmZmZWY4YjFkNGI2NDYwMzU1OWRlYmRiNDA2MTNmNzUzOThiZGRmOGEwYjRlMmUwMDRkMTU3MjI0MmY2ZTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkNzY2MGZlM2QwZWRkYzcxOGIzZDJkNTI0ZTFlMjUxOTg3ODc5YjZmNTA5YTJkZGMwYzQwNzY3YWZlYmM2ODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwZDNjNGQ5YzQxZmZmMTcwYWI2ZDBmMGRmNjFkNmI4NzBkNzg2NGQxMTE1MDBkMzVkMmM2N2ViOWE2YmEyYTQifQ"
+        },
+        {
+          "resource": "repo://tests/audit_hmac.rs#L45-L134",
+          "version": "repo-lines-v1:sha256:6ac53fb3c728530cdbcfaa62f1234e1b7f57926d49ca8c7933c711cfbb59000a:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmNDg0Y2FlMjZlMGZjMjEyOTMxY2Q0NzQxZDI2OTM0MDBkMWE0YmI1MzZjNTdmNjM3MDFkNTQ0MDM4YTE4NDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5ZjliNzQ2MjVmMzQ5NjJjYWI5NWMwMDc1OWY2MGMzZTdhNzQ3NjY3Yzg2NGNjYWMzZTk5ZWUxYzIwNTJmNGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/audit_syslog.rs#L45-L160",
+          "version": "repo-lines-v1:sha256:53c390871431226d81ac100f6dec24e86e6291cc86dca4d02dabcef7ccc82a0f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyZjQ4NGNhZTI2ZTBmYzIxMjkzMWNkNDc0MWQyNjkzNDAwZDFhNGJiNTM2YzU3ZjYzNzAxZDU0NDAzOGExODQ2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0OWY5Yjc0NjI1ZjM0OTYyY2FiOTVjMDA3NTlmNjBjM2U3YTc0NzY2N2M4NjRjY2FjM2U5OWVlMWMyMDUyZjRhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://tests/auth_failure_budget.rs#L1-L147",
+          "version": "repo-lines-v1:sha256:1a92de282bcaa15b4dceb85ddb2e11700b26f6fe8052437adc38da77d5b74692:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMWQ3ODQzMjYzYmI0YjYxNTAyYjdhZTlkOTJhYzdiMTIxYjhkNzBlNGYxNDIxYWZkNzE5YmZmYzVlODk4ZjU1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://tests/native_tls.rs#L1-L550",
+          "version": "repo-lines-v1:sha256:41a4253834bbfa8ee0735ac52ba228075defaf2b96f90f67a195e025d293433b:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMWQ3ODQzMjYzYmI0YjYxNTAyYjdhZTlkOTJhYzdiMTIxYjhkNzBlNGYxNDIxYWZkNzE5YmZmYzVlODk4ZjU1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmZjIwODYyNWYwOWFkOTFlYWYyMmQzZGJlNzM1NTU1NjY1NzhjNTUwMTYwOWRmNDMxNjRkYTE4NGI2Zjg2MmU0IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2ZTg3ZjUyZmIyZjg1NDA1OGMyZWY0ODJhNGJkMjJhODI5MGUxOTFlNTNjMGE1ZTYwMGUxYjE5YTliMTg0YzY3In0"
+        },
+        {
+          "resource": "repo://tests/ocsp_fetch.rs#L1-L220",
+          "version": "repo-lines-v1:sha256:b756f1927f8b5e0d4036d9a7b77f43c495b77e8b08878a6e87415ea5bc1c56d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMWQ3ODQzMjYzYmI0YjYxNTAyYjdhZTlkOTJhYzdiMTIxYjhkNzBlNGYxNDIxYWZkNzE5YmZmYzVlODk4ZjU1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5ZGNmZDE1MGZlNzc4MGE2MmY0MzRlMDg4ZGFhOTY5MDM3OGRiMDRkN2UxZTRmM2FlMDg3MzcwYWY0YTY2MzA2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmM2JiMDMwZDRiMDdjNDhjNzE3Yzg2YWEyNmE1NTVkNDY1MjcxNTA0ZTM5ZWVkMmQzMzAxZTRiZmY4MjZkOWNlIn0"
+        },
+        {
+          "resource": "repo://tests/secret_sources.rs#L1-L126",
+          "version": "repo-lines-v1:sha256:ddb71668fb88b620adb75c6f2aec8ec0c2c4414e944b8204018723fded9c751e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMWQ3ODQzMjYzYmI0YjYxNTAyYjdhZTlkOTJhYzdiMTIxYjhkNzBlNGYxNDIxYWZkNzE5YmZmYzVlODk4ZjU1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://tests/security_gate.rs#L1-L150",
+          "version": "repo-lines-v1:sha256:4fd8088f753a8e1e6e3a1adae68c0a96ab18beded7c15c49226a64b925726416:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMWQ3ODQzMjYzYmI0YjYxNTAyYjdhZTlkOTJhYzdiMTIxYjhkNzBlNGYxNDIxYWZkNzE5YmZmYzVlODk4ZjU1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T07:42:51.447Z"
+    "at": "2026-12-02T08:38:52.484Z"
   }
 }

@@ -5,7 +5,7 @@ description: RESP2 and bounded RESP3 negotiation, binary-safe request framing an
 tags: [protocol, resp, sessions, client, discovery, compatibility]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T07:42:51.447Z
+    at: 2026-12-02T08:38:52.484Z
 sources:
   - id: openwiki-source-b043a13fb5b305282e0ccf86
     resource: repo://docs/client-sessions.md
@@ -63,7 +63,7 @@ sources:
     resource: repo://tests/resp3_client_subset.rs
   - id: openwiki-source-fdf89b772c3fe634921300db
     resource: repo://tests/sessions.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T07:42:51.447Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T08:38:52.484Z" }
 ---
 
 # Client sessions and discovery
@@ -193,8 +193,9 @@ reconstructed from or shared with another client
 local. Eligible ordinary data commands may be deferred to the owner executor;
 the session later converts the owner's RESP2 reply for its negotiated protocol.
 Deferral is disabled for transactions, subscriptions, monitoring, blocking,
-paused clients, and reply-suppressed sessions
-([`dispatch.rs`](../../src/session/dispatch.rs#L388-L440)).
+paused clients, and reply-suppressed sessions; it is also bypassed when latency
+or command-stat collection is enabled, so those observers retain execution
+context ([`dispatch.rs`](../../src/session/dispatch.rs#L388-L440)).
 
 ```mermaid
 stateDiagram-v2
@@ -319,7 +320,7 @@ protocol and authentication errors retain their own fixed messages.
   one-request dispatch invariant.
 - [`resp3_client_subset.rs`](../../tests/resp3_client_subset.rs#L94-L174) pins
   fragmented `HELLO 3`, supported wire types, array-shaped hash replies,
-  explicit excluded-feature errors, and Pub/Sub push frames;\
+  explicit excluded-feature errors, and Pub/Sub push frames;
   [`protocol_resp3_hash.rs`](../../tests/protocol_resp3_hash.rs#L1-L80) covers
   `HRANDFIELD WITHVALUES`, including transaction results.
 - [`sessions.rs`](../../tests/sessions.rs#L118-L221) covers protocol switching,
@@ -329,7 +330,10 @@ protocol and authentication errors retain their own fixed messages.
 - [`discovery.rs`](../../tests/discovery.rs#L1-L174) exercises discovery across
   worker modes; [`error_dialect.rs`](../../tests/error_dialect.rs#L10-L108)
   pins defaulting, exact divergence, live-state preservation, fragmentation,
-  RESP3, and `EXEC` behavior.
+  RESP3, and `EXEC` behavior. [`redis_cli_interop.rs`](../../tests/redis_cli_interop.rs#L1-L181)
+  optionally validates real `redis-cli` negotiation, connection-local metadata,
+  RESP3 data commands, and authentication; it skips unless the CLI is available
+  (or `RILLCACHE_REQUIRE_REDIS_CLI=1` makes absence a failure).
 
 The practical contract is bounded RESP2 plus this deliberately limited RESP3
 subset, connection-local state, explicit assembly/write deadlines, truthful

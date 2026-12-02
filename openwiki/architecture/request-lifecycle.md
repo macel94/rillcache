@@ -1,11 +1,11 @@
 ---
 type: architecture
 title: Request lifecycle
-description: Trace a request from socket bytes through bounded RESP or inline parsing, session authorization and dispatch, owner execution or ordered deferred completion, reply conversion, persistence effects, and connection shutdown.
+description: Trace a request from socket acceptance through bounded framing, session policy, owner execution, ordered replies, persistence and publication, and close or failure handling.
 tags: [request-path, resp, sessions, dispatch, ownership, ordering]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T07:42:51.447Z
+    at: 2026-12-02T08:38:52.484Z
 sources:
   - id: openwiki-source-ccfe8cc4504f25c304787a46
     resource: repo://src/engine.rs
@@ -47,20 +47,18 @@ sources:
     resource: repo://tests/frame_assembly_deadline.rs
   - id: openwiki-source-0bc71f0932833b3c08525798
     resource: repo://tests/protocol_fuzz.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T07:42:51.447Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T08:38:52.484Z" }
 ---
 
 # Request lifecycle
 
-Rillcache separates connection-local policy from data ownership. A frontend buffers
-bytes and controls framing, while `Session` owns protocol mode, authentication, ACL
-context, transactions, subscriptions, blocking and reply suppression. Data execution
-is performed through an `Execution` implementation: the default store bridge copies
-borrowed arguments into an owned request, while multi-owner mode batches eligible
-commands by owner. This separation is the central invariant: borrowed socket data and
-`Data` do not cross an owner boundary.
+Rillcache keeps connection policy with `Session` and data ownership with an
+`Execution` implementation. Frontends own socket buffers and framing; parsed RESP
+arguments normally borrow from those buffers, while every hand-off to an owner copies
+arguments into owned storage. This boundary prevents borrowed network data and
+thread-confined `Data` from crossing an owner boundary.
 
-## Request path
+## End-to-end path
 
 ```mermaid
 sequenceDiagram
@@ -71,170 +69,182 @@ sequenceDiagram
     participant Router as Owner router
     participant Owner as Owner actor
     participant Journal
-    participant Observers
+    participant Notifier
     participant Output
     Client->>Frontend: socket bytes
-    Frontend->>Parser: buffered frame
+    Frontend->>Parser: bounded buffered input
     alt incomplete frame
         Parser-->>Frontend: need more bytes
         Frontend->>Frontend: retain suffix and assembly deadline
     else malformed frame
         Parser-->>Frontend: ProtocolError
         Frontend->>Output: protocol error reply
-        Output-->>Client: error then close
-    else complete RESP or inline command
+        Output-->>Client: flush error then close
+    else complete command
         Parser->>Session: borrowed arguments
-        Session->>Session: budget, pause, auth, ACL and subscriber gates
-        alt connection-local or excluded command
+        Session->>Session: admission, pause, auth, ACL and session gates
+        alt local or connection command
             Session->>Session: transaction, blocking, pubsub or control work
-        else eligible deferred command
-            Session->>Router: copy command and submit bounded batch
+        else deferred owner command
+            Session->>Router: copy arguments and submit bounded batch
             Router->>Owner: owned request
             Owner-->>Router: owned reply or owner failure
-            Router-->>Session: complete original pipeline slot
-        else ordinary owner turn
-            Session->>Router: bounded request/reply hop
+            Router-->>Session: fill original pipeline slot
+        else synchronous owner turn
+            Session->>Router: bounded request and reply hop
             Router->>Owner: execute command
-            Owner->>Journal: capture and append mutation records when enabled
-            Journal-->>Owner: append result or failure
-            Owner->>Observers: publish lifecycle and keyspace events after append
+            Owner->>Journal: capture and append mutation records
+            Owner->>Notifier: publish after append
             Owner-->>Router: RESP2 reply
             Router-->>Session: reply bytes
         end
-        Session->>Session: RESP3 conversion and suppression
+        Session->>Session: RESP3 conversion and reply suppression
         Session->>Output: append in request order
         Output-->>Client: bounded flush
     end
 ```
 
-*The sequence shows normal owner execution, connection-local handling, and deferred
-owner batches, including reply ordering, observer publication, and failure returns.*
+This sequence distinguishes parsing failure, connection-local work, deferred owner
+work, persistence, publication and output. A protocol error is connection-fatal;
+authentication, ACL, overload, command and journal errors are command replies. An
+owner or router failure is fail-stop: pending deferred slots become internal-store
+errors and the store is poisoned rather than retried against possibly partial state.
 
-The diagram's deferred branch is used only when connection state and the configured
-observers permit it. The owner reply is not visible until its original pipeline slot
-is ready; a synchronous tail is held behind an earlier deferred command. A protocol
-error is connection-fatal, whereas authorization, overload, ACL, journal and command
-errors are command replies. The owner-failure branch is fail-stop rather than a
-retry with potentially partial state.
+The principal deferred-run states are:
 
-## Framing and transport
+```mermaid
+stateDiagram-v2
+    [*] --> Reading
+    Reading --> Reading: incomplete frame
+    Reading --> Dispatching: complete frame
+    Reading --> Closing: protocol error or partial EOF
+    Dispatching --> LocalReply: connection-local or excluded command
+    Dispatching --> Deferred: owner hand-off accepted
+    Dispatching --> OwnerTurn: synchronous owner execution
+    Deferred --> Deferred: wait or bounded admission full
+    Deferred --> OrderedReply: next contiguous slot completed
+    OwnerTurn --> OrderedReply: owner reply or command error
+    LocalReply --> OrderedReply
+    OrderedReply --> Reading: output drained and connection open
+    OrderedReply --> Closing: Action Close or owner failure
+    Closing --> [*]: output drained or shutdown deadline expires
+```
 
-`dispatch_request` accepts RESP arrays of non-null bulk strings and Redis inline
-commands. RESP arguments borrow from the input buffer; inline parsing owns decoded
-tokens only for the callback. Advertised lengths are checked before payload use, and
-frame, bulk and argument limits are enforced. The default limits are a 2 MiB frame,
-1 MiB bulk strings, and a frame-derived argument cap. A complete command invokes its
-callback once and returns the bytes consumed, so pipelined commands remain separate
-([`src/protocol.rs`](../../src/protocol.rs#L1-L126)).
+The state machine describes connection lifecycle, not individual command semantics:
+`Action::Close` stops new commands, while already queued output is still drained when
+the frontend can do so.
 
-Frontends retain an incomplete suffix instead of executing it. The multi-owner reactor
-parses complete frames in a bounded run quantum, leaves a partial frame in the client
-input, and turns parser errors into `-ERR Protocol error: ...` followed by closing.
-When a complete request is deferred, already-read commands are removed from the socket
-buffer but their replies remain in ordered slots ([`src/server/multi.rs`](../../src/server/multi.rs#L301-L455)).
-The ordinary server loop applies the same one-frame-at-a-time dispatch contract
-([`src/server.rs`](../../src/server.rs#L1608-L1715)). Tokio uses a separate async loop:
-its read chunk is capped at 16 KiB, its command pass at 64 commands, and its output
-flush at 64 KiB; cold or paused/blocked work is copied to a single-permit executor
-rather than placed on Tokio's unbounded blocking queue ([`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L14-L22), [`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L126-L223)).
+## Acceptance, framing and transport
 
-A frontend must not read indefinitely: output is flushed before more input is accepted,
-and blocked, paused, monitored and subscribed sessions are serviced through their
-special polling paths. EOF with a partial command is reported as an unexpected-end
-protocol error; EOF after complete commands is a teardown condition, not a synthetic
-command result. The parser's property corpus verifies fragmented valid frames,
-random bytes, tight limits, inline input and exact pipeline consumption
-([`tests/protocol_fuzz.rs`](../../tests/protocol_fuzz.rs#L32-L220)).
+`dispatch_request` parses one RESP array of non-null bulk strings or one Redis inline
+command. RESP argument slices borrow from the input buffer; inline decoding owns token
+bytes only for the callback. Advertised lengths are checked before payload use, and
+frame, bulk and argument limits are enforced. Defaults are a 2 MiB frame, 1 MiB bulk
+strings and a frame-derived argument cap. A complete command invokes its callback once
+and returns exactly the bytes consumed, leaving later pipelined commands untouched
+([`src/protocol.rs`](../../src/protocol.rs#L8-L126)).
+
+Frontends retain an incomplete suffix and attach a frame-assembly deadline; they do
+not execute a partial command. The multi-owner reactor processes at most its run
+quantum, removes consumed commands from the socket buffer, and retains deferred
+replies in pipeline slots. Its `BatchRun` maps owner batches back to original request
+positions, so completion can be polled without blocking other clients
+([`src/server/multi.rs`](../../src/server/multi.rs#L1-L151), [`src/server/multi.rs`](../../src/server/multi.rs#L302-L455)).
+The ordinary reactor applies the same one-frame contract, while the Tokio frontend
+caps reads at 16 KiB, command passes at 64 commands and output passes at 64 KiB. Tokio
+cold work obtains a single permit before copying the request and session state; it is
+not sent to an unbounded blocking queue ([`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L14-L22), [`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L157-L223)).
+
+Output is flushed before a frontend accepts more work when output is pending. Blocked,
+paused, subscribed and monitored sessions use their dedicated polling paths. EOF with
+an incomplete command produces an unexpected-end protocol error; EOF after complete
+commands is teardown, not a synthetic command result. Frame deadlines are checked by
+maintenance as well as socket activity, so a silent partial frame releases client
+admission. Complete buffered requests do not inherit an assembly deadline after their
+frame is finished ([`src/server/multi.rs`](../../src/server/multi.rs#L431-L455), [`src/server/reactor.rs`](../../src/server/reactor.rs#L524-L557), [`tests/frame_assembly_deadline.rs`](../../tests/frame_assembly_deadline.rs#L49-L203)).
 
 ## Session policy and dispatch
 
-`Session::execute_on` records client activity and applies overload admission before
-ordinary command recording or execution. AUTH, HELLO and QUIT remain handshake
-exemptions. The common path then handles pause state, observation timing, command
-recording, authentication and ACL authorization. Authentication failures return
-`NOAUTH`; ACL failures return `NOPERM` and dirty an active `MULTI` transaction. RESP2
-subscribers are restricted to subscription commands, PING, QUIT and RESET. `RESET`
-clears connection state before authentication checks ([`src/session/mod.rs`](../../src/session/mod.rs#L126-L347), [`src/session/dispatch.rs`](../../src/session/dispatch.rs#L139-L229)).
+`Session::execute_on` records the client activity path and applies overload admission
+before ordinary command recording or execution. AUTH, HELLO and QUIT are handshake
+exemptions from command-budget rejection. The common path then applies pause handling,
+observation, authentication and ACL authorization. Unauthenticated commands return
+`NOAUTH`; ACL failures return `NOPERM` and dirty an active `MULTI`. RESP2 subscribers
+are restricted to subscription commands, PING, QUIT and RESET. `RESET` clears
+connection state before the normal authentication path ([`src/session/mod.rs`](../../src/session/mod.rs#L126-L347), [`src/session/dispatch.rs`](../../src/session/dispatch.rs#L139-L229)).
 
-The session handles connection-local commands and state transitions: `MULTI` queues
-commands and `EXEC` replays them; blocking commands register blocked state; pub/sub
-commands maintain subscriptions; `SHUTDOWN` returns `Action::Close` after the store
-accepts the request. A worker may execute only a narrow local set—eligible `PING`,
-`ECHO` and `QUIT`; transactions, subscriptions, monitoring, blocking, pause state,
-security and enabled observers force migration to the owner ([`src/session/mod.rs`](../../src/session/mod.rs#L151-L183), [`src/session/dispatch.rs`](../../src/session/dispatch.rs#L230-L398)).
-These exclusions are semantic, not merely performance choices: deferring `MULTI` or
-`EXEC` could separate queued state from its connection, deferring blocking or pub/sub
-would lose wakeups or subscription delivery, and deferring monitoring, latency or
-commandstats would bypass the session's accounting and timing epilogue. The deferred
-predicate therefore checks every such state before `store.defer`, while local-worker
-selection additionally rejects security and all enabled observer paths
-([`src/session/dispatch.rs`](../../src/session/dispatch.rs#L63-L131), [`src/session/mod.rs`](../../src/session/mod.rs#L151-L183)).
-The observer matrix tests preserve replies, error counts, command counts and slowlog
-behavior across RESP2 and RESP3 configurations ([`src/session/observability_tests.rs`](../../src/session/observability_tests.rs#L32-L140)).
+Connection-local state includes `MULTI` queueing and `EXEC`, blocking registration and
+wakeups, pub/sub subscriptions and delivery, monitoring, pause state, `SHUTDOWN`, and
+connection controls. A worker-local fast path is limited to eligible PING, ECHO and
+QUIT and requires no transaction, subscription, blocking, pause, security or enabled
+observer path. These exclusions are semantic: deferring them could detach queued
+transaction state, lose wakeups or subscription delivery, or bypass accounting and
+observer epilogues ([`src/session/mod.rs`](../../src/session/mod.rs#L151-L183), [`src/session/dispatch.rs`](../../src/session/dispatch.rs#L19-L131)).
 
-The store emits RESP2. In RESP3 mode the session parses reply boundaries and converts
-nulls, arrays and scalar values without searching payload bytes; command-aware hash
-pair and `EXEC` conversions preserve nested framing. `CLIENT REPLY OFF` remains off,
-while `SKIP` suppresses one command and then returns to `On`; suppression removes only
-that command's output and does not undo state or accounting ([`src/session/dispatch.rs`](../../src/session/dispatch.rs#L400-L457), [`src/session/reply.rs`](../../src/session/reply.rs#L1-L120)).
+The store emits RESP2. In RESP3 mode the session parses reply boundaries recursively
+and converts nulls, arrays and scalars without searching payload bytes. Hash-pair and
+`EXEC` conversions are command-aware and preserve nested framing. `CLIENT REPLY OFF`
+remains off; `SKIP` suppresses one command and then returns to `On`. Suppression
+removes only output, not state changes or accounting ([`src/session/dispatch.rs`](../../src/session/dispatch.rs#L400-L457), [`src/session/reply.rs`](../../src/session/reply.rs#L1-L120)).
 
-## Owner execution and handoff
+## Owner execution and hand-off
 
-The compatibility bridge places copying inside a capacity-one admission lock. It copies
-borrowed arguments, sends an owned closure through a synchronous channel, and copies
-owned reply bytes back. A bridge submission or owner receive failure marks
-`owner_failed`, requests shutdown and returns the operation's failure fallback rather
-than continuing data service ([`src/engine/bridge.rs`](../../src/engine/bridge.rs#L301-L430)).
+The compatibility bridge puts copying inside a capacity-one admission lock. It copies
+borrowed arguments, sends an owned closure through a synchronous channel, then copies
+reply bytes back. Submission, receive or owner-thread failure sets `owner_failed`,
+requests shutdown and returns the operation's failure fallback; it does not continue
+data service ([`src/engine/bridge.rs`](../../src/engine/bridge.rs#L301-L430)).
 
-Multi-owner routing classifies commands by key ownership. Single-owner work makes one
-owned request/reply hop. A command spanning owners reserves participants in increasing
-owner order, fences data turns, validates and executes against bounded scratch state,
-and transplants only written keys. Owner actors keep `Data` thread-confined; a
-reservation progresses through granted, decided and applied before release. A failed
-scoped operation marks the owner failed and requests shutdown ([`src/engine/router.rs`](../../src/engine/router.rs#L1-L28), [`src/engine/owner_actor.rs`](../../src/engine/owner_actor.rs#L1-L18), [`src/engine/owner_actor.rs`](../../src/engine/owner_actor.rs#L238-L335)).
+Multi-owner routing classifies commands by key ownership. Single-owner commands make
+one owned request/reply hop. Cross-owner operations reserve participants in increasing
+owner order, fence data turns, execute against bounded scratch state, and transplant
+only written keys. Owner actors keep `Data` thread-confined; a reservation moves
+through grant, decision and apply before release. A failed scoped operation marks the
+owner failed and requests shutdown ([`src/engine/router.rs`](../../src/engine/router.rs#L1-L28), [`src/engine/owner_actor.rs`](../../src/engine/owner_actor.rs#L238-L335)).
 
-Deferred execution is deliberately narrower than ordinary execution. It rejects
-transactions, subscriptions, monitoring, blocking, pause state, latency and
-commandstats, excludes connection/control commands, and requires the store's
-`can_defer` decision. The session returns a `DeferredCommand` containing owned
-arguments and an owner id; a full deferred lane returns the original commands for
-retry without another copy ([`src/session/dispatch.rs`](../../src/session/dispatch.rs#L63-L131), [`src/engine/router.rs`](../../src/engine/router.rs#L128-L156)).
+Deferred execution is narrower than ordinary execution. It rejects transactions,
+subscriptions, monitoring, blocking, pause state, latency and commandstats, excludes
+connection/control commands, requires `store.can_defer`, and only copies once the
+owner hand-off is admitted. A full deferred lane returns commands for retry without
+another copy ([`src/session/dispatch.rs`](../../src/session/dispatch.rs#L63-L131), [`src/session/dispatch.rs`](../../src/session/dispatch.rs#L354-L398), [`src/engine/router.rs`](../../src/engine/router.rs#L128-L156)).
 
-Each connection has at most one active deferred run. Commands are grouped into bounded
-same-owner batches, submitted through bounded byte budgets, and completed by polling
-rather than blocking the reactor. Reply slots retain original pipeline positions;
-completion emits only the next contiguous slot, then appends any synchronous tail.
-If submission or completion fails, pending slots become internal-store-error replies,
-the store is poisoned, and the connection closes ([`src/server/multi.rs`](../../src/server/multi.rs#L40-L151), [`src/server/multi.rs`](../../src/server/multi.rs#L481-L610)). Deferred slowlog timing starts before handoff, so queue and owner-hop time are included ([`src/server/multi.rs`](../../src/server/multi.rs#L514-L531)).
+Each connection has at most one active deferred run. Same-owner commands are grouped
+into bounded byte batches and every batch is polled rather than blocking the reactor.
+Reply slots retain original pipeline positions; emission stops at the first incomplete
+slot, then releases the contiguous prefix and appends the synchronous tail. Deferred
+slowlog timing begins before hand-off, including queue and owner-hop time. Submission
+or completion failure fills pending slots with `-ERR internal store error`, poisons the
+store and closes the connection ([`src/server/multi.rs`](../../src/server/multi.rs#L40-L151), [`src/server/multi.rs`](../../src/server/multi.rs#L481-L610)).
 
 ## Persistence and publication
 
-Persistence is an owner-side effect of a successful mutation, not a frontend step. When
-journalling is enabled, the owner captures the mutation's journal records and appends
-them before publishing the corresponding keyspace or lifecycle notifications. An
-internal journal-lock/data-borrow failure or append failure changes the command reply
-and suppresses publication; maintenance eviction has a separate failure policy. An
-append is not automatically an fsync guarantee: durability depends on the configured
-journal policy ([`src/engine/journal.rs`](../../src/engine/journal.rs#L1686-L1870)).
+Persistence is an owner-side effect of a successful mutation, not a frontend step. The
+owner captures changes and lifecycle events, builds journal records, and appends them
+before publishing lifecycle or keyspace notifications. A data-borrow or journal-lock
+failure changes the command reply to an internal journal error and suppresses
+publication; append failure similarly replaces the reply and publishes nothing. Idle
+maintenance eviction has a separate journal path. An append is not automatically an
+`fsync` guarantee: durability follows the configured journal policy
+([`src/engine/journal.rs`](../../src/engine/journal.rs#L1686-L1870)).
 
-## Output, backpressure and shutdown
+## Backpressure, close and shutdown
 
-Reply conversion and suppression happen before output ordering is finalized. The
-frontend stops accepting more work while output is pending, flushes queued bytes, and
-keeps already-consumed pipeline replies even when a later suffix is invalid. `Action::Close`
-means stop accepting commands, not discard queued output. During shutdown the reactor
-drains clients until its configured deadline, then force-closes remaining connections;
-connection removal unregisters the socket and releases its admission capacity
-([`src/server.rs`](../../src/server.rs#L1608-L1650), [`src/server/multi.rs`](../../src/server/multi.rs#L650-L720)).
+Reply conversion and suppression occur before the output stream is finalized. Frontends
+stop accepting additional work while output or deferred work is pending, flush queued
+bytes, and retain already-consumed pipeline replies even if a later suffix is invalid.
+Connection removal unregisters the client and releases admission capacity. During server
+shutdown the reactor stops accepting clients, drains admitted connections until the
+configured client-drain deadline, then force-closes the remainder
+([`src/server.rs`](../../src/server.rs#L1608-L1715), [`src/server/multi.rs`](../../src/server/multi.rs#L650-L720)).
 
 ## Focused tests
 
 - `tests/core_dispatch.rs` verifies authentication and ACL ordering, RESP3 null and
   binary-safe framing, transaction queue/`EXEC` order, and distinct RESP2/RESP3
   subscriber paths ([`tests/core_dispatch.rs`](../../tests/core_dispatch.rs#L1-L122)).
-- `tests/protocol_fuzz.rs` verifies that fragmented valid frames are not dispatched
-  early, random input stays bounded and non-panicking, inline tokens execute at most
-  once, and pipelined parsing consumes exactly one command ([`tests/protocol_fuzz.rs`](../../tests/protocol_fuzz.rs#L32-L220)).
+- `tests/protocol_fuzz.rs` verifies fragmented valid frames are not dispatched early,
+  random input remains bounded and non-panicking, inline tokens execute at most once,
+  and pipelined parsing consumes exactly one command ([`tests/protocol_fuzz.rs`](../../tests/protocol_fuzz.rs#L32-L220)).
 - `tests/frame_assembly_deadline.rs` exercises trickled and silent partial-frame expiry,
   admission release, pause buffering, and complete requests surviving beyond the
   assembly timeout across Mio, Tokio and worker configurations

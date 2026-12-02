@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:caf6cf94b7b3c50aff79da475ef4e3447b7600f19f8dc39253a137d37662b03b",
+  "pageVersion": "sha256:45ae378e8514424edb59f89f69c08198fca6479824d240ea9107fc521cfe5fb5",
   "claims": [
     {
       "id": "claim_9e947814835841fabe312fb961485738",
@@ -647,10 +647,24 @@
           "version": "repo-lines-v1:sha256:b1a0355800de9fadab201be5759791f282cbd141c55edb13171cc3a102a583db:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwZWZjZTY2NGNkNjhlNDcwZWVhOGE3MDA0YzRhYzE1NTZjNzA5NGM0OWRjNTg1MjhhNjU4N2M1ODUzZjI2NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMjZlN2MxM2I5ZjA3ZTI2ODlmNWM4ZjdiOTM0Y2NiODVlMGU5YTY0NWZiMDdjZDIwZTMwNjViMTg0MjAxN2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiNjExYTE5MmQzMGY3NjBlZDhmNDNjMGFiOGNlMWE0NWU1ODE3NWI4Yzc2YWY0NGU5NjgwY2MyZmQ2MzcwZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0MmNkNjljM2FhNTA1YTIxYjZkZjY2MmJlNjY3ZGQ0MjI3NDFmNzA4MmVlMzNjMGNmNDE5NGQ2YzIzOTA2YmUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_3c986877665e4222b2d17bbce98b41a2",
+      "statement": "Pending lifecycle notifications are bounded: each lifecycle queue holds at most 1,024 keys or compound events and drops the oldest item when full, so notification queues are not an unbounded audit log.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/data.rs#L398-L430",
+          "version": "repo-lines-v1:sha256:c6371ca389724cacdf902ae5bcb47a5ff653b86523e67d6ab88940152542a2a6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1NDIyNDg2OTZhN2U3MGE1NzA0ZTFmMmY0YzFmOWQ3MTUyOGI5NWE5N2QzNDVmYjIyYTQ2ZTlmMTk5MzIzN2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4NWRmZGM2ZjQ0ODRhMjZhMzdiMTZlYWQ4ZmI0NDE4YWU4M2QwMDVkYjAyOTBmYjVjNjg1NWY2NmRhNzZkMTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyMGU4ZTQ0MGZlYzRkMWNhZDNiODk2Y2MxNjIwNjY5YmY3OTRlNTg3NWQ0NjA2YTU1NGFiZGNlNDc4Y2RjMGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyZmI5Y2E3YjE1NWM5NjkyZGNmM2VhODI1OTI1NmZhYjZlN2M3NzgwMGMxMjdhMDQzNjJiYTQ1NGI0ZTZjY2YifQ"
+        },
+        {
+          "resource": "repo://src/engine/data.rs#L430-L455",
+          "version": "repo-lines-v1:sha256:aefed0f13834867a3c18c4614807d095d30ff0d42f9a72fd1c1faf6e7375ae66:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4NWRmZGM2ZjQ0ODRhMjZhMzdiMTZlYWQ4ZmI0NDE4YWU4M2QwMDVkYjAyOTBmYjVjNjg1NWY2NmRhNzZkMTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5Y2NiY2IyOTkxNGFiYzRiNTk1NDYxMDdiNjlkNmY1NGM1YjcyYzk0ZjVlYmY2MjFjN2YxMmY5YjkyZjIzYmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFlMjU3YmMxZDQyNzk5NWI5MTY3MjdmYTUyZGVjNGM5MWM2YmI1ZWIwYWYzMzQxYTMxNzg0OTcyZTIzNGRjMDgifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T07:42:51.447Z"
+    "at": "2026-12-02T08:38:52.484Z"
   }
 }

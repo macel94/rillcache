@@ -5,7 +5,7 @@ description: Authentication, ACL evaluation, secret handling, TLS/mTLS/OCSP, rat
 tags: [security, acl, tls, audit, authentication, authorisation]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T07:42:51.447Z
+    at: 2026-12-02T08:38:52.484Z
 sources:
   - id: openwiki-source-e4e448fbf8cfe93883826d18
     resource: repo://docs/production-profile.md
@@ -15,6 +15,8 @@ sources:
     resource: repo://docs/tls.md
   - id: openwiki-source-72728abb32f3fcdc6deb8320
     resource: repo://src/bin/rillcache-audit-collector.rs
+  - id: openwiki-source-ae8a355d88f50b3f18239449
+    resource: repo://src/config_file.rs
   - id: openwiki-source-ccfe8cc4504f25c304787a46
     resource: repo://src/engine.rs
   - id: openwiki-source-dcedc59bb75342f3fd4dfb6b
@@ -73,7 +75,7 @@ sources:
     resource: repo://tests/secret_sources.rs
   - id: openwiki-source-dd0f2e18f85f0b69b20826c3
     resource: repo://tests/security_gate.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T07:42:51.447Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T08:38:52.484Z" }
 ---
 
 # Security and audit
@@ -204,8 +206,18 @@ A changed reload token causes one bounded candidate build. Invalid candidates re
 
 AOF authentication is separate from client authentication. With `--aof-hmac-key-file`, startup authenticates journal records and an optional rollback anchor; enabling it on an existing unauthenticated journal requires explicit `--aof-hmac-migrate`, and tampering or a wrong key fails startup ([AOF setup](../../src/server.rs#L801-L920), [AOF tests](../../tests/aof_auth.rs#L115-L177)). This protects journal integrity, not confidentiality. Scripting, replication/failover, cluster routing, and module loading remain explicit security-gate errors; enabling such a feature would require a new authentication path, resource bounds, audit/observability, and negative tests ([security gate](../../tests/security_gate.rs#L1-L150)).
 
+## Configuration and fail-closed boundaries
+
+The startup-file parser is deliberately narrower than a general Redis configuration: it accepts one directive and one value per line, caps each file at 1 MiB and the aggregate at 4 MiB, rejects unknown or multi-value directives, and does not silently ignore unsupported settings. `Server::bind` validates the resulting configuration and loads authentication, TLS certificate-user mappings, audit keys, and journal authentication before accepting clients; a failed validation or load aborts startup rather than starting with a weaker interpretation ([bounded configuration parser](../../src/config_file.rs#L1-L165), [startup security loading](../../src/server.rs#L781-L944)).
+
+This produces three deliberately different failure classes:
+
+- **Fail-closed admission and identity:** unauthenticated or unauthorised commands are stopped before store dispatch; invalid ACL/TLS/OCSP/journal-authentication inputs reject startup or a new handshake. Existing TLS sessions retain the generation and identity selected at handshake, while a failed reload retains the active generation.
+- **Bounded protection:** authentication budgets, command budgets, file sizes, ACL cardinalities, TLS deadlines, OCSP attempts and response sizes bound particular resources. They are process-local controls, not fairness, tenant isolation or a guarantee against exhaustion.
+- **Best-effort evidence:** ACL denial aggregation, local audit writes after a denial, and UDP syslog shipping do not determine whether the command is rejected or allowed. Their failures are counted and surfaced, but are not retried into a durable custody chain.
+
 ## Operational limits and evidence
 
 Authentication and ACLs do not provide tenant isolation, memory/CPU/per-command quotas, plugin sandboxing, distributed lockout, or protection from a compromised process. TLS covers only the native listener; external terminators and plaintext listeners remain deployment boundaries. Audit records cover denials rather than every successful command, and UDP shipping is neither authenticated nor encrypted.
 
-Focused tests cover ACL decisions and transaction revocation (`tests/acl.rs`), authentication budgets (`tests/auth_failure_budget.rs`), secret-file permissions (`tests/secret_sources.rs`), authenticated journals (`tests/aof_auth.rs`), signed records (`tests/audit_hmac.rs`), UDP shipping (`tests/audit_syslog.rs`), TLS/mTLS/SNI/CRL/OCSP and reload (`tests/native_tls.rs`), and bounded OCSP fetching (`tests/ocsp_fetch.rs`). These tests are repository evidence, not an independent security review. The v1.0.0 acceptance record is a maintainer risk decision and explicitly does not claim a third-party review ([owner acceptance](../../docs/acceptance/owner-acceptance-v1.0.0.md#L1-L37), [sign-off registry](../../docs/acceptance/signoffs.tsv#L1-L6)).
+Focused tests cover ACL decisions and transaction revocation ([`tests/acl.rs`](../../tests/acl.rs#L1-L220)), authentication budgets ([`tests/auth_failure_budget.rs`](../../tests/auth_failure_budget.rs#L1-L147)), secret-file permissions ([`tests/secret_sources.rs`](../../tests/secret_sources.rs#L1-L220)), authenticated journals ([`tests/aof_auth.rs`](../../tests/aof_auth.rs#L115-L177)), signed records ([`tests/audit_hmac.rs`](../../tests/audit_hmac.rs#L45-L134)), UDP shipping ([`tests/audit_syslog.rs`](../../tests/audit_syslog.rs#L45-L160)), TLS/mTLS/SNI/CRL/OCSP and reload ([`tests/native_tls.rs`](../../tests/native_tls.rs#L1-L550)), and bounded OCSP fetching ([`tests/ocsp_fetch.rs`](../../tests/ocsp_fetch.rs#L1-L220)). The excluded-feature gate also verifies that scripting, replication, cluster routing and module loading fail explicitly without touching state ([`tests/security_gate.rs`](../../tests/security_gate.rs#L1-L150)). These tests are repository evidence, not an independent security review. The v1.0.0 acceptance record is a maintainer risk decision and explicitly does not claim a third-party review ([owner acceptance](../../docs/acceptance/owner-acceptance-v1.0.0.md#L1-L37), [sign-off registry](../../docs/acceptance/signoffs.tsv#L1-L6)).

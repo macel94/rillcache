@@ -5,7 +5,7 @@ description: Evidence-backed limits of Rillcache’s tested Redis and Valkey com
 tags: [compatibility, unsupported, production-readiness, redis, boundaries]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T07:42:51.447Z
+    at: 2026-12-02T08:38:52.484Z
 sources:
   - id: openwiki-source-14cac9eba6718a2e04e05589
     resource: repo://ci/daily-pins.json
@@ -59,6 +59,8 @@ sources:
     resource: repo://src/protocol.rs
   - id: openwiki-source-bf6cda76234f60dd7eecaa7f
     resource: repo://src/session/mod.rs
+  - id: openwiki-source-13c0fcc1ba0ccf9f452f13db
+    resource: repo://tests/boundaries.rs
   - id: openwiki-source-e7728f321a4d96d57770bdef
     resource: repo://tests/command_matrix.rs
   - id: openwiki-source-c70ddd1cc4a17418b8fc2bf1
@@ -85,7 +87,7 @@ sources:
     resource: repo://tests/stream_consumer_activity.rs
   - id: openwiki-source-752ca826b2e5c2d392344065
     resource: repo://tests/unsupported_surface.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T07:42:51.447Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T08:38:52.484Z" }
 ---
 
 # Compatibility and production gaps
@@ -197,10 +199,13 @@ zero without replicas. Modules, Lua scripts and Redis Functions are not loadable
 executable. Non-zero `SELECT`, `MOVE`, `SWAPDB` and non-zero `COPY` database targets
 are rejected. `SAVE` and `BGSAVE` reject RDB persistence, while `DUMP`, `RESTORE` and
 `MIGRATE` reject Redis serialization interchange with one capability error. These
-are explicit profile decisions, not dormant implementations
-(`docs/unsupported.md#L1-L49`, `docs/compatibility.md#L60-L104`,
-`src/engine/unsupported.rs#L1-L220`, `tests/replication_boundary.rs#L1-L220`,
-`tests/security_gate.rs#L1-L150`, `tests/unsupported_surface.rs#L91-L260`).
+are explicit profile decisions, not dormant implementations. The boundary probes
+exercise the persistence, replication and database restrictions, cluster/hash-tag
+behaviour, module and `WAIT` surfaces, and serialization/admin exclusions in the
+default, one-worker and four-worker modes; the unsupported dispatcher validates
+arity before returning capability errors (`docs/unsupported.md#L1-L49`,
+`docs/compatibility.md#L60-L104`, `src/engine/unsupported.rs#L1-L220`,
+`tests/boundaries.rs#L88-L239`, `tests/unsupported_surface.rs#L91-L260`).
 
 The supported migration route is offline `rillcache-migrate import` from a bounded
 standard Redis/Valkey AOF command stream into the private journal. It accepts the

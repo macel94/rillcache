@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ab9d2c2d2a3c935f4e20323c2a6e05a15b29b9b6934973cf68a5d0fa3424f836",
+  "pageVersion": "sha256:83091330f2b49ea32367aa69e84f19d18f8318a8bf5bf0b6d0d9c60db80f73dc",
   "claims": [
     {
       "id": "claim_d25febe34a1045029495c9a922322cc7",
@@ -869,10 +869,70 @@
           "version": "repo-lines-v1:sha256:a4dc2fc4932f18e5c18972f18e201d5a6437be30c2bbaf3585af38a98b92d087:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2OWVkOWZlZGRhMmRlZTYzMTU0OTVhZDE2MWIxNTU5Yzg5MjZkYzEyOTU0YmMzMTgzZmQ0Mzg1YTI2YjI0MmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2OGMzYmY5ZDJjYzY3ODdkNWVhNDMzZjZkOTJhYTNmZmE0YzIzYmEwNGQ4MWQ1ZTRiOWI3NDY3ZjFjNmY0MmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM4ZjVhOWQ0ZDkwNDNkZjUyYmI1ZTNlNmEyYjAxZTYyNTA4ODcyM2E5ODM5MzNmZTU5MjNjNWZmOTM4MGE5NmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1YmU3MGMwYTEzZmNmOTBkMjFhM2EwNjdhMTFlMGNlODUwZWJkZjdlMDUyNWQwNDkxYTI1Yzc5ZWJiMjM5N2EifQ"
         }
       ]
+    },
+    {
+      "id": "claim_5d3b8051117e4a14b0fe3d6a3e0ca1de",
+      "statement": "The persistence test suite exercises journal replay, automatic rewrite, append-after-rewrite, collection and expiry behavior, and stream state; the cooperative rewrite test additionally checks progress, concurrent writes, and preservation of those writes in the replacement journal.",
+      "evidence": [
+        {
+          "resource": "repo://tests/journal_rewrite_pause.rs",
+          "version": "repo-file-v1:sha256:d8c44b3d3b2f1721a6ffa29617eadbb10bc24a3bc3184dedf36ea64deaac6cb2"
+        },
+        {
+          "resource": "repo://tests/persistence.rs",
+          "version": "repo-file-v1:sha256:7f1df5f9dfbd85b9f6ab7d31ee53b9cd768853bbfe5f16ffb72f4d54a83faca9"
+        }
+      ]
+    },
+    {
+      "id": "claim_96083797d4134131b4f2611e767f8cd2",
+      "statement": "WAITAOF with a local acknowledgement synchronously flushes the local AOF and returns one local acknowledgement and zero replica acknowledgements when AOF is enabled; this standalone server has no replica acknowledgements.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/journal.rs#L2259-L2284",
+          "version": "repo-lines-v1:sha256:1cace7a1160e77c404ef99f1b41a897bf02ea2c28d8cec5053c29a3f12f732b8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlMmNhNWJjMGE5Mzg3MTk4Zjk1OTdhMDA2ZGY3MTVjZGJlYjIwNTU1MWRhYmM3YWRiYjRkNWZmNmVhMDY1MDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4YWYwYWQ5MzIyMGZjNTBlN2M3ZWU2YTMzNDM3OGQyMGE1ODQzNmYzZDg3MWUxZmRhOTcyYjA1OWFiNGEwN2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2MjI3OWZiYzYxYzg2NzkyNzQ1ZDY0ZmRhYTZmZTI0Mzk2NmE2MzkyOGUxMTAzMmVhY2I0MjBhNTYxMWVjNWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkOWE3MTFlZWMxZmQzZmFjMDllMjZkNmVmNjY2NjUwN2UxNTMwOTdkYzkyYzU0MDRiZTUxM2I1Njk3Y2Q5ZmYifQ"
+        },
+        {
+          "resource": "repo://tests/waitaof.rs#L163-L205",
+          "version": "repo-lines-v1:sha256:0318a343517306b1edc475426d037fe18a226d1f37d6590412da997ba5fb2066:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA4M2MxNzY0OTVmOGVmNzk2MjFkMGFlNzVmYWRkNDNkMGUyZjhjNDAxZGJmNDI5NjkxMzY2YmVhZWFhYWU4NmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6c2ecccc220a42ad9714fd2bd061f90e",
+      "statement": "Authenticated rollback-anchor tests verify anchor creation, permitted journal growth beyond the pinned boundary, rejection of a truncated journal, and failure when a foreign key is used.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/journal.rs#L34-L59",
+          "version": "repo-lines-v1:sha256:504df034a7237ab0181b1a12e8bca15980b3cfeb57bc383d0a1ce41ff3907b01:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmNzI2Y2RlN2I3NjY4MjI2NWEyMjVmMTcwY2EzODk5MjhhZmZmMjdmZGY3MzYyOTJjNzkzMTdlOTNhMmYxNjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzOTdiMDVhZTIwYjYxY2FiMzQ1N2Y1OTg0MzA4MDExNzkwOTFmZDg4OTUxOWMyMTIxZWVmYzJiMTk0YzBiNDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkNmQ4NDcxYjkzNmJjOWJkN2JkZDIyMTAwMjg0MDhjMjE0YzM4MWMxMTU4OWJmNzg2YWQzMmFhZTU3MGJjNjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgifQ"
+        },
+        {
+          "resource": "repo://tests/aof_anchor.rs#L101-L220",
+          "version": "repo-lines-v1:sha256:35583ae9d3147a40b046a722f89cecfe245468231f80ef1ed0c1f2104ee61368:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1N2MzNWQ3MTkwYjFiMDc5ZGM0ZDRmMjM4MzdlMzVhOWQxZDAzMTJiNzc3YjEwOGE2ODg4MDRhY2M5ODMwOTU1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2MzQ4YWYwNTc3M2MzZTA0ZGU1MjA2Y2QwZTU4MDQ5N2VkYTIwMTYyNjliYWFhMDlmZDJiMWQ5OWYxMGQ1NzExIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3MjZhOGRmYWM4MmNiOGJjNGU3MzY0Y2VlNjljOGJmYjc5ZGIxZTAzYjYzN2YwZTYzMjcwYzJjNDY0NGI5ZTk3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyMTFhMWZhYzJhYzU2Y2U0ZjU5M2EwYjlkNmI0M2QzYjhlOTYzMDRkZTQzMDdlNGIzZjU3ZGQyZjBlNmM5ODQ3In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_b3851996dd8f4c0793084f3a57f64a0a",
+      "statement": "The fault and crash tests distinguish process-kill/page-cache evidence from power-loss guarantees: they exercise filesystem append/rewrite failures and SIGKILL recovery on host-directory and ext4-loop filesystems, but do not establish device-level I/O failure, power loss, filesystem corruption, or a crash during fsync.",
+      "evidence": [
+        {
+          "resource": "repo://tests/durability_crash.rs#L287-L306",
+          "version": "repo-lines-v1:sha256:e7a4d4ffdab406274aafc33bc24ebcd23dd49f0bd739c67bd05b3780fae68aa2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmZDRkYTRkYTM2ZGVlNzI4MWRlZjVmZGE2Y2I3NWQ5NzQ3OWY2OTdlMTUwYWNhOGVkZTMwY2E4MDNjMWI1NGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjNDg1NjYzMzYwYjlkY2JiZTE5YjUyOGZhYzA2NTViYzRiMTUyODQ2NTIyOGNiZmM5MTY2N2EzODBkY2U0OWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYyMTdiY2I4NmM0YWJhYTQ0NzZhMDE1NjZhODQxYWJhYTJiMmNiMzcwMTE1Yjc2ZjY5NzEyYjExOGI0MDdjMWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1MTBmZTBkOGE1MjkwM2ZlYzgwZGU3NTBjNmE3YzNmMjMyMmYwMDY4YzhmOGE5ZWRkMjRkNDdlYTliNmZkMjUifQ"
+        },
+        {
+          "resource": "repo://tests/durability_faults.rs#L295-L360",
+          "version": "repo-lines-v1:sha256:07a4642b9a3bb35c4e3c20a8a3ee200fff18786eaa6cceb4a54d0021e0e7b8b0:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwNTc3NGJjZTViYTdmMWU4YmMzY2EyZjhjZTZkODg5NDlkYWJlMjMyYmI0ODQ1NmUyMzBmYjBlMzRhOWE3MzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzNmNlNTIzZWE5ZTkwNzE5NThjZDZlNTM3NTI5ZDBkMWUwYTE0MjJhYjM1NTM1ZjE1MDg2NzQ4ZTdiY2YzNjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhYTNhODNkZDZlYjdjZjc0ZjY5YjZmNmQyMTVmOTdiM2JmYWE4ZDMyMjNmYTRiMjBjMGRlYzBiMDY4OGRjY2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjllNGFmM2IyZGRkY2E2YTBmMTVkOTkyNGI3MTZmMTQ3NzI4NGRkNzBkMzIwNGJiNjExNzViODkzZWZmY2M4Y2QifQ"
+        },
+        {
+          "resource": "repo://tests/recovery_matrix_contract.rs#L8-L39",
+          "version": "repo-lines-v1:sha256:39e94868e165aa732fc742f3051cba508990d742b58b462b33b2ea6d4a0d0998:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyY2Q0ZGI0OGEzNTBlOGYwYjQ3OTQ0YzQ2ZTNmZmRiYmExMzJkMjI5MGE5MWQ3MDEyYjU2ZWI0NmM4YWI0ZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmZDIzYTk5MGJmYWRjOTRiYTFiMTNjODJiMTNjMGFmOWE4ZDZiZmVmOGE3M2E2MzAzMmMwNjcyY2M1MmU5ZDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlOWVjODA5YjAwNDRhMTE2OTNjZmNjZDkyOTI5MTI3NDFlMTMzZjQyNDI4N2Q0ODI4MDM4OGRkMTdiOWQyNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3N2ZmNzIyYWNiMWU3ZTkzMWYxODI0OGY2NjUyZWRhYzI3OTc2Yzg5YjI5ODcxMWE0NjhhZDMzZDRmNDc2ZWIifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T07:42:51.447Z"
+    "at": "2026-12-02T08:38:52.484Z"
   }
 }

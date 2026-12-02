@@ -5,7 +5,7 @@ description: Explains how the single-process server starts, selects an I/O and o
 tags: [architecture, runtime, startup, scheduling, ownership, shutdown]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T07:42:51.447Z
+    at: 2026-12-02T08:38:52.484Z
 sources:
   - id: openwiki-source-ae8a355d88f50b3f18239449
     resource: repo://src/config_file.rs
@@ -45,7 +45,7 @@ sources:
     resource: repo://tests/shutdown.rs
   - id: openwiki-source-c95390410c68bc05a64b4fb1
     resource: repo://tests/socket_workers.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T07:42:51.447Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T08:38:52.484Z" }
 ---
 
 # Runtime overview
@@ -219,10 +219,23 @@ polled without blocking other connections
 The serving loop periodically syncs the journal, purges expired data, evicts
 over-budget data, and performs due rewrites. In shared readiness mode only the
 owner/first reactor performs that maintenance, avoiding duplicate process-wide
-work ([`src/server.rs`](../../src/server.rs#L1240-L1300),
+work. Tokio's maintenance work is submitted to its single-permit cold service,
+so it cannot create an unbounded blocking queue or run concurrently with another
+cold job ([`src/server.rs`](../../src/server.rs#L1239-L1300),
 [`src/server/reactor.rs`](../../src/server/reactor.rs#L95-L110),
-[`src/server/reactor.rs`](../../src/server/reactor.rs#L521-L555)). Serving stops
+[`src/server/reactor.rs`](../../src/server/reactor.rs#L521-L555),
+[`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L142-L238)). Serving stops
 on the shared stop flag or the store's protocol shutdown request.
+
+A failure in a bridge submission or owner marks `owner_failed`, requests shared
+shutdown, and returns an owner-failed result to the caller. The outer serving
+path checks owner status after transport workers join, so a failed owner stops
+the process's serving run instead of being replaced by a replica. Startup
+failures follow the same joined path: already-started Tokio lanes and the cold
+service are joined even when accept-loop setup fails
+([`src/engine/bridge.rs`](../../src/engine/bridge.rs#L321-L370),
+[`src/server.rs`](../../src/server.rs#L1158-L1167),
+[`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L300-L367)).
 
 `run_until` and `ServerHandle::shutdown` join serving workers and flush an
 enabled journal after serving returns. Serving, owner, or flush errors are
