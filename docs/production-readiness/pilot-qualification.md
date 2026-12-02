@@ -59,8 +59,14 @@ the qualification is re-run. The full record and reproduction steps are in #897.
 | 24-hour soak with pre-declared thresholds | pending run | — |
 | Declared .NET adapter matrix on a dedicated host | [operator CLI `matrix` profile](../pilot-benchmark-host.md) | pending; the daily Garnet smoke is not this matrix |
 
-Every record is generated from raw evidence by `scripts/pilot_report.py`; no number
-is transcribed by hand.
+The soak grader reads `ci/pilot-soak-thresholds.json` and requires timestamped
+samples through the declared duration, a successful graceful exit, and a
+measured restart-to-`PONG` interval within the declared bound. Historical reports
+without a measured restart interval are diagnostic only. Grade a retained report
+with `python3 scripts/check_soak_thresholds.py PATH/TO/report.json`.
+
+Controlled-host benchmark records are generated from raw evidence by
+`scripts/pilot_report.py`; no number is transcribed by hand.
 
 ## Dependency exception, stated instead of hidden
 

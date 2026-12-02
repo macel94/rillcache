@@ -44,12 +44,14 @@ class SoakTests(unittest.TestCase):
             "rewrites": 3,
             "operations": 100,
             "recovered_keys": 12,
+            "recovery_seconds": 0.125,
             "graceful_stop": True,
             "errors": ["worker 1: boom"],
         }
         table = soak.summarize(report)
         self.assertIn("| RSS first/peak/last (KiB) | 1000 / 4000 / 2000 |", table)
         self.assertIn("| Recovered keys | 12 |", table)
+        self.assertIn("| Recovery to PONG (s) | 0.125 |", table)
         self.assertIn("| Journal first/peak/last (bytes) | 100 / 900 / 400 |", table)
         self.assertIn("| Free disk first/last (bytes) | 5000 / 1000 |", table)
         self.assertIn("appendonly.aof.1", table)

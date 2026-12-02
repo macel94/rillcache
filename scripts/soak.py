@@ -285,13 +285,21 @@ def measure(binary: Path, options: argparse.Namespace) -> dict:
             process.wait(timeout=30)
         except subprocess.TimeoutExpired:
             process.kill()
+            process.wait()
             errors.append("server did not stop within the shutdown deadline")
+        graceful_stop = stop_signal and process.returncode == 0
+        if not graceful_stop:
+            errors.append(f"server did not stop gracefully (exit {process.returncode})")
 
-        # Recovery: restart on the same directory and verify acknowledged keys.
+        # Measure restart through a successful wire reply; key sampling is separate.
+        restart_at = time.monotonic()
         restarted, restart_addr = start_server(binary, directory)
         recovered = 0
         try:
             client = Client(restart_addr)
+            if client.call(b"PING") != b"PONG":
+                raise RuntimeError("recovery PING did not return PONG")
+            recovery_seconds = time.monotonic() - restart_at
             for index in range(options.clients):
                 for slot in range(0, 256, 32):
                     key = f"soak:w:{index}:{slot}".encode()
@@ -310,8 +318,9 @@ def measure(binary: Path, options: argparse.Namespace) -> dict:
             "rewrites": rewrites,
             "errors": errors,
             "recovered_keys": recovered,
+            "recovery_seconds": recovery_seconds,
             "operations": ops.value,
-            "graceful_stop": stop_signal,
+            "graceful_stop": graceful_stop,
         }
 
 
@@ -348,6 +357,7 @@ def summarize(report: dict) -> str:
         f"| Journal amplification suspected | {amplification} |",
         f"| Rewrites triggered | {report['rewrites']} |",
         f"| Recovered keys | {report['recovered_keys']} |",
+        f"| Recovery to PONG (s) | {report.get('recovery_seconds', 'not recorded')} |",
         f"| Graceful stop | {report['graceful_stop']} |",
         f"| Errors | {len(report['errors'])} |",
     ]
