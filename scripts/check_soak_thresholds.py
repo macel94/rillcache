@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -34,11 +35,13 @@ def load(path: Path) -> dict:
         return json.load(handle)
 
 
-def samples(report: dict) -> list[dict]:
-    entries = report.get("samples")
-    if not isinstance(entries, list) or not entries:
-        raise ValueError("soak report carries no samples")
-    return entries
+def number(record: dict, key: str, *, integer: bool = False, positive: bool = False):
+    value = record.get(key)
+    if (type(value) not in ((int,) if integer else (int, float))
+            or (type(value) is float and not math.isfinite(value))
+            or value < 0 or (positive and value == 0)):
+        raise ValueError(f"missing or invalid {key}")
+    return value
 
 
 def grade(report: dict, thresholds: dict) -> list[tuple[str, bool, str]]:
@@ -46,17 +49,35 @@ def grade(report: dict, thresholds: dict) -> list[tuple[str, bool, str]]:
     missing = [name for name in REQUIRED_THRESHOLDS if name not in thresholds]
     if missing:
         raise ValueError(f"thresholds are incomplete: {', '.join(missing)}")
-    rows = samples(report)
-    first_rss = rows[0].get("rss_kib", 0) * 1024
-    last_rss = rows[-1].get("rss_kib", 0) * 1024
-    growth = max(0, last_rss - first_rss)
-    peak = max((entry.get("rss_kib", 0) * 1024 for entry in rows), default=0)
-    journal_peak = max((entry.get("journal_bytes", 0) for entry in rows), default=0)
-    operations = report.get("operations", 0)
-    per_operation = journal_peak / operations if operations else 0.0
-    errors = report.get("errors") or []
-    recovered = report.get("recovered_keys", 0)
-    duration = report.get("duration_seconds", 0)
+    for name in REQUIRED_THRESHOLDS:
+        if name != "require_graceful_stop":
+            number(thresholds, name)
+    require_graceful = thresholds["require_graceful_stop"]
+    if type(require_graceful) is not bool:
+        raise ValueError("require_graceful_stop must be a boolean")
+    rows = report.get("samples")
+    if not isinstance(rows, list) or not rows or not all(isinstance(row, dict) for row in rows):
+        raise ValueError("soak report carries no valid samples")
+    times = [number(row, "at_seconds") for row in rows]
+    if times != sorted(times):
+        raise ValueError("soak timestamps are out of order")
+    rss = [number(row, "rss_kib", integer=True, positive=True) * 1024 for row in rows]
+    growth = max(0, rss[-1] - rss[0])
+    peak = max(rss)
+    journal_peak = max(number(row, "journal_bytes", integer=True) for row in rows)
+    operations = number(report, "operations", integer=True, positive=True)
+    per_operation = journal_peak / operations
+    errors = report.get("errors")
+    if not isinstance(errors, list) or not all(isinstance(error, str) for error in errors):
+        raise ValueError("soak report requires an error list")
+    recovered = number(report, "recovered_keys", integer=True)
+    requested = number(report, "duration_seconds", positive=True)
+    duration = min(requested, times[-1])
+    graceful = report.get("graceful_stop")
+    if type(graceful) is not bool:
+        raise ValueError("graceful_stop must be a boolean")
+    recovery = (number(report, "recovery_seconds", positive=True)
+                if "recovery_seconds" in report else None)
     results = [
         (
             "duration",
@@ -90,21 +111,16 @@ def grade(report: dict, thresholds: dict) -> list[tuple[str, bool, str]]:
         ),
         (
             "graceful_stop",
-            (report.get("graceful_stop") is not None)
-            == bool(thresholds["require_graceful_stop"]),
-            f"graceful_stop={report.get('graceful_stop')!r}",
+            not require_graceful or graceful,
+            f"graceful_stop={graceful!r}",
         ),
-    ]
-    # Recovery time is measured by the availability drills; a soak report carries
-    # no timestamp for it, so the threshold is asserted to be declared and the
-    # drill that proves it is recorded in the qualification package.
-    results.append(
         (
             "recovery_seconds",
-            True,
-            f"bound {thresholds['max_recovery_seconds']}s, proven by docs/availability.md drills",
-        )
-    )
+            recovery is not None and recovery <= thresholds["max_recovery_seconds"],
+            "not measured by this run" if recovery is None else
+            f"{recovery:.6f}s (maximum {thresholds['max_recovery_seconds']}s)",
+        ),
+    ]
     return results
 
 
@@ -119,8 +135,15 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     try:
-        results = grade(load(args.report), load(args.thresholds))
-    except (OSError, ValueError, json.JSONDecodeError) as error:
+        report = load(args.report)
+        declaration = load(args.thresholds)
+        if not isinstance(report, dict) or not isinstance(declaration, dict):
+            raise ValueError("the report and threshold declaration must be JSON objects")
+        thresholds = declaration.get("thresholds")
+        if declaration.get("schema") != 1 or not isinstance(thresholds, dict):
+            raise ValueError("expected a schema 1 declaration with a thresholds object")
+        results = grade(report, thresholds)
+    except (OSError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
     failed = 0
