@@ -30,6 +30,8 @@ write_files:
       #!/bin/bash
       # Pilot benchmark recipe: build, isolate, measure, record, stop.
       set -euo pipefail
+      export HOME="${HOME:-/root}"
+      export USER="${USER:-root}"
       export DEBIAN_FRONTEND=noninteractive
       export DOTNET_CLI_TELEMETRY_OPTOUT=1
       export DOTNET_NOLOGO=1
@@ -43,7 +45,9 @@ write_files:
       echo "pilot run @@RUN_ID@@ profile=$PROFILE commit=$COMMIT"
       # If anything fails the sentinel still records the failure and the host
       # powers off, so the client never waits past its own deadline.
-      trap 'status=$?; printf "%s\n" "$status" > "$STATE/EXIT"; touch "$STATE/DONE"; sleep 5; shutdown -h +1' EXIT
+      # The independent runcmd timer owns shutdown. Leave the host up long
+      # enough for the client to see the sentinel and collect the evidence.
+      trap 'status=$?; printf "%s\n" "$status" > "$STATE/EXIT"; touch "$STATE/DONE"' EXIT
 
       # --- clock, topology and isolation evidence -----------------------------
       date -u > "$EVIDENCE/env/started.txt"

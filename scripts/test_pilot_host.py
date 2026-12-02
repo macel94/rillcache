@@ -83,6 +83,12 @@ class RenderTests(unittest.TestCase):
     def test_the_recipe_powers_off_even_without_the_run(self):
         text = pilot_host.render(pilot_host.TEMPLATE, self.values())
         self.assertIn("shutdown -h +120", text)
+        self.assertNotIn("shutdown -h +1'", text, "the sentinel must not trigger an immediate poweroff")
+
+    def test_the_recipe_sets_a_root_home_before_using_it(self):
+        text = pilot_host.render(pilot_host.TEMPLATE, self.values())
+        self.assertIn('export HOME="${HOME:-/root}"', text)
+        self.assertLess(text.index("export HOME="), text.index('$HOME/.cargo/env'))
 
     def test_every_recipe_script_exists(self):
         text = pilot_host.render(pilot_host.TEMPLATE, self.values())
@@ -108,7 +114,7 @@ class CommandTests(unittest.TestCase):
             ssh_key="pilot",
             user_data=Path("/tmp/u.yaml"),
         )
-        self.assertEqual(arguments[0], "hcloud")
+        self.assertEqual(arguments[:2], ["server", "create"])
         self.assertIn("--label", arguments)
         self.assertIn("pilot-run=pilot-x", arguments)
         self.assertFalse(any("token" in argument.lower() for argument in arguments))
@@ -206,6 +212,15 @@ class InterfaceTests(unittest.TestCase):
     def test_cleanup_requires_a_label(self):
         with self.assertRaises(SystemExit):
             pilot_host.main(["cleanup", "--dry-run"])
+
+    def test_powered_off_host_stops_the_wait(self):
+        with mock.patch.object(pilot_host.subprocess, "run", return_value=mock.Mock(returncode=255)):
+            self.assertFalse(
+                pilot_host.wait_for_sentinel(
+                    ip="203.0.113.7", user="root", deadline=float("inf"),
+                    interval=0, host_off=lambda: True,
+                )
+            )
 
     def test_max_lifetime_must_be_at_least_ten_minutes(self):
         with self.assertRaises(SystemExit):
