@@ -5,7 +5,7 @@ description: Trace a request from socket bytes through bounded RESP or inline pa
 tags: [request-path, resp, sessions, dispatch, ownership, ordering]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T06:28:50.086Z
+    at: 2026-12-02T07:42:51.447Z
 sources:
   - id: openwiki-source-ccfe8cc4504f25c304787a46
     resource: repo://src/engine.rs
@@ -47,7 +47,7 @@ sources:
     resource: repo://tests/frame_assembly_deadline.rs
   - id: openwiki-source-0bc71f0932833b3c08525798
     resource: repo://tests/protocol_fuzz.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T06:28:50.086Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T07:42:51.447Z" }
 ---
 
 # Request lifecycle
@@ -133,7 +133,10 @@ input, and turns parser errors into `-ERR Protocol error: ...` followed by closi
 When a complete request is deferred, already-read commands are removed from the socket
 buffer but their replies remain in ordered slots ([`src/server/multi.rs`](../../src/server/multi.rs#L301-L455)).
 The ordinary server loop applies the same one-frame-at-a-time dispatch contract
-([`src/server.rs`](../../src/server.rs#L1650-L1715)).
+([`src/server.rs`](../../src/server.rs#L1608-L1715)). Tokio uses a separate async loop:
+its read chunk is capped at 16 KiB, its command pass at 64 commands, and its output
+flush at 64 KiB; cold or paused/blocked work is copied to a single-permit executor
+rather than placed on Tokio's unbounded blocking queue ([`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L14-L22), [`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L126-L223)).
 
 A frontend must not read indefinitely: output is flushed before more input is accepted,
 and blocked, paused, monitored and subscribed sessions are serviced through their
@@ -232,8 +235,9 @@ connection removal unregisters the socket and releases its admission capacity
 - `tests/protocol_fuzz.rs` verifies that fragmented valid frames are not dispatched
   early, random input stays bounded and non-panicking, inline tokens execute at most
   once, and pipelined parsing consumes exactly one command ([`tests/protocol_fuzz.rs`](../../tests/protocol_fuzz.rs#L32-L220)).
-- `tests/owner_work_contract.rs` exercises small commands through default, one-worker
-  and four-worker server modes while documenting the latency exclusion for O(N) owner
-  work ([`tests/owner_work_contract.rs`](../../tests/owner_work_contract.rs#L32-L86)).
+- `tests/frame_assembly_deadline.rs` exercises trickled and silent partial-frame expiry,
+  admission release, pause buffering, and complete requests surviving beyond the
+  assembly timeout across Mio, Tokio and worker configurations
+  ([`tests/frame_assembly_deadline.rs`](../../tests/frame_assembly_deadline.rs#L20-L203)).
 
 See [ownership and sharding](ownership-and-sharding.md), [client sessions and discovery](../protocol/client-sessions-and-discovery.md), [transactions, blocking and pub/sub](../features/transactions-blocking-and-pubsub.md) and [persistence and recovery](../storage/persistence-and-recovery.md) for adjacent detail.

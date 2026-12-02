@@ -5,7 +5,7 @@ description: How Rillcache models strings, collections, streams, geospatial valu
 tags: [data-types, collections, streams, geo, hyperloglog, commands]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T06:28:50.086Z
+    at: 2026-12-02T07:42:51.447Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -85,7 +85,7 @@ sources:
     resource: repo://tests/streams.rs
   - id: openwiki-source-752ca826b2e5c2d392344065
     resource: repo://tests/unsupported_surface.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T06:28:50.086Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T07:42:51.447Z" }
 ---
 
 # Data types and commands
@@ -116,6 +116,10 @@ Payload bytes are not interpreted as UTF-8 by the protocol layer ([`src/protocol
 
 Plain strings are arbitrary `Vec<u8>` payloads: empty and missing values are
 distinct, and commands remain binary-safe unless they explicitly parse a number.
+Collection members, hash fields and values, sorted-set members and stream field
+pairs use byte vectors as well, so they are not constrained to UTF-8 by the data
+model. Focused TCP coverage exercises collection type errors and binary-safe
+values across the supported worker modes ([`src/engine/data.rs`](../../src/engine/data.rs#L2-L7), [`tests/collections.rs`](../../tests/collections.rs#L130-L180)).
 Bitmaps use MSB-first bit offsets; `SETBIT` zero-fills gaps and checks the 512 MiB
 string limit and 32-bit offset range before allocation.
 
@@ -146,7 +150,10 @@ non-finite results without writing.
 `list-max-listpack-size`, `set-max-intset-entries`, `set-max-listpack-entries`,
 `hash-max-listpack-entries` and `zset-max-listpack-entries`, plus value-size
 thresholds, select the representation on a subsequent write. Changing a
-threshold does not transcode an existing value until it is mutated.
+threshold does not transcode an existing value until it is mutated. The
+representation predicates and byte-oriented collection accessors are implemented
+in [`src/engine/data.rs`](../../src/engine/data.rs#L11-L74), while mutation-time
+selection and promotion live in [`src/engine/collections.rs`](../../src/engine/collections.rs#L162-L280).
 
 Lists support ordered pushes/pops, range and index operations, insertion, removal,
 trimming, position lookup, multi-pop, moves and blocking variants. Sets support

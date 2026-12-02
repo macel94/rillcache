@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:60838a7b014d96eee84b72f01852513ef73ac8662744a5cea82a8b613c189aca",
+  "pageVersion": "sha256:c64a161818c48541a7d065ffa81eb1db8d6b299d17bf0660b18e4e98cae0a0ff",
   "claims": [
     {
       "id": "claim_b5cd236f2d98497a8b975d385e0dfae8",
@@ -186,23 +186,15 @@
     },
     {
       "id": "claim_6aa874fb0b5741ba98ac5a828f40cfe8",
-      "statement": "The stated SLO v1 is a declared standalone envelope, not an independently validated or accepted production SLO: it specifies 800 mixed-workload operations per second, p50 at most 5 ms, p99 at most 150 ms, zero protocol errors, clean restart within 2 seconds and RSS at most 268,435,456 B. The 2026-12-01 cohort ran on a shared k3s node with a 24.34 one-minute load average and 2.54 maximum/minimum throughput spread, so it is explicitly not an SLO validation; throughput and p99 failed that run, while p50, errors, restart and RSS passed, and the objectives remain unvalidated pending isolated-host validation.",
+      "statement": "The stated SLO v1 is a declared standalone envelope, not an independently validated or accepted production SLO: it specifies 800 mixed-workload operations per second, p50 at most 5 ms, p99 at most 150 ms, zero protocol errors, clean restart within 2 seconds and RSS at most 268,435,456 B. The 2026-12-01 cohort ran on a shared k3s node with a 24.3 one-minute load average and a 2.5× minimum-to-maximum throughput spread, so it is explicitly not an SLO validation; throughput and p99 missed their targets, while the other recorded values are observations rather than passes because the host was contended. The objectives remain unvalidated pending isolated-host validation, and the contract retains the controlled-run and durability-floor requirements.",
       "evidence": [
         {
           "resource": "repo://ci/slo-v1.json#L1-L23",
           "version": "repo-lines-v1:sha256:0d096b88f6ae16c12458bdf2e611a57fff6def8be6e3df6b7218601ab87d870d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://docs/benchmark-reports/slo-baseline-2026-12-01.md#L1-L78",
-          "version": "repo-lines-v1:sha256:60b295a56c9f3465823c62580f551f41f2b9d9db7c2314b777de154437be8bba:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzOWI5ZDRiNGVkNjMyYjU5ZDk0NDI2YjhlNjBlY2E4OWQwOWFiMWUwYmU1NGFkNmI3ODExZmE4YWFlMGQ4ZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1ODgwMmEwYjRlNDY5OTQ2MWRjM2RhMjE5MDMwM2JiYzkwMjU2NmI5ZDQ1NTRmZTdlZjZhM2QyZTAzMzQzMWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        },
-        {
           "resource": "repo://docs/slo-and-capacity.md#L1-L59",
           "version": "repo-lines-v1:sha256:5e0ff9febbfa45bc058f348d66914b1ee85579890da60704950d9383cb0b9481:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmYWI1ZWFjMjY2OWRhZGFjMGMyODg5N2E4NjIxODBiMDBhYjhlMTYwZDk5OGU0OTgyOGZiODk1ODkyZTQyZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5Nzc3ZWQyMWFjM2VhOTEwMmE4N2Y0ZDQ2MzQ0Nzk0ZTdlMGEyMTYxYjMwMTEyY2NhNGI4Mjc3MWNlOGU0MDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkNmRhOTI0MzEyNWIwMGQwNThmZWU1Y2QwOTUzYjk2ZDQxMzQ4YjEzOWFhMGZlNDY5MzE5MjdlMTE5MDU3ZTQifQ"
-        },
-        {
-          "resource": "repo://scripts/check_slo_baseline.py#L1-L114",
-          "version": "repo-lines-v1:sha256:5145568699e17c99ab30c340365b5c65b11cc47e7f44888d14aa39d2e98f3749:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkNjgyY2JkYjRjOGIwNzUxOGJmNDg2YzU4OTkwZmMzOTE3ODNhYTIwYTkxNmJmYjI3YWQyMTFlYjFkNWMzNjQyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5NjM3MjZiMDVkMzg5ZWIwOTczOTUwYTA5NDljM2UwOGIwOWFjZmY0YjY4ODcxMWMwNWMyMjIzMjA4NGIyYzRlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://tests/slo_contract.rs#L7-L60",
@@ -651,6 +643,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T06:28:50.086Z"
+    "at": "2026-12-02T07:42:51.447Z"
   }
 }

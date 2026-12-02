@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4402abeff3c4b3cd6e64567a4f86111e13911ba527103104615a06ca9cf39cbe",
+  "pageVersion": "sha256:ab68360d0b7db05b2223a5dba10a32b3d21bbee39530a53cd78db16cadc4eb9b",
   "claims": [
     {
       "id": "claim_75dd9939d0c74e9f8fa06d6b5d17a635",
@@ -619,10 +619,46 @@
           "version": "repo-lines-v1:sha256:36f1290957bf3ef080e97ad095c811f7eed120d79f1a35a08d4a0bb3444feaf3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxODlmODFiZDI1ZTAzN2E3YTBmMzNjY2YwZDA0OWY2Nzc2ZmQ0YjkxNzQ2YWUwNGI2OTY2OGUzYmM1YmU0YzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExYTNjYmZjYmE3ZGRiYjZkMDNlY2EwNmU0ZGM1NTYzZmUwMDFiZDJiYTFiM2UxYzY4YzNiYmM3YjRiYWI0MGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxZDA4OTZhNjMzN2U4ZmFiYTIwMWFlMzdhNzEyZDZlNDk4NzQ0Y2VhNzkyMTJlNzA0NGM0MzY3NDZlOTg0MGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhMDAwNTgyYjE5ZjI4ZjdiZTBhMWQ0NWYwMDlmNDA3NDM4ZmMxMjI5Yzg2YmRhODgzOTRlY2VlZGQ3OTNkZTMifQ"
         }
       ]
+    },
+    {
+      "id": "claim_cc81264df3fd494f85cc1a660238fc2d",
+      "statement": "Authentication and ACL authorization are enforced before protected command execution, while connection-management handling such as RESET is exempt; a failed HELLO validates all options and AUTH before changing protocol, client metadata, or credentials.",
+      "evidence": [
+        {
+          "resource": "repo://src/session/client.rs#L20-L115",
+          "version": "repo-lines-v1:sha256:21177c11cf45c180ef41c017f0fcdc2f65db366f67bde1d4c55c1d355fd5bd2f:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwZmFlZGMzOGYxYmJiZDk1NTU0NTYxY2RlNTQ4NjkwYjVjYzljNTgwMWI5NWIyNzNjNzQxOWVjZjQzNzFjNzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzN2EzYTA4ZTk3ZjIwNWU3MzkyZmIxMGMzNjM5ODA2YzI4OWRkNDI1YjU3OGY2MjBlNGE2MTFmYjY4ZGQyNGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNjZjRmYTZmMDQ0MWNmMmMwM2QwMzllMDI0ZGEyMDViYTNkMmJmMWY5YTc1OWQyMjZhZDFhM2QxOWI1MmVmODEifQ"
+        },
+        {
+          "resource": "repo://src/session/dispatch.rs#L119-L150",
+          "version": "repo-lines-v1:sha256:66bc28f53cadab9bfc5a372008271a79735669b8ffad491c0ee1ac79a4770ea0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzZGQwNjY2ZGE5MGRkNTEyMmZkODEwODUwMTM3MzQ5MDk0NjE5OWZhNjY2ZjlkZmE3MzlkYmRmMTUwYThiMmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlZDQ3NGEyNTYwMGZiYjVjMDhjYTE1MDFlOTViNTAzMmI0ODI5MWQ0MzZjMDVmMDAxNWE0YzFlODNiMWIzNGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxZjY5YjBjOGEyZWZjNzc1MjBhNWNhYTVkMzBmZjY0ZGI3MDY5YzFlOTJkNjU1ZDA2N2FiM2I1MTA2NjBmNDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyODIyZjNiNmIxMTc5NWI2Nzk5N2JmYjBhNmIzM2RmM2VkZGJjODk0MmNhZjQyOTJlMWFlZDYyYzM1ODI0NzkifQ"
+        },
+        {
+          "resource": "repo://tests/sessions.rs#L211-L226",
+          "version": "repo-lines-v1:sha256:f274d276d24a51687a374210094b951d06a0522b04b6841a6ee134eaf6e96b9f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzYWM3M2Y1ZTE3MGU1NjUyNmQzNGM1ZTg5MTlmNTBmNDM0NWExMjM2MTA3MDFiNTk3ZThlYmRjNTY1ZDhkMGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0MTc1MDg2NTkyMTcxZTgzYWI2NTRlYmFlYzUwOTE5ODNhZDRhMmU3ODBiNzg5YWViYzRiODZiZGUwNmU4N2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5YmMyNGNhZTJiMGI0NWIxNzBmOTFiNDMyNWU2ZjY1MmMwNzA2ZjU1MTI5NGJjMjQ4NjZiMDI4ODEzYzc4ZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFjOWYwNTU0ZDJlYWY0OThlNzM5ZGQwYmFiN2JjODVkMzFjZDAxM2FkZTI4YjJhYzJhNWIyZGJlOTMwZjNhNjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_909aaf3d05ae4e3a801166fa5f9e5297",
+      "statement": "RESET is available without authentication, returns +RESET, clears transaction, watch, blocking, monitoring, subscriptions, RESP3 mode, reply suppression, ordinary authentication, and authentication-failure state, while retaining client and library metadata and restoring a verified TLS identity when present.",
+      "evidence": [
+        {
+          "resource": "repo://src/session/dispatch.rs#L119-L127",
+          "version": "repo-lines-v1:sha256:6be9128fddcf9a6ee93bd7b6627190051e5899dd973c884938b9616b738f1332:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTNkZDA2NjZkYTkwZGQ1MTIyZmQ4MTA4NTAxMzczNDkwOTQ2MTk5ZmE2NjZmOWRmYTczOWRiZGYxNTBhOGIyZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjFmNjliMGM4YTJlZmM3NzUyMGE1Y2FhNWQzMGZmNjRkYjcwNjljMWU5MmQ2NTVkMDY3YWIzYjUxMDY2MGY0OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmQ3N2FhM2IyMTM2YzhhMjM4ZTZiNTU3ODFlNzk0NmIxMWU3ZWU4MTE5M2M3MTE4MDljOTA3ZTA4NzE1ZjkyMiJ9"
+        },
+        {
+          "resource": "repo://src/session/mod.rs#L367-L412",
+          "version": "repo-lines-v1:sha256:1fcff46a44efad6570b8b8a839b8850efa23ecdae2b2a3242af2155d045b28a8:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3NWM2OTFkMDc5MWRmMDNkMjQwMzE5ZDQzMTcwNzMyNzU2ZjRlN2IzZWY5YjNmNzk1MDllNjQ1YTM2MmViYWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzM2U4YjhlNmEyNjBiOTViZjAxN2U3ZTMzMjk1NWVkMzliMTc3Zjc3OTEyN2NhMGNjMGQ1ZjhkMGJkYTA3ODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/session/tests.rs#L1020-L1098",
+          "version": "repo-lines-v1:sha256:ee77e131ecdf293ac4b9166a9e5671e764c90afcfcfb72a23bbe23bff91f2daf:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyZGZlMTk1MTYyZTA0ZWM3ZWY1ODY2OTZkZGRkZDRjMWM1YjRlY2Y5Mjk3M2VlMjM0MmE2MGM2Y2EyYWZiY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyY2Q0ZGI0OGEzNTBlOGYwYjQ3OTQ0YzQ2ZTNmZmRiYmExMzJkMjI5MGE5MWQ3MDEyYjU2ZWI0NmM4YWI0ZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmOWFkNDYzYmU3MWM1ZjQyMDk0NmFmYmYwN2QwZmU5ZjVmMTFkYTgyZjFlOTQ5MDNjYzMzOTVkOGMxYTBiMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFkODFlZjE1Zjg5NWYyNzA4YWMwMTAwZDRmZTY1MjY2NWQ1NDcxYzEzMmNhNDYyOTZjMzkyZTkzZTQ1ZTc2ZmQifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T06:28:50.086Z"
+    "at": "2026-12-02T07:42:51.447Z"
   }
 }

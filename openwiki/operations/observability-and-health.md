@@ -5,7 +5,7 @@ description: Reference for the bounded INFO, command and latency accounting, slo
 tags: [observability, metrics, introspection, healthcheck, operations]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T06:28:50.086Z
+    at: 2026-12-02T07:42:51.447Z
 sources:
   - id: openwiki-source-4fa3524567a5716d4731b072
     resource: repo://ci/slo-v1.json
@@ -75,7 +75,7 @@ sources:
     resource: repo://tests/slo_contract.rs
   - id: openwiki-source-b07bbc792e3e438bc741cc0a
     resource: repo://tests/slowlog.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T20:41:26.228Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T07:42:51.447Z" }
 ---
 
 # Observability and health
@@ -136,10 +136,12 @@ This flow shows that scraping reads an internal snapshot and does not enter the
 network-session accounting epilogue.
 
 `--metrics-bind 127.0.0.1:PORT` enables a separate HTTP/1.1 listener; startup
-rejects a non-loopback address and the default is off. This endpoint has no
+rejects a non-loopback address and the default is off ([`src/server/metrics.rs`](../../src/server/metrics.rs#L20-L72),
+[`tests/metrics.rs`](../../tests/metrics.rs#L225-L293)). This endpoint has no
 application authentication layer: loopback binding is its network boundary,
 so expose it through a separately controlled local sidecar or tunnel if remote
-scraping is required. `GET /metrics` is the only successful route. The listener
+scraping is required. `GET /metrics` is the only successful route; malformed or
+non-GET requests return `400`, and unknown paths return `404`. The listener
 accepts one bounded request per connection, limits the request to 8 KiB and the
 response to 64 KiB, uses a two-second socket timeout, sends `Cache-Control:
 no-store`, and closes the connection. Other methods are `400`; unknown paths are
@@ -236,9 +238,9 @@ disabling leaves values readable until reset or re-enable.
 With commandstats enabled, the same dispatch timer feeds bounded logarithmic
 per-command histograms. `INFO latencystats` reports approximate p50, p99 and
 p99.9 bucket upper bounds in microseconds; `LATENCY HISTOGRAM` exposes the
-buckets directly. When the OpenMetrics listener is enabled, its separate
+buckets directly ([`src/engine/latency.rs`](../../src/engine/latency.rs#L145-L210)). When the OpenMetrics listener is enabled, its separate
 aggregate histogram is collected from the same dispatch timing even if
-commandstats is disabled. These are approximate relaxed-atomic observations,
+commandstats is disabled ([`src/server/metrics.rs`](../../src/server/metrics.rs#L299-L329)). These are approximate relaxed-atomic observations,
 not exact HDR percentiles.
 
 ## SLOWLOG and MONITOR
@@ -372,7 +374,7 @@ is applied to socket I/O, including TLS handshake loops, in
 [`src/healthcheck.rs`](../../src/healthcheck.rs#L75-L119), and the request/status
 sequence is in [`src/healthcheck.rs`](../../src/healthcheck.rs#L181-L249).
 
-Optional `INFO` responses are accepted only as bounded RESP2 bulk strings of at most 16 KiB; malformed framing or unrecognised status is a failure rather than a permissive success.
+Optional `INFO` responses are accepted only as bounded RESP2 bulk strings of at most 16 KiB; malformed framing or unrecognised status is a failure rather than a permissive success ([`src/healthcheck.rs`](../../src/healthcheck.rs#L362-L489)).
 
 ```mermaid
 flowchart TD

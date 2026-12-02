@@ -5,7 +5,7 @@ description: Rillcache parses a bounded startup schema, applies deterministic ar
 tags: [configuration, startup, cli, persistence, healthcheck, tls]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T06:28:50.086Z
+    at: 2026-12-02T07:42:51.447Z
 sources:
   - id: openwiki-source-5f5b95b3d6a215fa02ceb945
     resource: repo://.env.example
@@ -31,6 +31,8 @@ sources:
     resource: repo://docs/tls.md
   - id: openwiki-source-ae8a355d88f50b3f18239449
     resource: repo://src/config_file.rs
+  - id: openwiki-source-a2e0fa8cf10aa5bb38d8c447
+    resource: repo://src/engine/collection_config.rs
   - id: openwiki-source-54ae9490b4898b60f93b0192
     resource: repo://src/engine/dispatch/admin.rs
   - id: openwiki-source-350cb0ce838ab0c30fe785a9
@@ -59,7 +61,7 @@ sources:
     resource: repo://tests/runtime_config.rs
   - id: openwiki-source-1da14808bee51dea7172d5c5
     resource: repo://tests/secret_sources.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T06:28:50.086Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T07:42:51.447Z" }
 ---
 
 # Configuration and startup
@@ -178,9 +180,9 @@ TLS is native TLS 1.3. Certificate/key pairs, SNI identities, client verificatio
 
 ## Runtime settings versus startup settings
 
-`CONFIG SET` is a separate, smaller surface. It validates the complete candidate batch before publishing it; an invalid value or startup-only name leaves the prior generation unchanged. Listener, TLS, journal, authentication, frame and other startup directives require restart. `CONFIG REWRITE` and live configuration-file reload are unsupported. [`tests/runtime_config.rs`](../../tests/runtime_config.rs#L105-L183)
+`CONFIG SET` is a separate, smaller surface. It validates the complete candidate batch before publishing it; an invalid value or startup-only name leaves the prior generation unchanged. The mutable surface includes selected payload, eviction, notification, client-limit, authentication, logging/latency, command-statistics and `appendfsync` settings; `appendonly`, `appendfilename`, listeners, TLS material, frame limits, ACL-file paths and other startup-resource settings require restart. Duplicate pairs in one command resolve to the last value held for that setting. `CONFIG REWRITE` and live configuration-file reload are unsupported. [`src/engine/collection_config.rs`](../../src/engine/collection_config.rs#L350-L540) [`tests/runtime_config.rs`](../../tests/runtime_config.rs#L105-L183)
 
-Runtime mutability is therefore not a second startup precedence layer: it changes the live configuration generation only for the supported mutable subset. A file edit has no effect on a running process, and restarting reparses the original argument stream and files.
+Runtime mutability is therefore not a second startup precedence layer: it changes the live configuration generation only for the supported mutable subset. A file edit has no effect on a running process, and restarting reparses the original argument stream and files. A runtime `appendfsync` change can fail before the candidate is published when the journal policy update cannot be applied, so callers must treat `-ERR` as no successful configuration change. [`src/engine/collection_config.rs`](../../src/engine/collection_config.rs#L500-L540)
 
 ## Healthcheck, readiness and shutdown
 
@@ -193,5 +195,9 @@ Healthcheck mode is selected instead of normal startup. It connects with one end
 Startup readiness is earlier and narrower than a healthcheck: after `Server::bind` and the signal supervisor are established, the process announces listening and accepts work. The readiness tests exercise reachable listeners and the configured transport; they do not turn readiness into a replication or durability guarantee. Route traffic away from a failing instance, restart it, and add it back only after the application probe passes. [`src/main.rs`](../../src/main.rs#L697-L876) [`tests/readiness.rs`](../../tests/readiness.rs#L1-L208)
 
 On Unix, SIGINT/SIGTERM (or Ctrl-C on Windows) stops admission and waits for workers up to `--shutdown-deadline-ms`. Expiry forces non-zero termination; successful graceful shutdown joins workers and flushes an enabled journal. [`src/main.rs`](../../src/main.rs#L697-L876) [`src/server.rs`](../../src/server.rs#L1078-L1115)
+
+## Container and orchestrator boundaries
+
+The standalone default is loopback, but the image entrypoint appends `--bind 0.0.0.0:6379`; options supplied after the image command can override that value because argument order still controls precedence. The image healthcheck runs the external `--healthcheck` probe against `127.0.0.1:6379`. The Compose example publishes the port only on host loopback and uses a read-only, capability-dropped container; its optional journal requires an operator-provided writable volume. The Kubernetes manifest uses one replica with `Recreate`, a non-root read-only-rootfs container, and exec startup/readiness probes that run the same healthcheck. These artifacts are deployment-specific examples, not universally safe exposure or persistence advice. [`Dockerfile`](../../Dockerfile#L20-L31) [`compose.yaml`](../../compose.yaml#L2-L20) [`deploy/kubernetes.yaml`](../../deploy/kubernetes.yaml#L2-L61)
 
 Configuration is not a high-availability control plane: `storage-owners`, `threads` and `socket-workers` describe local execution, not replication, quorum, fencing, election or failover. The single-node journal contract requires one writer per data directory and a filesystem that honours sync operations; recovery is a same-host restart or verified restore, never promotion of a second writer. See [security and audit](security-and-audit.md), [persistence and recovery](../storage/persistence-and-recovery.md), and [observability and health](observability-and-health.md).

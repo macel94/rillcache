@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:39006b6a2d717d2aec658f71d52a11019d50c418c9b4954353cce1a6a7c1ded8",
+  "pageVersion": "sha256:caf6cf94b7b3c50aff79da475ef4e3447b7600f19f8dc39253a137d37662b03b",
   "claims": [
     {
       "id": "claim_9e947814835841fabe312fb961485738",
@@ -629,10 +629,28 @@
           "version": "repo-lines-v1:sha256:1b4540817f3f20f20e3cebd6c14cd7fec5dd2c5493a031bce997fee586e75f02:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZTQyMDhjZDZmZmI4YzRhMzU0N2IyZjU0YWRhMTk5NzhjM2YzNjVlNzhmOTUwMmVmNTE0NWNkZDJhYTg1NDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjMWQ3ZWViOGJhYzI1Yzk1ZjU0NDA0MTQxMmQ0MDNjNGU5ODFiMTMxNDFkNGMxZjBkN2VhMTFlNDdkMWJjNjkifQ"
         }
       ]
+    },
+    {
+      "id": "claim_ad1c8d6609644fac9d7be55a23013f07",
+      "statement": "Lifecycle effects observed during an owner command are drained and published only after command execution and journal capture; bounded expiry, eviction, field-expiry and deletion queues therefore do not publish events for a write that failed admission.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine.rs#L1663-L1690",
+          "version": "repo-lines-v1:sha256:6bb26c0f7b1671c4f0ef77fd73a95ff6cbde715d93dc012c96347a7c0b5b9e11:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmNjFhNDQwN2NhNmU0NjAxMzA0NWNkMjVhZjMyODNmNzYzYmEyYTgxYTNiYWI2YzY2ZjgwMTE2ZDE1N2Y0YmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkM2Q1YWEyNWI3YWQxOGY2NzAyYzIzYWFkMjZlN2ZmMmMxYjkzZmJmMzdjMmE3YmJkYTA3MDFjYWFlOTBjZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmODkzYzE5N2I5YzllZWQ4Y2EyOTM1MDJmNDU1ODgyZDA3M2QxZmMxZjYwYThlMjliNGMxZjkwODA1NTZlNGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5OGVjZmMxM2FhMWJkM2FkMGI4Y2ZkYjRjNTdlYjYxZmJhODI0NTdhNzAzNDFiMTA5N2NmNTdhYTZlZTlhNTIifQ"
+        },
+        {
+          "resource": "repo://src/engine/data.rs#L470-L489",
+          "version": "repo-lines-v1:sha256:affd5eea4d33210e02e71a713758612f60c2dc0e7d3310a08b6143e9073e0523:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViNWI2YjZlOTMxZjMzNDhmOWYzNzVjMWJkYWI1NjY2ZDU0NTU2NGQ2NTFmNDYwOTZiYjMwNzVkN2YzNWFmNWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1MDM4ODNmZjlmMmUwNzE2OGJhOGVmZjUyN2ZjNGRmYzNiODcyODczODQ2MWYwYzY0N2M3NzA5ZjFlNDY3MjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRkYzgzZjY5NGM0YThlZjk2MGUwMzZjZmU4Mjc2YjE4MWVhM2Y0ZmEyZWEwZjc3ZDM2NWZhYzE1ZGI3ZTYxNmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4YzI5NmYxYTQ3MzM4MjIzODM3ZThlY2MwYTBjZWZiYzE0N2Y4MjFiOGJiOTAyMzM4MWE5YWQ0N2VkMTE5ZjAifQ"
+        },
+        {
+          "resource": "repo://src/engine/data.rs#L947-L1027",
+          "version": "repo-lines-v1:sha256:b1a0355800de9fadab201be5759791f282cbd141c55edb13171cc3a102a583db:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwZWZjZTY2NGNkNjhlNDcwZWVhOGE3MDA0YzRhYzE1NTZjNzA5NGM0OWRjNTg1MjhhNjU4N2M1ODUzZjI2NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMjZlN2MxM2I5ZjA3ZTI2ODlmNWM4ZjdiOTM0Y2NiODVlMGU5YTY0NWZiMDdjZDIwZTMwNjViMTg0MjAxN2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiNjExYTE5MmQzMGY3NjBlZDhmNDNjMGFiOGNlMWE0NWU1ODE3NWI4Yzc2YWY0NGU5NjgwY2MyZmQ2MzcwZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0MmNkNjljM2FhNTA1YTIxYjZkZjY2MmJlNjY3ZGQ0MjI3NDFmNzA4MmVlMzNjMGNmNDE5NGQ2YzIzOTA2YmUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T06:28:50.086Z"
+    "at": "2026-12-02T07:42:51.447Z"
   }
 }

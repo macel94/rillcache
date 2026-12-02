@@ -5,7 +5,7 @@ description: How Rillcache’s append-only journal records and authenticates mut
 tags: [persistence, journal, aof, recovery, fsync, rewrite, checksum, hmac, backup]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T06:28:50.086Z
+    at: 2026-12-02T07:42:51.447Z
 sources:
   - id: openwiki-source-00dcc6b01295d2c14ac718cc
     resource: repo://ci/upgrade-pins.json
@@ -61,7 +61,7 @@ sources:
     resource: repo://tests/waitaof.rs
   - id: openwiki-source-ffeb9f2d8f9cde98f744eef4
     resource: repo://tests/xadd_journal_delta.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T06:28:50.086Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T07:42:51.447Z" }
 ---
 
 # Persistence and recovery
@@ -71,7 +71,13 @@ keyspace mutations, not an RDB format or a complete Redis durability
 implementation. It stores RESP2 command arrays that rebuild final state, verifies
 framing before replay, and refuses to acknowledge an append or sync failure. It
 has no replication, failover, native RDB, interoperable multipart AOF or
-point-in-time recovery.
+point-in-time recovery. The journal is therefore a single-process recovery log,
+not the database’s authoritative write transaction: the in-memory mutation can
+exist before its journal record is accepted, and only the command reply’s
+configured append/fsync result tells the caller whether persistence was
+acknowledged. If that result fails, the current process keeps the mutation but
+returns an append-only error and latches later journal writes; a restart recovers
+only the verified journal prefix.
 
 ## Configuration and ownership
 

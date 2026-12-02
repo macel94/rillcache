@@ -5,7 +5,7 @@ description: RESP2 and bounded RESP3 negotiation, binary-safe request framing an
 tags: [protocol, resp, sessions, client, discovery, compatibility]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T06:28:50.086Z
+    at: 2026-12-02T07:42:51.447Z
 sources:
   - id: openwiki-source-b043a13fb5b305282e0ccf86
     resource: repo://docs/client-sessions.md
@@ -45,6 +45,8 @@ sources:
     resource: repo://src/session/pause.rs
   - id: openwiki-source-cf4980b5015623603aeae602
     resource: repo://src/session/reply.rs
+  - id: openwiki-source-8297867b23c0b9c87e0af3b6
+    resource: repo://src/session/tests.rs
   - id: openwiki-source-c70ddd1cc4a17418b8fc2bf1
     resource: repo://tests/discovery.rs
   - id: openwiki-source-e49a657af539053c276a344e
@@ -61,7 +63,7 @@ sources:
     resource: repo://tests/resp3_client_subset.rs
   - id: openwiki-source-fdf89b772c3fe634921300db
     resource: repo://tests/sessions.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T06:28:50.086Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T07:42:51.447Z" }
 ---
 
 # Client sessions and discovery
@@ -159,11 +161,13 @@ default user or username plus password. Wrong credentials return `WRONGPASS`;
 missing password configuration, per-user connection limits, internal failures,
 source throttling, and the configured repeated-failure close request have
 separate paths ([`auth.rs`](../../src/session/auth.rs#L11-L76),
-[`client.rs`](../../src/session/client.rs#L36-L111)). After negotiation,
-authentication and ACL authorization precede protected command execution;
-unauthenticated requests receive `NOAUTH` and restricted authenticated requests
-can receive `NOPERM`. See [security and audit](../operations/security-and-audit.md)
-for the credential and audit boundary.
+[`client.rs`](../../src/session/client.rs#L36-L111)). After negotiation, authentication and ACL authorization are enforced before
+protected command execution (except connection-management commands such as
+`RESET`); unauthenticated requests receive `NOAUTH` and restricted authenticated
+requests can receive `NOPERM`. A failed `HELLO` is atomic: option syntax and
+`AUTH` are validated before protocol, name, or credentials change. See [security
+and audit](../operations/security-and-audit.md) for the credential and audit
+boundary.
 
 The RESP3 profile supports only the reply types the command set emits: simple
 strings, errors, integers, bulk strings, arrays, nulls, and Pub/Sub push frames.
@@ -215,10 +219,11 @@ stateDiagram-v2
 
 The diagram is a connection lifecycle, not a promise that every command is
 legal in every state. `RESET` is available without authentication and restores
-RESP2, reply mode `ON`, and database zero; it discards `MULTI`, `WATCH`, blocking,
-monitoring, and all regular, pattern, and sharded subscriptions. It retains
+RESP2, reply mode `ON`, and database zero; it returns `+RESET`, discards `MULTI`,
+`WATCH`, blocking, monitoring, and all regular, pattern, and sharded
+subscriptions. It clears ordinary authentication and failure state, but retains
 client name and library metadata and restores the verified TLS identity when
-present ([`dispatch.rs`](../../src/session/dispatch.rs#L398-L412)).
+present ([`dispatch.rs`](../../src/session/mod.rs#L367-L412)).
 
 Names are limited to 256 bytes and library fields to 128 bytes. Metadata must be
 printable non-space ASCII; an empty `CLIENT SETNAME` clears the name. `CLIENT

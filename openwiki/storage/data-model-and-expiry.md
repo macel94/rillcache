@@ -5,7 +5,7 @@ description: Owner-local entries share one keyspace and account for key and payl
 tags: [storage, expiry, ttl, accounting, eviction, watch]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T06:28:50.086Z
+    at: 2026-12-02T07:42:51.447Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -59,7 +59,7 @@ sources:
     resource: repo://tests/memory_stats.rs
   - id: openwiki-source-c2771999110ca1c32a1e6b67
     resource: repo://tests/subkey_stats.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T06:28:50.086Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T07:42:51.447Z" }
 ---
 
 # Data model and expiry
@@ -72,7 +72,10 @@ even if bounded physical reclamation has not yet caught up. In multi-owner mode,
 admission still uses one shared committed-payload budget: an owner may spend only
 its current payload plus the uncommitted remainder, never another owner's already
 committed bytes. This keeps the accounting decision local to the owner lock while
-preserving a process-wide bound.
+preserving a process-wide bound. The owner publishes its contribution after the
+turn; a single owner instead enforces the full configured limit locally
+([`ShardExecutor::payload_limit`](../../src/engine.rs#L1629-L1658),
+[`ShardExecutor::sync_payload_credit`](../../src/engine.rs#L1605-L1628)).
 
 ## Entries and owner-local accounting
 
@@ -200,10 +203,13 @@ so a later wall-clock rollback cannot resurrect that key; the injected-clock tes
 explicitly verify this.
 
 Expiry and eviction enqueue bounded lifecycle state and publish it after the
-command that observed the removal. Key expiry and eviction increment their
-respective counters; field expiry increments `expired_subkeys`. Notification
-classes control delivery, and queues are bounded rather than an unbounded audit
-log. `K` and `E` select keyspace and key-event channels; data-type classes include
+command that observed the removal. The owner turn drains that state only after
+command execution and journal capture, so a failed admission does not publish a
+lifecycle event for an uncommitted write ([`ShardExecutor::execute`](../../src/engine.rs#L1663-L1690),
+[`Data::drain_lifecycle`](../../src/engine/data.rs#L470-L489)). Key expiry and
+eviction increment their respective counters; field expiry increments
+`expired_subkeys`. Notification classes control delivery, and queues are bounded
+rather than an unbounded audit log. `K` and `E` select keyspace and key-event channels; data-type classes include
 `g`, `$`, `l`, `s`, `h`, `z` and `t`; `x` and `e` select expired and evicted
 keys, while `m` and `n` select key misses and newly created keys. `A` enables the
 ordinary data and lifecycle classes but deliberately excludes `m` and `n`.
