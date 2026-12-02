@@ -63,7 +63,9 @@ The soak grader reads `ci/pilot-soak-thresholds.json` and requires timestamped
 samples through the declared duration, a successful graceful exit, and a
 measured restart-to-`PONG` interval within the declared bound. Historical reports
 without a measured restart interval are diagnostic only. Grade a retained report
-with `python3 scripts/check_soak_thresholds.py PATH/TO/report.json`.
+with `python3 scripts/check_soak_thresholds.py PATH/TO/report.json`; pass
+`--checkpoint PATH` on long runs so an interrupted run still leaves every sample
+it took.
 
 Controlled-host benchmark records are generated from raw evidence by
 `scripts/pilot_report.py`; no number is transcribed by hand.
