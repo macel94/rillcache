@@ -5,7 +5,7 @@ description: A concise route map for coding agents and maintainers changing Rill
 tags: [quickstart, navigation, architecture, operations, compatibility, delivery]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T03:14:40.287Z
+    at: 2026-12-02T04:30:14.993Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -25,6 +25,8 @@ sources:
     resource: repo://docs/compatibility.md
   - id: openwiki-source-0a0581e2de722f4939b087f2
     resource: repo://docs/development-cycle.md
+  - id: openwiki-source-929906c602c605dbe1985b84
+    resource: repo://docs/pilot-benchmark-host.md
   - id: openwiki-source-c23acd0ff2503357d054416d
     resource: repo://docs/production-readiness-gaps.md
   - id: openwiki-source-d14d7037d52021570d76e5ef
@@ -53,7 +55,7 @@ sources:
     resource: repo://src/session/mod.rs
   - id: openwiki-source-6379d286f608c9f7e3ff7e87
     resource: repo://tests/documentation.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T03:14:40.287Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T04:30:14.993Z" }
 ---
 
 # Quickstart
@@ -79,6 +81,14 @@ runtime resources. Read [configuration and startup](operations/configuration-and
 before changing startup behaviour.
 
 ## Route a change
+
+The executable entrypoint is `src/main.rs`: it parses the CLI/configuration, handles
+health checks and supervises signal-driven shutdown. `Server::bind` and
+`Server::run_until` in `src/server.rs` own listener setup and the serving lifetime;
+the session layer in `src/session/mod.rs` keeps connection state, while
+`src/session/dispatch.rs` separates connection-local work from data commands that
+may be deferred to the store owner. Follow those boundaries rather than treating
+the binary as a single request handler.
 
 | If you are changing… | Read the owning page | Then use |
 | --- | --- | --- |
@@ -140,26 +150,33 @@ advisory local classifier; it is not a merge gate. `python3 scripts/pilot_host.p
 produces candidate-specific hosted measurements and destroys the host by default;
 its output is not portable performance or production proof.
 
-The pilot driver passes `HCLOUD_TOKEN` to `hcloud` through the child environment,
-never through command-line arguments or rendered cloud-init. After creation it
-waits until a bounded client deadline for `/var/lib/pilot/DONE`; if the host powers
-off first, the wait fails. It then collects `/var/lib/pilot/evidence` with `rsync`.
-A collection failure is still a failed run and follows the default destruction
-path. Successful runs and failed runs both destroy the host by default, while
-`--keep-on-failure` is the explicit exception that retains a failed host and
-prints a cleanup command. A failed create has no host to destroy. The host also
-has an independent cloud-init shutdown timer, and the recipe records an exit
-status and sentinel on exit. See [testing and delivery](development/testing-and-delivery.md)
-for the evidence boundary and focused driver tests; these measurements do not
-establish portability, durable recovery, broad Redis compatibility or production
-readiness.
+The pilot driver reads the Hetzner token from `--token-file` or `HCLOUD_TOKEN` and
+passes it to child `hcloud` commands through the environment, never through an
+argument or rendered cloud-init. After creation it waits until a client deadline
+for `/var/lib/pilot/DONE`; a powered-off host ends that wait early. It then pulls
+`/var/lib/pilot/evidence` with `rsync` and treats a missing/non-zero
+`env/exit.txt`, or a collection exception, as failure. A created host is destroyed
+by default on success, failed completion, collection failure or interruption;
+`--keep-on-failure` is the explicit exception for retaining a failed host and
+printing a cleanup command. A failed create has no host to destroy.
+
+The rendered recipe independently schedules `shutdown -h +<max-lifetime>` so a
+lost client cannot leave the host running. Its exit trap writes the numeric status
+to `EXIT` and `evidence/env/exit.txt`, copies the run log and touches
+`/var/lib/pilot/DONE`, leaving time for collection before the safety shutdown.
+The focused tests mock cloud/SSH interactions and cover token handling, complete
+rendering, lifecycle cleanup, collection and recipe-status failures, keep-on-failure,
+powered-off waiting, dry-run isolation and the ten-minute minimum lifetime. See
+[testing and delivery](development/testing-and-delivery.md) for the evidence
+boundary; hosted results remain candidate-specific single-VM measurements, not
+portable performance, durable recovery, broad Redis compatibility or production
+readiness proof.
 
 The compatibility matrix is exact-scope evidence: it pins Redis `8.10.2`, Valkey
 `9.1.2`, redis-py `5.2.1`, node-redis `6.4.0` and go-redis `v9.14.0`. Daily
 Dragonfly, Garnet and .NET comparisons are not compatibility gates, and a client
-result is not a support promise. The acceptance registry currently contains
-unassigned historical scopes as well as maintainer sign-offs, so acceptance must
-be checked for the exact candidate rather than inferred from a sign-off row.
+result is not a support promise. Check acceptance for the exact candidate rather
+than inferring it from a historical or unassigned sign-off row.
 
 ## Single-node boundary
 

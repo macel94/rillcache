@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a7c6c6cf9d4a144b811c7a04cd8c436901ab086f7e898548cd70e0587f10a535",
+  "pageVersion": "sha256:a510f8f32678425d0ce1106965dc5aaaa5e5d82043c0bb1255a054bfcdd77afc",
   "claims": [
     {
       "id": "claim_a2d7454873b84dc9b067441f0d5bcc23",
@@ -212,7 +212,7 @@
     },
     {
       "id": "claim_66cef550a7d84982af516d0518ee4b94",
-      "statement": "The disposable pilot driver reads the cloud token from a file or environment and passes it to child `hcloud` commands through `HCLOUD_TOKEN`, waits for `/var/lib/pilot/DONE` only until a bounded deadline and stops early if the host powers off, then collects retained evidence; a collection failure remains a failed run, and the `finally` path destroys a created host by default on success, failed completion or collection failure, while `--keep-on-failure` is the explicit path for retaining a failed host.",
+      "statement": "The disposable pilot driver reads the Hetzner token from `--token-file` or `HCLOUD_TOKEN` and passes it to child `hcloud` commands through `HCLOUD_TOKEN` in the environment, waits for `/var/lib/pilot/DONE` only until a client deadline and stops early if the host powers off, then collects `/var/lib/pilot/evidence`; missing or non-zero `env/exit.txt` and collection exceptions fail the run, and a created host is destroyed in the `finally` path by default on success, failed completion, collection failure or interruption, while `--keep-on-failure` retains a failed host.",
       "evidence": [
         {
           "resource": "repo://scripts/pilot_host.py#L128-L186",
@@ -220,25 +220,25 @@
         },
         {
           "resource": "repo://scripts/pilot_host.py#L189-L245",
-          "version": "repo-lines-v1:sha256:e1405343489ef71b8abff86231bcfc5cb49c6ed09902144b226dd0a486112acb:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiMDU1ZjY4YjU5NWE3MjllYTM3YjNkZTFmODUxMzEyOGI3YjZkMjA3NWViMWZjNjYwM2FlOTgzNDZmMTNmYzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjZjIwYWIwZDAyYTlkYTJmMGUzM2ZiNzU3NTk0YTQ0MWMwZjZmMGI2ZDQ0YTliOGExMjA5NWVkYmIyOTdhMDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViMDliM2JlMjRmZGE4YzVlOTkyYjY1YzRkN2NmNzRjNTRkYWY0ZjM5NTQzNTQ0MmM3M2Y0NGYxMTZmNTAyMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljOTU5M2RiOGQ2YzY5YjdjMzMwMWE1Y2U3MzBmNjlkOTU1NGEyMmJiZWE4NzU5NjAzMzVjOTVlYTBiM2MxZTQifQ"
+          "version": "repo-lines-v1:sha256:5d59bcbc8c0ab153108d80fdc5a01876ec8b93927c5a3c5fa750b770ee311cca:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiMDU1ZjY4YjU5NWE3MjllYTM3YjNkZTFmODUxMzEyOGI3YjZkMjA3NWViMWZjNjYwM2FlOTgzNDZmMTNmYzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1NmE5YWYyOGI3MDAxYjAwZDY5NjZiMjhlYzFmYjM2ZTAxYTBlOTkxM2Y4MTY2ODI0Njk2YjI4NGRmNjI1YmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViMDliM2JlMjRmZGE4YzVlOTkyYjY1YzRkN2NmNzRjNTRkYWY0ZjM5NTQzNTQ0MmM3M2Y0NGYxMTZmNTAyMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzMTliNTFhNDZkODBkOTA3ZGZlMmQzY2ExMDQ3Yzc2YTE0Y2FhNjNkNWFhMWJjYTk3M2RlNWE2MzUxOTVhNDgifQ"
         },
         {
-          "resource": "repo://scripts/pilot_host.py#L281-L303",
-          "version": "repo-lines-v1:sha256:88f9de3e66f9cac339a171d8248aa001fd8a4ba65aed8d5bcdcb2ab3e8536370:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiMjBkYmZhYTBkZjRlZDY0MjczZThlMGVhYzEwZDYzMGRkNjc0NTZiZmQ3ZmM5NmQwZjI2MDFlMDQ5ODBkMzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFhMjU1MzRlY2E2YjJjMDJkZjFkMTc3YjMyMzBmMTllYmEyZmFmMzJhMmJjY2FiZWNkZDRkNGY5NGJhYmVhNTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY3NzBhMWQ5MDliNzYyZGFjNmIyMTgzYjI3MDRkZWRiOTZmN2I5MDU5Zjc0MTA4N2U1NDdhNzFhMGRlYjBkZjIifQ"
+          "resource": "repo://scripts/pilot_host.py#L22-L31",
+          "version": "repo-lines-v1:sha256:94a3e834b8a9ce3da367ec9960053800c1f6bba85570ea4f3e1092f6c426b571:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2MWE5MTEyYTI5MThlMmFiYTAzZTE5YTJmMjIxYTAyN2FiNGI2ZjllOTQ2YTZjMzk4MTRmNTRlMThlMDdkZmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3YWMyN2VlYTQxZWY3ZTBkMTRlZWI0Y2M2NWViZjBiZWFhMjA0MWFkOTEzODI2ZWJkZjk3ZDU2ZDZmZWJkNWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4Njc4OGRjOTUzMWE3ZjkxOGVkOWYxZDY3ODY5NGFhYTNmZWYzN2UxNjE2MDdiYTQxOWUzZThkMWEwNmJjNzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5MGMzNjdmYmFlMGIxOGIxOTVlYjhjNWYwZjRkOTM0NzA1OWVkY2Y0OGQ2ZWVkNTI1MmExMzA0MzVlMjUxM2EifQ"
         },
         {
           "resource": "repo://scripts/pilot_host.py#L95-L115",
           "version": "repo-lines-v1:sha256:622119c50ad6c44908680b6d4da2e72bfdce16429ad447c01834ae6091fed699:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzOTNiY2Q2MTViMTkwZjJiMTE1YThiZDZmNGM4OTQ0ZjA2Yjg4OWZhNDQ4Mjg2YmMwMmM1YjczMzhlNTNkOGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxZjVlOWY2YzhkMmU1NzE1MTRjOWRiZTU3YTAwNzE1N2ZjMjM5YWMyODJjZDU2OTJiMWNhMzA1Y2UwZGRjZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmZGZiODY0YjUzNDhlOGIyZWMzNTczOGFhZDNlN2IwMDRkMmE4NjY0YWRlODBlZGFlZDdkMWJlNmE4ZGQxNmMifQ"
         },
         {
-          "resource": "repo://scripts/test_pilot_host.py#L125-L187",
-          "version": "repo-lines-v1:sha256:0a1362a74b3b7e0dfcb622a2d4284e5e4bd44ee085da27a58b707cb9bc6ba844:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmMjFkZDU4OGRmNTNmMDU5MWVjNmViZmE4YjRmODU3N2M3ZjI0NmZhZDRmNjM5NjMxYjkxM2M0YjAxNGQzMjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1ODFiNTQ4OTNmOTA0MGZjY2Q3MWYzYjYyZWEzZTA4ZjAwZmJjNjMyYmNhYzY1ZTkzNmRkZGU4NGEzOGE4Y2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJlOWE3NmVhYzk2YzYxZjFlMDdiNTRmNTcxM2RhYjQ4MmJhOWU3MGVkMzcxNzY2NjhkNzc4MjQxODA3MjVhNTkifQ"
+          "resource": "repo://scripts/test_pilot_host.py#L125-L231",
+          "version": "repo-lines-v1:sha256:45f385034032419b74d9aecf3f8f946806043e95daebc97be90d73cf8c290f7a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4NjQzMzc3MjYzODdlNjg1Y2U1OWRhOTZjNzI2MDg3Yzc0NGU4NTIyMDUwNWU1ZmQyNjkxZWU3ZGFjODM0ZDdiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4ODIxMmFmZmRkZDc2YzE1NjFkNGQ2MjA4NzAyNjhiMzUxNzEwZDIzOGY1N2JhNzJkZjY4ZDg4NTM5OWJkMDliIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyOGY3ZjA5ZmJlMDJkNjg4ZTliNzk1NTRlN2M3MTdiZmNhMTA3YWYyYzQyMDlkOTM3ZjIxZDMyYWI1YTRmNDAxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyMmJhZDNmZTFlYWM4NDAwODU0MTFkY2I2OWI4MDA4NmU1OGNlYWYyZWJkMjM3MDQ4NTc5NGFmZjI1NGNjNTE4In0"
         }
       ]
     },
     {
       "id": "claim_4108465899eb4976bc8979e86d058276",
-      "statement": "The disposable pilot recipe independently schedules host shutdown after the configured maximum lifetime and uses an exit trap to record the numeric run status and create `/var/lib/pilot/DONE`, so the client can collect partial or failed evidence before its normal cleanup path when the host remains reachable.",
+      "statement": "The disposable pilot recipe independently schedules host shutdown after the configured maximum lifetime and uses an exit trap to publish the numeric run status, copy the run log, and create `/var/lib/pilot/DONE`; the client deadline is one minute earlier so reachable hosts can expose partial or failed evidence for collection before the safety shutdown.",
       "evidence": [
         {
           "resource": "repo://ci/pilot-host-cloud-init.yaml#L1-L7",
@@ -253,28 +253,54 @@
           "version": "repo-lines-v1:sha256:88cd1b5fdbf6df3e74d8bd5b048ca8bd5f4b8ea3dcfd899cc68e903545e52e57:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmYyYmM1NmNhNWRhY2MxOGIwNTE0YjUwYzczYTk2MTliNDZjNGJlMjc1NzJmNzc2NjZkODViZjYzMzFmN2E1NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDVhNDNjODYwMzNiZDFkZmYxZDUxMzQ3YjFmNDM5ZDg5NTFkY2NmYjdjMmRiZTYxM2Q5NWQ4OGQ1YTZmMzQ5OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTkwZGNiYWMyYTRhYzE3MTU3NjA2NzFhNmZkNjlhMjEzOTVmYzBmZjFiYzM3OGQ4OGNlNzI2MDk3ZDRiNTUyOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmFlZmYzMTdlYmY2ZGYyNjliN2NmYjg5MjRjMjdmNmY3MDJmMjQyZjlhYzJlZWE4OTAyNjc0MDIyMmM0ZTEzYiJ9"
         },
         {
-          "resource": "repo://scripts/pilot_host.py#L189-L245",
-          "version": "repo-lines-v1:sha256:e1405343489ef71b8abff86231bcfc5cb49c6ed09902144b226dd0a486112acb:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiMDU1ZjY4YjU5NWE3MjllYTM3YjNkZTFmODUxMzEyOGI3YjZkMjA3NWViMWZjNjYwM2FlOTgzNDZmMTNmYzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjZjIwYWIwZDAyYTlkYTJmMGUzM2ZiNzU3NTk0YTQ0MWMwZjZmMGI2ZDQ0YTliOGExMjA5NWVkYmIyOTdhMDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViMDliM2JlMjRmZGE4YzVlOTkyYjY1YzRkN2NmNzRjNTRkYWY0ZjM5NTQzNTQ0MmM3M2Y0NGYxMTZmNTAyMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljOTU5M2RiOGQ2YzY5YjdjMzMwMWE1Y2U3MzBmNjlkOTU1NGEyMmJiZWE4NzU5NjAzMzVjOTVlYTBiM2MxZTQifQ"
+          "resource": "repo://docs/pilot-benchmark-host.md#L42-L54",
+          "version": "repo-lines-v1:sha256:45a565a4b20370fe5f51c11fa884a4c692dbb8982ea7a56bafdf2004fbdf1a5c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlOGM5MmZiNWMwOWU1YjYzNjA0ZjkzNzcxODY5MTAwYzkxNmY5YzNlOTA2ZWNmNGNjMjVmMTljNThkNjJkODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4NGIyMjE1N2IzMGZjY2Y2MGU1MGFlYjZhNGViY2E4MjVhYThiNWRhMDhhNTZkNDNiYWVmOWNhNjU4NWQxY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyNjU5NjRjYzM2YjRkOGNiMTU2ZTkzNDcwYTM5MGMyYmI1ZjU5ZDcxZjFlMzg0MjcxNTdjNjYzMjc5YjFjZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxOTA1MGQwZTgxOTQ4YmI1ZWVhNjNiODUyMTI3MjY2OTI1MGU1NzZlMTM4Y2M5NDU3MjA1NjY0ODhjNzEyYjkifQ"
+        },
+        {
+          "resource": "repo://scripts/pilot_host.py#L189-L211",
+          "version": "repo-lines-v1:sha256:44bc1704d946644131189c5e275a08d9fa8db0a60168a9d7647b37f75e32643f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiMDU1ZjY4YjU5NWE3MjllYTM3YjNkZTFmODUxMzEyOGI3YjZkMjA3NWViMWZjNjYwM2FlOTgzNDZmMTNmYzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwNTU5ZGVhNDRhOGUzZmVkY2ZlMzVkZmMzODU5YWE3YjY0MTA1YWM2MTU5MDdlZmFjMDRhOTljZjlkMzg1ZmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViMDliM2JlMjRmZGE4YzVlOTkyYjY1YzRkN2NmNzRjNTRkYWY0ZjM5NTQzNTQ0MmM3M2Y0NGYxMTZmNTAyMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1ZmM0YzQ5ZmIwMmY1MWQ2MmQ1MzE2NWI1OGFlOGQ1NjdhMjk3N2M5NjZlNDYxNDFiNjViMmU3MmQ0ZDVjNzQifQ"
         }
       ]
     },
     {
       "id": "claim_26b4822a135a4520b8ee063bbeb8b2ab",
-      "statement": "The focused pilot-host tests exercise token secrecy, complete cloud-init rendering, success and failed-run cleanup, evidence-collection failure, explicit keep-on-failure behaviour, powered-off-host waiting and minimum lifetime validation without contacting the cloud provider.",
+      "statement": "The focused pilot-host tests cover token-file and environment handling, token secrecy in command construction and rendered cloud-init, complete recipe rendering, success and failed-run cleanup, collection and non-zero or missing recipe-status failures, explicit keep-on-failure behaviour, powered-off-host waiting, dry-run isolation and minimum lifetime validation; their cloud and SSH interactions are mocked rather than run against the provider.",
       "evidence": [
         {
-          "resource": "repo://scripts/test_pilot_host.py#L125-L231",
-          "version": "repo-lines-v1:sha256:93283c5a238dc5604f3568e4944d4342f8d1b85cac998d15b10bc7bd9c5928d1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1OTA5YTUzYTYxOGQwMjhlMWQzMDAwYzBhN2FiY2VlY2JlNWZiMzdmNGU1MTFlZmU0NjY0M2ZhZDZlNjY4NzJmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJkZTkzZDg5MzkwNmVlYWYyY2FkY2M2NTU4NTk3YmQ5MzMwZTJlYjY5ZGZiNjBhOWM4MTc1MjE4NTI3ZTcyNjgxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhNTgxYjU0ODkzZjkwNDBmY2NkNzFmM2I2MmVhM2UwOGYwMGZiYzYzMmJjYWM2NWU5MzZkZGRlODRhMzhhOGNjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://scripts/test_pilot_host.py#L136-L266",
+          "version": "repo-lines-v1:sha256:d7064e5613dde818e02b5b19463b4988fa0ae3e90e3ab7fe30230bf685ae176e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1OTA5YTUzYTYxOGQwMjhlMWQzMDAwYzBhN2FiY2VlY2JlNWZiMzdmNGU1MTFlZmU0NjY0M2ZhZDZlNjY4NzJmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJkZTkzZDg5MzkwNmVlYWYyY2FkY2M2NTU4NTk3YmQ5MzMwZTJlYjY5ZGZiNjBhOWM4MTc1MjE4NTI3ZTcyNjgxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhNTgxYjU0ODkzZjkwNDBmY2NkNzFmM2I2MmVhM2UwOGYwMGZiYzYzMmJjYWM2NWU5MzZkZGRlODRhMzhhOGNjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
-          "resource": "repo://scripts/test_pilot_host.py#L17-L119",
-          "version": "repo-lines-v1:sha256:f1a129cf31dbfa27faf3e838c8f93053f7b42625c8e47aef1426efb9824996b1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlMWQ5MjQ4MWNmZDVkYjdlYzU3NGZiZDNkZGVmMzczNGM2MjllYzc3OWU4NGVhYTZhZDkyYzEyNTkzNjMyMGM3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwZjQwNTBjOWQ0MDNjZDBiMzJjMWRmMzY4ZWU2MDlhZjRmNjcxMWM2YWY5NzQ3NTU4N2E3Njg5M2U1ZDVmMmZmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2MjQxNjI1ODA3NTBmZjI5NDU5NTUwY2EyODcxM2EzMTZlN2I5YjcyN2Q5MGY5NjI0ZDg2MTdiYzQ3MGE3NDk1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0NjY5N2Y5NjQwMTIwYTg0Njc1ZDAwMWVhNWQ5ZmYxMWYxYzdlOGI4MTYzM2NhZWU3NmJkYjVmNGRkZjFhMTIxIn0"
+          "resource": "repo://scripts/test_pilot_host.py#L17-L130",
+          "version": "repo-lines-v1:sha256:6e7e2d8d00f42382877a57471a936a70e890de3396a11a40843982d9bb9cc14f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlMWQ5MjQ4MWNmZDVkYjdlYzU3NGZiZDNkZGVmMzczNGM2MjllYzc3OWU4NGVhYTZhZDkyYzEyNTkzNjMyMGM3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwZjQwNTBjOWQ0MDNjZDBiMzJjMWRmMzY4ZWU2MDlhZjRmNjcxMWM2YWY5NzQ3NTU4N2E3Njg5M2U1ZDVmMmZmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2MjQxNjI1ODA3NTBmZjI5NDU5NTUwY2EyODcxM2EzMTZlN2I5YjcyN2Q5MGY5NjI0ZDg2MTdiYzQ3MGE3NDk1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0NjY5N2Y5NjQwMTIwYTg0Njc1ZDAwMWVhNWQ5ZmYxMWYxYzdlOGI4MTYzM2NhZWU3NmJkYjVmNGRkZjFhMTIxIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_3937e4f326604027804fb077af8fd365",
+      "statement": "The coding-agent runtime route starts in `src/main.rs`, where configuration is bound into a `Server` and the server is run under signal-supervised shutdown; `src/server.rs` owns listener setup and serving lifetime, `src/session/mod.rs` owns per-socket authentication and connection state, and `src/session/dispatch.rs` preserves connection-local ordering while allowing eligible data commands to be deferred to an owner.",
+      "evidence": [
+        {
+          "resource": "repo://src/main.rs#L825-L865",
+          "version": "repo-lines-v1:sha256:f6724436a42467c43d321c438bad2c61ba4c68159aafb1b18eed9835ec4e2326:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiZGE3ZmY2MjE5NmE3ZDU2YjFhYjdjNjYxNjdiZjgzZGRhMTNmOWY3YzQ0OGI1OTcwMDE0MDdjN2ZmODQ3ZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4YzVlYTljODUzMmY2ZWMwMmQzMDA3NTY0N2Y0YzQ3YzQ2MzQ0MTc3MTQyNWJkOGNjMGQ2ZDc0ZTg4NmM3ZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY5NDIyMGUzMDk5OGQyNjYzMWU3MTY2OTE0OWY4OWE4NjBmMDZhZjVlMmZiYTNjYjg5NjkzYjE1MTkyY2JhYjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmOGYwZDU4YTI1OWVlNTY3ZWYxNzMyZjcxMmUyMjY4ZTU3NWMzNTg4MDEwNDE2ZDhmZTE4YmZhMGU2OTcxOWUifQ"
+        },
+        {
+          "resource": "repo://src/server.rs#L1072-L1128",
+          "version": "repo-lines-v1:sha256:2f6b655538d2f8b84ae6a5ddbcf8f8d636cfefe32799073ebebbf84b5c3bef2d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3ODZjOTQ3ZjRkMGNiYWM1OTY2ZjM1MGU4MWIzOTYyMTY3YTQ0MDUyYWEzZWYwNDlmMzAwNDM3YzdiMGU0MDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwNWZhMDEyYzJjZGIwZTkyZjNlYTY1Y2ZhOTYwOWIxNTVmZjkwMWNkOWI0NTUyZjg2MGJjMDQyYzE1ZjRmN2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNmZDhhNTljNmQ5ZDRiZDIzNGRlNGJkZGU2Yzg3NTgzOWFjZDdjOGU3NzRjYmFhNDY1NTE3ZmY5NTVlOTQ4ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwMWViYzJkNTZiZTllNzExY2NmMWRkMzY2NWI2NTQ2OWQ0MWMxMmI3OGRjMDc5OTUxYTZhMGViNTE4N2Y4YmIifQ"
+        },
+        {
+          "resource": "repo://src/session/dispatch.rs#L62-L103",
+          "version": "repo-lines-v1:sha256:52ec5c8505d1a9ca5e8f2544d1ed8b4d4a9e1f5308c01d20142ba311b3aec9ed:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViNTc5YTVmOTJmMWU0ZDI4N2RkMGNkMzJlOGQ2MGFjNTllMDg2MWMxMzY0N2ZjYWExMTUyMTQzMmNiOTI0ZmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxNGY4ZmE3YTQ0Mjk5ZmZjZjY0NmIwM2RiMzhiOWM0OWZlYmQ2MDNjMjBmMTNjMTk4YzMxNTg4NTA4ZGExN2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiOTgyMjFkZjEzYWQ1MzM0MjhmODAxZjkxYmQ1Zjc0NGE4NjIyZDE5M2Q5MzRlYTkxMGM0MGJmYzQ2OGQ5MzIifQ"
+        },
+        {
+          "resource": "repo://src/session/mod.rs#L45-L76",
+          "version": "repo-lines-v1:sha256:89908e8af00836dad114fdf1afc90727e98df4aa341dccde53ccb50b9a776a8a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1NmY5N2ExN2RhMThiOGJlMDU0MTM2OTU5ZDExOGQ1ZDY5MDdkODQxZTAwMDg3ZGI3ODYzOWYzYjk1N2M2OTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkNzk5OGUwMjlhNWJmYzE0NjMwNjQ5NTc4YTgyOGM5MzNjZmIxZTc2Yjc3ZWVjYTk0ODRkOWE3ZTEyYmQzNjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1NDVjMWRlYjQxZjZhMDZmNjYxZWM2MDkzNTBhZjI2ZjE4MGFkMTdiOWIzNDJmYWUzOTE5ZmYxMDgwZjYzMTkifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T03:14:40.287Z"
+    "at": "2026-12-02T04:30:14.993Z"
   }
 }
