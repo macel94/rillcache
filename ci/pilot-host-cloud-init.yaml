@@ -121,25 +121,6 @@ write_files:
         cp -r target/upstream/evidence/daily-smoke "$EVIDENCE/dotnet-matrix"
       fi
 
-      if [ "$PROFILE" = diagnose ]; then
-        mkdir -p "$EVIDENCE/diagnose"
-        python3 scripts/pilot_servers.py --work "$STATE/tls" > "$EVIDENCE/env/servers.txt" 2>&1
-        cat "$EVIDENCE/env/servers.txt"
-        rc_port=$(sed -n 's/^ready rillcache 127\.0\.0\.1:\([0-9]*\)$/\1/p' "$EVIDENCE/env/servers.txt")
-        [ -n "${rc_port:-}" ] || { echo "candidate TLS listener did not start" >&2; exit 5; }
-        for connections in 8 16 32; do
-          python3 scripts/dotnet_benchmark.py \
-            --server "rillcache=127.0.0.1:$rc_port" \
-            --server-cert tests/fixtures/tls/server.crt \
-            --output "$EVIDENCE/diagnose" --smoke \
-            --connections "$connections" --run-seconds 20 --warmup-seconds 3 \
-            --runs 1 --keys 2000 > "$EVIDENCE/diagnose/stdout-$connections.txt" 2>&1 || true
-          mv "$EVIDENCE/diagnose/rillcache-v1024-p1.json" \
-            "$EVIDENCE/diagnose/rillcache-conn$connections.json" 2>/dev/null || true
-        done
-        python3 scripts/pilot_servers.py --work "$STATE/tls" --stop > /dev/null 2>&1 || true
-      fi
-
       # --- final evidence ------------------------------------------------------
       cat /proc/stat > "$EVIDENCE/env/proc-stat-end.txt"
       date -u > "$EVIDENCE/env/finished.txt"
