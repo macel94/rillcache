@@ -1,16 +1,12 @@
 ---
 type: architecture
 title: Runtime overview
-description: Explains the single-process runtime’s startup, listener and owner topology, scheduling modes, shared services, maintenance work, and joined shutdown. Distinguishes default readiness I/O, opt-in Tokio, fixed workers, and multi-owner execution without implying replication or CPU guarantees.
+description: Explains how the single-process server starts, selects an I/O and ownership topology, schedules bounded work, performs maintenance, and joins a signal- or deadline-driven shutdown. Clarifies that workers, owners, bridges, and mailboxes are in-process mechanisms rather than replicas.
 tags: [architecture, runtime, startup, scheduling, ownership, shutdown]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T06:28:50.086Z
+    at: 2026-12-02T07:42:51.447Z
 sources:
-  - id: openwiki-source-305ffd806180900c66f1a2a1
-    resource: repo://docs/availability.md
-  - id: openwiki-source-fa043690383fe9ca182e8cdf
-    resource: repo://docs/runbooks/single-node-recovery.md
   - id: openwiki-source-ae8a355d88f50b3f18239449
     resource: repo://src/config_file.rs
   - id: openwiki-source-39b0609b5d3153459fb6d632
@@ -49,18 +45,18 @@ sources:
     resource: repo://tests/shutdown.rs
   - id: openwiki-source-c95390410c68bc05a64b4fb1
     resource: repo://tests/socket_workers.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T06:28:50.086Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T07:42:51.447Z" }
 ---
 
 # Runtime overview
 
-Rillcache runs as one server process. `Server::bind` validates configuration,
-recovers storage, binds the configured listeners, and captures an immutable
-`SchedulingPolicy`; serving then chooses the listener and owner topology from
-that policy. Socket workers, storage owners, bridges, and compatibility paths
-are in-process execution mechanisms—not replicas, failover peers, or separate
-storage processes. A data directory therefore still has a single-process
-writer expectation.
+Rillcache is one server process. `Server::bind` validates configuration, restores
+persistent state when enabled, binds listeners, and captures an immutable
+`SchedulingPolicy`; `run_until` then selects the serving topology from that
+policy. Socket workers, data owners, bridges, and mailboxes are in-process
+execution mechanisms—not replicas, failover peers, or separate storage
+processes. A data directory consequently still has a single-process writer
+expectation.
 
 ## Startup and readiness
 
@@ -83,31 +79,32 @@ sequenceDiagram
     CLI->>Srv: run_until(stopping)
 ```
 
-*Readiness logging follows recovery, listener binding, and signal-supervisor setup; it is not an application health check.*
+This sequence shows binary startup; library callers can use `Server::bind` and
+`run`/`run_until` without the binary's signal-supervisor thread.
 
-The normal binary parses and validates the final command-line/configuration
-combination, binds the server, starts a named signal-supervisor thread, waits
-for that supervisor to install its signal stream, and only then prints listener
-addresses. `--check-config` stops after parsing and validation: it neither
-replays a journal nor binds sockets. Validation bounds worker, owner, frame,
+The binary parses and validates the final command-line/configuration combination,
+binds the server, starts a named signal-supervisor thread, waits for that
+supervisor to install its signal stream, and only then prints listener
+addresses. `--check-config` ends after parsing and validation: it neither
+replays a journal nor binds sockets. Validation covers worker, owner, frame,
 timeout, authentication, journal-integrity, and TLS settings
 ([`src/main.rs`](../../src/main.rs#L754-L885),
 [`src/server.rs`](../../src/server.rs#L494-L643)).
 
-`Server::bind` loads authentication, audit, append-only HMAC and anchor
-material, constructs shared services, and replays an append-only journal before
-returning. Corrupt, unauthenticated, or rolled-back recovery data fails startup;
-successful replay leaves restored data for the executor that serves later.
-Plain, metrics, and optional TLS listeners are then bound as nonblocking
-sockets. A bind failure aborts startup
-([`src/server.rs`](../../src/server.rs#L851-L965),
-[`src/engine/bridge.rs`](../../src/engine/bridge.rs#L241-L303)).
+`Server::bind` loads authentication and audit material, constructs shared
+services, opens the append-only journal when configured, and replays it before
+returning. Corrupt, unauthenticated, or rolled-back recovery data therefore
+fails startup. Replayed data is kept for the executor that later serves
+requests; it is not copied into a second process
+([`src/server.rs`](../../src/server.rs#L867-L965),
+[`src/engine/bridge.rs`](../../src/engine/bridge.rs#L241-L303)). Plain, metrics,
+and optional TLS listeners are nonblocking sockets, and any bind failure aborts
+startup.
 
-An address in the startup log proves binding and supervisor setup, not protocol
-health. `--healthcheck` is a separate PING/status probe, and library callers
-using `Server::bind` do not receive the binary’s signal supervisor or outer
-deadline ([`src/main.rs`](../../src/main.rs#L824-L885),
-[`src/healthcheck.rs`](../../src/healthcheck.rs#L1-L80)).
+A startup address proves binding and signal-supervisor setup, not protocol
+health. `--healthcheck` is a separate PING/status probe
+([`src/healthcheck.rs`](../../src/healthcheck.rs#L200-L232)); it is not implied by
+an address in the log.
 
 ## Process topology and ownership
 
@@ -116,14 +113,16 @@ flowchart LR
     Process["one server process"] --> Plain["plain listener"]
     Process --> TLS["TLS listener"]
     Process --> Metrics["metrics listener"]
-    Plain --> Reactor["Mio reactor or fixed pool"]
+    Plain --> Ready["Mio readiness reactor"]
+    Plain --> Pool["fixed worker pool"]
     Plain --> Tokio["Tokio current-thread runtimes"]
     TLS --> TLSAccept["TLS accept and client workers"]
-    Reactor --> Session["connection-local Session"]
+    Ready --> Session["connection-local Session"]
+    Pool --> Session
     Tokio --> Session
     TLSAccept --> Session
     Session --> Local["local owner executor"]
-    Session --> Bridge["bridge or compatibility owner"]
+    Session --> Bridge["bridge and mailbox"]
     Session --> Router["MultiOwner router"]
     Router --> Owners["owner threads"]
     Local --> Services["shared ServerServices"]
@@ -132,110 +131,106 @@ flowchart LR
     Services --> Journal["optional append-only journal"]
 ```
 
-*Frontends own connections; an owner executor confines data execution; shared services carry process-wide coordination.*
+The topology is entirely inside the process: frontends own connections, an
+owner executor confines mutable data execution, and `ServerServices` carries
+process-wide coordination. A connection-local `Session` retains protocol state
+such as authentication, transactions, watches, subscriptions, and blocking
+operations. It parses bounded frames and preserves reply order. Shared services
+carry authentication, client registration, notifications, metrics, and journal
+coordination; mutable data remains with its executor.
 
-A connection-local `Session` holds protocol state such as authentication,
-transactions, watches, subscriptions, and blocking operations. It parses
-bounded frames and emits replies in request order. `ServerServices` carries
-process-wide authentication, client registration, notifications, metrics, and
-journal coordination, while mutable data remains confined to its executor.
-
-The default Unix plain path installs a local owner on the accepting reactor when
-the configuration permits it. ACL and audit paths cannot use that local owner
-and use the bridge instead. TLS and multi-runtime Tokio paths explicitly create
-an external owner before serving, so `Data` is not copied between threads;
-plain single-runtime Tokio can keep the local owner. The bridge is a thread-safe
-execution boundary, not a second data copy or a failover mechanism
+On the default Unix plain path, the accepting readiness reactor can install a
+local owner. ACL and audit paths cannot use that local owner and use the bridge;
+TLS and multi-runtime Tokio paths explicitly create an external compatibility
+owner. The bridge is a thread-safe execution boundary, not a second data copy or
+a failover mechanism. `Data` is not moved between threads
 ([`src/engine/bridge.rs`](../../src/engine/bridge.rs#L302-L340),
 [`src/server.rs`](../../src/server.rs#L1138-L1158),
 [`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L270-L330)).
 
-On Unix, `storage_owners > 1` is selected before the Tokio and readiness
-branches. `MultiOwner` starts the requested owner threads, seeds replayed
-entries, and routes commands through bounded mailboxes. A connection can batch
-commands by owner, but reply slots are emitted in original request order. Owner
-failure is a serving error followed by joins; owners are not replicas or
-automatic failover ([`src/server.rs`](../../src/server.rs#L1200-L1227),
+When `storage_owners > 1` on Unix, the multi-owner path is selected before the
+Tokio and readiness branches. `MultiOwner` starts the requested owner threads,
+seeds them with replayed entries, and routes commands through bounded mailboxes.
+A connection may batch commands by owner, but reply slots are emitted in the
+original request order. An owner failure marks the service failed and causes
+serving to stop; owners are not replicas or automatic failover
+([`src/server.rs`](../../src/server.rs#L1200-L1227),
 [`src/server/multi.rs`](../../src/server/multi.rs#L1-L110),
 [`src/engine/router.rs`](../../src/engine/router.rs#L196-L344)).
 
-Owner execution is deliberately confined: an owner turn borrows its
-`ShardExecutor` on the owner thread, and reservation/fence state can stop data
-turns while control work completes. This is the boundary that permits multiple
-owners without moving `Data` between threads
-([`src/engine/owner_actor.rs`](../../src/engine/owner_actor.rs#L1-L18),
-[`src/engine/owner_actor.rs`](../../src/engine/owner_actor.rs#L80-L145)).
+Each owner turn borrows its `ShardExecutor` on that owner thread. Reservation
+and fence states can stop data turns while control work completes. This
+confinement—not replication—is what permits multiple owners
+([`src/engine/owner_actor.rs`](../../src/engine/owner_actor.rs#L71-L145)).
 
 ## Scheduling modes and eligibility
 
-`SchedulingPolicy` is computed at bind time and exposed unchanged through the
-server handle. Its capacity-derived fields are scheduling hints, not CPU quotas,
-core guarantees, affinity promises, or real-time deadlines
+`SchedulingPolicy` is computed at bind time and is exposed unchanged through the
+server handle. Its capacity-derived values are scheduling hints, not CPU quotas,
+core or affinity guarantees, or real-time deadlines
 ([`src/server.rs`](../../src/server.rs#L73-L171),
 [`src/server.rs`](../../src/server.rs#L1490-L1505)).
 
-- **Default Unix readiness/Mio:** with no fixed worker count, the plain engine
-  uses a readiness reactor. `socket_workers` can select shared
-  connection-owning reactors for eligible plain configurations; connection-local
-  commands can stay on a socket worker, while the first data command migrates
-  the session to the owner reactor without losing session state or reply order.
-  These workers are not storage replicas
-  ([`src/server.rs`](../../src/server.rs#L1001-L1040),
+- **Default Unix readiness/Mio.** With no fixed worker count, Unix plain traffic
+  uses the Mio readiness path. `socket_workers` can create shared connection-
+  owning reactors for eligible plain configurations. A connection starts on a
+  socket worker; when the first data command requires another owner, the client
+  state migrates without losing session state or reply order. These workers are
+  not storage replicas ([`src/server.rs`](../../src/server.rs#L1001-L1040),
   [`src/server/reactor.rs`](../../src/server/reactor.rs#L1-L12),
+  [`src/server/reactor.rs`](../../src/server/reactor.rs#L653-L790),
   [`tests/socket_workers.rs`](../../tests/socket_workers.rs#L20-L112)).
-- **Explicit Tokio:** `--io-mode tokio` is enabled only on Unix when
+- **Opt-in Tokio.** `--io-mode tokio` is enabled on Unix only when
   `worker_threads` is unset, append-only mode is off, and ACL, audit-log, and
   audit-syslog paths are absent. Plain Tokio uses one current-thread network
-  runtime. TLS uses a bounded number of current-thread network runtimes plus
-  one separately accounted cold-I/O service thread and an external compatibility
+  runtime. TLS uses a bounded number of current-thread network runtimes plus one
+  separately accounted cold-I/O service thread and an external compatibility
   owner. Runtime zero accepts and serves clients; remote runtimes use
   `LocalSet`s ([`src/server.rs`](../../src/server.rs#L851-L884),
   [`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L261-L330)).
-- **Fixed workers:** setting `worker_threads` selects the bounded pool path.
-  Each pass has a command quantum and cooperative run budget; these are hints
-  between bounded passes, not affinity or hard latency guarantees
-  ([`src/server/pool.rs`](../../src/server/pool.rs#L1-L20),
+- **Fixed workers.** Setting `worker_threads` selects the bounded pool path.
+  Bounded passes use a command quantum and cooperative run budget. These values
+  yield between passes; they do not promise affinity, CPU allocation, or hard
+  latency bounds ([`src/server/pool.rs`](../../src/server/pool.rs#L1-L46),
   [`src/server/pool.rs`](../../src/server/pool.rs#L260-L285)).
-- **TLS:** TLS has a separate accept/client-worker path and shares services with
-  plain traffic. It does not silently become plaintext; mixed transports ensure
-  the external owner before accepting clients.
-- **Fallback:** unsupported or ineligible configurations retain the managed
-  blocking-client implementation. A worker count does not imply independent
-  storage processes.
+- **TLS and fallback.** TLS has a separate accept/client-worker path and shares
+  services with plain traffic; it does not silently become plaintext. Unsupported
+  or ineligible configurations retain the managed blocking-client
+  implementation. A worker count never implies independent storage processes.
 
-Tokio’s cold executor is intentionally bounded: a single permit and a bounded
-queue carry filesystem, paused, blocked, and maintenance work off network
-runtimes. Ordinary commands do not incur that hop. Shutdown closes the cold
-queue only after client tasks have joined, preventing a queued job from losing
-its ownership of session/output state ([`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L142-L238),
-[`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L300-L430)).
+Tokio's cold executor has a bounded queue and one permit for filesystem,
+paused, blocked, and maintenance work. Ordinary commands do not take that hop.
+The service owns session/output state while the job runs, and the cold queue is
+closed only after client tasks and network lanes have joined
+([`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L142-L238),
+[`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L390-L430)).
 
 ## Serving, maintenance, and failure boundaries
 
-Admission is capped by `max_clients`; Tokio also applies the live limit before
-starting a client task. Frontends register clients and process bounded frames
-with read-idle, incomplete-frame, and write-stall controls. Reactors and pools
-execute bounded passes, while the multi-owner path submits bounded same-owner
-batches and polls replies without blocking other connections
+Admission is capped by `max_clients`; Tokio applies the live limit before
+starting a client task. Frontends register clients and enforce read-idle,
+incomplete-frame, and write-stall controls. Reactors, pools, and the multi-owner
+frontend execute bounded passes; multi-owner batches are submitted and replies
+polled without blocking other connections
 ([`src/server/multi.rs`](../../src/server/multi.rs#L230-L344),
 [`src/server/reactor.rs`](../../src/server/reactor.rs#L200-L280),
-[`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L90-L145),
-[`tests/network_modes.rs`](../../tests/network_modes.rs#L92-L171)).
+[`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L90-L145)).
 
-Serving periodically syncs the journal, purges expired data, evicts over-budget
-data, and performs due rewrites. The serving loop stops on the shared stop flag
-or the store’s protocol shutdown request. `run_until` and
-`ServerHandle::shutdown` join serving workers and flush an enabled journal after
-serving returns; serving, owner, or flush errors are returned rather than
-converted to failover ([`src/server.rs`](../../src/server.rs#L1210-L1250),
-[`src/server.rs`](../../src/server.rs#L1511-L1540)).
+The serving loop periodically syncs the journal, purges expired data, evicts
+over-budget data, and performs due rewrites. In shared readiness mode only the
+owner/first reactor performs that maintenance, avoiding duplicate process-wide
+work ([`src/server.rs`](../../src/server.rs#L1240-L1300),
+[`src/server/reactor.rs`](../../src/server/reactor.rs#L95-L110),
+[`src/server/reactor.rs`](../../src/server/reactor.rs#L521-L555)). Serving stops
+on the shared stop flag or the store's protocol shutdown request.
 
-The crate is unsafe-free (`#![forbid(unsafe_code)]`). Bounded readiness passes,
-bounded pool quanta, bounded Tokio routing/cold queues, and bounded client
-shutdown are therefore implemented with safe ownership and synchronization
-rather than unsafe buffer or thread tricks ([`src/lib.rs`](../../src/lib.rs#L1-L5),
-[`src/server/reactor.rs`](../../src/server/reactor.rs#L1-L12),
-[`src/server/pool.rs`](../../src/server/pool.rs#L1-L20)).
+`run_until` and `ServerHandle::shutdown` join serving workers and flush an
+enabled journal after serving returns. Serving, owner, or flush errors are
+returned rather than converted to failover
+([`src/server.rs`](../../src/server.rs#L1078-L1093),
+[`src/server.rs`](../../src/server.rs#L1511-L1540)). The crate forbids unsafe code,
+and these bounded mechanisms use safe ownership and synchronization
+([`src/lib.rs`](../../src/lib.rs#L1-L5)).
 
 ## Joined shutdown
 
@@ -253,7 +248,8 @@ stateDiagram-v2
     Forced --> [*]
 ```
 
-*Transport draining, worker/owner joining, journal flushing, and the binary deadline are distinct bounds.*
+This separates transport draining, worker/owner joining, journal flushing, and
+the binary's outer deadline.
 
 When stopping, frontends stop admission and shut down reads for admitted
 connections. They allow up to `CLIENT_DRAIN_TIMEOUT` (one second) for replies,
@@ -267,23 +263,24 @@ unacknowledged reply was persisted
 
 The binary supervisor uses a current-thread Tokio runtime. The first Unix
 `SIGINT` or `SIGTERM` sets the shared stop flag and waits under
-`shutdown_deadline`, whose default is 25 seconds and whose validated maximum is
-600 seconds. A second signal or an expired deadline forces non-zero termination.
-Successful signal shutdown is reported only after workers join and the enabled
-journal flushes ([`src/main.rs`](../../src/main.rs#L720-L850),
-[`src/server.rs`](../../src/server.rs#L520-L536)). Focused tests cover all
-network modes, bounded reply draining, journal flush, signal cancellation,
-forced deadlines, and socket-worker migration preserving session state
-([`tests/network_modes.rs`](../../tests/network_modes.rs#L129-L171),
+`shutdown_deadline` (default 25 seconds, validated maximum 600 seconds). A
+second signal or an expired deadline forces non-zero termination. Successful
+signal shutdown is reported only after workers join and the enabled journal
+flushes ([`src/main.rs`](../../src/main.rs#L754-L865)).
+
+Focused tests exercise readiness socket-worker migration while preserving
+session state and ordered replies, all fixed-worker modes, protocol shutdown,
+journal flush, and deadline behavior
+([`tests/socket_workers.rs`](../../tests/socket_workers.rs#L78-L232),
+[`tests/server.rs`](../../tests/server.rs#L1-L180),
+[`tests/shutdown.rs`](../../tests/shutdown.rs#L120-L223),
 [`tests/server_signal_shutdown.rs`](../../tests/server_signal_shutdown.rs#L190-L310),
-[`tests/shutdown.rs`](../../tests/shutdown.rs#L1-L120),
-[`tests/shutdown_deadline.rs`](../../tests/shutdown_deadline.rs#L220-L307),
-[`tests/socket_workers.rs`](../../tests/socket_workers.rs#L145-L232)).
+[`tests/shutdown_deadline.rs`](../../tests/shutdown_deadline.rs#L220-L307)).
 
 ## Related pages
 
+- [Network frontends](network-frontends.md) — listener-specific behavior.
 - [Ownership and sharding](ownership-and-sharding.md) — in-process owner routing.
 - [Request lifecycle](request-lifecycle.md) — protocol and command execution.
 - [Configuration and startup](../operations/configuration-and-startup.md) — flags and probes.
 - [Observability and health](../operations/observability-and-health.md) — health and metrics.
-- [Persistence and recovery](../storage/persistence-and-recovery.md) — journal replay and durability.

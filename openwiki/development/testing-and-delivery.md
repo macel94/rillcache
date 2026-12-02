@@ -5,7 +5,7 @@ description: Maps focused tests, full CI, compatibility checks, security and dur
 tags: [testing, continuous-integration, compatibility, security, durability, benchmarks, delivery]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T06:28:50.086Z
+    at: 2026-12-02T07:42:51.447Z
 sources:
   - id: openwiki-source-d9332865c23c8b4a4c8af05d
     resource: repo://.github/pr-workflow-gates.json
@@ -65,7 +65,7 @@ sources:
     resource: repo://tests/protocol_fuzz.rs
   - id: openwiki-source-dd0f2e18f85f0b69b20826c3
     resource: repo://tests/security_gate.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T06:28:50.086Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T07:42:51.447Z" }
 ---
 
 # Testing and delivery
@@ -107,7 +107,7 @@ Caption: validation widens from local feedback to protected evidence, while comp
 | Focused tests | Filtered Cargo tests, `make dev-check` | A selected invariant or subsystem is reproducible on the local toolchain. | Complete command, mode, compatibility or operational coverage. |
 | Full local validation | `make test`, `make check`, `make ci` | The repository's offline test, mode, smoke and core-benchmark contracts. | Shared-runner performance superiority or release acceptance. |
 | Protected PR | Required GitHub contexts in `.github/pr-workflow-gates.json` | The exact, up-to-date PR head satisfies the declared merge policy. | Universal performance, production SLOs or independent human review. |
-| Compatibility | `upstream-compatibility.yml`, `make command-matrix` | Declared wire/client behavior against the documented matrix. | Support beyond tested clients, commands and versions. |
+| Compatibility | `upstream-compatibility.yml`, `make command-matrix` | Declared wire/client behaviour against the documented matrix. | Support beyond tested clients, commands and versions. |
 | Benchmark | Valkey and four-CPU Valkey gates | Strict comparison under the gate's fixed workload and evidence rules. | Stable hardware claims, realistic mixed traffic or production readiness. |
 | Hosted/advisory | Manual comparison or pilot workflows | Candidate-specific measurements with retained environment and failure data. | A merge gate, portable absolute performance or power-loss proof. |
 | Acceptance/release | `make acceptance-check` and exact-SHA review | Machine-checked registry invariants plus scoped human decisions. | Acceptance of another SHA or independent review by a maintainer. |
@@ -127,7 +127,7 @@ python3 scripts/lane_check.py --allow-shared
 
 `--strict` fails for shared or unowned edits; `--allow-shared` permits an
 intentional shared-surface change. This is a local preflight, not a required CI
-check and not an ownership approval. Its behavior is regression-tested by
+check and not an ownership approval. Its behaviour is regression-tested by
 `scripts/test_lane_check.py`; declare intentional cross-cutting work in the PR
 instead of disguising it as a feature-lane edit.
 
@@ -161,20 +161,20 @@ Focused tests are contracts, not coverage claims:
   and a model, reporting the seed needed to replay a mismatch.
 - `tests/protocol_fuzz.rs` exercises binary frames, every fragmentation boundary,
   random bytes and tight frame/bulk/argument limits; it checks bounded execution,
-  not all protocol behavior.
+  not all protocol behaviour.
 - `tests/network_modes.rs`, `tests/declared_modes.rs` and the server suites cover
-  declared reactor/Tokio and worker-mode behavior. `tests/platform_matrix.rs`
+  declared reactor/Tokio and worker-mode behaviour. `tests/platform_matrix.rs`
   keeps the documented platform/support boundary aligned with container builds.
 - `tests/security_gate.rs` verifies that scripting, replication, failover, cluster
   routing and module loading remain explicit refusals and do not mutate state.
   `tests/policy.rs` enforces the reviewed dependency allowlist; ACL, auth, TLS,
   audit and secret-source suites test their respective security surfaces.
 - `tests/durability_crash.rs` starts the real binary and kills it to check
-  append-only recovery and `WAITAOF` behavior. `tests/durability_faults.rs` and
+  append-only recovery and `WAITAOF` behaviour. `tests/durability_faults.rs` and
   the storage-fault CI job cover bounded ENOSPC, short-write and rewrite-fault
   drills when the host can mount the test medium. These are not power-loss or
   device-failure proofs: same-host SIGKILL evidence cannot establish host-loss or
-  power-loss behavior, and the crash suite explicitly leaves ENOSPC, fsync failure
+  power-loss behaviour, and the crash suite explicitly leaves ENOSPC, fsync failure
   and permission-loss injection open.
 - `benches/core.rs` is a harness-free microbenchmark of parser, dispatch, encoding
   and store operations. Its seven samples and median are local engineering
@@ -187,18 +187,18 @@ to diagnose, not a reason to omit a case or rerun until it becomes green.
 
 The `Tests and offline CI` job depends on the upgrade/rollback, isolated
 backup/restore and real storage-fault jobs before running `make ci`. Those jobs
-retain artifacts on failure. A `SKIP`, missing privilege or unavailable tool is not
+retain artefacts on failure. A `SKIP`, missing privilege or unavailable tool is not
 a pass and contributes no readiness proof. CI also runs the release build and smoke
 checks; the successful main path packages checksummed Linux binaries for testing,
 not automatic public production deployment. Container verification and native amd64/arm64 builds
 are separate workflow contexts, and the platform tests distinguish built
-architectures from behaviorally supported platforms.
+architectures from behaviourally supported platforms.
 
 The compatibility workflow builds its pinned TCP tools and runs every catalogued
 Redis/Valkey Tcl reference and suite context. Its auxiliary command, client,
 replication-exclusion and ACL checks are dependencies rather than silently optional
 rows. `make command-matrix` is a local replay of the repository's declared command
-and wire behavior. Neither path implies that an untested client, command, target,
+and wire behaviour. Neither path implies that an untested client, command, target,
 TLS combination or version is supported.
 
 ## Protected PR policy
@@ -251,7 +251,7 @@ than knob changes.
 
 Manual comparison workflows and the pilot are separate from PR gates. The pilot
 workflow is `workflow_dispatch` only, invokes `scripts/pilot_host.py`, uploads an
-artifact and is explicitly non-gating. Its driver reads `HCLOUD_TOKEN` from the
+artefact and is explicitly non-gating. Its driver reads `HCLOUD_TOKEN` from the
 environment or a file and passes it through the child environment, never argv or
 cloud-init. It bounds waiting, requires a published success status, collects
 `DONE` evidence and destroys a created host by default; `--keep-on-failure` is an
@@ -326,7 +326,7 @@ stateDiagram-v2
 Caption: automated checks validate the registry and candidate identity; release remains a scoped human decision.
 
 For a release, retain the exact SHA, commands, toolchain and pin files, raw
-measurements, failed rows, artifacts and exit status. Combine protected checks,
+measurements, failed rows, artefacts and exit status. Combine protected checks,
 compatibility limits, durability/security evidence and exact-candidate acceptance
 in review. Do not summarize the result as “tests passed, therefore production
 ready.”

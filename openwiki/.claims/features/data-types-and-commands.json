@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a979a4f297b8992e0a4c0e44812ab8b41ad7754ab3cd72fe1f0c5d3240b1bbdd",
+  "pageVersion": "sha256:a49e2d77fec0c30fdcd785f1732b96a5acef6d79a328344f5d0f612e6a55dc0c",
   "claims": [
     {
       "id": "claim_8336ce8b64a94ca699d56ed7df75796f",
@@ -513,10 +513,28 @@
           "version": "repo-lines-v1:sha256:92e9183f19de32b02a93066ab58dd29d3692b26f6657666371a20f1e893ec33c:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2ZWFkNWE1YTg2MzEyYjE0NWNiZWE2NDUxYzAyYmI0YTM3YmExNjJjMGJkYjFlYjI2YTExOTAyMjk3ODA2NTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlYjczNDNmZTU2ODhiOTFjMDRmNzRlZWVhMDMwMDVmZTg5MDU0MzhjNmFlNDgwNGFlNzY2NWJhMGE4YmI0ODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjliZGU5NzZkZDc1ZWY1MWZlNWU5YTIxOGE1YzQ3NzcxZTQ0M2RlM2VmZDdmNzk0MGQ2NDk0OWYzOTkwMTZjYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiMDA4MWY1Yjk1YjdmMTFiOTI5ZmVmMjAxYzcwMjkyZDczOGEwMzc1MjM0MTEyN2ExZjYwYjc1MThiMzZiNWMifQ"
         }
       ]
+    },
+    {
+      "id": "claim_177f4d663f294dfd87de910392d7e1f3",
+      "statement": "Binary safety is a data-model property across implemented values: strings, collection members and hash fields/values, sorted-set members, and stream field pairs are stored as byte vectors, while only commands that explicitly parse numbers impose numeric interpretation; focused collection integration tests exercise type errors and byte-oriented values over the supported worker modes.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/data.rs#L2-L7",
+          "version": "repo-lines-v1:sha256:14c03b2bbfaf846fd3476714acc845492dec6720682c125357feb533f66fea76:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTIyOGZlNzFmYzQ4MTE2OTNhYjMwMTM3NTRkNDRjOWM4YmJhOWFiMzc5MWRhOTEzODllMWQxZWJiMjJiZTUyZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmY2OTRkN2FiZjBkMjEzZTZkOWUxY2NjZWE2OWU3NjUzZTBjNWY2N2U4ZmZhZWVhYzkxZWM2ZDhjZWY4OTBiMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjEsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODUyMTE4MmI5ZDExOGE3ZTQxYmNmM2Y3ZjFjZGIyMGZjZjY1ZGU3NDZiOThlNTNhOWExOTNlMTJiNmZmODhkNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzU5ZTBkN2EwOTViNzA3ZjlhY2M5M2FiM2ZmNmRhODQ5Zjc2ZGMwNmEzOWU3Y2RlNDA5YTNhZWE4NTNhZDFlMyJ9"
+        },
+        {
+          "resource": "repo://src/engine/data.rs#L293-L301",
+          "version": "repo-lines-v1:sha256:36c4089c8b740e4b8d8751802d7c4d6d7e480efa802e202b15605ea93b55c83e:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGY5YTdjZjM0MjcyOTFkNDQyMDEzZGUzYjIxMjhiYzc0YWJlY2RjZGQwZTAyMGU2MDMzNzllMjkyYTBlOGFiNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWJiNWM4NDAzYzk4NGY1NjE2N2ZiZWFhZThmMGY3MWUwZDkwOTY5NGJlZDFhZTIwN2RiMzU1MzEyYWJmYmFjZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDUxOTJlNDQxZjEzMmU0MTJlMmI4MGE1NTlkMjUxZTJkNGZjMDc5N2UxNWJiMjExYThkOTNhYzA4MmIyMTdjZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDUxOTJlNDQxZjEzMmU0MTJlMmI4MGE1NTlkMjUxZTJkNGZjMDc5N2UxNWJiMjExYThkOTNhYzA4MmIyMTdjZSJ9"
+        },
+        {
+          "resource": "repo://tests/collections.rs#L130-L180",
+          "version": "repo-lines-v1:sha256:0e7c814ff5dfbf773fb34666434524cc4169f15c9e6f1bbf8a8a31cb61b1819d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyY2Q0ZGI0OGEzNTBlOGYwYjQ3OTQ0YzQ2ZTNmZmRiYmExMzJkMjI5MGE5MWQ3MDEyYjU2ZWI0NmM4YWI0ZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ZGE1Nzg4NTdkMjJjMmNiODI4YTc0MzMwOTFkMjM3Yjk5YTk0ODYxMTQ4MTgzYmNlMDBjZWEzOTQ0M2Y4YzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2YTlhMTRmMjQzMWU0YzFjM2MxYzllYmM0MmM1ZGU1MzRmMTZmZWUwYjk3ZjQ3NWUyNTVkMjMxNWZiZjU3Y2UifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T06:28:50.086Z"
+    "at": "2026-12-02T07:42:51.447Z"
   }
 }

@@ -1,10 +1,11 @@
 ---
-type: "Reference"
-title: "Network frontends"
-openwiki_generated: true
+type: Concept
+title: Network frontends
+description: Describes Rillcache's plaintext RESP, native TLS RESP, and loopback OpenMetrics listeners. Covers admission, transport loops, framing and deadline bounds, TLS policy, metrics isolation, and frontend-specific failures.
+tags: [networking, resp, tls, metrics, timeouts]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T06:28:50.086Z
+    at: 2026-12-02T07:42:51.447Z
 sources:
   - id: openwiki-source-b138603b71267515f1605cc6
     resource: repo://src/protocol.rs
@@ -44,7 +45,7 @@ sources:
     resource: repo://tests/tls_write_stall.rs
   - id: openwiki-source-5ba236a56b1d53c865b1b6c1
     resource: repo://tests/transport_topology.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T06:28:50.086Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T07:42:51.447Z" }
 ---
 
 
@@ -57,7 +58,7 @@ observability, but not a wire protocol or request loop:
 - `--tls-bind`, when configured, accepts RESP only after a native TLS 1.3
   handshake.
 - `--metrics-bind`, when configured, accepts one bounded plain HTTP/1.1 scrape
-  request and is restricted to a loopback address.
+  request and is restricted to a loopback address ([listener setup and validation](../../src/server.rs#L510-L535), [HTTP adapter](../../src/server/metrics.rs#L1-L78)).
 
 Plaintext and TLS sessions enter the common session runtime after admission.
 The metrics listener never becomes a RESP session and does not count as a
@@ -110,9 +111,9 @@ sequenceDiagram
 
 Default RESP limits are `max_frame_bytes = 2 MiB`, `max_bulk_bytes = 1 MiB`,
 `idle_timeout = 30 s`, `frame_assembly_timeout = 60 s`, and
-`write_stall_timeout = 30 s`. Configuration can disable or tune the timeout
+`write_stall_timeout = 30 s` ([defaults](../../src/server.rs#L431-L465), [parser defaults and argument cap](../../src/protocol.rs#L8-L35)). Configuration can disable or tune the timeout
 options where allowed; `max_frame_bytes` cannot exceed 512 MiB and
-`max_bulk_bytes` cannot exceed the frame limit. The parser also bounds the
+`max_bulk_bytes` cannot exceed the frame limit ([validation](../../src/server.rs#L510-L535)). The parser also bounds the
 argument count to the frame-derived cap, with a ceiling of 1,048,576
 arguments. Advertised lengths are checked before payload allocation, and the
 parser borrows ordinary RESP arguments from the input buffer. Redis inline
@@ -133,7 +134,8 @@ present.
 Read progress does not excuse a frame that never completes. Conversely, a
 client that is slowly reading but continues to make write progress is retained;
 only a no-progress write through the effective deadline closes it. Unsent output
-is discarded on close, and admission state is released with the connection.
+is discarded on close, and admission state is released with the connection
+([per-frame deadline state](../../src/frame_deadline.rs#L1-L46), [shared client loop](../../src/server.rs#L1527-L1798)).
 
 ## Plaintext listener and execution modes
 
@@ -200,7 +202,7 @@ enters the shared RESP loop. The server configures TLS 1.3 only, with no ALPN
 because this surface is RESP rather than HTTP/2 or HTTP/3. A PEM certificate
 and private key provide the default identity.
 
-The handshake timeout defaults to 5 seconds and is an absolute phase deadline.
+The handshake timeout defaults to 5 seconds and is an absolute phase deadline ([configuration default](../../src/server.rs#L458-L465), [handshake and post-handshake deadlines](../../src/server/tls.rs#L579-L635)).
 It covers socket I/O and rustls work that can finish from already-buffered bytes.
 After success, the handshake deadline is removed; the socket receives the
 configured `idle_timeout` and the effective write-stall timeout. A timeout,
@@ -266,10 +268,11 @@ operator-provisioned staples.
 
 ## Loopback OpenMetrics listener
 
-`--metrics-bind` is optional, and configuration rejects non-loopback addresses.
-When enabled, a separate `rillcache-metrics` thread accepts one connection at a
-time. It reads one request of at most 8 KiB with two-second read and write
-timeouts, returns at most 64 KiB, and closes the connection.
+`--metrics-bind` is optional, and configuration rejects non-loopback addresses
+([validation](../../src/server.rs#L510-L535)). When enabled, a separate
+`rillcache-metrics` thread accepts one connection at a time. It reads one
+request of at most 8 KiB with two-second read and write timeouts, returns at
+most 64 KiB, and closes the connection ([bounds and handler](../../src/server/metrics.rs#L16-L78)).
 
 Only a plain `GET` request line with an `HTTP/1.x` version is accepted.
 `GET /metrics` returns content type
@@ -295,18 +298,18 @@ and panics are reported rather than silently detached.
 
 The focused contracts are covered by:
 
-- `tests/network_modes.rs`: fragmented and pipelined RESP, wire-error isolation,
+- [`tests/network_modes.rs`](../../tests/network_modes.rs): fragmented and pipelined RESP, wire-error isolation,
   live admission limits, blocked/Pub/Sub sessions, and all plaintext modes.
-- `tests/frame_assembly_deadline.rs`: a trickled partial frame expires at the
+- [`tests/frame_assembly_deadline.rs`](../../tests/frame_assembly_deadline.rs): a trickled partial frame expires at the
   assembly deadline while a healthy client remains usable; a complete buffered
   request can outlive that deadline.
-- `tests/native_tls.rs`: TLS 1.3, SNI, mTLS, CRL policy, OCSP capture, handshake
+- [`tests/native_tls.rs`](../../tests/native_tls.rs): TLS 1.3, SNI, mTLS, CRL policy, OCSP capture, handshake
   deadlines, and reload retention.
-- `tests/tls_write_stall.rs`: a non-reading TLS client is shed after the
+- [`tests/tls_write_stall.rs`](../../tests/tls_write_stall.rs): a non-reading TLS client is shed after the
   configured write-stall deadline, while a progressing reader is retained.
-- `tests/transport_topology.rs`: runtime-zero affinity, remote worker affinity,
+- [`tests/transport_topology.rs`](../../tests/transport_topology.rs): runtime-zero affinity, remote worker affinity,
   mixed TLS compatibility topology, and joined shutdown.
-- `src/server/metrics.rs` and the metrics tests: loopback-only binding,
+- [`tests/metrics.rs`](../../tests/metrics.rs) and [`src/server/metrics.rs`](../../src/server/metrics.rs): loopback-only binding,
   bounded HTTP parsing, fixed-cardinality output, and operation beside worker
   and TLS modes.
 

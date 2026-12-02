@@ -5,7 +5,7 @@ description: Authentication, ACL evaluation, secret handling, TLS/mTLS/OCSP, rat
 tags: [security, acl, tls, audit, authentication, authorisation]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T06:28:50.086Z
+    at: 2026-12-02T07:42:51.447Z
 sources:
   - id: openwiki-source-e4e448fbf8cfe93883826d18
     resource: repo://docs/production-profile.md
@@ -19,6 +19,8 @@ sources:
     resource: repo://src/engine.rs
   - id: openwiki-source-dcedc59bb75342f3fd4dfb6b
     resource: repo://src/engine/acl_log.rs
+  - id: openwiki-source-ab0eb3572cefec10a67873d6
+    resource: repo://src/engine/admission_tests.rs
   - id: openwiki-source-422879bcd26a517422fa714b
     resource: repo://src/engine/audit_syslog.rs
   - id: openwiki-source-eb3011597a053fe1616e8f54
@@ -45,6 +47,8 @@ sources:
     resource: repo://src/session/auth.rs
   - id: openwiki-source-24a66ac673c5f61cbcd03906
     resource: repo://src/session/dispatch.rs
+  - id: openwiki-source-bf6cda76234f60dd7eecaa7f
+    resource: repo://src/session/mod.rs
   - id: openwiki-source-7961d265231bc3dc15731437
     resource: repo://src/session/transaction.rs
   - id: openwiki-source-1bca93a276db643453a5cd9c
@@ -69,7 +73,7 @@ sources:
     resource: repo://tests/secret_sources.rs
   - id: openwiki-source-dd0f2e18f85f0b69b20826c3
     resource: repo://tests/security_gate.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T06:28:50.086Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T07:42:51.447Z" }
 ---
 
 # Security and audit
@@ -133,6 +137,12 @@ The process-local budgets are independently disabled with zero:
 - `--auth-global-limit` counts failed credentials across peers in this process (default 0) and locks the aggregate for the same window. A successful login does not reset this global budget.
 
 A successful login resets its tracked source entry, but these controls are not credential-aware, per-user, distributed, or cross-process. NAT users can throttle one another, and a reconnecting client can be throttled by the source/global budgets. They are throttles, not an availability guarantee, and do not add delayed responses or username lockout ([guard](../../src/engine/auth_guard.rs#L1-L165), [budget tests](../../tests/auth_failure_budget.rs#L1-L220)).
+
+## Command-rate admission
+
+Separate fixed one-second command budgets protect execution capacity rather than credentials. `--global-command-budget` limits all admitted commands in the process, while `--user-command-budget` gives each authenticated username an independent allowance; zero disables either dimension, and both default to off. Admission is checked before command execution. A user rejection does not consume a global slot; a globally rejected command is reported as `-ERR overload: global command budget exhausted` (or the corresponding user error), increments `command_budget_rejections`, and is not executed or observed. `AUTH`, `HELLO`, and `QUIT` bypass this admission so an exhausted budget cannot lock out the handshake or connection exit. Windows reset at the next wall-clock second rather than sliding, and the limits are process-local rather than distributed quotas ([budget admission](../../src/engine.rs#L836-L890), [session gate](../../src/session/mod.rs#L240-L270), [budget tests](../../src/engine/admission_tests.rs#L16-L99)).
+
+These budgets are distinct from `maxclients`, ACL `maxconnections`, failed-authentication budgets, and memory/CPU controls: they shed command work, but do not provide tenant isolation or guarantee fairness under every workload.
 
 ## Denial audit and shipping
 

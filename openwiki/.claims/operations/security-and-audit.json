@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2363e1237457fe7a50c8cb2e6dc4104e209c9f7052e08c262fb8957a71f108d2",
+  "pageVersion": "sha256:6ee6f734152f3cc9e19f81372338b8affe1934a0cffd97c3361a9e5ea8812f29",
   "claims": [
     {
       "id": "claim_c4f4b2bdaf5e4265b73469851519a393",
@@ -639,10 +639,46 @@
           "version": "repo-lines-v1:sha256:1a92de282bcaa15b4dceb85ddb2e11700b26f6fe8052437adc38da77d5b74692:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMWQ3ODQzMjYzYmI0YjYxNTAyYjdhZTlkOTJhYzdiMTIxYjhkNzBlNGYxNDIxYWZkNzE5YmZmYzVlODk4ZjU1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
+    },
+    {
+      "id": "claim_5b6c931220a5447f9780c86efa53b49e",
+      "statement": "Separate fixed one-second command budgets can limit all admitted commands process-wide and each authenticated username independently; zero disables each dimension, admission occurs before execution, and failed admission returns an overload error without executing or observing the command while incrementing the rejection counter. AUTH, HELLO, and QUIT bypass this gate, and a user rejection does not consume a global slot.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine.rs#L836-L890",
+          "version": "repo-lines-v1:sha256:8806b22c1cceaf39352d61749adcbf95ff37a7eb9f3df07ebdd616f6e1e3273f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4OGJmYWJhZmVlYjI4NmYzODdjZGM4NDcwNGRhYjg3NGIyNTliMjYzMWRmNDIyZGM1ZjAxNjhlZTE4NDlhNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0MzMwODljNzY5ZmUwNjdkNjdkZjlmZTFkODg3MjQ0ZDRjMjAzZDMwYTFjMjdkOGY1YjQyMjg1NWEyNzkyNzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMWE4YmI1NzJlZTkwYjdjMzM0YzMxOTNjNGIzNDM2MGU3NzE3MzM3YjliYWY0ZTk3MjQ0YTgxYTYyMzdjZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM0MmE4MTRlZjk2NmI4ODk5NTE0NzhhM2NiNmI0NWY2YTE1NGNiN2MyZTg2MzI0YTEwM2U4YmQ5ZTcwN2RhYTcifQ"
+        },
+        {
+          "resource": "repo://src/engine/admission_tests.rs#L16-L99",
+          "version": "repo-lines-v1:sha256:a4894e6cb5f451a20265dba808331f0866e4cb51b84de8fb99853af074285080:eyJzZWxlY3RlZExpbmVDb3VudCI6ODQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzZGE0NDk3OTM5ZTFkYTNhNzI3NTU3OWQ0ODViMGIwZjhkOTRhMTRhYjUzY2JiNjYwZGMzZGFiZjBhNGFmODMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM4NzU2MTNmNzEyNGUyYmFkNmE3MTYxMjFkNDJjZjIxYzBiZWY1MGQ2OTE3YmYzNzY0MzhhZmQxNDFkOGYwNjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://src/session/mod.rs#L240-L270",
+          "version": "repo-lines-v1:sha256:856f2ca19a5ff303f15df44fe44e2b30b30f9eadd4ea17a6a69b04be3653b54f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3MzU2OWVkZGJiMTBiMDkxMTFjNWM2NWYxYTE4MGM4ZjMxNDFiMmU0YzJmOWY3MDAyMTMxOGFkNzczOTU0NzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjMjQ0MzQ0M2RkZTUwNjVmY2VhNDFiZjM5MWExYjZkMDFhYjdmNzg3MWU2OTk5MGIyYTdhNDE1MzkzMjJlYTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2YmQyYjcyMDQ2ODQ1YTQyZjM0ZWY3YWNjMTdlYjE2YWZhZGM1NzgzZWQwMzNhNWJjYWEzMWE5NjllNGQxODUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d031ad488b584c6b878090df95d7d567",
+      "statement": "Command budgets are process-local fixed windows that reset at the next wall-clock second and are command-work shedding controls distinct from ACL, failed-authentication, and connection limits; they do not provide distributed quotas or tenant isolation.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine.rs#L836-L890",
+          "version": "repo-lines-v1:sha256:8806b22c1cceaf39352d61749adcbf95ff37a7eb9f3df07ebdd616f6e1e3273f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4OGJmYWJhZmVlYjI4NmYzODdjZGM4NDcwNGRhYjg3NGIyNTliMjYzMWRmNDIyZGM1ZjAxNjhlZTE4NDlhNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0MzMwODljNzY5ZmUwNjdkNjdkZjlmZTFkODg3MjQ0ZDRjMjAzZDMwYTFjMjdkOGY1YjQyMjg1NWEyNzkyNzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMWE4YmI1NzJlZTkwYjdjMzM0YzMxOTNjNGIzNDM2MGU3NzE3MzM3YjliYWY0ZTk3MjQ0YTgxYTYyMzdjZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM0MmE4MTRlZjk2NmI4ODk5NTE0NzhhM2NiNmI0NWY2YTE1NGNiN2MyZTg2MzI0YTEwM2U4YmQ5ZTcwN2RhYTcifQ"
+        },
+        {
+          "resource": "repo://src/engine/admission_tests.rs#L36-L99",
+          "version": "repo-lines-v1:sha256:4618a634b87ea2b9f7e6ec38e8b64e9e72fec5d2fa0c278f8dc0da9069635802:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxYTg4ZWE2MGQxZmZkMWIxN2M1ZWZlNmNlMmNjNjhiMTQwYjFkM2JjZTA2MGRjYmE0MTYwOGQ4MTcwODQ2NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzZGE0NDk3OTM5ZTFkYTNhNzI3NTU3OWQ0ODViMGIwZjhkOTRhMTRhYjUzY2JiNjYwZGMzZGFiZjBhNGFmODMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4MzVhOWVhMTQ2ZTdjNDE4NmZhYTA1MmU5ZWRhNmNiMTQ0YzA4NTJiNzM5MTE3ZjdiNTk2YWI0MmJjYTg2OTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://src/server.rs#L240-L255",
+          "version": "repo-lines-v1:sha256:b52c752dbbaec52061e497dccd1baa2db67ac5b8f08f7ab54306b9da2c4218ac:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZGEyZGIwM2IzN2IxNzg3MDIwYWRmNGRlZjNlMzQwNjNjYzI4Zjk3YzYzYWE1ZDU1N2VmYTYxZjQ3YjJiZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0ODNmN2FhZDM3M2QxMzFhYzAzNDMxOGI1MzA4OGQwZDk5ZjJkYzRlMjIyMWU5ZTcyYTQ1NGY2MTMyNGE5NGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiMWMyOTZjZDYyMzA1ZGNlN2U0NWU4YTFlYjRkYjQ2YWZkNjkxN2EzY2MzYmE4YWQwZDA3NGRiYjYxNTBhOWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1ZmUwYTBmMjFhZmRhNzlkNmFjMDUxZjlkZWE1N2EwY2E1MmY2OTI3YzNlNjFkZDc5MDVhNmIyNmIxYzljZmQifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T06:28:50.086Z"
+    "at": "2026-12-02T07:42:51.447Z"
   }
 }
