@@ -41,7 +41,7 @@ the qualification is re-run. The full record and reproduction steps are in #897.
 | --- | --- | --- |
 | Common behaviour for the supported command subset matches pinned Redis and Valkey | differential corpus, profile matrix and Tcl matrix in the protected PR checks | covered |
 | Startup requires TLS and authenticated, least-privilege access and fails closed when security configuration is missing or invalid | `--tls-require-ocsp`, ACL validation, `docs/tls.md`, `tests/native_tls.rs`, `tests/ocsp_fetch.rs` | covered |
-| Limits, rejection and eviction counters, and per-connection pipeline ordering are preserved | `INFO`/OpenMetrics surface, `tests/clients.rs`, conformance `pipeline_order` check | covered for plaintext; **fails under 32 TLS connections** (#897) |
+| Limits, rejection and eviction counters, and per-connection pipeline ordering are preserved | `INFO`/OpenMetrics surface, `tests/clients.rs`, conformance `pipeline_order` check | covered by the cited tests; #897 is a throughput/tail-latency failure, not evidence of incorrect ordering |
 | Malformed, unauthorized or over-limit requests fail without crashing or cross-client exposure | `tests/boundaries.rs`, `tests/acl_*.rs`, conformance `empty_value_distinct_from_missing` | covered |
 | Restart or reconnect documents cached-data and in-flight status | [single-node availability contract](../availability.md) and its executed drills, plus the 24-hour soak | covered |
 | Both required .NET clients work (StackExchange.Redis and the caching adapter, hash-backed entries, absolute and sliding expiry) | `benchmarks/dotnet-pilot`, client parity across rillcache, Redis 8.10.2 and Valkey 9.1.2 | covered on a rented host |
@@ -57,7 +57,7 @@ the qualification is re-run. The full record and reproduction steps are in #897.
 | --- | --- | --- |
 | Protected 20-condition Valkey gate on a dedicated host | [pilot-gate-f2ae4df3](../acceptance/pilot-gate-f2ae4df3.md) | **PASS 20/20**, +2.9% to +40.7% per condition |
 | 24-hour soak with pre-declared thresholds | pending run | — |
-| Declared .NET adapter matrix on a dedicated host | pending run | — |
+| Declared .NET adapter matrix on a dedicated host | [operator CLI `matrix` profile](../pilot-benchmark-host.md) | pending; the daily Garnet smoke is not this matrix |
 
 Every record is generated from raw evidence by `scripts/pilot_report.py`; no number
 is transcribed by hand.

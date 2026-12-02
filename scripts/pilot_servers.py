@@ -22,13 +22,17 @@ Usage:
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 import json
-import shutil
+import re
 import socket
+import ssl
 import subprocess
 import sys
 import time
 from pathlib import Path
+
+from upstream import common
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests/fixtures/tls"
@@ -90,10 +94,12 @@ def server_config(path: Path, port: int, work: Path) -> None:
                 "port 0",
                 f"tls-port {port}",
                 "bind 127.0.0.1",
-                f"tls-cert-file {work / 'chain.pem'}",
-                f"tls-key-file {KEY}",
-                f"tls-ca-cert-file {CA}",
+                f"tls-cert-file {json.dumps(str(work / 'chain.pem'), ensure_ascii=False)}",
+                f"tls-key-file {json.dumps(str(KEY), ensure_ascii=False)}",
+                f"tls-ca-cert-file {json.dumps(str(CA), ensure_ascii=False)}",
                 "tls-auth-clients no",
+                "tls-protocols TLSv1.3",
+                "maxclients 512",
                 'save ""',
                 "appendonly no",
                 'logfile ""',
@@ -102,6 +108,71 @@ def server_config(path: Path, port: int, work: Path) -> None:
         ),
         encoding="utf-8",
     )
+
+
+def tls_ping(port: int) -> None:
+    context = ssl.create_default_context(cafile=str(CA))
+    context.minimum_version = ssl.TLSVersion.TLSv1_3
+    with socket.create_connection(("127.0.0.1", port), timeout=1) as tcp:
+        with context.wrap_socket(tcp, server_hostname="localhost") as tls:
+            with tls.makefile("rb") as reply:
+                tls.sendall(common.resp_command("PING"))
+                if common.read_reply(reply) != b"PONG":
+                    raise ValueError("unexpected TLS readiness reply")
+
+
+@contextmanager
+def managed_server(label: str, candidate: Path, work: Path):
+    """One clean, joined server per matrix row, with its identity and logs."""
+    work.mkdir(parents=True, exist_ok=False)
+    chain = work / "chain.pem"
+    chain.write_bytes(CHAIN.read_bytes() + CA.read_bytes())
+    if label == "rillcache":
+        # The 10k × 16 KiB data set exceeds the normal 64 MiB payload cap.
+        binary = candidate.resolve(strict=True)
+        port = 0  # Read the kernel-assigned TLS port from our child's log.
+        argv = [str(binary), "--bind", "127.0.0.1:0", "--tls-bind", "127.0.0.1:0",
+                "--tls-cert-file", str(chain), "--tls-key-file", str(KEY),
+                "--appendonly", "no", "--max-clients", "512", "--max-data-bytes", "268435456"]
+    else:
+        binary = references()[label].resolve(strict=True)
+        port = free_port()
+        config = work / "server.conf"
+        server_config(config, port, work)
+        argv = [str(binary), str(config)]
+    log = work / "server.log"
+    metadata = {"argv": argv, "binary_sha256": common.digest(binary), "tls": "1.3", "persistence": False}
+    common.save(work / "server.json", metadata)
+    with log.open("wb") as stream:
+        process = subprocess.Popen(argv, cwd=work, stdout=stream, stderr=subprocess.STDOUT, start_new_session=True)
+        try:
+            metadata["pid"] = process.pid
+            until = time.monotonic() + 15
+            last_error = None
+            while time.monotonic() < until:
+                if process.poll() is not None:
+                    raise RuntimeError(f"{label} exited with {process.returncode}; see {log}")
+                if not port:
+                    match = re.search(rb"rillcache TLS 1\.3 listening on 127\.0\.0\.1:(\d+)\n", log.read_bytes())
+                    if match:
+                        port = int(match[1])
+                if port:
+                    try:
+                        tls_ping(port)
+                        break
+                    except (OSError, ValueError, RuntimeError) as error:
+                        last_error = error
+                time.sleep(0.05)
+            else:
+                raise RuntimeError(f"{label} TLS readiness deadline expired; see {log}") from last_error
+            metadata["port"] = port
+            yield f"127.0.0.1:{port}", process.pid
+            if process.poll() is not None:
+                raise RuntimeError(f"{label} exited during measurement; see {log}")
+        finally:
+            metadata["exit_before_cleanup"] = process.poll()
+            metadata["exit_after_cleanup"] = common.terminate(process)
+            common.save(work / "server.json", metadata)
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -67,6 +67,7 @@ write_files:
       git clone --filter=blob:none "$REPO" "$STATE/repo"
       cd "$STATE/repo"
       git checkout --detach "$COMMIT"
+      git rev-parse HEAD > "$EVIDENCE/env/checked-out.txt"
 
       # --- toolchains (pins come from the checked-out commit, one source) ------
       curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
@@ -134,10 +135,8 @@ write_files:
           --json > "$EVIDENCE/controlled-cohort.json"
       fi
       if [ "$PROFILE" = matrix ] || [ "$PROFILE" = both ]; then
-        export GITHUB_ACTIONS=true
-        python3 scripts/upstream/daily_prepare.py
-        python3 scripts/upstream/daily.py --smoke
-        cp -r target/upstream/evidence/daily-smoke "$EVIDENCE/dotnet-matrix"
+        python3 scripts/dotnet_benchmark.py --managed --candidate "$candidate" \
+          --output "$EVIDENCE/dotnet"
       fi
 
       # --- final evidence ------------------------------------------------------

@@ -243,6 +243,7 @@ internal static class Program
         int runs = 3;
         string? fingerprint = null;
         string? output = null;
+        int? serverPid = null;
         for (int index = 0; index < args.Length; index++)
         {
             string? next = index + 1 < args.Length ? args[index + 1] : null;
@@ -298,6 +299,15 @@ internal static class Program
                     fingerprint = next!;
                     index++;
                     break;
+                case "--server-pid":
+                    if (!int.TryParse(next, out int pid) || pid <= 0)
+                    {
+                        Console.Error.WriteLine("--server-pid requires a positive Linux process ID");
+                        return 2;
+                    }
+                    serverPid = pid;
+                    index++;
+                    break;
                 case "--out":
                     output = next!;
                     index++;
@@ -320,7 +330,8 @@ internal static class Program
             TimeSpan.FromSeconds(runSeconds),
             runs,
             fingerprint,
-            output);
+            output,
+            serverPid);
         return await Benchmark.RunAsync(options);
     }
 

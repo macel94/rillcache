@@ -74,6 +74,7 @@ def render(evidence: Path, cost: str) -> str:
     env = environment(evidence)
     manifest, gate_summary = gate_rows(evidence)
     matrix = dotnet_rows(evidence)
+    matrix_status = evidence / "dotnet" / "status.json"
     lines = [
         "# Controlled-host pilot benchmark record",
         "",
@@ -112,21 +113,31 @@ def render(evidence: Path, cost: str) -> str:
             gate_summary.strip() or "summary.md not recorded",
             "",
         ]
+    lines += ["## .NET cache-adapter matrix", ""]
+    if matrix_status.is_file():
+        status = json.loads(matrix_status.read_text(encoding="utf-8"))
+        if status.get("smoke") is True:
+            lines += ["**Short smoke — not pilot qualification evidence.**", ""]
+        elif status.get("complete") is not True:
+            lines += ["**Incomplete benchmark — not pilot qualification evidence.**", ""]
+        elif status.get("managed") is not True:
+            lines += ["**Externally managed endpoints — persistence and server memory not verified by the driver.**", ""]
+    elif matrix:
+        lines += ["**Legacy records — completeness and smoke status are not verified.**", ""]
     lines += [
-        "## .NET cache-adapter matrix",
-        "",
-        "| Server | Value bytes | In flight | Run | ops/s | p50 µs | p95 µs | p99 µs | p999 µs | errors | hit rate |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| Server | Value bytes | In flight | Run | ops/s | p50 µs | p95 µs | p99 µs | p999 µs | errors | hit rate | server RSS bytes | server cgroup bytes |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for record in matrix:
         for run in record["runs"]:
             lines.append(
                 f"| {record['label']} | {record['value_bytes']} | {record['inflight']} | {run['run']} | "
                 f"{run['operations_per_second']:.0f} | {run['p50_us']} | {run['p95_us']} | "
-                f"{run['p99_us']} | {run['p999_us']} | {run['errors']} | {run['hit_rate']:.3f} |"
+                f"{run['p99_us']} | {run['p999_us']} | {run['errors']} | {run['hit_rate']:.3f} | "
+                f"{run.get('server_rss_bytes') or '—'} | {run.get('server_cgroup_bytes') or '—'} |"
             )
     if not matrix:
-        lines.append("| no matrix records | | | | | | | | | | |")
+        lines.append("| no matrix records | | | | | | | | | | | | |")
     lines += [
         "",
         f"Client parity (StackExchange.Redis + StackExchangeRedis cache adapter): {parity(evidence)}.",
@@ -140,9 +151,10 @@ def render(evidence: Path, cost: str) -> str:
         "  includes client/server CPU contention. All three servers are measured the",
         "  same way, so the comparison is matched; the absolute numbers are not",
         "  portable to another host.",
-        "- TLS is enabled and persistence disabled for the adapter matrix, matching the",
-        "  pilot profile; the reference servers are rebuilt from the repository's pinned",
-        "  archives with `BUILD_TLS=yes` because the default build has no TLS support.",
+        "- The managed adapter matrix uses TLS 1.3 and disables persistence. The",
+        "  reference servers are rebuilt from pinned archives with `BUILD_TLS=yes`.",
+        "  Server RSS is sampled after each run; cgroup memory may include the client",
+        "  and other processes and is not server RSS.",
         "- This is evidence for the declared profile, not a service-level objective and",
         "  not a general Redis compatibility claim.",
         "",
