@@ -108,7 +108,7 @@ class CommandTests(unittest.TestCase):
             ssh_key="pilot",
             user_data=Path("/tmp/u.yaml"),
         )
-        self.assertEqual(arguments[0], "hcloud")
+        self.assertEqual(arguments[:2], ["server", "create"])
         self.assertIn("--label", arguments)
         self.assertIn("pilot-run=pilot-x", arguments)
         self.assertFalse(any("token" in argument.lower() for argument in arguments))

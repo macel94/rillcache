@@ -73,7 +73,6 @@ def create_arguments(
     *, name: str, server_type: str, location: str, image: str, ssh_key: str, user_data: Path
 ) -> list[str]:
     return [
-        "hcloud",
         "server",
         "create",
         "--name",
