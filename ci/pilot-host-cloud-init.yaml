@@ -101,7 +101,10 @@ write_files:
       valkey_version=$(sed -n 's/^VALKEY_VERSION := //p' benchmarks/targets.mk)
       candidate=target/release/rillcache
       valkey=target/competitors/valkey-"$valkey_version"/src/valkey-server
-      client=target/competitors/redis-"$redis_version"/src/redis-benchmark
+      # The protected gate needs the frozen Rust client: it emits the labelled,
+      # validated records (--label, --server-pid, --profile-idle-ms) that
+      # redis-benchmark does not understand.
+      client=target/release/rillcache-bench
       sha256sum "$candidate" "$valkey" "$client" target/release/rillcache-backup \
         > "$EVIDENCE/env/binary.sha256"
 
