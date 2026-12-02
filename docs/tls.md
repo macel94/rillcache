@@ -77,8 +77,10 @@ without application plaintext progress. The deadline is absolute across rustls'
 underlying socket reads and is refreshed only when rustls delivers plaintext to
 the RESP session; partial TLS records and complete control records that produce
 no plaintext do not restart it. Receiving plaintext resumes the idle budget from
-that progress. Incomplete RESP plaintext is additionally covered by the configured
-frame-assembly deadline. These bounds do not establish a global connection or
+that progress. Short polling timeouts for subscriptions, monitoring, and blocked
+or paused commands do not close a live session. An expired TLS idle or frame
+budget is terminal, even for polling sessions. Incomplete RESP plaintext is
+additionally covered by the configured frame-assembly deadline. These bounds do not establish a global connection or
 resource budget, and other slow-client and O(N) gaps remain; this is not a
 production-readiness claim.
 
