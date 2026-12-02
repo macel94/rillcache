@@ -42,6 +42,28 @@ fn advisory_comparison_harness_passes_offline_checks() {
 }
 
 #[test]
+fn pilot_qualification_scripts_pass_their_offline_checks() {
+    let scripts = [
+        "scripts/test_check_soak_thresholds.py",
+        "scripts/test_pilot_report.py",
+    ];
+    for script in scripts {
+        let output = Command::new("python3")
+            .arg(script)
+            .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")))
+            .env("PYTHONDONTWRITEBYTECODE", "1")
+            .output()
+            .expect("Python 3 is required by the existing offline policy checks");
+        assert!(
+            output.status.success(),
+            "{script}\n{}\n{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+}
+
+#[test]
 fn availability_contract_and_recovery_runbook_match_the_implemented_bounds() {
     let output = Command::new("python3")
         .arg("scripts/test_check_availability_runbook.py")

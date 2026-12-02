@@ -17,6 +17,7 @@ before/after experiment.
 | Original 20-case Valkey gate | **20/20 strict median wins**; 120 validated records. [Run](https://github.com/macel94/rillcache/actions/runs/46541036168) |
 | Diagnostic four-CPU Dragonfly comparison | **9/10 medians faster**; PING at pipeline 1 is a resolved loss (0.925x). [Run](https://github.com/macel94/rillcache/actions/runs/46541036051) |
 | Latest generated Redis/Valkey comparison | **20/20 workload/profile medians faster**; 180/180 records validated. [Report](../benchmarks/reports/46268668311-1.md) |
+| Protected 20-condition gate on a dedicated host | **20/20 strict wins**, 120 validated records, **+2.9% to +40.7%** per condition, on a rented `ccx33` (8 dedicated AMD EPYC-Milan vCPU) instead of a shared runner. [Record](acceptance/pilot-gate-f2ae4df3.md) |
 | Latest advisory five-server daily run | Rillcache ahead of Redis, Valkey and Dragonfly in **all 10** conditions; ahead of Garnet in **8/10**. [Run](https://github.com/macel94/rillcache/actions/runs/46467805120) |
 
 The gate, generated report and daily run are separate cohorts. The gate is a
@@ -101,6 +102,24 @@ benchmark target, not an application dependency.
 **The PING/pipeline-1 loss is real and remains visible.** The 2 November snapshot
 previously on this page reported a small Dragonfly win there; that was a different
 source and runner cohort and is not current evidence.
+
+## Controlled-host pilot cohort
+
+The protected gate was re-run on a single rented, dedicated-CPU host
+(`ccx33` in Hetzner `hel1`, 8 dedicated AMD EPYC-Milan vCPU) so the merge-gate
+result could be checked outside a shared runner: **20 of 20 conditions strictly
+faster than Valkey**, from +2.9% (`inherited`, pipeline 1, `set-nx-existing`) to
++40.7% (`inherited`, pipeline 16, `set-xx-existing`), 120 validated records,
+Valkey 9.1.2. The raw evidence, host identity, binary checksums and limits are in
+[the record](acceptance/pilot-gate-f2ae4df3.md); it is generated from the
+evidence by `scripts/pilot_report.py`.
+
+The same host also exposed a **TLS-specific regression** that no shared-runner
+cohort had shown: with the .NET cache adapter, the native TLS listener falls from
+10,095 ops/s at 8 connections to 1,203 ops/s at 32 while the plaintext listener
+stays flat at ~62k and Redis/Valkey over TLS stay at ~48-50k. That defect is
+tracked in #897 and blocks the TLS-required pilot profile; the measurements are in
+the [pilot qualification package](production-readiness/pilot-qualification.md).
 
 ## Latest generated Redis/Valkey comparison
 
