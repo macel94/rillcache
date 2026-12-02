@@ -5,7 +5,7 @@ description: Repository-specific proof and delivery workflow for lane classifica
 tags: [testing, continuous-integration, acceptance, benchmarks, delivery, security]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T03:14:40.287Z
+    at: 2026-12-02T04:30:14.993Z
 sources:
   - id: openwiki-source-d9332865c23c8b4a4c8af05d
     resource: repo://.github/pr-workflow-gates.json
@@ -25,8 +25,6 @@ sources:
     resource: repo://docs/compatibility-matrix.md
   - id: openwiki-source-bd13155505f4cd65c449e3bf
     resource: repo://docs/parallel-work-lanes.md
-  - id: openwiki-source-929906c602c605dbe1985b84
-    resource: repo://docs/pilot-benchmark-host.md
   - id: openwiki-source-c23acd0ff2503357d054416d
     resource: repo://docs/production-readiness-gaps.md
   - id: openwiki-source-012f2c78e3b1446dfc35803f
@@ -47,7 +45,7 @@ sources:
     resource: repo://tests/documentation.rs
   - id: openwiki-source-2f9c767bcfca953553c05d19
     resource: repo://tests/durability_crash.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T03:14:40.287Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T04:30:14.993Z" }
 ---
 
 # Testing and delivery
@@ -236,10 +234,11 @@ and prints the deletion command. A failed create has no host to destroy.
 The client deadline is `--max-lifetime` minus one minute. Independently, cloud-init
 schedules `shutdown -h +<max-lifetime>` when the host is initialised, including if
 the recipe never starts. On normal or failed recipe exit, its trap writes the
-numeric status to `/var/lib/pilot/EXIT` and touches `/var/lib/pilot/DONE`; the
-client then collects the evidence before its normal destruction path. If the host
-powers off before `DONE`, the driver reports that boundary and stops waiting. A
-collection error is a failure, not a successful pilot, but the default cleanup
+numeric status to `/var/lib/pilot/EXIT`, mirrors it to `evidence/env/exit.txt`,
+and touches `/var/lib/pilot/DONE`; the client collects the evidence and rejects a
+missing or non-zero published status before its normal destruction path. If the
+host powers off before `DONE`, the driver reports that boundary and stops waiting.
+A collection error is a failure, not a successful pilot, but the default cleanup
 still runs. These boundaries leave the retained logs, exit status and partial
 results available when collection succeeds.
 
