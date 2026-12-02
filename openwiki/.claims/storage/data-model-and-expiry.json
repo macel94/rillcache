@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:67b29fab8036c9d82b813154597c8d0a48165330cd05ed1c7806a0be75ba3ab3",
+  "pageVersion": "sha256:39006b6a2d717d2aec658f71d52a11019d50c418c9b4954353cce1a6a7c1ded8",
   "claims": [
     {
       "id": "claim_9e947814835841fabe312fb961485738",
@@ -601,10 +601,38 @@
           "version": "repo-lines-v1:sha256:ab5fdaf58f6dffdc7a41732c1aa723fd08c45e135c69c0a77172795b2196056b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmNjFhNDQwN2NhNmU0NjAxMzA0NWNkMjVhZjMyODNmNzYzYmEyYTgxYTNiYWI2YzY2ZjgwMTE2ZDE1N2Y0YmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmODkzYzE5N2I5YzllZWQ4Y2EyOTM1MDJmNDU1ODgyZDA3M2QxZmMxZjYwYThlMjliNGMxZjkwODA1NTZlNGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyODJmYWJlM2VjMGI3MjIxNTRiYzJmZDBmZjAxODQ3NTYzMzAyYTBmN2FmY2MxOGMxM2M5NmUxZDU4N2NhOGIifQ"
         }
       ]
+    },
+    {
+      "id": "claim_48781d7a5f444e76af3a2dc0c121957e",
+      "statement": "Combined hash expiry commands stage their effects atomically: HSETEX evaluates conditions and due-delete behavior before admitting and publishing the final hash and field deadlines, while HGETEX constructs and bounds the complete reply before changing live field deadlines; failed admission or an oversized reply leaves the existing values and TTLs unchanged.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/collection_commands.rs#L1981-L2178",
+          "version": "repo-lines-v1:sha256:e50416acbb8147adc8687acb1b36827e2a89466827f9907ecb5bbe6b16d2fd7d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTk4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4NzhiY2MxZmY0NmFmNDhkNWVjNGIwNWQ5NTBlNjI5YWIwNDI5NTAxOGY5ODQxMzA4NGE3ODExYTVlMTU1OTUyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmYzEwZDg3NWEyMTU1ODZiNTk4YzM1NDY2Njc1Mzc0NmNlOWMzNzZjNmYxYWM2NDc1ZGE2NDdkNjE2MDYyOWY5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyZTQxZmU5MzdmN2U2MTQ3OWNkMWJmMDRmYjNlNGQ4ZjNjM2U3NjEyMTc4YTYzNjExZWM5ZTQ5Y2VmM2RhZjcyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmM2E3NzQ2YTkyNDNjMTliZWI2ODc2OGEzMzExNDZmMTFiMmFkNmJiNDYxNTIwMTljNmQ2Yjc1YmU2NzY5ODgyIn0"
+        },
+        {
+          "resource": "repo://tests/hash_combined_atomicity.rs#L89-L220",
+          "version": "repo-lines-v1:sha256:87986fdd01719c6d63129a4ae54a8870215215b271e79becca3b4ff24965086f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiOGY2Y2Y4MDY2YjQwYTE5OWU4NzNiYmEwNDAwYzYwMTI2NmY0MDFkMGRhNjNmODAyZmViYWVjNDcyNjI1MmVmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJjNDgwY2EyMzc4NzJkYWU5NTljODI2NTc1MGI2ZTcxZjJhZmExODQ2ZjIyYmQ3Y2YyNTJmNjlhOTMxOGQ0NjU5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyZGRjMzY4YmE5NzIxYjI3M2M3YTExY2I0YmYzYmMxMGJmZDQ2MmFjMzkxODRhZThmZmRhYWFjOTQ4ZDJmM2U3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3OTkyM2FhMmM5NmQzOGMyY2YwMzRiZDNkMzBiZDJmOWM0ZTQ2OTUwYWQ5NTU0N2IzMTZlZTA0ZjM4NGNiNWZjIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_2bdc10a65a064700913b7eb650edbe29",
+      "statement": "A due HGETEX operation handles duplicate fields without retaining duplicate values: the first occurrence can return the value and subsequent duplicate occurrences are treated as missing, and a conditional no-op does not produce a mutation.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/collection_commands.rs#L2110-L2178",
+          "version": "repo-lines-v1:sha256:35d4ac60a1daaab62b80468341ce3b1596f063eb442e3bbc6a6c349ef40744ab:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjMTBkODc1YTIxNTU4NmI1OThjMzU0NjY2NzUzNzQ2Y2U5YzM3NmM2ZjFhYzY0NzVkYTY0N2Q2MTYwNjI5ZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjMTBkODc1YTIxNTU4NmI1OThjMzU0NjY2NzUzNzQ2Y2U5YzM3NmM2ZjFhYzY0NzVkYTY0N2Q2MTYwNjI5ZjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjMjQ0ZTE4ZmVlZDI4MzhlY2ZmNmZjYzYyOWQ1NDFjZTNhMTQ2MGJkZjEzMDI3ZjNkOGI2ZjI0YTczZDJkYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYzYTc3NDZhOTI0M2MxOWJlYjY4NzY4YTMzMTE0NmYxMWIyYWQ2YmI0NjE1MjAxOWM2ZDZiNzViZTY3Njk4ODIifQ"
+        },
+        {
+          "resource": "repo://tests/hash_combined_atomicity.rs#L1-L42",
+          "version": "repo-lines-v1:sha256:1b4540817f3f20f20e3cebd6c14cd7fec5dd2c5493a031bce997fee586e75f02:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZTQyMDhjZDZmZmI4YzRhMzU0N2IyZjU0YWRhMTk5NzhjM2YzNjVlNzhmOTUwMmVmNTE0NWNkZDJhYTg1NDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjMWQ3ZWViOGJhYzI1Yzk1ZjU0NDA0MTQxMmQ0MDNjNGU5ODFiMTMxNDFkNGMxZjBkN2VhMTFlNDdkMWJjNjkifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T05:27:02.334Z"
+    "at": "2026-12-02T06:28:50.086Z"
   }
 }

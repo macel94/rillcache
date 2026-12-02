@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:bec7620f97f6190487bf09d72b2ed9a00a0b536006e46ba52d3194f2839f2ff3",
+  "pageVersion": "sha256:8549c756f667433bf60b8055c39460ffde9473e783274f68e07f24fdd429f64b",
   "claims": [
     {
       "id": "claim_d70107cc891a4fceb6d508f0245eb2d3",
@@ -673,10 +673,32 @@
           "version": "repo-lines-v1:sha256:e5f4243d517eaef49b2bb1ea1a1858720b9baa958c0d68656e794d3fc3c61fb6:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2YWJjZDAzYjg0OTk2OTVhOGJlMWFkMGQ3OWNkZmU5Zjk5OGUyZWQzODNjMmZiNWEyZGNlYzBkNzE5ZjRlNzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4Y2M0MWJlMTBlZmZhYTM1ODFmMWY5YTcyZWVjM2FkNGUwYmYwMGNhNzE2YjFkYWNlNDUyZmJkMTY1ODIwMzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyM2UyNmNjYzVmMmI2ZjJjZmFjYWQ5ZDIwN2YxZjI4YTAwOThhZGI0ZjZhNjc4N2I1NDEyOWY3NjQ2MDk5NWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1ZTAzMmI3MWZmZmFhMjA3NDFlZWZhY2EyNmUzYTUwMmY2ZTk4NDc5MzE4ZDE4OGI1OTkyZTRmNDAwZDU0M2MifQ"
         }
       ]
+    },
+    {
+      "id": "claim_3aa664590e0c4c27b345cba112ead5f8",
+      "statement": "Pub/Sub delivery is process-local and at-most-once, whereas stream consumer groups track pending ownership and can expose pending entries again through claim or recovery paths until acknowledgement with XACK.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/pubsub.rs#L1-L13",
+          "version": "repo-lines-v1:sha256:53739d7992dcae365b132b8def140dd424af048f9740fe2ba9b5ba89f5c0a613:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkYWJhODIzOThhOWI5NzYwYzlmZmE4ZjMyNjdmMzk3ZDUxYTc0OGVhMDg4MjI5YWY3ZDgzMmNkYWFiNjNlYTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzYmIwMTY5YmI5MWZlNzJlNTRkZDNkNjYwMzlkNzU3YmYzN2VlNzI3ODMyMDdkZGI4MTkwMWZiNmIyZWE2NDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwYjQwN2I3MTAyMmM5MzRmNWMwNGE5ZjUxYzVlMWIzNjk2OWM2YjU5Yjc5NTE2OGJjOGYxOTFkY2ZmYTBiOGUifQ"
+        },
+        {
+          "resource": "repo://src/engine/streams.rs",
+          "version": "repo-file-v1:sha256:9275a5cdf14c8838aeba0fe6f70d772392f57c9fe4bab68cf2a77fa0916e1c4d"
+        },
+        {
+          "resource": "repo://tests/pubsub_queue.rs#L1-L81",
+          "version": "repo-lines-v1:sha256:fc99ae9b28f89d1ce7d042d58a35f376617efaea158ca667b36f8d336edffeb9:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/stream_block_group.rs",
+          "version": "repo-file-v1:sha256:76dd455d8cd90555ef53a73ebc91f7531ea90073dd8c40beee8427519f243447"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T05:27:02.334Z"
+    "at": "2026-12-02T06:28:50.086Z"
   }
 }

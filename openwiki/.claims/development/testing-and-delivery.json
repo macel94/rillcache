@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b2c867b1ee45b0820673a8ed9c6bef40793e40e2cd77b50437484932530e3ae2",
+  "pageVersion": "sha256:6acbbd8c0fdd6a0a4c602b9ff4121ba1d0de66b5aa29bbc6ca640df95213bed7",
   "claims": [
     {
       "id": "claim_f4997e2c3629419888edcb6e68be02d2",
@@ -156,10 +156,10 @@
     },
     {
       "id": "claim_29f7f03be2fb4722a571b2e193d09a01",
-      "statement": "The disposable pilot cloud-init recipe records host metadata, checks out the requested commit, reads the checked-out `dotnet_sdk` URL and SHA-512 pin, verifies the downloaded archive, performs a locked offline candidate build and competitor builds, and its exit trap writes the numeric status to both `/var/lib/pilot/EXIT` and `evidence/env/exit.txt`, preserves the run log and touches `/var/lib/pilot/DONE`. A separate `runcmd` shutdown timer is scheduled independently at the configured maximum lifetime, including when the recipe does not start.",
+      "statement": "The disposable pilot cloud-init recipe records host metadata, checks out the requested commit, reads the checked-out `dotnet_sdk` URL and SHA-512 pin, verifies the archive, runs `cargo build --locked --offline --release --bins`, `make competitors` and TLS-enabled Redis/Valkey builds, and records checksums for the candidate, Valkey, benchmark client and backup binary. Its exit trap writes the numeric status to both `/var/lib/pilot/EXIT` and `evidence/env/exit.txt`, preserves the run log and touches `/var/lib/pilot/DONE`; a separate `runcmd` shutdown timer is scheduled independently at the configured maximum lifetime, including when the recipe does not start.",
       "evidence": [
         {
-          "resource": "repo://ci/pilot-host-cloud-init.yaml#L136-L138",
+          "resource": "repo://ci/pilot-host-cloud-init.yaml#L139-L141",
           "version": "repo-lines-v1:sha256:800db37f6d4f59bb6dc7cd00db038f781a169f8cf4f37bf03e12086ed89d717b:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjliOWFiZTNhZjI3ZjRjMjdkNTU2MDI0OWQ0MTJmMDk0ZjhlN2UxMWY2NGJiM2Q2MjE5YWI2ZmMwNmZiNmU1NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmIxNTA1NmZlYmE4ZThmMzE0ODM2OTA0MGVmZjU3NDBlMjU5OTY4OWVkZjg2YWRlNWQ2YTZkOTFhNmQ4YzA0ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2UwMTYzZGEyOGI4NjI4MWE0OWMxZjE2ODFkYWU4NWUyN2RiN2JiMDhhZTRkM2QzNjQ2YTUyZmNmOTg5MTJkMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
@@ -171,8 +171,8 @@
           "version": "repo-lines-v1:sha256:f28ae2ca03585674a28eeaf0f315e4e15a4a418041265280b3fe95bf0384e322:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzZjg3ZGZiYTA4OTA0M2MzNGUzNzllZGIyMmE3NGZmMDMzMGI0NjBiYzE1OTEwMmE3ODFkZGQ5MDA5MmJhZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxYTkzYzBhODI2MDhiNDI5NzMxNzNhNGFmMzdjMDNiMTA5ZjVmZGMxYWQyMTZkYzk1OWZiOTFlMTNkNzJjZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIxMjA1MDhmN2NkNmFjOGIwMDYzOTU5M2RmZWI4MmM4MzNiNjExOGM4Zjg5Zjg3MmI3Y2Q0ODdmYzA2NWZiYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5Mjc2ZjBmZWU4MDg4YTQwMTgwNWRlMGZhNTNjZWQ5Mjg0Y2NhYTc2MjYwNDU1OWNhNWI3MTQ1YTU5MGU3NTQifQ"
         },
         {
-          "resource": "repo://ci/pilot-host-cloud-init.yaml#L81-L105",
-          "version": "repo-lines-v1:sha256:59ed11da6ac52c855d1fd2994594bd23f0d4eae52ceaeffe17ca2cd3e81f8f96:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiZmUxOTEzNTc1ODg0ZGZkNGY1MWZiN2YxNzhhZGFiYzMyN2RmOTY1NjM2OGMzNGU0MTljZWY4YzY0YjllZGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmNWUyMDlkOGVkMTNlNzUxNGViOGRkNzIwNmM4ZTRkMjNlOGZkYzM2OTU4MGRmZjRkZWQ3NWFlMWJiMmJhODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3OTBjMjlmMTgwNzA2ZjEzZTJmNzFlNDU1N2NmMmY3ZDY0MWExNThhYTNlOWIwYjk5YzBkYmM1MTAxNjM3YzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3YjdiODdhNjZmNjg0NGE2MjBjMjNlMmNiODhmYjJkODMxZmQzOWI5OTQ1MTYxYTNiMjMwMzU5NTk4MmQ1ZTgifQ"
+          "resource": "repo://ci/pilot-host-cloud-init.yaml#L81-L108",
+          "version": "repo-lines-v1:sha256:dad31e55a5b2f1f548a217403659733ea09bc37918e8a3087e9f7439923d9a4d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiZmUxOTEzNTc1ODg0ZGZkNGY1MWZiN2YxNzhhZGFiYzMyN2RmOTY1NjM2OGMzNGU0MTljZWY4YzY0YjllZGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmNWUyMDlkOGVkMTNlNzUxNGViOGRkNzIwNmM4ZTRkMjNlOGZkYzM2OTU4MGRmZjRkZWQ3NWFlMWJiMmJhODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3OTBjMjlmMTgwNzA2ZjEzZTJmNzFlNDU1N2NmMmY3ZDY0MWExNThhYTNlOWIwYjk5YzBkYmM1MTAxNjM3YzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3YjdiODdhNjZmNjg0NGE2MjBjMjNlMmNiODhmYjJkODMxZmQzOWI5OTQ1MTYxYTNiMjMwMzU5NTk4MmQ1ZTgifQ"
         },
         {
           "resource": "repo://scripts/test_pilot_host.py#L49-L86",
@@ -182,19 +182,19 @@
     },
     {
       "id": "claim_807fd0cf7002497e9f456cbc8ab166a2",
-      "statement": "Pilot measurements are candidate-specific hosted-VM evidence rather than portable performance or production proof: the selected profile runs the protected gate and controlled cohort, the pinned daily matrix smoke path, or both; gate and combined runs capture the checked-out source SHA alongside binary checksums; and the trap plus evidence directory retain logs, environment metadata, status and partial results for diagnosis.",
+      "statement": "Pilot measurements are candidate-specific hosted-VM evidence rather than portable performance or production proof: `gate` or `both` resolves the checked-out source SHA, runs the protected gate with the candidate, Valkey and frozen client, and runs the controlled cohort; `matrix` or `both` runs the pinned daily preparation and smoke path. The run records that source SHA alongside binary checksums, retains logs, environment metadata, status and partial results, and keeps failed evidence for diagnosis; generated benchmark output is run evidence, not repository source.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/pilot-benchmark.yml#L1-L12",
           "version": "repo-lines-v1:sha256:1d1f9a9443efa3bee5afe99845c28f67b5a62878bc9cd45838981b293ccfc98b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczYmNhODczOGE5NTlkNTFjZDI1NWZmMWM2Zjc2ODEzNTYwZjFhMWE4OGFlNjlmMWUwODVjMDlhOGQ0ZDFlZjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwM2Q4ZDI3ODg1YTJhMDFmYTFjYzY4Y2NkY2FmNWJlZjM0NjQ1NDAyNDIzYjFkNjg0M2M0YmVhMTliNTcyZWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2NmFlNzBkZjhkYWVhMjJlNDA0OTlhN2I1YTllZTQ0NzEzMDgwY2I2YzQxYzc1YzA3OGRiNGY2MDA5MGQyNWYifQ"
         },
         {
-          "resource": "repo://ci/pilot-host-cloud-init.yaml#L87-L133",
-          "version": "repo-lines-v1:sha256:d50daf764bb93af000fbc00712e670a98b0de1581365ac92f68e0ba7596d0a8a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjMmYyZjI0ZTgwNzM4MzlkYTU4NTBlMmUyMjNlZWRlMmQ4MzFmMzY0ZmI5ZmIzOWQ5OWY2MGNlNWI4OGJlODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiNDkxMjBjMDM1MjYyOGJhMDY3ZjQ2MWI5NDVhZDUyMWIxM2I1NDI4YjUwMTk3ODdhMmE2ODY5MzllZjM4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkNjI2Yzc3Yjg5MDg2Y2YwODBkMGE4MDRhYTYxNjk2MTVlOTBjMTRmMmZiZmYzYTgzMzUwNmM1ZTE1ODdiOWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmYzYwNjkyYzE3OGEwMjBjMzg2YWYwNmZhYmU4OWU2N2I2ZTk5MDRlMmM4MTYxNzEzMjVjOTI5MDJlYTQxZWEifQ"
+          "resource": "repo://ci/pilot-host-cloud-init.yaml#L35-L42",
+          "version": "repo-lines-v1:sha256:3dcc3a5a04c51fb647bb75225ee2a8767a170553d7c6b63f75bbe912b28267f1:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjI4NDg5NTc1YzQ0MzBkYjY3YTZjYWFjOTdhNmRhM2Y1ZmIxYmZlZTcwNTExMDM2OGE0MGE1OWExODk4MDUwYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjRiMGUyMTBjMjEwNGYyODk2OWYxNGM3ZTE2NjQ4NTZhNTg3OWFlM2ZkNjI1N2Q5MWZkOWZmZDZiMDljZjg4MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjA5ZmM5NzZhMmRhYmY1MGNlNTlmMzI3OGEwZjliNGRiNGQ1MWNiNTA5Zjg5ZGQ3Y2Y0YzFmOTkwMzYzOTY4ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjlhZTdhMWJjNDA1ZWVjNmQ0NDI5YjI4YWM4MGY0NDQ2ZTE1YTQwNTJjY2EwOWZmOGU1NDMzYzE1YzhhNjBlMiJ9"
         },
         {
-          "resource": "repo://docs/compatibility-matrix.md#L15-L31",
-          "version": "repo-lines-v1:sha256:2fee3f8984200bba9d38df994f08b5452fc95c6be6e5f3f7b978ec5d8e3e8356:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4OWFhYTE1YmEyY2Y4MzJiYmNlNTVjMzdjMDcxYWY2NGQzZTU1ZTdlYjk4MTRhNmVmZjJkOWMyNDY2OWVkNDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmNzMwNDU3ZTYzY2M0ODc3ZDFmNWRhMWEyMzk0ZDJjZWU3MzA1NWEzYTA3NGJjNDAwOTZmNjYwMTIxYzQ1NWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjczM2I1MjQ1OTcyNjJkNTM3MmMyZWEwMDE0YjZiZjZjMGI0ZGQyYWZkNmM2ZDFjNTlkNDVmNWNhMzU3OGIwMmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmODlmYjM4Njk4NmZiYjk5ZDBkMzU5MTM1MDllNTA1MzFiZGI1MmZkY2QwNmM1ZmI1ZDU2ZDk5NjU2ZWM5NDcifQ"
+          "resource": "repo://ci/pilot-host-cloud-init.yaml#L87-L133",
+          "version": "repo-lines-v1:sha256:c56d523e2230606b893d8fa13c79853314f067bc5e06cb4e047b115a4542467e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjMmYyZjI0ZTgwNzM4MzlkYTU4NTBlMmUyMjNlZWRlMmQ4MzFmMzY0ZmI5ZmIzOWQ5OWY2MGNlNWI4OGJlODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxNjgzYWM4YzI5ZTYxNzZhN2E1NDQxYmI1OTg3N2E2NTZiMjg2NDRkNzkwZjliMjA1MTBjZGJmZWY4YTkxN2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkNjI2Yzc3Yjg5MDg2Y2YwODBkMGE4MDRhYTYxNjk2MTVlOTBjMTRmMmZiZmYzYTgzMzUwNmM1ZTE1ODdiOWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMxODI3ODA3OGZhNjhhYzA2YzRlMDYyODFkMWMyMjBmNzI3ZGQyOWRkOWMxNDIzMTYxNGEyYmY2N2M2ZmRmNWUifQ"
         },
         {
           "resource": "repo://scripts/pilot_host.py#L207-L338",
@@ -381,6 +381,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T05:27:02.334Z"
+    "at": "2026-12-02T06:28:50.086Z"
   }
 }

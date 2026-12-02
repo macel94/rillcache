@@ -5,7 +5,7 @@ description: How Rillcache models strings, collections, streams, geospatial valu
 tags: [data-types, collections, streams, geo, hyperloglog, commands]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T05:27:02.334Z
+    at: 2026-12-02T06:28:50.086Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -63,6 +63,8 @@ sources:
     resource: repo://src/protocol.rs
   - id: openwiki-source-bf6cda76234f60dd7eecaa7f
     resource: repo://src/session/mod.rs
+  - id: openwiki-source-8297867b23c0b9c87e0af3b6
+    resource: repo://src/session/tests.rs
   - id: openwiki-source-7961d265231bc3dc15731437
     resource: repo://src/session/transaction.rs
   - id: openwiki-source-f85dfcfc55fcd0e8d664a633
@@ -83,7 +85,7 @@ sources:
     resource: repo://tests/streams.rs
   - id: openwiki-source-752ca826b2e5c2d392344065
     resource: repo://tests/unsupported_surface.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T05:27:02.334Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T06:28:50.086Z" }
 ---
 
 # Data types and commands
@@ -97,17 +99,18 @@ absent; string commands return `WRONGTYPE` for the other forms.
 
 ## Protocol boundary
 
-The command surface is reached through bounded RESP2 parsing. Requests are arrays
-of bulk strings; advertised argument and bulk lengths are checked before payload
-allocation, and incomplete frames are distinguished from malformed or oversized
-ones. The parser also accepts Redis-style inline commands with quoted and escaped
-arguments, but owns those decoded tokens only for the duration of dispatch. The
-normal limits are a 2 MiB frame, 1 MiB bulk argument and a frame-derived argument
-cap (clamped between 1,024 and 1,048,576); the exact canonical one-argument
-`PING` frame has a fast path. `dispatch_request` invokes the command callback only
-for a complete valid request, while pipelined input is reported through the
-consumed-byte count. Payload bytes are not interpreted as UTF-8 by the protocol
-layer ([`src/protocol.rs`](../../src/protocol.rs#L1-L122)).
+The command surface is reached through bounded RESP2 framing, while `HELLO 3`
+negotiation is owned by the session layer and exposes only the tested RESP3
+subset (not a general RESP3 reply mode). Requests are arrays of bulk strings;
+advertised argument and bulk lengths are checked before payload allocation, and
+incomplete frames are distinguished from malformed or oversized ones. The parser
+also accepts Redis-style inline commands with quoted and escaped arguments, but
+owns those decoded tokens only for the duration of dispatch. The normal limits
+are a 2 MiB frame, 1 MiB bulk argument and a frame-derived argument cap (clamped
+between 1,024 and 1,048,576); the exact canonical one-argument `PING` frame has
+a fast path. `dispatch_request` invokes the command callback only for a complete
+valid request, while pipelined input is reported through the consumed-byte count.
+Payload bytes are not interpreted as UTF-8 by the protocol layer ([`src/protocol.rs`](../../src/protocol.rs#L1-L122)); the bounded RESP3/session behavior is covered by [`src/session/tests.rs`](../../src/session/tests.rs#L19-L81).
 
 ## Strings and string-shaped values
 
@@ -241,8 +244,7 @@ connections, geo, hashes, HyperLogLogs, keyspace, lists, pubsub, server, sets,
 streams, strings, transactions and sorted sets. It is flattened once, sorted
 strictly by command name and used for `COMMAND` enumeration, case-insensitive
 lookup, declared arity, write classification, key-spec extraction and
-command-statistics indices ([`src/engine/commands.rs`](../../src/engine/commands.rs#L21-L122),
-[`src/engine/discovery/mod.rs`](../../src/engine/discovery/mod.rs#L21-L120)). The
+command-statistics indices ([`src/engine/discovery/mod.rs`](../../src/engine/discovery/mod.rs#L21-L120)). The
 registry is executable metadata, not a promise that every option or subcommand
 has Redis-compatible semantics: dispatch owns the actual reply, and the admin
 family owns explicit bounded capability replies.

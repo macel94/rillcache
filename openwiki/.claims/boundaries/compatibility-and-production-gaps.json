@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:3992e697d599f98302888bdcbd426107077c4908a7f59aa05b23445ed78ec783",
+  "pageVersion": "sha256:60838a7b014d96eee84b72f01852513ef73ac8662744a5cea82a8b613c189aca",
   "claims": [
     {
       "id": "claim_b5cd236f2d98497a8b975d385e0dfae8",
@@ -591,10 +591,66 @@
           "version": "repo-lines-v1:sha256:61d91feba829666986a3da7a8f11c31fc78deaa70d64fab4947489f455949ffe:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxYzFhYjE4Yzg4YWFiMWMwNDBjN2MyNmI2YzUwMjU5ZGI3N2E2YzljOTU2MTZhMTdjNmI4OTdhYWE1YTA4NmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyZTI4OTgzZjg4OWFiYTYwMWRjNzE5NDIyNDA4MzYxNjY4Y2MxMWUyY2RhYjZlMDc2NmU4NWY1ZTcyNzZiOTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmOWFkNDYzYmU3MWM1ZjQyMDk0NmFmYmYwN2QwZmU5ZjVmMTFkYTgyZjFlOTQ5MDNjYzMzOTVkOGMxYTBiMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEzYzE5ZDI4ZTJhNjQ4NTA2OWVmMDBjMzVhMjI5NzZmZGUwYmE0NmMzZjBkYThlOGQ0NjNmYzBhZjI0NWMwZDkifQ"
         }
       ]
+    },
+    {
+      "id": "claim_ead93bf641ee415f84d4d37ab44b61b7",
+      "statement": "The compatibility boundary distinguishes exact-head implemented/tested evidence from declared exclusions, evidence gaps and future work: the draft profile and focused tests cover only their declared command, protocol, client and operational cases; standalone topology, database 0 only, no cluster/replication, no modules/scripts/functions, no RDB interchange and process-local at-most-once Pub/Sub are explicit exclusions; broader equivalence, arbitrary client versions, full RESP3, cross-host failure modes, independent security review and a general production SLO remain unestablished.",
+      "evidence": [
+        {
+          "resource": "repo://ci/upstream/profile-v1.json",
+          "version": "repo-file-v1:sha256:93e12e831f8c214fea28abc175fe4e278a59353cc351db5e2295e01b98f73ba5"
+        },
+        {
+          "resource": "repo://docs/compatibility.md",
+          "version": "repo-file-v1:sha256:a0ce38696744d31ba4254f2ca0a4269b08f91e5da4160556df987b32b02749ed"
+        },
+        {
+          "resource": "repo://docs/production-profile.md",
+          "version": "repo-file-v1:sha256:8c43cf2190cec485a3c16acda862b7252a89e498616faef261cb690369c07f86"
+        },
+        {
+          "resource": "repo://docs/production-readiness-gaps.md",
+          "version": "repo-file-v1:sha256:6c771612a6ca44d4c27ceb3570184c32e513503ee545d8631a248d264f80bc62"
+        },
+        {
+          "resource": "repo://tests/reference.rs",
+          "version": "repo-file-v1:sha256:f375424faebc87c6e5d7a4024289959357c3a298982bac929ef905ba55e3d1f7"
+        },
+        {
+          "resource": "repo://tests/reference_baseline.rs",
+          "version": "repo-file-v1:sha256:54252f1303e2b91a30db942f8be8e8e1c42d6e22de221f09a77a5efa00828d36"
+        },
+        {
+          "resource": "repo://tests/unsupported_surface.rs",
+          "version": "repo-file-v1:sha256:e0742069edfaa524545da602689d7dab52a14467440c01c0aef18a353f1fcfbe"
+        }
+      ]
+    },
+    {
+      "id": "claim_c6599a5480ec45f4bf037c1776778386",
+      "statement": "The remaining declared work is profile-scoped rather than an implicit support promise: C11 geospatial complexity/benchmark evidence remains open, and the current SLO cohort is explicitly unvalidated until the procedure is rerun on isolated hardware.",
+      "evidence": [
+        {
+          "resource": "repo://ci/slo-v1.json",
+          "version": "repo-file-v1:sha256:0d096b88f6ae16c12458bdf2e611a57fff6def8be6e3df6b7218601ab87d870d"
+        },
+        {
+          "resource": "repo://docs/benchmark-reports/slo-baseline-2026-12-01.md",
+          "version": "repo-file-v1:sha256:60b295a56c9f3465823c62580f551f41f2b9d9db7c2314b777de154437be8bba"
+        },
+        {
+          "resource": "repo://docs/production-readiness-gaps.md",
+          "version": "repo-file-v1:sha256:6c771612a6ca44d4c27ceb3570184c32e513503ee545d8631a248d264f80bc62"
+        },
+        {
+          "resource": "repo://docs/slo-and-capacity.md",
+          "version": "repo-file-v1:sha256:04e9fba71d52ec73cfb87e7cb634ea6bd0cf3eec093a2096066d9505a0a35d87"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T05:27:02.334Z"
+    "at": "2026-12-02T06:28:50.086Z"
   }
 }

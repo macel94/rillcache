@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:505fc0c9da1b1ae6ac3c212dbd8485bd86a4b8479edb0d1641094333adc55d54",
+  "pageVersion": "sha256:66f3381062705accdd4782929929c7106fe6637269e8ac8c947b42a5e2d00443",
   "claims": [
     {
       "id": "claim_fc3b4cad3713425e8e480b0353bea427",
@@ -747,10 +747,96 @@
           "version": "repo-lines-v1:sha256:5ae6489f2125070e72123c5e82cf689bdaff17297c7950285d73f4f13b54057e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5OTZmOThhNWNmMmQzY2RkNTc0NDgzOGQ2MzNmNDM2OTUxNDMzMzVhOWQzYmQ4ZWM2NmMwZjVkOWUzZGJlNGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4ZjI5OWU0MGEwN2Y0YmI0M2JjOWU5NGYyYmFhNDQwNWJjMDBjZDhmMjBiMzZhYjZkMmU5ZTA1Y2E5MDA4OTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxYjFmZmE2Y2U3Y2M1NjU4OThmYTBhMzRjYmE2YTdmMzc1YmQzZDg3MTJmYzlhMDc3NWQ5NWY1ZDFjNjVkNzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5YjA4NTA5ZTBhNjZjNmI3NGQxNWE3NmQyZjdkZDMzMjg3NDkyYmI0YWQ3ZGViYTdmNmFmOTJhNzU4MmE4ZGEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_77d59486cff146b58fe9113ce3d901b5",
+      "statement": "Multi-owner storage is an experimental, opt-in Unix path enabled only when Config.storage_owners is greater than one; it seeds recovered entries before serving clients and is independent of socket-worker count.",
+      "evidence": [
+        {
+          "resource": "repo://src/main.rs#L274-L291",
+          "version": "repo-lines-v1:sha256:9e2aea68a66adca5241d12defc60d7f6fd046f6120c24d1619e2420546cbd889:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3YTVmZmEzZTA5NWRmMDViNmIzMzMzODcxYWJhMWMxYjNlMjVhYjNkYmYxZDQ5MmYxNTRjMmNjMmIxMjJmNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzNDczNzhlN2M3ZGEyODE5ZWNiZDk5ZWJkYTNlYjI0M2M4ZmQ0ZWZhNTljMTRhNWE5MDZlMTI0MjE5NTdmMjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkwNzcyNWRjOWZkMGJhMmM2ZTIyNzczNzcyMzJiMWIxZDgyMTM4NDE1MjZkMWExZThhNmM2ODY5ODNjYTkwZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVmODMwOTdhNWM4ZWQ5MzlkZTFkYjI4Y2RjODg2NWYxNWU2MDQ1NDYxNTdmNTM0ZWZlOTlkODllMDIzZDRjODIifQ"
+        },
+        {
+          "resource": "repo://src/server.rs#L1190-L1220",
+          "version": "repo-lines-v1:sha256:ed285007524903890add5b4f626cbe7fcbd02c7687133d519ea7ee5fd1da5786:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxZDFiZDcxOTVhY2QwNTk4YzE4NDU4OGViOThkMmZjNmU4NWI5ZWE1ZTY5MWE1ZDQ3ZjQwNTM4MzdmMDhhMjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4MWY4OTA5MGNlNGJmYzljMTlhOGVkZTA0NDM1YWVjNTU3MTE2MTk4ZmJlOTIyY2ZiMTNiNjk0YWYwZGUzMDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmN2MwN2I3YzUxMjE3OGZkMTU3MTE0YjY2ZjNhZDFkMGRmZTBiZjVkZmEyY2U2NGY4NThlMTk2ZDNmY2ZjNzQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_963f25b469534b12bd3bab2955cca0f2",
+      "statement": "A single-owner command executes as a local owner turn, while an ordinary multi-owner keyed command is batched per owner and its replies are emitted in original connection order; a multi-key command reserves participating owners, executes bounded scratch work, applies touched keys, and returns the coordinated reply.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/router.rs#L1-L14",
+          "version": "repo-lines-v1:sha256:bb46c4c750993e6380c825843438a8ae260d3ef7e39b304313fe7d940900eb06:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyZDQwNDcxYjY5YWYxMDBlMjA0N2JhODNlNzAzNmZkN2IwZDg3MzY0NzMyNjJjYzNmYjRmNWQyOWQwZWJlNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzMDZmYzE4NWQxZDRkZTE3OTJhYzJhNTVmOGM0MTllNGM2ZTk2MWE3YzRkOGZmODc3YTE4OGViNjc3MGY5ZmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmODY2ZTk0ZmY0MDZhZGQwMDZlMjY4YzEwMDhhMzkxMjRhYzMyZTA4NjAwMjZjYThhMWUzODY4MTcwMzI4YzIifQ"
+        },
+        {
+          "resource": "repo://src/engine/router.rs#L668-L724",
+          "version": "repo-lines-v1:sha256:baa53b8cf15a1c2955a10beee2157604b069907a339d28f6b65044220a4afac3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwODEzY2M2MTViNjNkODlmM2M5MzJkMWY3YWRjNWExMmM4ZTkyNDg5MGY5NDMzMWM2MjM3ODFiZmQ3MjM5MGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1Y2E4MGEwODdmNmNkZjdjYzBiZDg2NWM5NjQ2ZTczNDNkNjg5NjMzZDcxYTdkYTcyNTIxMDNmMDhhMGU2ZTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2Yzg5MmU0ZmZjNjgyZTMwN2E1ODBiYmRmMjg4MGVhNTBlYTZiOTY2MmRiYWQwZDZjMzU5MTczMTBiZGVhMGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwZWQ3NzRjYjRlZmJiMGIyOWMwNmZkYmQwOTAyM2YwMDg5Y2Y5MDNjYWNlNjQ2MzQwNzFkNzYyMDc5YmMzODIifQ"
+        },
+        {
+          "resource": "repo://src/engine/router.rs#L881-L982",
+          "version": "repo-lines-v1:sha256:8471dfc17d03f4ab6988a027e3fe5cf78befac4acefdac31483035d75319ea24:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjODk0OWZmZmRiYjgzNGE1NGE1NjkzZWU0MTBkM2UxYmFjZmRjYThlNDk2OTdlY2FjNjhmN2VkNmQzMmQ5M2JjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMGYzMGJjOGFlNmJjNWRkN2I5MTE0YzIwMGUxYTI0NWU3MGE1Yjg2ZDYzMDcwMWM4MGY0MDM1Y2Q0NDdkMjU1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiOTg4OGY4YzA5NTg1MjBiNjliMTk0OTM4MDdhMjA4OGMyMGI1MjIyYTAzM2VmZWEwYjc3MGFmZGY2NjQ5MzM3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5ZmVhM2Q3ODllNWEzYzQzM2U4MjM2YjdkYjcxN2QzOTFmZTE3MjQwYmUwNzgwZjcwZjI2Mjg3YTEyNDNkOTZjIn0"
+        },
+        {
+          "resource": "repo://src/server/multi.rs#L2-L10",
+          "version": "repo-lines-v1:sha256:fed8de3ad811e4cba6bd6fb7fb972388e72a210b6a51a3f0ddf5357687a92718:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjA2NTczN2UwNzFmOWZiY2RmNTRiOGFkMzhlNjZlNGI2ZjFmOWZhMWMwMWVkNmFmOWQ5NjY0ZDIyMmE5NjQwMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzIyM2Y2OTlkYWJjNzIzZTcxNWU1OTY3YmNlNDJlZDI0ZThmZjRkOTFiZTVhZGRiYjhhNmYyZWQxNWRiMWY0ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjEsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmJkYjVmZTVkYzNhZDA2OGIxYTg0ODk4MjIzMjFmMTA3MTY3MzRmMTBhYmMzMTBkYTQ4MmM2MzhiNTAyYWZlYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2E2MTFiMWFiZTE3MmNkMDM5YTYyMzAxYWU4ZWFlZWU4M2E0MTc3Nzg4N2JlY2FiZjE3ZDk5NmM2MGRhNjI5ZiJ9"
+        },
+        {
+          "resource": "repo://src/server/multi.rs#L65-L137",
+          "version": "repo-lines-v1:sha256:242499af6442fb6ed4bd9e09aa855602d41b51ae2c335a937bb15a54ba8b866f:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1NWM4ZjMxNjU4M2JiNzlkYjdmMjg2NmJhNDEzY2FlNjQyMDE1NmQwODBhMTc0NGJiMTc2OWY3MjYyNDBmMzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4OGQ0NTUzNmJjMTQwOGM0MmM4NDNmYTY1MWQ5OGEyMjFiZWIxMjlmNzgwNDJiNzJjZTBmZWVhMjIzMWM3YWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4NmQyZmQ2YWJkYWI3OGZiNWMwM2FkN2IzMzBhMjc1MmMxMWRlMzI2Y2Y1ZjRiZGQxOGU0NzMzYTBlOWFjOWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1872c5e74ade4923abd2a097a5059e52",
+      "statement": "Owner mailbox admission independently bounds retained bytes and message slots for DATA and CONTROL lanes, reserves them atomically before command construction, and reports full, oversize, closed, or failed admission without partial enqueue.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/mailbox.rs#L250-L330",
+          "version": "repo-lines-v1:sha256:ca3475139680e42530186487c6f8e415abaf20176f2ca79cdf4fa4d164e08c67:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1YzI1MmE3ODVhOTNmZWNiZWQ1ZDE2OTU3Mjc2NjUwNDU5YjI2YjljOGQ2YzBiMzhlMmQwOWUxNzM2OWZlMjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5MjE4ZDBiZDdkNzk4YTUyY2NjZjI0YzZlN2UzNTExYTgxM2Q0ZjliYzRiNGVmZmM4MmZlZGM2ZTJkZDc4MTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0YzQwODU3NDgwZmZjOWYwY2JhODNmYjU1NGM5MzZlMmIwMmNlZWQwYWVkM2Q1ZGJiMzJmYzk4MTA4YmJkN2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyNjNlNTgxNTI1ZjQ2ZmZiMjM4NDVhYjNmYjQzNjMzM2M4Yzc0M2U5MWQyZTJlM2U1NGQ1M2U2MWEwN2JhMzgifQ"
+        },
+        {
+          "resource": "repo://src/engine/mailbox.rs#L360-L449",
+          "version": "repo-lines-v1:sha256:8360f6ebe63d55c092a369aa9c0709feef9464c45e61fdf3e5a05f1e359873cf:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyYjAyODI5YWU0Y2Y5MDZjNjEwOTZhYjY0OTEwMDcwYjQ4YjI5ZWIyMDk2NzcyZGVmZmQ1YWRkYTE5NTQ5N2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhNjQyNTIwN2YyNDcwZmVkZTEwZGQwOWMxYTc0MTdjNDg1YWQ2Nzc1ODM2YWZjYTZkM2M1ZDBiMTI2YmRlMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5MjVlOTIxMmQ4YWIyOWI3Y2Q4MDUxOTJjNTMxZTQwOTllNDA2YmZkZjg3OTQ5Njg5MDA1NTM3ZDY5ZjJmZGIifQ"
+        },
+        {
+          "resource": "repo://src/engine/mailbox.rs#L90-L210",
+          "version": "repo-lines-v1:sha256:5ce43e9775f05859d35e255c5118068aca6d8f53da758d2293da8d6efd85d9fa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiZGZlODk3OTYwYzM0MjY4ZDA2YzEwZWM4MTJhYjhkYTdmMGQ1Njc1NTE5OGQwZjFjOTIxYmMwOWMwMWIxYjQ0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2FkMzg5OTNlYTVhYTY1MDZiYTBiY2QxOTA5NmM0NjgwNzI4N2FkYjk5NTI5YzFhMDM3ZmRjMmFhYTFkNjA2In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_9b6f8b452d6a4c4ab26bf3b716637d25",
+      "statement": "Owner reservations form a Granted, Decided, Applied lifecycle: DATA is fenced during reservation, abort is allowed only before decision, release only after apply, and a failure after decision marks the owner failed and requests shutdown.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/owner_actor.rs#L180-L327",
+          "version": "repo-lines-v1:sha256:8a645ca1a06c0372ddd7ef7f669a1618960311732170221ac039720380b6e3e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3NDVjNWZiNjRmZTY2MmZhM2IwNzllYzhhYmIyY2EwMTY4MTU4M2FiZGM1MThkMTY5MzBhMTU3NDQ1MTA4ODBmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMGQzNjc3OGE4MTc4ODk4ZTE5OThlYWY5OTg5NWY0OGNjOTc2MzM4NTFiNTJkOTE4YWM1MjFjMmY5YmEyZDQ2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlYmEyYTM5ZWY5MmU2Mjk3ODQ1NjYwOTc2MmUyNjFlYzMzOWNiY2YyM2Q1YjRhN2FmM2RlYTU0YjJlNzM5NTQwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwNmQwY2JmNmQwM2M2MGU0NjM3ODBkNDU2ZTE0ODlmNmY3YzgxYzk5MTFmMjJhNzQyNTMwMGQzOTY0OGFjYjE5In0"
+        },
+        {
+          "resource": "repo://src/engine/owner_actor.rs#L41-L68",
+          "version": "repo-lines-v1:sha256:12774ac63744bf6a6453aaaf1ed970745cfede43ba519b3be52f18b5bd3573a0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjMjRhMzEyNTZiMGM3MDQ5YmM3ZGZhNjIyYzE0MDczMzNiNDlhMzk2MWJjYjRmOWVlYTAzYWFhYTU2ODUyYTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwNDA1YWNlNmNkOGRkYmMxYmZhMmU2NzhkNmVmMDQxYTVkYWY0MGFmOGNhMjQxNmE4MzIwYzA3OTVhMmYzMDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJlMzJiNTU2NzVjZDNkNGIzYmRkYTg5MDhmYTA5OWEzZjJhZDZmMDZkYTIxNjk0NGNkZGQzNjY5YzY4MWFmNGIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1fddede811714e669724d1c0684d6b1b",
+      "statement": "Storage ownership does not provide tenant isolation: ACL key patterns constrain direct key access, while keyspace-wide authorization, pub/sub namespace visibility, and memory, connection, and process limits remain shared.",
+      "evidence": [
+        {
+          "resource": "repo://tests/tenant_boundary.rs#L105-L168",
+          "version": "repo-lines-v1:sha256:904983020374f221744f02fd30d03f83ce6ef06f9e4c2dc40783dd97df4d6d2c:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyNGI1MGVmZmZiYjA5MTUzMTdhNWExMjA1MTkzMmZkY2QyN2I4MTIxYzVlOTliOTQ2YjAyNjNlMDc4NzBiYTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwMjlkZDdmZmMyNTA1YzRkOGQ0Njc2N2I3ZjFlMjk5Y2YyN2YxY2M3MWU4NWRmNDI1MjgwNzE0NzM3ZjVkNTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/tenant_boundary.rs#L2-L13",
+          "version": "repo-lines-v1:sha256:7cf905fb6911058a3e0d449288847c894314fad455d19cef28f4faabfaddc6aa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhMzFmMzdmYTNiNTRlMGY2ZTdmZTVlOWVlMjQxOGExM2IzYzdmYzFmNmFiOGU4NTYxODVmNDEyMjFhZTQ2YWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoxLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1YzJhMDFmOGMwNDc3OTE0M2RjMWJjZTkyZmQzZTI5ZjhhOGQyMGY1YmY1YWVlZjg5YjcxZTlhNGZlMzg5OTQifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T05:27:02.334Z"
+    "at": "2026-12-02T06:28:50.086Z"
   }
 }

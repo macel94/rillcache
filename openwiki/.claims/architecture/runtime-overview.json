@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c8603afd3f7693a0cc1f73ea568fc37798a52242e4dcfb74d4951f32757621f1",
+  "pageVersion": "sha256:3f2b0efd36f9069caf8c6acd3760f8c532c87e41ebe05708860004c353a2d3a1",
   "claims": [
     {
       "id": "claim_0434f7d542be40c9829a2ba7060bfa6e",
@@ -784,15 +784,15 @@
     },
     {
       "id": "claim_b6587a28c51143eb87c8f0ce7bf3f290",
-      "statement": "Explicit Tokio plain transport is eligible only on Unix without fixed worker_threads, append-only mode, ACL, audit-log, or audit-syslog configuration; TLS compatibility uses an external owner and a separately accounted cold-I/O service.",
+      "statement": "Explicit Tokio plain transport is eligible only on Unix without fixed worker_threads, append-only mode, ACL, audit-log, or audit-syslog configuration; a single-runtime plain Tokio path may keep the local owner, while TLS or multiple network runtimes use an external compatibility owner and a separately accounted cold-I/O service.",
       "evidence": [
         {
-          "resource": "repo://src/server.rs#L1001-L1040",
-          "version": "repo-lines-v1:sha256:6725f926e1603d1ea69811bb26c9da2cf8628d61820f588fecf6abc6bb323c18:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3MDcyY2U4NjJiYTM4MmM4YzJmMWUxOTAxMjk1MTIzZjlmYzBkYzViNDY1ZGUxMGZmYWM1ZjVhZWY4ZTcxZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhYzJiYzc1YjdhMWI4N2QwZjFlMjJjMGMyNDVmYmM5MzZiNmVkYzAyYzI2NjQ4OWMxMzliYWMxNjJhMjIwNzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjliYjFiYWQ1OTc0YjM2Zjc1NzY1ODg0MmM0NzY2YmI3YzFkYTk3MDg5ODFmNWQ5NTFjNjI4MjI5NzE0ZTY2NzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzOWE1Njc2MjFjNmIzNDlhMjY4YWEzM2M0Y2I1M2Q5NWI5ZTU3NTZlOTgyN2Q1MDBjNWUyZWZhZmY1Njk3OWMifQ"
+          "resource": "repo://src/server.rs#L1001-L1043",
+          "version": "repo-lines-v1:sha256:5a1f50100333ec6ed7634b0a3e293b2b7e35ed3cb898c5e483692e759055891e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3MDcyY2U4NjJiYTM4MmM4YzJmMWUxOTAxMjk1MTIzZjlmYzBkYzViNDY1ZGUxMGZmYWM1ZjVhZWY4ZTcxZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjliYjFiYWQ1OTc0YjM2Zjc1NzY1ODg0MmM0NzY2YmI3YzFkYTk3MDg5ODFmNWQ5NTFjNjI4MjI5NzE0ZTY2NzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiYzJhNWZiMmE4MTc3Mzk2NjBlZTg5MzU1NjkxMThhNzNjNGQ2NjViOWJiMGEyNmQ2NzBiYmQyYjhkOTk1NTkifQ"
         },
         {
-          "resource": "repo://src/server.rs#L851-L854",
-          "version": "repo-lines-v1:sha256:046ab7479ceb790ba73e7e856f4b9a97ee2647b611130446356ba80fdfec61d6:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjAxYTc3ODZmZmM4YWNiZWRhNTNkZTA2Y2MxZTRmMzI2ZDJmZDJiMDQ2NjNiODVhODM4YzM4NDJkYTk4MGVhZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTFhYzY4ZDMzZTAyMTY4MGFjY2IyZjE1MDAxZWM0NGIzMGQxMzU2NzRlMjEzOTY0MjhiODJiN2ExMDc4OTk5OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWU2ZWZiYWNiYWYxYTZmZDBmN2U2MWVhNzVlYzFlYzJlYWY3YjI4YTZkZmY5YWE5ODdjNjg0MzI4N2E4MWE0ZiJ9"
+          "resource": "repo://src/server.rs#L851-L884",
+          "version": "repo-lines-v1:sha256:c664734bbb445069a0d06f88978a0df275b786eeb0aa3aa49af4b5d23d30d542:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2OTgyNTE3OTI0ZmU4ZDNlMTU2NjcxMTViMWY1YTIwMThlMGQ1NWNlNWEwMDFiMWUyZDVlMzFiOGIyNDEyMmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxYWM2OGQzM2UwMjE2ODBhY2NiMmYxNTAwMWVjNDRiMzBkMTM1Njc0ZTIxMzk2NDI4YjgyYjdhMTA3ODk5OTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyZmRiNmI3MjUwYWQ3MjE5MTg0NzQxMjVkOTc1ZDk0ODg4ODEwMDUzM2FkYjI3Mzk2Njg2YzIyNGRkYjc1MmIifQ"
         },
         {
           "resource": "repo://src/server/tokio_io.rs#L261-L330",
@@ -939,6 +939,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T05:27:02.334Z"
+    "at": "2026-12-02T06:28:50.086Z"
   }
 }
