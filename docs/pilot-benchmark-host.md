@@ -45,9 +45,18 @@ receives it through the child environment.
 
 ## Billing: every started hour is charged in full
 
-Hetzner Cloud bills **each started hour in full** — there is no pro-rata by the
-minute, and the Cloud API exposes no usage or invoice endpoint, so the console
-invoice is the only source of truth. A `ccx33` in `hel1` is **EUR 0.2297260/h
+Hetzner Cloud bills **each started hour in full**. Their billing FAQ states it
+directly: *"We always round up the hourly usage of a server. If you create a
+server just for a few minutes, we will still bill you for one whole hour."* The
+same FAQ notes that a powered-off server still bills, because full resources stay
+allocated, so only **deleting** the server stops the meter.
+
+No usage or invoice endpoint exists for Cloud: the published OpenAPI spec
+(`docs.hetzner.cloud/cloud.spec.json`, 152 paths) contains exactly one
+billing-related path, `GET /pricing`, and `GET /v1/{usage,billing,costs,invoices}`
+answers 404. Hetzner's Robot API (`robot-ws.your-server.de/invoice`) covers
+*dedicated* servers, not Cloud. The Cloud console invoice is therefore the only
+source of truth for actual spend. A `ccx33` in `hel1` is **EUR 0.2297260/h
 gross** (VAT 22% included, verified through `GET /v1/pricing`), which means:
 
 - a two-minute smoke test costs the same as a full hour: **about EUR 0.23**;
