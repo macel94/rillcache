@@ -5,7 +5,7 @@ description: Authentication, ACL evaluation, secret handling, TLS/mTLS/OCSP, rat
 tags: [security, acl, tls, audit, authentication, authorisation]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T08:38:52.484Z
+    at: 2026-12-02T13:02:59.063Z
 sources:
   - id: openwiki-source-e4e448fbf8cfe93883826d18
     resource: repo://docs/production-profile.md
@@ -13,6 +13,8 @@ sources:
     resource: repo://docs/security.md
   - id: openwiki-source-ac7cbaacb6b4f9b0c71806fd
     resource: repo://docs/tls.md
+  - id: openwiki-source-3a44815832a872f4778f822b
+    resource: repo://SECURITY.md
   - id: openwiki-source-72728abb32f3fcdc6deb8320
     resource: repo://src/bin/rillcache-audit-collector.rs
   - id: openwiki-source-ae8a355d88f50b3f18239449
@@ -47,6 +49,8 @@ sources:
     resource: repo://src/server/tls.rs
   - id: openwiki-source-4b50bebca60a7d5b99fbfd7d
     resource: repo://src/session/auth.rs
+  - id: openwiki-source-398af0f08423ef84077edcbb
+    resource: repo://src/session/command.rs
   - id: openwiki-source-24a66ac673c5f61cbcd03906
     resource: repo://src/session/dispatch.rs
   - id: openwiki-source-bf6cda76234f60dd7eecaa7f
@@ -75,18 +79,22 @@ sources:
     resource: repo://tests/secret_sources.rs
   - id: openwiki-source-dd0f2e18f85f0b69b20826c3
     resource: repo://tests/security_gate.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T08:38:52.484Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:02:59.063Z" }
 ---
 
 # Security and audit
 
 Rillcache provides an authentication and authorisation boundary, not tenant isolation or a complete security guarantee. Clients share one process, keyspace, and resource budget. TLS protects transport; denial auditing is best-effort and its HMAC authenticates individual lines, not custody, completeness, ordering, or non-deletion. Tests and repository review tooling are implementation evidence, not independent production certification.
 
+## Reporting a vulnerability
+
+Do not disclose suspected vulnerabilities in public issues, discussions, or pull requests. Use GitHub's private vulnerability reporting form; if it is unavailable, contact the repository owner privately and request a secure channel. Reports should identify the affected commit or image digest, deployment mode, impact, and a minimal reproduction, with credentials and production data redacted. The repository's response targets are best-effort rather than an SLA, and the project has not declared a stable supported-version policy ([security policy](../../SECURITY.md#L1-L17)).
+
 ## Authentication and admission
 
 `--requirepass` or `--requirepass-file` configures the implicit `default` user. `--aclfile` selects multi-user ACL mode and is mutually exclusive with those options. With neither configured, the default user is effectively unauthenticated; keep the plaintext listener on loopback/private space or add credentials and network policy before exposing it ([security guidance](../../docs/security.md#L10-L47)).
 
-When authentication is required, a session remains unauthenticated until `AUTH` or `HELLO ... AUTH` succeeds. Only authentication commands and `QUIT` bypass the gate; other commands return `NOAUTH` before store dispatch. `HELLO AUTH` validates credentials before changing protocol, metadata, or authentication state. Unknown users, wrong passwords, and disabled credentials share `WRONGPASS`; password digests are compared in constant time. A `nopass` ACL user accepts any supplied password. `CONFIG SET requirepass` changes future authentication decisions but does not deauthenticate existing sessions, so rotate credentials and explicitly close sessions when revoking access.
+When authentication is required, a session remains unauthenticated until `AUTH` or `HELLO ... AUTH` succeeds. `AUTH`, `HELLO`, `QUIT`, and `RESET` bypass the authentication gate; other commands return `NOAUTH` before store dispatch. `HELLO AUTH` validates credentials before changing protocol, metadata, or authentication state. `RESET` is a session-control escape, not a data or administrative authorization grant. Unknown users, wrong passwords, and disabled credentials share `WRONGPASS`; password digests are compared in constant time. A `nopass` ACL user accepts any supplied password. `CONFIG SET requirepass` changes future authentication decisions but does not deauthenticate existing sessions, so rotate credentials and explicitly close sessions when revoking access.
 
 ```mermaid
 sequenceDiagram

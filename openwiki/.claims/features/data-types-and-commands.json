@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:866020b882cff9e7baf333765c4699177ed76d093b45005f5572fda1a55d1419",
+  "pageVersion": "sha256:eb1e01c905fdc09efb9477622884b4db52d174791d2365012737f191b1abaf6b",
   "claims": [
     {
       "id": "claim_8336ce8b64a94ca699d56ed7df75796f",
@@ -539,10 +539,66 @@
           "version": "repo-lines-v1:sha256:0e7c814ff5dfbf773fb34666434524cc4169f15c9e6f1bbf8a8a31cb61b1819d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyY2Q0ZGI0OGEzNTBlOGYwYjQ3OTQ0YzQ2ZTNmZmRiYmExMzJkMjI5MGE5MWQ3MDEyYjU2ZWI0NmM4YWI0ZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ZGE1Nzg4NTdkMjJjMmNiODI4YTc0MzMwOTFkMjM3Yjk5YTk0ODYxMTQ4MTgzYmNlMDBjZWEzOTQ0M2Y4YzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2YTlhMTRmMjQzMWU0YzFjM2MxYzllYmM0MmM1ZGU1MzRmMTZmZWUwYjk3ZjQ3NWUyNTVkMjMxNWZiZjU3Y2UifQ"
         }
       ]
+    },
+    {
+      "id": "claim_8cab341de6864e4899c8d698e8d00aba",
+      "statement": "An entry is treated as a string only when both its collection and stream fields are absent; otherwise string commands reject it as the wrong type.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/data.rs#L347-L384",
+          "version": "repo-lines-v1:sha256:2d94b14178ae3937f8db15027717551cf34095921ecccb2d55ccd9f6f08fd158:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlNDQ3YmZhNjNlMmZkODFmNTk2MDYwODBjMmY1ZGVhMDgyMTRhMmZjNGNlNWU2NzkwMTk3MDQ4M2NlOGQxM2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3ZmVmNTcwYTIzMGNkNDU4OTliZjliMjM0YmE5NjA1MmIxOGI3ZjBmM2Q3ZWFkYTlkYjFhYzJjYzM0M2E0MjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmN2ZlYjYxZWZlMDM2N2E3ODE4ZTUwZjcyOTc4ZjE2OTRiNjZlOWE4ZjY1MDUxNGM0ZGNmYmU0NGY1NjJhYTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwMDMwOTg2Mzc5Mzg3OTJjOTIzN2YzYjIxY2UxZTk3MTllMjFiNDhjNTQ2NjYwZjYwYWJkNDBlOTM2YjJiOWUifQ"
+        },
+        {
+          "resource": "repo://src/engine/dispatch/strings.rs#L13-L37",
+          "version": "repo-lines-v1:sha256:6fd217013cb1fbe519fdf5ed6b6ac99a154d770864ffc8005b1bf0fe0db3a50a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3ZmUzOGE3ZjhhMjAzNzBlMmJhYzU0OTJkOGQ4OTRmM2FlNTlmYWYyZjhiNjQ5NmM5Yjg3ZmI3NzQ4YzY2ZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiNDc2MzkxMzJkODQwZWVhMDU5YzkyZTU5NzYwMjlkMDFhNDQyMmI3ODZiZTEzYzNiOWJmNTViYmRlMTRjYjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyZmY1M2NkMGVlNTIwODVhYzk2MTMwZWU0OGZlNDA4ZjljZGYzMWZjNTdhNDc5ZWNkYWE3MzBmOGMzNDRjODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhYTU4ZTkxZDZlOGM0OTA5MTEyZWUwMWM2ZjAxN2Y4NTJmMzJhNWU0ZmU5OThkNjk3OTBlYzgyZWViMGU5MTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0ea62ae9912340268192eb048a829e85",
+      "statement": "Command-specific key discovery is also the router's basis for multi-owner targeting: it handles counted MSETEX, BITOP destination/source ordering, counted set and list-pop forms, dynamic XREAD/XREADGROUP stream blocks, and STORE destinations in legacy geo and SORT commands, while malformed forms yield no inferred keys.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/discovery/mod.rs#L154-L300",
+          "version": "repo-lines-v1:sha256:6429b08c607a76c6796546b00605b6f7536d84a43a27ca05a3eb9ebeb21f344b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmNjM5NWVhODUwMTdlOWZjZjkzNTdmNWFjZDJkN2JkM2IyYjQ0NWYyMTUzZmQwYzM1ZDJhNzBkYzc1NmQyN2RkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxOGE2NWY5NzJhOTM5NTllNTYwYTY0ZWYzNWJjZDUzOWU4MjhiY2VjY2ZjZDA0MjVmZjJhNzhiNjQ3Y2VlNWM3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwMjc0NGZkNjU1OTkzYTBjMDYxMDlkYWVjNDZiYjFmNzM3NzczMzJlZDUyZTU2MGI2ZDdhZTg5MzcyMGIwMGI1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmZWE5NTc2ZTI2NjkxNzhjNTlkYWI4NzgyZTkyYWI0NjhlZGQyMjk5NTQ4ZTkyMjRhYzFiNWEyNGExMGFlMTc2In0"
+        },
+        {
+          "resource": "repo://src/engine/router.rs#L856-L930",
+          "version": "repo-lines-v1:sha256:ab2967bc83989278e0d6c5c42b1ccb33ada53d06675bd5747655ad1c36b079b9:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwZjMwYmM4YWU2YmM1ZGQ3YjkxMTRjMjAwZTFhMjQ1ZTcwYTViODZkNjMwNzAxYzgwZjQwMzVjZDQ0N2QyNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlOTc0MWI1NDE3MDhhNmMyZTIyZmU5YTZlM2RlYWQ3MjhmY2E2NmY0Y2VhYjMxZWUyMTRiNmY1NzZjNmZhZDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwMDc4OWZlZjIzZjZjYWRmYzhkODdhNjEwOTMwZmI4MTBmOGYyMzcyOGQzMzJhMzQ4YTJjOTI0ZmJmODkxMGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZjZThkMTM3ZmE0NGFjNjY0OGIzYTRhNmY1NmY1MGJhYmE2NzczNDE0NWQwNDc0YTRlNTU1Njk3ZmQyNmJlYzgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4a64141ff87d45268c62be38d9b0fc9e",
+      "statement": "The cross-owner command path gathers addressed entries into a scratch executor, enforces a 32 MiB retained-data bound, executes once, and scatters only touched keys; single-owner and shared commands use separate direct paths.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/router.rs#L39-L39",
+          "version": "repo-lines-v1:sha256:7b6129c7de790d8b2485b8ed940a8f4450aa44592e1c1bc3ac306075530cffb3:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2I2MTI5YzdkZTc5MGQ4YjI0ODViOGVkOTQwYThmNDQ1MGFhNDQ1OTJlMWMxYmMzYWMzMDYwNzU1MzBjZmZiMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2I2MTI5YzdkZTc5MGQ4YjI0ODViOGVkOTQwYThmNDQ1MGFhNDQ1OTJlMWMxYmMzYWMzMDYwNzU1MzBjZmZiMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGU5NjhjYWQxMTg5ODc1YzYwYjA1MTY1MjA4NWU1MDI1ZGZiZWEzNTBjZmY4YTNmZTc5YzRlZjhiYjkzN2FmMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWZhYTJiZjU2NDY1MmMyYmE1Yjc1ZjdjMDQwNjAwNDc0OTA4Yjc1NDY5YmFkZTg5N2M1NmM5ZDUxM2Y3OTg4NyJ9"
+        },
+        {
+          "resource": "repo://src/engine/router.rs#L856-L965",
+          "version": "repo-lines-v1:sha256:efad6e8f8f8b7af92fbda9a4a71578c9be62f0f52b46e9238eab3b1ad81c62a6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMGYzMGJjOGFlNmJjNWRkN2I5MTE0YzIwMGUxYTI0NWU3MGE1Yjg2ZDYzMDcwMWM4MGY0MDM1Y2Q0NDdkMjU1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyZDdhOGFlYTE0MDkxYmFkZTA5OWFmYTgyM2ViYWQ3NGM5Nzg1ZmU1OWNiMjNlODJkZDFhYWVlYWMxYzRkMDYzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkMDA3ODlmZWYyM2Y2Y2FkZmM4ZDg3YTYxMDkzMGZiODEwZjhmMjM3MjhkMzMyYTM0OGEyYzkyNGZiZjg5MTBkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzM2UwMDlkODc2MjU0ZGVmOTZjMzE5YTY2MTFmZTM1ZTk1OTBkMmU1ZTljNzIyOTRjY2Y3OGEyYmRjYmIxYzExIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_c0c1d8e342074fd1926ce295b2f9daf2",
+      "statement": "The tested multikey surface is binary-safe and atomic at observable boundaries: duplicate MGET ordering is preserved, MSETNX does not expose a partial pair under concurrent contention, and oversized admission or reply amplification is rejected without corrupting existing data.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/multikey.rs#L1-L220",
+          "version": "repo-lines-v1:sha256:e2a8b9a2170dd0a8eb550d9764298b5a9db8a314102520de4ad1be0d02e53bd1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1OWI5NDFmNWJjMjc1MDcyMDI1NDQxNGUzN2YwOWE0MzZlYjNkNTQxNzUxYzIxNTllYzZkYjgwNWUxYTBiMjJlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NDE2ODc5NjIzYzc2NzdkMDg0N2NmNDRkY2Y4NTg4MDFlODg2NDE1M2VkMjI1MDVjMWVjNjc1NmUyYjQwZmYxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkNTgzOWY2NmYzNGIwNjk2YTFhNGY4MDdkMjA2MWUzN2ViYTRmZDk5MThlZTdjZDQ2ZmI2ZjY1ZTdmNjFkMzgzIn0"
+        },
+        {
+          "resource": "repo://tests/multikey.rs#L36-L156",
+          "version": "repo-lines-v1:sha256:19ac4ea7731d5fd41cf0040d7d9e58413d0f3f587112f4d52f1d1d0982dac93a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlYzExMTZlMDU4ODg2YzI5YjRhN2JkNTFkZGQ0OGEzYWIyNGJlMmZlMTNmMDQ1Y2Y2NTZlOTUxZWFkNzQ3Zjg3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjNGUwOWI2MmJkZGU1MjA2ODRlZDFhMmVjMzg3NGY4ZDEwZGI3YWMzNjVlOWU1MjU4MDM2MjczMDY3YWJlZWQzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T08:38:52.484Z"
+    "at": "2026-12-02T13:02:59.063Z"
   }
 }

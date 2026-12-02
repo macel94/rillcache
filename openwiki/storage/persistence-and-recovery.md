@@ -5,7 +5,7 @@ description: How Rillcache’s append-only journal records and authenticates mut
 tags: [persistence, journal, aof, recovery, fsync, rewrite, checksum, hmac, backup]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T08:38:52.484Z
+    at: 2026-12-02T13:02:59.063Z
 sources:
   - id: openwiki-source-00dcc6b01295d2c14ac718cc
     resource: repo://ci/upgrade-pins.json
@@ -63,7 +63,7 @@ sources:
     resource: repo://tests/waitaof.rs
   - id: openwiki-source-ffeb9f2d8f9cde98f744eef4
     resource: repo://tests/xadd_journal_delta.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T08:38:52.484Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:02:59.063Z" }
 ---
 
 # Persistence and recovery
@@ -290,8 +290,9 @@ rillcache-backup anchor --dir /data --filename appendonly.aof \
 
 This is a quiescent offline copy. `create` takes the normal ownership lock,
 validates and replays the source, forces a journal sync, and refuses a live
-writer. The versioned archive stores the AOF in 1 MiB chunks with an outer length
-and CRC32, has a 16 GiB limit, and uses a mode-0600 temporary file. `verify` and
+writer. The versioned archive stores the AOF as one RESP byte stream with an outer
+length and CRC32; the implementation copies it in 1 MiB buffers, enforces a
+16 GiB limit, and uses a mode-0600 temporary file. `verify` and
 `restore` validate the archive and replay a staged journal; they reject a torn
 archive that would be shortened by recovery. `restore` publishes only when the
 destination journal and lock do not already exist, never overwrites an existing

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2ef45dde56ba6b31dfa7a805853bf7726d4a99cf3ae307cff66646f129ebbf97",
+  "pageVersion": "sha256:5a6f53fadc834308227c91e6b14c597d8bcf1df7bd88b62512cfd3677de0c3ce",
   "claims": [
     {
       "id": "claim_e37653390082477fbdc6febd834939d7",
@@ -703,10 +703,84 @@
           "version": "repo-lines-v1:sha256:35ae901d4992cab15461670ca07dbb4f6b54edb4b0dd1bd8c338a6c5fb37f19a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkZmM1MGZmYzczYzY5ZmNhYmNkY2U1NTMzYWU3N2RhNjA3NWI2ZWNjYzgxNjM2ZTVlM2ZhZmRmZDcwMzQwMjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiNWFjMWVkYzYyZDdkNmQ1NTEyNGEwNTc1ZWEwYWY2NDM3M2Y0ZWQwZjU0NjcwYzYwMTJlYzQzZjcwYzE2NjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJmM2QyMWFmZjE2YmMzN2FlMWM5NGFiZDI2MzE0NDc3NTE0NmZiNzJiMWJjYzIzZGU2NDBjNDk2MTkwZTRmZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyNDY0ZjVlYjhiMGU1NzgzMGU5ODNjYWZlZWNkMzBiOTllYmZiZjIxZWZhYjNhMDA3NzJhZTZlMDM3YTUxZDAifQ"
         }
       ]
+    },
+    {
+      "id": "claim_d4eb0655a5b348d082941a74906274ef",
+      "statement": "The RESP SHUTDOWN command validates modifiers before requesting termination, rejects SHUTDOWN inside a transaction, closes the caller on accepted forms, and SAVE flushes the enabled append-only journal; tests cover default, one-worker, and fixed-worker modes plus journal replay.",
+      "evidence": [
+        {
+          "resource": "repo://src/server.rs#L1511-L1542",
+          "version": "repo-lines-v1:sha256:172bfd4b3f1afc4eff8a3d1008c903438e61d22f03bb9321e1df1f993ee42206:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3YmI3Y2NhMjJkN2FjMWMzN2ViYTIzZmY2YjlmM2Q1YTEyZDcyNzM2MWY3NjY0ZjQyYzQ5ZDc2ZmQxMTY1NTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjOTY0ZjlhMDEzNDczM2QxODUwZDQwNzc3ZjljNGJhOGEyNzFlMTAyODU3MmRkZGNlYzA0ZmY4OTQ2NzM2YzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3ZTM2MTdmOWVlODMzYjllMGRkZjAwMmE4NmM4ZTBiNDMyOTQ4NTYwMGZkYjc2ZjlmMmY3NzM1ZmQ3YTQxZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyYTFmMmI0ODlhMmI5MTZjYTY0MWEzNGQ1NDM2ZmIzMmY5ODVkM2Y4OWI4ZjA1MDM5ODJkYjM3YTZlZTkyMGIifQ"
+        },
+        {
+          "resource": "repo://tests/shutdown.rs#L119-L223",
+          "version": "repo-lines-v1:sha256:739294f89badc3d4f043a977f5b0d0bdb21f42ec6fdbf5321cbb123bb5ca340a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2NjY5NTdjZWRlYTc4ODY2NDBlM2EzOWJiZDNiNjJlZGQ2NzYyY2YwZGRmNGQ3NDVmY2IwZjNlNjU3ZjU5MDAyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1ODQzMjVkY2NhMzY5ZWU4N2QwZDA0ODI0Mjg4MjkyNzkyYmIyYjIyYTE2NWFjNTRkYjZjNzg0NTI4MjhlMDcwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_fa1ee8d6ee424756a8e661323e9236fd",
+      "statement": "CLI signal supervision listens for SIGINT and SIGTERM on Unix (and the console interrupt on Windows), sets a shared stopping flag on signal, and waits for server completion or cancellation before reporting graceful shutdown.",
+      "evidence": [
+        {
+          "resource": "repo://src/main.rs#L650-L849",
+          "version": "repo-lines-v1:sha256:18aa1f859c6c3b5afc5dc1d220507d1d16536c2888909bbe95be40fd22cfd9a0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjNTZjNGIwMDcyNTMwMTlkNDdiNTU4ZGQ4ZGU1YTE1YTI4ZDc3MzYxYWFjYzM5MTk3NDA0YTU1ZmVjNmY5M2Y3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5ZTk2NjZjYmQ0ZDE1NGQzZmU5N2ZlOGVkNjlkMzc4NGM5MDNmNjI4YzY2NmNiNTY4YjEyMzI5ZjM2ZDRhOWUwIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhMjdiNDI4ODVmZjY3OGFmZTgyNzA2MzUzOWVlOWM1NThiNTVkOGYwODBkZmVlZGZkMzc3ODljMTdlYWY5MTQyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzM2JiZWQ2YjU2NzQ0NmI5YTM1MGVhNTdkMDhhNmY1NzE5MTQ3MDZkZjM5MDc5M2ZmNzBjZWI2NjM0NWI2M2VjIn0"
+        },
+        {
+          "resource": "repo://src/main.rs#L824-L856",
+          "version": "repo-lines-v1:sha256:6ef24db93f391574dae613f31aebf3b0c5b8a4df3009962e38b1b42aec31d02b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlNTc3MmE5MWY5ZGZlNmU1ZTE0ZjkyZGFiZjc2NDgyYWRhYjg3MGY0ZTFiZmU1NGU1MTEyNmMyOTRkMTFmNDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlZmE5YTY2NDZjYzc2NjFlZjk5YWY0ZWQ3NDg1MGQ3MGRhMGJjMDA4ZWE4MTkxNDMzODdkODY0MmQ0MDE3MmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0MDAyMDU5ZmE2MGM0YjdmZjlkNDkzMGYyNGNiZDI4OWYyMjBkMzU1ZTI4MGU4ZTBjZTRhZjlkYjQ2ZTg4Y2MifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_12f616b3877c44faa9e61b43b650da60",
+      "statement": "During signal-driven draining, workers are first asked to shut down their read side, pending replies receive a one-second CLIENT_DRAIN_TIMEOUT, and workers still running after that interval have both socket directions forcibly closed; Server::run_until flushes an enabled journal after serving ends.",
+      "evidence": [
+        {
+          "resource": "repo://src/server.rs#L1067-L1088",
+          "version": "repo-lines-v1:sha256:d19aa1678a662185265b05c8dee9a0921333dafdeb58c160d7b2d269b9987391:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1NTQyMDdjZTM0NzJhMTU1MDYxMzAwNjI5NTM1YjhiN2QwMTA3NjRmMTE4NWE2NTMyMmQyZDUyYTY5ZGQ5YjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3YjMzMDYwZDA4NmZkNmEzZWM5NjNlOGIzMjQ3MzlhZDVhZmJlZmQ0NGM1NzhkMDM0ZDk5OGNiMmM2MGRkOTAifQ"
+        },
+        {
+          "resource": "repo://src/server.rs#L1433-L1471",
+          "version": "repo-lines-v1:sha256:f5acb3b6d61f796f457a75a9cf6752282ca7892949c27ecb1325d343e2ade497:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2YjQwOWMxYTE2YWY3ZDU0NWQzMzdmYzJkMmQ3ZmFmZThlZWY0MWIzMzIwNWVlNTVkOGVlODY5NGI4ZjY5ODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5YzMzYTMwZThiZjUwMzgwNzVlZDU4MzFmZWJiYjEyMjhjNTM2MWIzZTBkNGFjOGQxZWY2ZGQwNGIyYzhmMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRlNWExZWY1ZGU1ZWU5M2Q5N2Y1ZGI3MWRiMDRkN2MzZDNhMzMwNWY4YzY2ZjIzNzFhYWNkYjkyMjRkMmMyMGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9daa55787cce45c79a6ebc9380106917",
+      "statement": "The configurable shutdown supervisor deadline defaults to 25 seconds and is validated between 1 ms and 600 seconds; deadline expiry or a second signal while joining logs forced termination and exits with status 1 instead of claiming graceful completion.",
+      "evidence": [
+        {
+          "resource": "repo://src/main.rs#L720-L800",
+          "version": "repo-lines-v1:sha256:a138a1ab856746eb8c81cf127be0d04e87d589074dbf712f8c2d416b421f9695:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkN2Q1MTk5YjA4MjllOWNjOTJhN2U4MTU0NWVjMjE4YTQxY2JmNzMzZGY2OGVlYmVjNTJkYjJlY2YzM2U4MDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxMzA3ZDM2OTVkM2ZiM2IyODY2ODlkYmM5ZGVjZjZhNjA1MTUyZDk4MTk3MDAwYjdkZTFlM2M3ZDlmNzVmZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkNWE3OTg5MTRjYzBkMzA0MDdhNmFlOWZlMTNkZmZiMDhhZTRhMjQ0OWMwZDhlYWQ2MTJiMDc3ODgxNjVlNTgifQ"
+        },
+        {
+          "resource": "repo://src/main.rs#L824-L849",
+          "version": "repo-lines-v1:sha256:beee30c79451990f76c79de22de3d4775bb20e8e34a5f8bf94a5de0c2ad160c0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlNTc3MmE5MWY5ZGZlNmU1ZTE0ZjkyZGFiZjc2NDgyYWRhYjg3MGY0ZTFiZmU1NGU1MTEyNmMyOTRkMTFmNDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllOTY2NmNiZDRkMTU0ZDNmZTk3ZmU4ZWQ2OWQzNzg0YzkwM2Y2MjhjNjY2Y2I1NjhiMTIzMjlmMzZkNGE5ZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlZmE5YTY2NDZjYzc2NjFlZjk5YWY0ZWQ3NDg1MGQ3MGRhMGJjMDA4ZWE4MTkxNDMzODdkODY0MmQ0MDE3MmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzYmJlZDZiNTY3NDQ2YjlhMzUwZWE1N2QwOGE2ZjU3MTkxNDcwNmRmMzkwNzkzZmY3MGNlYjY2MzQ1YjYzZWMifQ"
+        },
+        {
+          "resource": "repo://src/server.rs#L238-L239",
+          "version": "repo-lines-v1:sha256:0f8205ff64fab5dfb8c5a1c1cf8416a677df6c7086ff266499ee18e0b5f43839:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDcxMzUzODE1MWZlOTBmZTQxMDQ2NTIwOTFiYTRiOTExNDE1ZmE5MDlhMGZiMDJhNDI1NjgyNThiZWQwYWRiZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQxOTE5NzA0MTNkY2U1ZjZkYWVkYWQxYmZhZDZmY2M3ZTc4ZDZjNGMyZWI5NGI4NTk2ZTcwZTE1OTMyYjdkZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDhkNjE4YzM2M2U3ZmZjZDc5N2JkY2UwYjE3YmNmYWJhMjRhYTUwZDIzYTg1NGM5ZWJmYmY1NGZhZmE4YzA4MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWRhODI1NTU5MjZhYzZhOTNhNzM0YjM2NTdiYmMyODA1MDVjODNjZmJjMjM5YzY2M2M0NWM5MzA1MmQ2MGE0OSJ9"
+        },
+        {
+          "resource": "repo://src/server.rs#L432-L433",
+          "version": "repo-lines-v1:sha256:0d205ced93a24e312b0e5fee2444bbf5b230c22a959898a351b8090aafab02a0:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWIxYTkwOTg1OWFmYWUxOTAxZTM2NmFkMDUzODU0YzM4Y2U0YTQ0ODY3MDNiYzBkZTM0MGVjNzYwOTk1Y2M5NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGRmZDM1Y2QzODEzMTk1NzExMjZjYWRhOWU3ODNkYWVhYWFkYzVlMDI3YTI0NDQxM2JmZjliMGUxNmE2YTEyYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGZiOTc2ODdmMjMyNWEzODk4NzQwMTA3Y2IyNWY4ZjQ1MDI1NTdiZDcwYzk5ZmYyYzYxNWZhNTI3YjYwZjJmMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzgxNDZiMTMyMjhiNTdkMGM2Yzg4YmIwYzZkOTE5MGI1Y2Y5MTg4ZTZiNDg2NTQ1OTM1NzljNDdjODhlNTBmYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_eed634c23b9d44b3879913ba1243fd9b",
+      "statement": "Shutdown-deadline integration tests hold a large reply unread and verify bounded forced termination for plain Mio, Tokio, and native TLS, then restart from the unchanged journal and recover the acknowledged write.",
+      "evidence": [
+        {
+          "resource": "repo://tests/shutdown_deadline.rs#L202-L306",
+          "version": "repo-lines-v1:sha256:7001b0520a52762b71550a87b3fce21af0a572fd1a29f327cf5fcc318e82efaa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5MTFjZTUyMzM5M2I2ZmIxNmY1MmY2ZjMzYmNhNDg2NDg4NDRiNTdiNTE5ZTY4NzQ2MDE3OWMxNWM5ZWUxNWQzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyZDliZDI3MjZhMzJmZTdkMGU3YzAwMzBjMjJmNGNiZDMyZTU3NTlkMWY1M2YxNjk2ZTRkM2RhN2MwNDNkZDJkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIn0"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T08:38:52.484Z"
+    "at": "2026-12-02T13:02:59.063Z"
   }
 }

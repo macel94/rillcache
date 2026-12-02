@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f3dafabb963e85a6ee41308b0e05554177c888213e012bfd968819e571c429e6",
+  "pageVersion": "sha256:a0f4f8fa242fbd7c1eb19c355119a428ae947efc27aa3c9a752de5808217ef73",
   "claims": [
     {
       "id": "claim_d70107cc891a4fceb6d508f0245eb2d3",
@@ -845,10 +845,46 @@
           "version": "repo-lines-v1:sha256:cd94638c548faad2065588df826f432b1a27a60d5e745f69fc2dd91b3dcc8af1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0ZDE1ZWNmMjJkZTVhNTM2ZGM0NGEwNzE3Mzk1MDQxYjAzZTU3MjUyYTlkNjRmZDI0MTBjZmYyNzY2OTVmNWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjYTc4ZTBmZjJlOGIzNGIwMjc5NTc1YmIyOTBkZjg5ZGM5N2U3NzE5NTUyYTE3YWZjYjBhZDJmZTBjODk2MWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwOTM5NzQyMmI5YjZjMTBlYmNjZWYyNzcxZjhmNTZkMmQwZjg5M2NjMzc5MjY5MzJiY2EwNmI5NTBiY2ViYWEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_194b1bc316034b8c830deb8e91143356",
+      "statement": "Pub/Sub delivery is process-local and at-most-once: publication uses non-blocking per-registration queues, frames are neither journaled nor replayed, and disconnect or process restart can lose registrations and in-flight messages; this mechanism does not replicate owner data.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/pubsub.rs#L1-L12",
+          "version": "repo-lines-v1:sha256:a542e0c92d7ac7c232fbf170256c83e9a854e965fb5978bf2ee6b60e65bd0057:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkYWJhODIzOThhOWI5NzYwYzlmZmE4ZjMyNjdmMzk3ZDUxYTc0OGVhMDg4MjI5YWY3ZDgzMmNkYWFiNjNlYTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5MDZjYWZiZDM3ODM1NmQ2ZTI1NWJiMGE4NWNjYWMyMzMzMDZmMjQwNmViN2QwMzM1MjRhNDc5OGM5MDM0YzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5ODdiY2U0ODAxY2ZiMWNjMTI2MzRlZTIxMzIyNmIzOWRlZDllODM5MWMxZjc1MWE5MzAzMzMzNTAzZmZkMGIifQ"
+        },
+        {
+          "resource": "repo://src/engine/pubsub.rs#L119-L193",
+          "version": "repo-lines-v1:sha256:4d7909abc39cffedf5c7cc631e1544470d39229080ab131c5228dee7bfe4540e:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYzY0NGM4OTA5NTY1YTMzNDJkOGIxMGQ0ZTg0NWZkNDRkZDljNWFkOGY5YzZkNDZkNTAxMThlMmM0OWMzN2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdkZWQ1N2NkZjYyOGU3YmNmYjdkNzY2MzJhOGQ3MTQ4NzM0YzA0MWJjNjUwMjBkZDg5NmJlZjE4OGE3YTIyMTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1YWQ4NDVhMGFmYmVlYmI2MGYxNzFhZDJhMWUwYWNjZjMzNjQyMWI5YmEwOWI1MmVlMGZhMDVmNDQ0ZDAyN2EifQ"
+        },
+        {
+          "resource": "repo://tests/pubsub.rs#L221-L267",
+          "version": "repo-lines-v1:sha256:f25717961a23e545173401b63616abee09f8e8c22c94ba1e6aeb0ad247bcf9ea:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0YmVjMzI1OGZkNGZjMzRkNGEzYjY2OTU0ZDUyZmY5NzE5NGQ0ZjVlOWY2OThkZDEwYTZlYTg0ZWVkOTBkZDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzMDM2OWEzODVjMmRkOWU0NzFkMTgxMmU3OTQ0ZTAxMmNjNTc5ZDQ1NWQ3ZDI3M2Y3MWZhMDYyYWU2MGVmMmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlNjRlMDg0NWY4MTQwMDhiMGU1NmMzZmU0MWE4NmJmYjlmMzhkOTg0MjIyMDk0NWI2Y2U4NjFkZTg1OGVlNDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0ZWZmZjk5Zjk4N2QxNzIzMWNjNTI0ZmViYzRiYzE2MzMwYjZkOTYwMDFhMGVhZTI0Y2MzNTJhNTQzYTU1MjIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_520ad57a77d144708b0b145900fe93c0",
+      "statement": "Blocking stream reads with consumer groups differ from destructive list pops: group deliveries retain pending-entry ownership for acknowledgement and possible redelivery or claiming, whereas a list pop has no pending-entry recovery record.",
+      "evidence": [
+        {
+          "resource": "repo://src/session/blocking.rs#L401-L416",
+          "version": "repo-lines-v1:sha256:4edf44261493cae7c2e2a62fba60daddf8d249e2494315187dd3e79848bb6d29:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1NGNkOTI0ZmQ3M2ZkOTEwZTk0ZmViY2RjMGY2MTI2Y2RjZWIxOTZjOTY4ZDc3MTk2ZDk5NDU0ZTdmMzU3OTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0NWFiNGRhMTc1NWY2NWJkM2E5N2E5NWMwNjM5YjdlY2NmYjdmMDFjMDE2MmFiNDRhMDM2MjI4ZDllYWYwN2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1MzM3NTA5OTc3ZjQzY2RjMGE1NTBhNDNiNGM5YzI3MDE1ZjE5ZTJjZDNlMTA5MWFjMWFjNTYwMzU3MmMzOWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkZGRhOTE0MmUxZjU0MjA1ODdlMzdmYWI3N2UxNzY2N2NmMzY0N2M4MDk1YjE3ZDM4ZmYyZTRmYmIxMjg1MmIifQ"
+        },
+        {
+          "resource": "repo://tests/stream_block_group.rs#L101-L164",
+          "version": "repo-lines-v1:sha256:e5f4243d517eaef49b2bb1ea1a1858720b9baa958c0d68656e794d3fc3c61fb6:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2YWJjZDAzYjg0OTk2OTVhOGJlMWFkMGQ3OWNkZmU5Zjk5OGUyZWQzODNjMmZiNWEyZGNlYzBkNzE5ZjRlNzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4Y2M0MWJlMTBlZmZhYTM1ODFmMWY5YTcyZWVjM2FkNGUwYmYwMGNhNzE2YjFkYWNlNDUyZmJkMTY1ODIwMzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyM2UyNmNjYzVmMmI2ZjJjZmFjYWQ5ZDIwN2YxZjI4YTAwOThhZGI0ZjZhNjc4N2I1NDEyOWY3NjQ2MDk5NWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1ZTAzMmI3MWZmZmFhMjA3NDFlZWZhY2EyNmUzYTUwMmY2ZTk4NDc5MzE4ZDE4OGI1OTkyZTRmNDAwZDU0M2MifQ"
+        },
+        {
+          "resource": "repo://tests/stream_pending.rs#L1-L220",
+          "version": "repo-lines-v1:sha256:d22131c9deec2d64fe4a0eb9dee8e93ed322548bfcc64cc1b7f2665fc0af56f9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMWQ3ODQzMjYzYmI0YjYxNTAyYjdhZTlkOTJhYzdiMTIxYjhkNzBlNGYxNDIxYWZkNzE5YmZmYzVlODk4ZjU1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NGU0MjA4Y2Q2ZmZiOGM0YTM1NDdiMmY1NGFkYTE5OTc4YzNmMzY1ZTc4Zjk1MDJlZjUxNDVjZGQyYWE4NTQzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1NDA1MTdjMTAwOTVlNzRjYmZlNTQ3NGMzN2MwNDgwNGJlYjJmYzE1ZWQ1ZTBmZmMzYTJjYjc0NWY3NGEyZTBkIn0"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T08:38:52.484Z"
+    "at": "2026-12-02T13:02:59.063Z"
   }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:83091330f2b49ea32367aa69e84f19d18f8318a8bf5bf0b6d0d9c60db80f73dc",
+  "pageVersion": "sha256:17dcea6fc0b92565f83ebb2ea9fabeef91e2811b10e9d4b278f332194ac7357a",
   "claims": [
     {
       "id": "claim_d25febe34a1045029495c9a922322cc7",
@@ -362,8 +362,12 @@
     },
     {
       "id": "claim_5dc55c3648ff45b59e394582f00dfa52",
-      "statement": "Offline backup creation validates and replays the source journal while holding the normal ownership lock, forces a journal sync, streams a length-and-CRC32 archive in 1 MiB chunks, and refuses to overwrite an existing output.",
+      "statement": "Offline backup creation validates and replays the source journal while holding the normal ownership lock, forces a journal sync, copies the AOF byte stream through 1 MiB buffers into a length-and-CRC32 archive, and refuses to overwrite an existing output.",
       "evidence": [
+        {
+          "resource": "repo://src/bin/rillcache-backup.rs#L1-L23",
+          "version": "repo-lines-v1:sha256:4401e511421e95615d7e8e029e147350cd8c707676067abb6342e49cbedf0664:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1ZDZhYjhmMGQ5OTFmZDc1ZWQ4YWVmNzM5YjVlYjU5N2MzYjcyYTYwNDE2YmE1Mjc1ODg5Zjg1OTdjZWU5ZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhMDY5Y2IyYjA4Nzg2YTk0MWVhZWQyNWEwZWI1NjExMzg4N2IyYjFhMmEwMmI1MmIzNzYwZDIwMDUxZjEyNjgifQ"
+        },
         {
           "resource": "repo://src/bin/rillcache-backup.rs#L286-L356",
           "version": "repo-lines-v1:sha256:c8caf73d9132d803ba5e8e6ca5d5c357d5c8f5c7501a435773dfac7c086d89c4:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4YTc3ZGJhZTY5MmQwNmYwNzQwNTE2OTZhMjEwZTA3ZmVmOTJmYTNmZWE3YzczOTRhNjYwNDkwYmE3ZjgzMzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwZWU0MjIyMWRhMGM5ZWIzZDVhMzMzZGEwMWYzZGI5YjE1NWZjNDFjNGNmNmZlMjU4ZjE1YzMyMGI5NGYyNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwZmRjMTIxMTY1Yjg1YjU5MDEzZDVlNjgzZTI3MmI2YjllNGFjZGVhYTMzMTg0MmMzMTM5NzFiODQ4YTllZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmZGM3OTQ1MDVjYWY3NzMzYzIyNjlkNzRiY2E0ZDc2NmE0Y2MzZWNjNzEzNzhiMTUxZjFkMmUxMmJhYjY3NGMifQ"
@@ -933,6 +937,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T08:38:52.484Z"
+    "at": "2026-12-02T13:02:59.063Z"
   }
 }

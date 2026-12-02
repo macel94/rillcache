@@ -5,10 +5,12 @@ description: RESP2 and bounded RESP3 negotiation, binary-safe request framing an
 tags: [protocol, resp, sessions, client, discovery, compatibility]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T08:38:52.484Z
+    at: 2026-12-02T13:02:59.063Z
 sources:
   - id: openwiki-source-b043a13fb5b305282e0ccf86
     resource: repo://docs/client-sessions.md
+  - id: openwiki-source-491734283c0612f21b1858f0
+    resource: repo://docs/compatibility.md
   - id: openwiki-source-f3199f27307a4e7c22584f59
     resource: repo://docs/discovery.md
   - id: openwiki-source-39b0609b5d3153459fb6d632
@@ -63,7 +65,7 @@ sources:
     resource: repo://tests/resp3_client_subset.rs
   - id: openwiki-source-fdf89b772c3fe634921300db
     resource: repo://tests/sessions.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T08:38:52.484Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:02:59.063Z" }
 ---
 
 # Client sessions and discovery
@@ -303,6 +305,33 @@ These semantics and error boundaries are implemented at
 [`discovery/mod.rs`](../../src/engine/discovery/mod.rs#L1318-L1498). Discovery
 metadata therefore helps clients adapt to this implementation; it is not a
 support promise for unadvertised Redis commands or schemas.
+
+## Compatibility boundaries
+
+This endpoint is a standalone, single-database service. Only database zero
+exists: `SELECT 0`, `SELECT 00`, and other all-zero spellings succeed; a
+non-numeric index returns `-ERR invalid DB index`, and a numeric non-zero index
+returns `-ERR DB index is out of range`. There is no database selection state to
+route, isolate, or report beyond `db0` ([`client.rs`](../../src/session/client.rs#L653-L672), [`tests/sessions.rs`](../../tests/sessions.rs#L182-L209)).
+
+There is no cluster routing or topology-redirection protocol. `ROLE` describes a
+standalone master with zero replicas, replication commands do not establish a
+replication stream, and cluster topology probes such as `CLUSTER SHARDS`,
+`SLOTS`, and `NODES` return `ERR This instance has cluster support disabled`.
+Sharded Pub/Sub is a local channel namespace, not distributed routing
+([`discovery/mod.rs`](../../src/engine/discovery/mod.rs#L1028-L1045), [`tests/discovery.rs`](../../tests/discovery.rs#L154-L205), [`docs/compatibility.md`](../../docs/compatibility.md#L42-L60)).
+
+There is no scripting or loadable-module execution surface. Lua entry points such
+as `EVAL` and `EVALSHA` are not advertised, while the supported `SCRIPT` and
+`FUNCTION` administrative forms explicitly reject unsupported subcommands or
+only acknowledge an empty flush; `COMMAND LIST FILTERBY MODULE` is empty.
+Discovery metadata therefore describes this worktree's registered command
+surface, not the full Redis catalogue or a promise that every advertised
+family's options are implemented ([`discovery.rs`](../../tests/discovery.rs#L1010-L1022), [`discovery/mod.rs`](../../src/engine/discovery/mod.rs#L1320-L1409), [`docs/compatibility.md`](../../docs/compatibility.md#L61-L76)).
+
+These boundaries mean a client must use standalone setup, DB 0, and the
+implemented RESP subset; it must not expect `MOVED`/`ASK` redirects, cluster
+slot refresh, Lua/functions, or module loading.
 
 ## Error dialects
 

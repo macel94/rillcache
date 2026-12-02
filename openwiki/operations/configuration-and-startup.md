@@ -5,7 +5,7 @@ description: Rillcache parses a bounded startup schema, applies deterministic ar
 tags: [configuration, startup, cli, persistence, healthcheck, tls]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T08:38:52.484Z
+    at: 2026-12-02T13:02:59.063Z
 sources:
   - id: openwiki-source-5f5b95b3d6a215fa02ceb945
     resource: repo://.env.example
@@ -61,7 +61,7 @@ sources:
     resource: repo://tests/runtime_config.rs
   - id: openwiki-source-1da14808bee51dea7172d5c5
     resource: repo://tests/secret_sources.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T08:38:52.484Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:02:59.063Z" }
 ---
 
 # Configuration and startup
@@ -90,13 +90,13 @@ flowchart TD
 
 `--check-config` is a different path: it must be the first argument, parses the merged startup options, reads configured password-file inputs and runs `Config::validate`, but does not bind, start workers, open journal or audit files, or build ordinary TLS runtime state. Exit 0 means the option and prerequisite check passed; exit 2 means parsing or validation failed. It is not a port-availability, certificate-content, journal-replay or general startup-I/O test. Diagnostics deliberately avoid echoing user-controlled values and paths. [`src/main.rs`](../../src/main.rs#L615-L645) [`src/main.rs`](../../src/main.rs#L856-L919) [`tests/config_schema.rs`](../../tests/config_schema.rs#L29-L133)
 
-A normal start returns exit 2 for malformed or unknown options and exit 1 for a validated configuration that cannot load required resources or bind. `Server::bind` validates before opening the data listener, then loads authentication and audit/AOF keys, verifies certificate-to-ACL mappings, constructs the journal and builds TLS before opening the optional listeners. Journal replay therefore completes before clients can be accepted; a failure does not expose a partially prepared server. [`src/server.rs`](../../src/server.rs#L468-L724) [`src/server.rs`](../../src/server.rs#L833-L1005)
+A normal start returns exit 2 for malformed or unknown options and exit 1 for a validated configuration that cannot load required resources or bind. `Server::bind` validates before opening the data listener, then loads authentication and audit/AOF keys, verifies certificate-to-ACL mappings and constructs the journal. It binds the plaintext and metrics sockets, constructs TLS from its files and reload plan, and finally binds the optional TLS listener; any error returns the partially constructed listeners without starting service. Journal replay therefore completes before clients can be accepted; a failure does not expose a partially prepared server. [`src/server.rs`](../../src/server.rs#L468-L724) [`src/server.rs`](../../src/server.rs#L833-L1005) [`tests/config_schema.rs`](../../tests/config_schema.rs#L91-L133)
 
 ## Bounded configuration files and exact precedence
 
 A file contains one directive and one value per non-blank, non-comment line. `directive value` and `directive=value` are accepted; long-option names may use `_` in place of `-`. Values may be unquoted single tokens, single-quoted literals, or double-quoted strings with only `\"`, `\\`, `\n`, `\r` and `\t` escapes. `config-version 1` is optional, but when present must be the first directive and a file containing only the marker is rejected. Files must be UTF-8, non-empty and no larger than 1 MiB; all files in one invocation share a 4 MiB byte budget and repeated paths count repeatedly. [`src/config_file.rs`](../../src/config_file.rs#L9-L116) [`src/config_file.rs`](../../src/config_file.rs#L119-L281)
 
-The file grammar deliberately exposes a bounded subset of startup options rather than every CLI flag: for example, healthcheck, `--check-config`, `--help`, `--version`, and runtime-only options cannot be file directives, and directives absent from the parser's supported schema fail closed. Use the CLI for options that are not in that file schema; a file cannot silently stand in for the full `--help` surface. [`src/config_file.rs`](../../src/config_file.rs#L19-L70) [`src/main.rs`](../../src/main.rs#L197-L240)
+The file grammar deliberately exposes a bounded subset of startup options rather than every CLI flag: for example, healthcheck, `--check-config`, `--help`, `--version`, and runtime-only options cannot be file directives, and directives absent from the parser's explicit supported list fail closed. In particular, the current file schema does not include `maintenance-interval-ms`, `shutdown-deadline-ms`, `write-stall-timeout-ms`, command budgets, or OCSP fetch controls even though the CLI supports them. Use the CLI for options that are not in that file schema; a file cannot silently stand in for the full `--help` surface. [`src/config_file.rs`](../../src/config_file.rs#L19-L70) [`src/config_file.rs`](../../src/config_file.rs#L119-L182) [`src/main.rs`](../../src/main.rs#L197-L240)
 
 The precedence rule is **last value in the expanded argument stream wins**:
 

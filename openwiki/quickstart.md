@@ -1,11 +1,11 @@
 ---
 type: contributor quickstart
-title: Quickstart
+title: Rillcache coding-agent quickstart
 description: A compact route map for coding agents moving from repository orientation through startup, runtime, protocol, storage, operations, boundaries and delivery evidence. It records Rillcache’s early-stage, standalone and single-node limits without implying broad compatibility or production readiness.
 tags: [quickstart, navigation, architecture, operations, compatibility, delivery]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T08:38:52.484Z
+    at: 2026-12-02T13:02:59.063Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -19,83 +19,83 @@ sources:
     resource: repo://docs/development-cycle.md
   - id: openwiki-source-c23acd0ff2503357d054416d
     resource: repo://docs/production-readiness-gaps.md
+  - id: openwiki-source-012f2c78e3b1446dfc35803f
+    resource: repo://Makefile
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
   - id: openwiki-source-ccfe8cc4504f25c304787a46
     resource: repo://src/engine.rs
+  - id: openwiki-source-63c16837913bba891ab8314d
+    resource: repo://src/engine/journal_tests.rs
+  - id: openwiki-source-fa069d37f9c48870a227fdeb
+    resource: repo://src/engine/owner_actor/tests.rs
+  - id: openwiki-source-b6774f648c248b3300aa18f1
+    resource: repo://src/engine/router/tests.rs
   - id: openwiki-source-b55a21a31ede1b56cd31a6a6
     resource: repo://src/main.rs
   - id: openwiki-source-dfa02c19f5d8e4215d36f9c0
     resource: repo://src/server.rs
+  - id: openwiki-source-bd088c1f1283657851f0b773
+    resource: repo://src/server/handoff_ownership_tests.rs
   - id: openwiki-source-24a66ac673c5f61cbcd03906
     resource: repo://src/session/dispatch.rs
   - id: openwiki-source-bf6cda76234f60dd7eecaa7f
     resource: repo://src/session/mod.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T08:38:52.484Z" }
+  - id: openwiki-source-48b67f530493343084c06f5f
+    resource: repo://tests/core_dispatch.rs
+  - id: openwiki-source-2f9c767bcfca953553c05d19
+    resource: repo://tests/durability_crash.rs
+  - id: openwiki-source-b02c1992776a5de81c5a8eb9
+    resource: repo://tests/frame_assembly_deadline.rs
+  - id: openwiki-source-0bc71f0932833b3c08525798
+    resource: repo://tests/protocol_fuzz.rs
+  - id: openwiki-source-dd0f2e18f85f0b69b20826c3
+    resource: repo://tests/security_gate.rs
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:02:59.063Z" }
 ---
 
-# Quickstart
+# Rillcache coding-agent quickstart
 
-Rillcache is early-stage software for development and evaluation. This page is an
-agent-facing task-routing map, not an end-user guide or a production approval. The
-repository documents a bounded standalone profile: do **not** infer broad
-Redis/Valkey compatibility, cluster availability or production readiness from a
-command name, benchmark or passing focused test. Start with [compatibility and
-production gaps](boundaries/compatibility-and-production-gaps.md) and the canonical
-[`docs/production-readiness-gaps.md`](../docs/production-readiness-gaps.md).
+Rillcache is early-stage software for development and evaluation. This is a
+maintainer-facing task-routing map, not an end-user guide or a production
+approval. Start with [compatibility and production gaps](boundaries/compatibility-and-production-gaps.md)
+and the repository’s [`docs/production-readiness-gaps.md`](../docs/production-readiness-gaps.md);
+do not infer broad Redis/Valkey compatibility, cluster availability or production
+readiness from a command name, benchmark or passing focused test.
 
 ## Orient yourself
 
-Read the [repository README](../README.md), [documentation index](../docs/README.md),
+Read the [repository README](../README.md), [wiki instructions](INSTRUCTIONS.md),
 [contribution rules](../CONTRIBUTING.md) and [agent instructions](../AGENTS.md).
-For a local run, use [getting started](../docs/getting-started.md) and the
-[compatibility guide](../docs/compatibility.md). The documented starting profile is
-loopback `127.0.0.1:6379`, 128 clients, a 64 MiB logical payload budget, 1 MiB
-request arguments, 2 MiB request frames, RESP2, no authentication and no
-append-only journal. These are bounded defaults, not process-memory, capacity or
-deployment guarantees.
+The README’s local smoke path uses `redis-cli -2` against loopback; the repository
+is a Rust 2024 package with application `unsafe_code` forbidden and pinned,
+offline-friendly dependencies in [`Cargo.toml`](../Cargo.toml). The documented
+starting profile is loopback `127.0.0.1:6379`, 128 clients, a 64 MiB logical
+payload budget, 1 MiB request arguments, 2 MiB request frames, RESP2, no
+authentication and no append-only journal. These are bounded defaults, not
+process-memory, capacity or deployment guarantees.
 
-The binary parses startup options, dispatches `--healthcheck`, accepts the
-first-argument `--check-config` preflight, and supervises signal-driven shutdown:
-[`src/main.rs#L823-L870`](../src/main.rs#L823-L870),
-[`src/main.rs#L893-L936`](../src/main.rs#L893-L936). `Server::bind` validates
-configuration, loads authentication, journal and TLS resources, and binds the
-plaintext, optional TLS and optional metrics listeners; `Server::run_until`
-serves until stop and flushes an enabled journal:
-[`src/server.rs#L852-L1059`](../src/server.rs#L852-L1059),
-[`src/server.rs#L1078-L1091`](../src/server.rs#L1078-L1091). `Session` begins in
-RESP2 and owns connection-local identity, transaction/watch, pub/sub, blocking,
-pause and reply state:
-[`src/session/mod.rs#L40-L75`](../src/session/mod.rs#L40-L75),
-[`src/session/mod.rs#L97-L128`](../src/session/mod.rs#L97-L128).
+## Trace the runtime before editing
 
-`--check-config` validates options without starting the server or binding sockets.
-Read [configuration and startup](operations/configuration-and-startup.md) before
-changing parsing, config-file precedence, validation or resource ownership.
+The binary entrypoint parses options, handles `--healthcheck` and the first-argument
+`--check-config` preflight, then binds a `Server` and installs signal-supervised
+shutdown in [`src/main.rs`](../src/main.rs#L801-L936). `--check-config` validates
+startup options without starting the server or binding sockets. `Server::bind`
+validates configuration, loads authentication/journal/TLS resources, configures the
+store and binds plaintext, optional TLS and optional metrics listeners;
+`Server::run_until` serves until stop and flushes an enabled journal
+([`src/server.rs`](../src/server.rs#L852-L1091)).
 
-## Route a change
-
-| If you are changing… | Read the owning page | Then use |
-| --- | --- | --- |
-| Plaintext, Tokio, TLS or metrics listeners; framing and I/O bounds | [Network frontends](architecture/network-frontends.md) | [Runtime overview](architecture/runtime-overview.md) |
-| Process topology, workers, owner execution or joined shutdown | [Runtime overview](architecture/runtime-overview.md) | [Configuration and startup](operations/configuration-and-startup.md) |
-| Request ordering, hand-off, dispatch and failure semantics | [Request lifecycle](architecture/request-lifecycle.md) | [Network frontends](architecture/network-frontends.md) |
-| Owners, mailboxes, reservations or sharding | [Ownership and sharding](architecture/ownership-and-sharding.md) | [Runtime overview](architecture/runtime-overview.md) |
-| RESP parsing, negotiation, sessions, authentication or replies | [Client sessions and discovery](protocol/client-sessions-and-discovery.md) | [Request lifecycle](architecture/request-lifecycle.md) |
-| Data types, commands or unsupported features | [Data types and commands](features/data-types-and-commands.md) | [Compatibility and production gaps](boundaries/compatibility-and-production-gaps.md) |
-| MULTI/EXEC/WATCH, blocking, notifications or pub/sub | [Transactions, blocking and Pub/Sub](features/transactions-blocking-and-pubsub.md) | [Request lifecycle](architecture/request-lifecycle.md) |
-| Keys, payload accounting, expiry, eviction or mutation admission | [Data model and expiry](storage/data-model-and-expiry.md) | [Data types and commands](features/data-types-and-commands.md) |
-| Journal, fsync, replay, rewrite, backup or restore | [Persistence and recovery](storage/persistence-and-recovery.md) | [Configuration and startup](operations/configuration-and-startup.md) |
-| CLI/config files, defaults, bind validation or healthcheck mode | [Configuration and startup](operations/configuration-and-startup.md) | [Security and audit](operations/security-and-audit.md) |
-| Authentication, ACLs, TLS/mTLS, secrets, journal authentication or audit | [Security and audit](operations/security-and-audit.md) | [Configuration and startup](operations/configuration-and-startup.md) |
-| Metrics, logs, latency, memory, readiness or health signals | [Observability and health](operations/observability-and-health.md) | [Network frontends](architecture/network-frontends.md) |
-| Tests, lane classification, delivery gates or acceptance evidence | [Testing and delivery](development/testing-and-delivery.md) | [Compatibility and production gaps](boundaries/compatibility-and-production-gaps.md) |
-
-These linked pages own detailed state machines, limits and failure matrices. Keep
-this page as navigation and evidence triage rather than a second technical
-reference.
-
-## Request route at a glance
+Each connection has a private `Session`, initially RESP2, containing identity and
+reply metadata plus transaction/WATCH, authentication, pub/sub, blocking and pause
+state ([`src/session/mod.rs`](../src/session/mod.rs#L40-L128)). The request route
+keeps this connection policy with the session: parsing and admission happen at the
+frontend/session boundary, connection-local commands can execute directly, and data
+commands either use the current owner or cross a bounded hand-off. Replies return
+in order through the negotiated RESP encoder. Follow the detailed [request
+lifecycle](architecture/request-lifecycle.md), [runtime overview](architecture/runtime-overview.md),
+and [network frontends](architecture/network-frontends.md) pages before changing
+transport, ordering or ownership.
 
 ```mermaid
 sequenceDiagram
@@ -116,27 +116,55 @@ sequenceDiagram
     Frontend-->>Client: bounded RESP reply
 ```
 
-This is a routing overview, not a command matrix: [network frontends](architecture/network-frontends.md)
-own transport admission, [client sessions and discovery](protocol/client-sessions-and-discovery.md)
-own session policy and reply negotiation, [ownership and sharding](architecture/ownership-and-sharding.md)
-own execution hand-off, and [request lifecycle](architecture/request-lifecycle.md)
-own end-to-end ordering and failure handling.
+_Caption: routing overview only; the owning pages define framing, state, hand-off,
+ordering and failure semantics._
 
-## Safe change and delivery evidence
+## Route a change
 
-Before editing, locate the state owner and follow callers, callees, integration
-boundaries and focused tests. Record protocol, limits, ordering, concurrency,
-persistence, security and failure boundaries. Exercise relevant edges such as
-fragmented input, invalid arguments, slow readers, storage faults, recovery and
-shutdown.
+| If you are changing… | Read the owning page | Then use |
+| --- | --- | --- |
+| Plaintext, Tokio, TLS or metrics listeners; framing and I/O bounds | [Network frontends](architecture/network-frontends.md) | [Runtime overview](architecture/runtime-overview.md) |
+| Process topology, workers, owner execution or joined shutdown | [Runtime overview](architecture/runtime-overview.md) | [Configuration and startup](operations/configuration-and-startup.md) |
+| Request ordering, hand-off, dispatch and failure semantics | [Request lifecycle](architecture/request-lifecycle.md) | [Network frontends](architecture/network-frontends.md) |
+| Owners, mailboxes, reservations or sharding | [Ownership and sharding](architecture/ownership-and-sharding.md) | [Runtime overview](architecture/runtime-overview.md) |
+| RESP parsing, negotiation, sessions, authentication or replies | [Client sessions and discovery](protocol/client-sessions-and-discovery.md) | [Request lifecycle](architecture/request-lifecycle.md) |
+| Data types, commands or unsupported features | [Data types and commands](features/data-types-and-commands.md) | [Compatibility and production gaps](boundaries/compatibility-and-production-gaps.md) |
+| MULTI/EXEC/WATCH, blocking, notifications or pub/sub | [Transactions, blocking and pub/sub](features/transactions-blocking-and-pubsub.md) | [Request lifecycle](architecture/request-lifecycle.md) |
+| Keys, payload accounting, expiry, eviction or mutation admission | [Data model and expiry](storage/data-model-and-expiry.md) | [Data types and commands](features/data-types-and-commands.md) |
+| Journal, fsync, replay, rewrite, backup or restore | [Persistence and recovery](storage/persistence-and-recovery.md) | [Configuration and startup](operations/configuration-and-startup.md) |
+| CLI/config files, defaults, bind validation or healthcheck mode | [Configuration and startup](operations/configuration-and-startup.md) | [Security and audit](operations/security-and-audit.md) |
+| Authentication, ACLs, TLS/mTLS, secrets, journal authentication or audit | [Security and audit](operations/security-and-audit.md) | [Configuration and startup](operations/configuration-and-startup.md) |
+| Metrics, logs, latency, memory, readiness or health signals | [Observability and health](operations/observability-and-health.md) | [Network frontends](architecture/network-frontends.md) |
+| Tests, lane classification, delivery gates or acceptance evidence | [Testing and delivery](development/testing-and-delivery.md) | [Compatibility and production gaps](boundaries/compatibility-and-production-gaps.md) |
 
-Use [testing and delivery](development/testing-and-delivery.md) to classify a
-change and select the narrowest useful proof. During editing, run a focused locked
-offline test or `make dev-check`; after a complete logical change run `make test`;
-before review run `make ci`. Protected delivery also requires the configured Tests
-and offline CI, Valkey performance and Valkey four-CPU performance gates on an
-up-to-date branch. Focused checks are not compatibility, deployment or production
-proof; retain failed evidence and do not trade safety for a green result.
+Keep this page as a routing map. The linked pages own detailed state machines,
+limits, invariants, failure matrices and compatibility boundaries.
+
+## Select proof before proposing a change
+
+Locate the state owner, then follow callers, callees, integration boundaries and
+the focused tests that exercise the changed invariant. Useful tests include:
+
+- protocol and framing changes: `tests/protocol_fuzz.rs`,
+  `tests/frame_assembly_deadline.rs` and `tests/core_dispatch.rs`;
+- session, command and data-model changes: `src/session/tests.rs`,
+  `src/engine/base_tests.rs`, `src/engine/conditional_tests.rs`,
+  `src/engine/expiry_tests.rs` and `tests/model_suite.rs`;
+- ownership, hand-off and concurrency changes:
+  `src/engine/owner_actor/tests.rs`, `src/engine/router/tests.rs`,
+  `src/server/handoff_ownership_tests.rs`, `src/server/storage_ownership_tests.rs`
+  and `tests/socket_workers.rs`;
+- persistence and security changes: `src/engine/journal_tests.rs`,
+  `tests/durability_crash.rs`, `tests/durability_faults.rs` and
+  `tests/security_gate.rs`.
+
+These suites prove selected invariants, not the whole compatibility or deployment
+surface. Preserve failing seeds, logs and exit status. During editing run a focused
+locked offline test or `make dev-check`; after a logical change run `make test`;
+before review run `make ci`. `make test` covers worker modes 0, 1 and 4; `make check`
+adds readiness, constrained single-CPU and opt-in Tokio paths; `make ci` adds release
+smoke and the core benchmark. Use [testing and delivery](development/testing-and-delivery.md)
+for the complete lane and gate policy.
 
 ## Single-node and compatibility boundary
 
@@ -150,5 +178,5 @@ for the evidenced operator boundaries.
 Compatibility is bounded: a listed command family does not imply every command or
 Redis behaviour, RESP3 is a tested subset, and a client matrix covers only its
 pinned cases. Check the owning compatibility page and test the exact client and
-command path you intend to change. Treat the gap checklist and test matrix as
-scope and evidence, never as a reason to invent a broader status claim.
+command path you intend to change. Treat the gap checklist and test matrix as scope
+and evidence, never as a reason to invent a broader status claim.

@@ -1,11 +1,11 @@
 ---
 type: architecture
-title: Runtime overview
+title: Runtime architecture overview
 description: Explains how the single-process server starts, selects an I/O and ownership topology, schedules bounded work, performs maintenance, and joins a signal- or deadline-driven shutdown. Clarifies that workers, owners, bridges, and mailboxes are in-process mechanisms rather than replicas.
 tags: [architecture, runtime, startup, scheduling, ownership, shutdown]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T08:38:52.484Z
+    at: 2026-12-02T13:02:59.063Z
 sources:
   - id: openwiki-source-ae8a355d88f50b3f18239449
     resource: repo://src/config_file.rs
@@ -45,10 +45,10 @@ sources:
     resource: repo://tests/shutdown.rs
   - id: openwiki-source-c95390410c68bc05a64b4fb1
     resource: repo://tests/socket_workers.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T08:38:52.484Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:02:59.063Z" }
 ---
 
-# Runtime overview
+# Runtime architecture overview
 
 Rillcache is one server process. `Server::bind` validates configuration, restores
 persistent state when enabled, binds listeners, and captures an immutable
@@ -78,6 +78,8 @@ sequenceDiagram
     CLI->>CLI: print listener addresses
     CLI->>Srv: run_until(stopping)
 ```
+
+_The sequence shows the binary's startup ordering from option validation through a bound, signal-supervised server._
 
 This sequence shows binary startup; library callers can use `Server::bind` and
 `run`/`run_until` without the binary's signal-supervisor thread.
@@ -131,6 +133,8 @@ flowchart LR
     Services --> Journal["optional append-only journal"]
 ```
 
+_The diagram maps the in-process listener, connection, ownership, and shared-service boundaries._
+
 The topology is entirely inside the process: frontends own connections, an
 owner executor confines mutable data execution, and `ServerServices` carries
 process-wide coordination. A connection-local `Session` retains protocol state
@@ -167,8 +171,10 @@ confinement—not replication—is what permits multiple owners
 
 `SchedulingPolicy` is computed at bind time and is exposed unchanged through the
 server handle. Its capacity-derived values are scheduling hints, not CPU quotas,
-core or affinity guarantees, or real-time deadlines
-([`src/server.rs`](../../src/server.rs#L73-L171),
+core or affinity guarantees, or real-time deadlines. In particular, the Tokio
+and readiness choices describe the selected implementation path; they do not
+constitute a production-readiness claim or a promise of latency isolation
+([`src/server.rs`](../../src/server.rs#L41-L110),
 [`src/server.rs`](../../src/server.rs#L1490-L1505)).
 
 - **Default Unix readiness/Mio.** With no fixed worker count, Unix plain traffic
@@ -180,13 +186,16 @@ core or affinity guarantees, or real-time deadlines
   [`src/server/reactor.rs`](../../src/server/reactor.rs#L1-L12),
   [`src/server/reactor.rs`](../../src/server/reactor.rs#L653-L790),
   [`tests/socket_workers.rs`](../../tests/socket_workers.rs#L20-L112)).
-- **Opt-in Tokio.** `--io-mode tokio` is enabled on Unix only when
+- **Explicit opt-in Tokio (not the default and not a production-readiness
+  guarantee).** `--io-mode tokio` is selected on Unix only when
   `worker_threads` is unset, append-only mode is off, and ACL, audit-log, and
   audit-syslog paths are absent. Plain Tokio uses one current-thread network
   runtime. TLS uses a bounded number of current-thread network runtimes plus one
   separately accounted cold-I/O service thread and an external compatibility
   owner. Runtime zero accepts and serves clients; remote runtimes use
-  `LocalSet`s ([`src/server.rs`](../../src/server.rs#L851-L884),
+  `LocalSet`s. The source describes Tokio as an explicit opt-in with a
+  documented P1 trade-off ([`src/server.rs`](../../src/server.rs#L41-L56),
+  [`src/server.rs`](../../src/server.rs#L851-L884),
   [`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L261-L330)).
 - **Fixed workers.** Setting `worker_threads` selects the bounded pool path.
   Bounded passes use a command quantum and cooperative run budget. These values
@@ -260,6 +269,8 @@ stateDiagram-v2
     Failed --> [*]
     Forced --> [*]
 ```
+
+_The state machine separates transport draining, worker and owner joining, journal flushing, and forced termination._
 
 This separates transport draining, worker/owner joining, journal flushing, and
 the binary's outer deadline.
