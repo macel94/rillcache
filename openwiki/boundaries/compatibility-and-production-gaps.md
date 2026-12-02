@@ -1,11 +1,11 @@
 ---
 type: boundary
 title: Compatibility and production gaps
-description: Evidence-backed limits of Rillcache’s tested Redis and Valkey command surface, draft standalone deployment profile and single-node availability contract. Separates tested behaviour from planned, excluded and non-production guarantees.
+description: Evidence-backed limits of Rillcache’s tested Redis and Valkey command surface, draft standalone deployment profile and single-node availability contract. Separates tested behaviour from declared exclusions, evidence gaps and future work.
 tags: [compatibility, unsupported, production-readiness, redis, boundaries]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T05:27:02.334Z
+    at: 2026-12-02T06:28:50.086Z
 sources:
   - id: openwiki-source-14cac9eba6718a2e04e05589
     resource: repo://ci/daily-pins.json
@@ -87,7 +87,7 @@ sources:
     resource: repo://tests/stream_consumer_activity.rs
   - id: openwiki-source-752ca826b2e5c2d392344065
     resource: repo://tests/unsupported_surface.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T05:27:02.334Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T06:28:50.086Z" }
 ---
 
 # Compatibility and production gaps
@@ -151,6 +151,20 @@ Its optional native-reference comparison is ignored unless a disposable referenc
 address is supplied, so a green local baseline is not a full differential or
 support result (`tests/reference_baseline.rs#L180-L231`,
 `tests/reference_baseline.rs#L2059-L2088`, `tests/reference.rs#L34-L58`).
+
+## How to read the boundary
+
+| Classification | What the evidence supports |
+| --- | --- |
+| Implemented and tested | The draft profile’s declared command rows, discovery metadata, protocol limits, selected RESP3/session cases, pinned client cases and focused Rust suites. These are exact-head observations, not a general support promise. |
+| Declared exclusion | Standalone topology, database 0 only, no cluster or replication, no modules or scripts/functions, no RDB interchange, and process-local at-most-once Pub/Sub. The server and boundary tests fail closed where the exclusion is exercised. |
+| Evidence gap | Full Redis/Valkey equivalence, arbitrary client versions, full RESP3, TLS and persistence performance, cross-host failure modes, independent security review and a general production SLO are not established by the current cases. |
+| Future work | Any broader claim requires a reviewed profile change, new focused tests and corresponding operational evidence. The readiness checklist still carries the C11 geospatial complexity/benchmark item; the unvalidated SLO cohort also requires an isolated rerun before it can be treated as evidence of the declared objectives. |
+
+A green subset, a declared exclusion and an evidence gap are therefore different
+states: none should be paraphrased as Redis/Valkey drop-in compatibility or
+production readiness (`docs/production-readiness-gaps.md`,
+`docs/compatibility.md`, `ci/upstream/profile-v1.json`).
 
 ## Wire, discovery and client boundaries
 

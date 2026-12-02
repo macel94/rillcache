@@ -1,11 +1,11 @@
 ---
 type: contributor quickstart
 title: Quickstart
-description: A route map for coding agents and maintainers changing Rillcache’s runtime, protocol, storage, operations, compatibility and delivery boundaries. It points to owning evidence pages and preserves the early-stage, single-node status caveats.
+description: A navigation map for coding agents moving from repository orientation to Rillcache’s runtime, protocol, storage, operations, boundaries and delivery evidence. It records the early-stage and single-node limits without making a production-readiness or broad compatibility claim.
 tags: [quickstart, navigation, architecture, operations, compatibility, delivery]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T05:27:02.334Z
+    at: 2026-12-02T06:28:50.086Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -29,46 +29,48 @@ sources:
     resource: repo://src/session/dispatch.rs
   - id: openwiki-source-bf6cda76234f60dd7eecaa7f
     resource: repo://src/session/mod.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T05:27:02.334Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T06:28:50.086Z" }
 ---
 
 # Quickstart
 
 Rillcache is early-stage software for development and evaluation. This page is a
-route map for coding agents and maintainers, not an end-user guide. The repository
-evidences a bounded standalone profile; it does **not** establish broad Redis or
-Valkey compatibility, replication, failover or production readiness. Begin with
+route map for coding agents and maintainers, not an end-user guide. Start with the
 [compatibility and production gaps](boundaries/compatibility-and-production-gaps.md)
-and the canonical [`docs/production-readiness-gaps.md`](../docs/production-readiness-gaps.md).
+page and the canonical
+[`docs/production-readiness-gaps.md`](../docs/production-readiness-gaps.md). The
+repository documents a bounded standalone profile; it does not establish broad
+Redis or Valkey compatibility, replication or failover.
 
 ## Orient yourself
 
 Read the [repository README](../README.md), [documentation index](../docs/README.md),
 [contribution rules](../CONTRIBUTING.md) and [agent instructions](../AGENTS.md).
-For a first local run, use [getting started](../docs/getting-started.md). Defaults
-are loopback `127.0.0.1:6379`, 128 clients, a 64 MiB payload budget, no
-authentication, no append-only journal and RESP2. Read [configuration and
-startup](operations/configuration-and-startup.md) before changing startup behaviour.
+For a local run, use [getting started](../docs/getting-started.md): native startup
+uses loopback `127.0.0.1:6379`, 128 clients, a 64 MiB logical payload budget,
+1 MiB request arguments, 2 MiB request frames, RESP2 and no authentication or
+append-only journal by default. These are starting defaults, not process-memory,
+capacity or deployment guarantees.
 
-## Runtime starting points
+The executable entrypoints are deliberately separated. `src/main.rs` parses
+options, provides `--healthcheck` and the first-argument `--check-config` mode,
+and supervises signal shutdown. `Server::bind` and `Server::run_until` in
+`src/server.rs` validate and own listeners, the store and serving lifetime;
+an enabled journal is flushed on exit. `src/session/mod.rs` owns per-connection
+protocol, authentication and session state. Session dispatch keeps connection-
+local commands on the session path and can defer eligible ordinary data commands
+to the store owner without changing reply order.
 
-`src/main.rs` parses CLI/configuration, handles health checks and supervises
-signal-driven shutdown. `Server::bind` and `Server::run_until` in `src/server.rs`
-own listener setup and serving lifetime. `src/session/mod.rs` owns per-connection
-state and authentication; `src/session/dispatch.rs` separates connection-local
-work from eligible data commands that may be deferred to the store owner. Follow
-those ownership boundaries rather than treating the binary as one request handler.
-
-`--check-config` is a validation mode, not a serving mode: it must be the first
-argument and validates options without binding sockets or opening runtime
-resources. See [configuration and startup](operations/configuration-and-startup.md).
+`--check-config` validates startup options without binding sockets or opening
+runtime resources. Read [configuration and startup](operations/configuration-and-startup.md)
+before changing parsing, precedence, validation or resource ownership.
 
 ## Route a change
 
 | If you are changing… | Read the owning page | Then use |
 | --- | --- | --- |
 | Plaintext, Tokio, TLS or metrics listeners; framing and I/O bounds | [Network frontends](architecture/network-frontends.md) | [Runtime overview](architecture/runtime-overview.md) |
-| Process topology, workers, owner execution or shutdown | [Runtime overview](architecture/runtime-overview.md) | [Configuration and startup](operations/configuration-and-startup.md) |
+| Process topology, workers, owner execution or joined shutdown | [Runtime overview](architecture/runtime-overview.md) | [Configuration and startup](operations/configuration-and-startup.md) |
 | Request ordering, hand-off, dispatch and failure semantics | [Request lifecycle](architecture/request-lifecycle.md) | [Network frontends](architecture/network-frontends.md) |
 | Owners, mailboxes, reservations or sharding | [Ownership and sharding](architecture/ownership-and-sharding.md) | [Runtime overview](architecture/runtime-overview.md) |
 | RESP parsing, negotiation, sessions, authentication or replies | [Client sessions and discovery](protocol/client-sessions-and-discovery.md) | [Request lifecycle](architecture/request-lifecycle.md) |
@@ -81,10 +83,10 @@ resources. See [configuration and startup](operations/configuration-and-startup.
 | Metrics, logs, latency, memory, readiness or health signals | [Observability and health](operations/observability-and-health.md) | [Network frontends](architecture/network-frontends.md) |
 | Tests, lane classification, delivery gates or acceptance evidence | [Testing and delivery](development/testing-and-delivery.md) | [Compatibility and production gaps](boundaries/compatibility-and-production-gaps.md) |
 
-These pages own the technical explanations. Keep this page as navigation rather
-than copying their limits, state machines or failure matrices.
+The linked pages own the technical explanations. Keep this page as a navigation
+map rather than duplicating their state machines, limits or failure matrices.
 
-## The request route at a glance
+## Request route at a glance
 
 ```mermaid
 sequenceDiagram
@@ -94,30 +96,27 @@ sequenceDiagram
     participant Owner
     Client->>Frontend: RESP bytes
     Frontend->>Session: bounded frame and connection policy
-    Session->>Session: auth and connection state
-    alt connection-local command
-        Session-->>Frontend: ordered reply
-    else data command
+    Session->>Session: authentication and connection state
+    alt connection-local route
+        Session-->>Frontend: ordered local reply
+    else eligible data route
         Session->>Owner: local execution or deferred hand-off
         Owner-->>Session: result and ordering signal
-        Session-->>Frontend: encoded reply
+        Session-->>Frontend: negotiated RESP reply
     end
-    Frontend-->>Client: RESP reply
+    Frontend-->>Client: bounded RESP reply
 ```
 
-Caption: the high-level route from bounded frontend input through session policy and owner execution to an ordered reply.
-
-The frontend bounds input and writes; the session owns connection-local policy; and
-eligible data work runs in the current owner or is deferred before its reply is
-converted to the negotiated RESP form. See [request lifecycle](architecture/request-lifecycle.md),
-[client sessions and discovery](protocol/client-sessions-and-discovery.md) and
-[ownership and sharding](architecture/ownership-and-sharding.md) for the ordering
-and failure rules.
+This diagram shows the high-level route, not every command branch. The frontend
+route is owned by [network frontends](architecture/network-frontends.md); session
+policy and reply negotiation by [client sessions and discovery](protocol/client-sessions-and-discovery.md);
+owner execution and hand-off by [ownership and sharding](architecture/ownership-and-sharding.md);
+and end-to-end ordering by [request lifecycle](architecture/request-lifecycle.md).
 
 ## Evidence and safe change
 
 Use [testing and delivery](development/testing-and-delivery.md) to classify a
-change, choose the narrowest useful checks and distinguish local evidence from
+change, select the narrowest useful checks and distinguish local evidence from
 protected delivery gates. During editing, run a focused offline test or
 `make dev-check`; after a complete logical change run `make test`; before review
 run `make ci`. A focused pass is not compatibility, deployment or production
@@ -131,15 +130,16 @@ shutdown.
 
 ## Single-node boundary
 
-The availability and persistence story is one process with an owner-local data
-path, a local filesystem that honours `fsync`, one writer per data directory,
-supervised restart and verified off-host archives. Recovery is restart or archive
+The availability and persistence contract is one process with an owner-local data
+path and a local filesystem that honours `fsync`; recovery is restart or archive
 restore, never election or promotion. Read [persistence and recovery](storage/persistence-and-recovery.md),
-[single-node availability](../docs/availability.md) and the [recovery runbook](../docs/runbooks/single-node-recovery.md)
-for the operator contract. These documents do not provide replication, failover,
-fencing, point-in-time recovery, online backup or an SLO.
+[compatibility and production gaps](boundaries/compatibility-and-production-gaps.md)
+and the repository’s [getting-started guidance](../docs/getting-started.md) for
+the documented operator boundaries. Replication, failover and Redis Cluster
+routing are not supported by the compatibility profile.
 
-Compatibility is likewise bounded: the compatibility guide says that a listed
-command family does not imply every command or Redis behaviour, and that arbitrary
-client-library interoperability is not established. Check the owning compatibility
-page and test the exact client and command path you intend to change.
+Compatibility is bounded too: a listed command family does not imply every
+command or Redis behaviour, and arbitrary client-library interoperability is not
+established by the general documentation. Check the owning compatibility page and
+test the exact client and command path you intend to change. Treat the gap
+checklist as evidence and scope, not as a contradictory status label.

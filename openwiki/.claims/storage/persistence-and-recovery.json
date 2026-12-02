@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:31dfd23b0502dd8745004cbe9711a8f9d7df32f733f31b0e7b50ef14a10e9ac4",
+  "pageVersion": "sha256:35c3f231ac17971529a327c830f77874eef2710195e36755c1595779d7781eac",
   "claims": [
     {
       "id": "claim_d25febe34a1045029495c9a922322cc7",
@@ -823,10 +823,28 @@
           "version": "repo-lines-v1:sha256:0057209ea5a9a9f9f46625bd22e90a5a56043f2c55af8cd23f09a447da11f15d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlOTJiZDI5Y2U4OGIxYWM4MGUzMWIwOWNkODcxNGZmZDE1MmM2ZTU5Mzc0OGY5ZDIxNWZhODkyMWUzMTJlN2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjczMzgyZDYzZTQwOGQwNmU4NGRiZGY1MTFiNTQ2OGE1NTQzZjNlNGI0MTkzODVmODc3NzI0NTFkNTYzOGUwNjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFkNGYyOTIxYjVjYjc0OWFkYzBmM2U0MjYxMzZlOTJmM2NhYmQ1MDNlMDk5MDg5YTk2MTg0MjRkMTdmMzg5NjAifQ"
         }
       ]
+    },
+    {
+      "id": "claim_a4f030d1f49a43a980c52471119b653c",
+      "statement": "An external rollback anchor binds an authenticated journal to a verified byte length and chain tag: startup permits normal growth beyond that boundary but fails closed if the journal is shorter or its chain differs, and the backup tool publishes anchors create-if-absent rather than silently replacing them.",
+      "evidence": [
+        {
+          "resource": "repo://src/bin/rillcache-backup.rs#L536-L590",
+          "version": "repo-lines-v1:sha256:768fb5fbe7d9d9464f96164f6476180467bdc3e3d5a02998e441492ea96e9d9c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmMDg2NDg5MzAxMDhjMDQ2ZmU3NmE1ZTk2OGI4Yjk3OTg1NGQ4ODc1ODZkYmM5YTI0Yzk3NTgwYzFhOGJjMzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4ODdmNjVjMTM1YTJiNDcyY2M5OWFjMjNlYzNiYzAwMWM3MjhhOWQ1NWFiODUwY2VkZjFhODlmMjZlOWNlOTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1ZjZmNDY2ZTU5Y2ZjMzA3MDNjNDVmNzJhZjY1ZGU1NGFjMzYzZDM1NGNjMWEzMzMwMzUwYWNkNDUyNDM0YzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiMjE5MDFiZjg0MzJmYmVkYWVjNWZhM2U5ZTc3YzRlNTdjOWEyMTEyNWE3NDRlZWZiOTIxZDlhODFiOGMzMzYifQ"
+        },
+        {
+          "resource": "repo://src/engine/journal.rs#L1138-L1208",
+          "version": "repo-lines-v1:sha256:7f966504a7f86fc9b7226636c6971c4df8496ec02e8cd8693459d5b1b6025c7a:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViMzQwNTJmZTU3NzNiMWE5YmExYzNlZTExZjA2ZmM0ZDc4ZTkxNjdmMzFjOTZkM2JmZWRhZWE3ZDVjOTUxZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2YTNjNjhiYmZmZWRhZDNiMTg4N2FlMzFiMmNiNjc2ZmIzODM5MzZlMGQ1YWE5NzJiMjRmNjI0NDZiNGIyNTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkNDZkNDZjYTk4MzU5ODNjMWNkYjA2NWQwOTU0ODg3ZGFkN2M3ZmRhMzViMTk4NDM4ODM1ZDkwMjg0Y2I5ZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExMjU4YzUzZDg0NTM1ODczMmI0ZTE0MWJhNjIxYmVhODMwYjY5NGI0ZGFhNTJmMmNiYmU2YTc1ZjJhMjJhMTQifQ"
+        },
+        {
+          "resource": "repo://tests/aof_anchor.rs#L113-L205",
+          "version": "repo-lines-v1:sha256:f6f807c01fb230cd23bec8c1a6802650f6ea77b4742e31182ba5206003051994:eyJzZWxlY3RlZExpbmVDb3VudCI6OTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwZWViNDFlZjllNTEyYzllMjhiYmI2N2Y5ODMyZDQ4YjUwNGVhMzQ0NTc0MzNmOWYzZmNhZGJjMzc0MGM1YjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5ZGUzYzY2YjZhNDdjMjY2MTFjNWVhNGFlYjJmYWY3NWFhNDk0ZDg1ZmUwMDljODU3NDc3ZDYwYWI5OGU1N2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1MWY2NzcxMzA2YTg4NTdkMzQ1NjA4MmQ2ZThhMDEyMzJmOGU2OGU4ODg4YzczNTgwYjk5OTY1ZmU0ZDNkZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZlMGI3Nzk5OWZlNjhlNDNlOThhZjg5NGI0N2YwZDYyMTI3ODY5M2U5NWExOTZhYThjMjFjNWIwZDdiOGEzOGIifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T05:27:02.334Z"
+    "at": "2026-12-02T06:28:50.086Z"
   }
 }

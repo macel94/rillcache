@@ -5,7 +5,7 @@ description: Owner-local entries share one keyspace and account for key and payl
 tags: [storage, expiry, ttl, accounting, eviction, watch]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T05:27:02.334Z
+    at: 2026-12-02T06:28:50.086Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -15,6 +15,8 @@ sources:
     resource: repo://docs/keyspace.md
   - id: openwiki-source-ccfe8cc4504f25c304787a46
     resource: repo://src/engine.rs
+  - id: openwiki-source-12ab7a91ef7f9dab50faaff1
+    resource: repo://src/engine/collection_commands.rs
   - id: openwiki-source-a2e0fa8cf10aa5bb38d8c447
     resource: repo://src/engine/collection_config.rs
   - id: openwiki-source-30674e3164247caba35d0590
@@ -47,6 +49,8 @@ sources:
     resource: repo://src/server/reactor.rs
   - id: openwiki-source-a0714dfdfeb616719c1a0319
     resource: repo://src/server/tokio_io.rs
+  - id: openwiki-source-534548ac2339e948948c2b7c
+    resource: repo://tests/hash_combined_atomicity.rs
   - id: openwiki-source-4f636ae1f06000923f0e6f89
     resource: repo://tests/hash_field_expiry.rs
   - id: openwiki-source-7d8e5118b8a3765a540ebded
@@ -55,7 +59,7 @@ sources:
     resource: repo://tests/memory_stats.rs
   - id: openwiki-source-c2771999110ca1c32a1e6b67
     resource: repo://tests/subkey_stats.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T05:27:02.334Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T06:28:50.086Z" }
 ---
 
 # Data model and expiry
@@ -274,7 +278,14 @@ so, the implementation proves that all eligible victims together could make it
 fit; if not, it returns `OOM` before deleting anything. The target key is never a
 victim, and multi-key writes validate the entire final state before publishing.
 Collection and stream mutations stage replacement values, so a rejected write
-leaves the old value, TTL, payload and expiry index unchanged.
+leaves the old value, TTL, payload and expiry index unchanged. The combined hash
+commands apply the same rule to value and field-TTL changes: `HSETEX` evaluates
+its condition and due-delete behavior on a staged hash, admits the final payload,
+and only then publishes the representation and field deadlines. `HGETEX` builds
+and bounds the complete reply before changing live field deadlines; an oversized
+reply therefore leaves values and TTLs unchanged. Duplicate fields in a due
+operation are observed once for the first returned value and then as missing, and
+a conditional no-op does not invalidate `WATCH` or emit a mutation event.
 
 | Policy | Eligible victims |
 | --- | --- |
@@ -325,8 +336,10 @@ Integration coverage in [`tests/avg_ttl.rs`](../../tests/avg_ttl.rs),
 [`tests/expiry_eviction_pause.rs`](../../tests/expiry_eviction_pause.rs) checks
 average TTL, atomic no-eviction OOM, random eviction, persistent-key protection,
 nearest-deadline `volatile-ttl`, mutation-LRU selection, and correctness while
-writes are paused. [`tests/memory_bound.rs`](../../tests/memory_bound.rs) keeps the
-declared RSS bound/headroom distinct from the counted payload admission budget;
+writes are paused. [`tests/hash_combined_atomicity.rs`](../../tests/hash_combined_atomicity.rs)
+checks staged `HSETEX`/`HGETEX` value, deadline, duplicate-field and reply-limit
+behavior, including preservation after failed admission. [`tests/memory_bound.rs`](../../tests/memory_bound.rs)
+keeps the declared RSS bound/headroom distinct from the counted payload admission budget;
 [`tests/memory_stats.rs`](../../tests/memory_stats.rs) and
 [`tests/subkey_stats.rs`](../../tests/subkey_stats.rs) check the reported memory
 and expiry counters.

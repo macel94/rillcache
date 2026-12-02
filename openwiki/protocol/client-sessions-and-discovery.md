@@ -5,7 +5,7 @@ description: RESP2 and bounded RESP3 negotiation, binary-safe request framing an
 tags: [protocol, resp, sessions, client, discovery, compatibility]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T05:27:02.334Z
+    at: 2026-12-02T06:28:50.086Z
 sources:
   - id: openwiki-source-b043a13fb5b305282e0ccf86
     resource: repo://docs/client-sessions.md
@@ -41,6 +41,8 @@ sources:
     resource: repo://src/session/dispatch.rs
   - id: openwiki-source-bf6cda76234f60dd7eecaa7f
     resource: repo://src/session/mod.rs
+  - id: openwiki-source-85abdb7e634c38848967718d
+    resource: repo://src/session/pause.rs
   - id: openwiki-source-cf4980b5015623603aeae602
     resource: repo://src/session/reply.rs
   - id: openwiki-source-c70ddd1cc4a17418b8fc2bf1
@@ -59,7 +61,7 @@ sources:
     resource: repo://tests/resp3_client_subset.rs
   - id: openwiki-source-fdf89b772c3fe634921300db
     resource: repo://tests/sessions.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T05:27:02.334Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T06:28:50.086Z" }
 ---
 
 # Client sessions and discovery
@@ -123,6 +125,33 @@ package `version`, integer `proto`, connection `id`, and `mode=standalone`.
 RESP2 encodes ten array elements; RESP3 encodes a five-pair map. The server does
 not claim Redis version, modules, or replication capability
 ([`client.rs`](../../src/session/client.rs#L12-L143)).
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant P as Parser
+    participant S as Session
+    participant A as Auth store
+    C->>P: Fragmented HELLO bytes
+    P-->>S: One complete command
+    S->>A: Validate optional AUTH
+    A-->>S: Auth result
+    S-->>C: HELLO reply in requested mode
+    C->>P: CLIENT REPLY OFF
+    P-->>S: Complete command
+    S-->>C: No command reply
+    C->>P: GET key
+    P-->>S: Complete command
+    S-->>C: Suppressed reply
+    C->>P: CLIENT REPLY ON
+    P-->>S: Complete command
+    S-->>C: OK in current protocol
+```
+
+This sequence shows that parsing remains one-command-at-a-time while HELLO
+changes the session's protocol profile and `CLIENT REPLY` changes whether
+command replies are emitted; it does not suppress subscription or monitor
+delivery.
 
 `HELLO` validates all `AUTH` and `SETNAME` options before changing protocol,
 metadata, or credentials. `AUTH` accepts password-only authentication for the
@@ -204,6 +233,43 @@ Only database zero exists: `SELECT 0` (including strings of zeroes) succeeds,
 non-numeric indices return `-ERR invalid DB index`, and numeric non-zero indices
 return `-ERR DB index is out of range` ([`client.rs`](../../src/session/client.rs#L661-L672), [`tests/sessions.rs`](../../tests/sessions.rs#L182-L209)).
 
+## Connection administration and operational limits
+
+The connection registry is process-local and bounded by `max_clients`. `CONFIG
+GET maxclients` reports the live limit and `CONFIG SET maxclients` accepts a
+positive integer at runtime in both worker modes. Lowering the value does not
+close admitted sessions; excess new sockets are rejected with `ERR max number of
+clients reached` and counted as rejected connections, while raising it admits
+new sockets without restart. This is a connection-count limit, not a file
+descriptor, memory, or cross-process capacity guarantee ([`client-sessions.md`](../../docs/client-sessions.md#L42-L60), [`server.rs`](../../src/server.rs#L1690-L1795)).
+
+`CLIENT LIST` supports type and ID filters and reports one record per registered
+connection with peer/local addresses, name, age, sampled idle time, descriptor
+(or `-1` when unavailable), flags, database, channel/pattern/shard-subscription
+counts, negotiated RESP version, user, and library metadata. `CLIENT KILL`
+combines ID, address, local-address, type, user, and minimum-age filters;
+`SKIPME` defaults to yes. Killing a socket shuts it down immediately, and
+killing the caller can race its reply. These are privileged, live process-local
+observations, not durable session records. `CLIENT INFO` deliberately omits
+unmeasured Redis fields rather than fabricating them ([`client-sessions.md`](../../docs/client-sessions.md#L19-L41), [`client-sessions.md`](../../docs/client-sessions.md#L61-L76)).
+
+`CLIENT PAUSE timeout [WRITE|ALL]` defers new commands until its deadline;
+`ALL` is the default, while `WRITE` lets read-only commands proceed. A later
+deadline wins and a later `WRITE` cannot weaken an active `ALL` pause. Management
+commands can end or inspect the pause, and a paused connection processes at most
+one deferred command before stopping further pipelined parsing. Commands already
+running, blocked commands, expiry/eviction maintenance, and journal syncing are
+outside this client-command gate ([`client-sessions.md`](../../docs/client-sessions.md#L78-L101), [`pause.rs`](../../src/session/pause.rs#L1-L180)).
+
+`CLIENT UNBLOCK` wakes one currently blocked connection in this process and is
+consumed once: the default `TIMEOUT` completes it with a protocol null, while
+`ERROR` returns an explicit unblock error; unknown or non-blocked IDs return
+zero. `CLIENT REPLY OFF|ON|SKIP` suppresses subsequent, restores, or skips one
+command reply, including deferred and blocked completions; Pub/Sub delivery and
+`MONITOR` feeds are separate. Reply suppression also disables multi-owner
+deferral for that session so a suppressed reply cannot be written through the
+owner path ([`client-sessions.md`](../../docs/client-sessions.md#L103-L125), [`dispatch.rs`](../../src/session/dispatch.rs#L388-L440)).
+
 ## Discovery metadata
 
 `COMMAND` describes the commands registered and dispatched by this worktree; it
@@ -262,8 +328,8 @@ protocol and authentication errors retain their own fixed messages.
 
 The practical contract is bounded RESP2 plus this deliberately limited RESP3
 subset, connection-local state, explicit assembly/write deadlines, truthful
-discovery, and supported Pub/Sub pushes. It is not full RESP3, client-tracking
-support, or command-schema compatibility. See [compatibility and production
-gaps](../boundaries/compatibility-and-production-gaps.md) and [request
-lifecycle](../architecture/request-lifecycle.md) for the wider boundary and
-execution ownership.
+discovery, and supported Pub/Sub or monitor delivery. It is not full RESP3,
+client-tracking support, arbitrary asynchronous push types, or command-schema
+compatibility. See [compatibility and production gaps](../boundaries/compatibility-and-production-gaps.md)
+and [request lifecycle](../architecture/request-lifecycle.md) for the wider
+boundary and execution ownership.

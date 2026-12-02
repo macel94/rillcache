@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8d42190e3ea98ef8b7493a581abea04f920ebb409ce0a9d05807b1e04a569b20",
+  "pageVersion": "sha256:a979a4f297b8992e0a4c0e44812ab8b41ad7754ab3cd72fe1f0c5d3240b1bbdd",
   "claims": [
     {
       "id": "claim_8336ce8b64a94ca699d56ed7df75796f",
@@ -499,10 +499,24 @@
           "version": "repo-lines-v1:sha256:8828320184ec6e8a92db67f32416367be52e94d356b699af6c587c54a6fe5447:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3NTAzZWQ3MGNiZjFjODAyYzdjN2M4YWU1MTA0YjNjNWRlMDlhNTNlOTc0MzI0NGQzZTNkOTI2ZmQ3MjE0MzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjNTg1ODBhMmQyZjg4ODMzOTk0ZWNkOTU2MzJmZWVhODkzZDhjMjMwYjAyZGRkYjllZWI3ZDk0M2ZhYjRkZTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxNDVjZTYwZTlhODVlOTBlZGUxMmUyNjk2ZDAwMmFlOTZkNmJmNTc4MDVmZDAzMWEyN2ZmY2Y3YjkzMDk2NGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUwYmNmY2YwZDZiODI4YzQwYmEwNTU5MzBhODk0ZjMxNzE5NzBkZjgxNWFkMDc5MzNiODY4ZGVhZTMwZThkMmMifQ"
         }
       ]
+    },
+    {
+      "id": "claim_016577044e574748b80fb88d2678aac8",
+      "statement": "The wire parser enforces bounded RESP2 request framing with a 2 MiB default frame limit, 1 MiB bulk limit, frame-derived argument cap, partial-frame handling and a canonical one-argument PING fast path; HELLO 3 is a session-owned, tested RESP3 subset rather than a general RESP3 reply mode.",
+      "evidence": [
+        {
+          "resource": "repo://src/protocol.rs#L5-L119",
+          "version": "repo-lines-v1:sha256:44d85470f14d5590c4917115dc8ce91c88c8baa5c3bf41f6245e2b6b52991b59:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhOGVjNWY4OGRkYTdhOTljZDFjMTlhZjc3NGJlNzlhODRhMzE0NmQ5YzM4ZDI4M2JiNjU0Nzk2MGRiMmRlZWQwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5NjVjMDc4YTA1YmI5ZmVlOGY0Mzg0NjVhNGM0ZWI1OTQ2MDljM2VjNzMzNDkwYzRhZmE2NGZiNmQ5NGE1NGQ2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkNGVhNzRjYzIyNWIwYmUxMDEwOTljNjM4M2Q0MWM4MGIyZWM3YmU0NTViZDUyN2JiOWM4NGY2MWEzMDlmYjNjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3ZmFlZWZjNTNlZTE0OTRlYWM4NGIxNmNlOGM1YzE1NzUzOTFhMmU1OTgzYmNkY2Y4OGU5NjAwNzg3YjYxOTNiIn0"
+        },
+        {
+          "resource": "repo://src/session/tests.rs#L19-L81",
+          "version": "repo-lines-v1:sha256:92e9183f19de32b02a93066ab58dd29d3692b26f6657666371a20f1e893ec33c:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2ZWFkNWE1YTg2MzEyYjE0NWNiZWE2NDUxYzAyYmI0YTM3YmExNjJjMGJkYjFlYjI2YTExOTAyMjk3ODA2NTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlYjczNDNmZTU2ODhiOTFjMDRmNzRlZWVhMDMwMDVmZTg5MDU0MzhjNmFlNDgwNGFlNzY2NWJhMGE4YmI0ODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjliZGU5NzZkZDc1ZWY1MWZlNWU5YTIxOGE1YzQ3NzcxZTQ0M2RlM2VmZDdmNzk0MGQ2NDk0OWYzOTkwMTZjYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiMDA4MWY1Yjk1YjdmMTFiOTI5ZmVmMjAxYzcwMjkyZDczOGEwMzc1MjM0MTEyN2ExZjYwYjc1MThiMzZiNWMifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T05:27:02.334Z"
+    "at": "2026-12-02T06:28:50.086Z"
   }
 }
