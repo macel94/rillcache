@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e02b79670366448d43d01a07bee2276df0885d5165e512d2e6781fe85e0d86bd",
+  "pageVersion": "sha256:a0590efd5039302a41024dbbb3021d9cfe4bc9b520cecaf0b880bf7403f9b518",
   "claims": [
     {
       "id": "claim_9750a9bdf3634aa7a3c993d8ffb91330",
@@ -371,7 +371,7 @@
       "statement": "TLS reload publishes the TLS identities and client-certificate mapping as one generation; established sessions retain their handshake-time identity and a rejected candidate leaves the previous valid generation active, with the rejected token not retried until a different trigger token is published.",
       "evidence": [
         {
-          "resource": "repo://docs/tls.md#L107-L144",
+          "resource": "repo://docs/tls.md#L109-L146",
           "version": "repo-lines-v1:sha256:16ed706807291ce4051e7bce30465781ef1c122af1a8410c97e9d77b28a7e96f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxMTI5MzY3NzkzYWYzODU5ZGJhOTdkZTZlNWQzNjk5NTRiYjE0ZTc5ZjQ4NjJkMTQyZjBhMTU5YTE3OGJjYmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3YjcyNzFlOTA1NDgwMWQyYWJlZGY1ZDdkNDMyYzkwMjNhM2U0MWVhNjExNTE2ZDdlOWJlMDkyMjU0NzZhOWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyMmViZTBkMDUxOWFmYzZlNjlhMzZmYTUwOGFkNzU0YzcwNjI2ZDc0ODBjOTg3NDc5MmQwNzMzZjI0ODU3MzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY5Zjk5NWEyNGVjOGEyNTllYjE1ZGUyMGY3NGYxZjdhYmMzZjZjMzQ1M2RhOGFlNDRjYmU2NjVkNmZjNDdjMTkifQ"
         },
         {
@@ -469,7 +469,7 @@
       "statement": "TLS material can be reloaded independently through an operator-controlled bounded trigger: a changed token causes validated TLS identities, OCSP staples, client-verification material and client-certificate mappings to publish as one generation, while rejected candidates leave the last valid generation active; other startup configuration still requires restart.",
       "evidence": [
         {
-          "resource": "repo://docs/tls.md#L103-L140",
+          "resource": "repo://docs/tls.md#L105-L142",
           "version": "repo-lines-v1:sha256:2011d54954278e83d47f09bf15bd058dfba11ecf7ff947ace9bc91744b85d75b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjNDNmYjg5ZGQ3MTM5MTcwNmJiNjU1MzM3MTM5YWU2NmFjMTBmYWNjNDI2MmJjZDI0OGMyMjljZjBlMjVkMDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhNDQwZjMyZjNkOWFkZTk4MDc5MjgzOGI0MDE3MTYxYjVkMjY4NWIxZTUzYjg2N2ExNzJkNzc2MTc5MTFjZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3Mjc3NThmOTAyNTA3NjBhNjVhNDIzYjA3N2UyMGU1NWQ4OTY0NWNjY2MxYjYyYzY0OTJhNDdkNDM5OTU1NjgifQ"
         },
         {
@@ -885,10 +885,62 @@
           "version": "repo-lines-v1:sha256:f82bd203e22efec7905c75df6d05f1c7a733599c1c7ee7ad51bd9221f6260aa2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZGEyMDgwNzc1ODgwZjk2ODkxOTQ5OGFjNjRiZGU1ZmRjYTE3YzRlOTQ3M2VhZDc2MTExMzk3ZThhMDZkODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxYTRjYjFlYjRjOTI5NWQ4ZWRhNDIzMmQzZDM3OWI3YTdkNWMzMmFjYjQ0NDM3MTM0NTU1ZDVlOTcwNmIxNGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_adec796e48dc4662b4e09ec085a18fdb",
+      "statement": "`--check-config` validates the merged startup options and runs configuration validation without starting the server or binding listeners; it returns exit 0 on success and exit 2 on parse or validation failure.",
+      "evidence": [
+        {
+          "resource": "repo://src/main.rs#L856-L919",
+          "version": "repo-lines-v1:sha256:a6d5843817e7f681b055dcf84f5ad8cb900cea7bb1fb47665ca73097b0157b99:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjZWI4YzE2MWJiMDRiNDA2NGYzNTEzNjliZGNlZDA3MGJkNzc1ZGQyMWU1YjlhYTNhNjMzYTg4MTAyNmM5MmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIyMmFjMDliN2Q0NGViNjVkYThmNzAzMzc2MTE5MmEyNGJhY2FlNGU2ZTQ2ZjdhODBlZWIzNGRhYjc1NDg1MTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzM2UyMGE5ZDAyN2QxODU2MzJlODYzZDc4YjM2MzY3NmI0ZWZmY2FlZmRiODQzNjA3NzkxMjI1MDU5MjVhYWMifQ"
+        },
+        {
+          "resource": "repo://tests/config_schema.rs#L29-L133",
+          "version": "repo-lines-v1:sha256:6cd73f09d05eed8be8cd791d232502b9598ccfd970ad55aa0885c11b882f901e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlMjE3ZjliMDI1M2QzM2UyZTAwMjRmZTQwODhmZDNkMDVjMTEzYjU2ZWJiOWYxNTYyZTBhMDk3NjE4MGViMDMyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2OTczZWNlZmEwNDNmYzRmOTAwYjcyMGNjODJkMzJkOGUxNTZjYTg4MDg2NWM1ZjRjMjM5M2QyMmJiNTQ0ZDk3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_1fabacb5a19546c1a0b9f1a141598a1c",
+      "statement": "Normal startup readiness is announced only after `Server::bind` has completed and the signal supervisor has reported ready, so that announcement establishes listener/process availability but not protocol, replication or durability health.",
+      "evidence": [
+        {
+          "resource": "repo://src/main.rs#L697-L876",
+          "version": "repo-lines-v1:sha256:b876f901cb8877d8597afb9c8d64529f44e8bd4e4fc9c5e847631cb787dc489f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmN2RjNGI5NWQxOWJlYzhhODI5NTM2ZjE4ZDllYjI2ZDM1NzlmNmFhM2U2NzY2ZGZkYzY0OGUyYTU4OTE2ZGE2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0ZmYwZjU5OWIwZWQ3N2M3MTU1ZjE2MjYwZWNlOTA1NjZjMjg1ZjNhYzIxN2ZjYjdkNjIzNzY5MTQ2NDE2M2E0In0"
+        },
+        {
+          "resource": "repo://tests/readiness.rs#L1-L28",
+          "version": "repo-lines-v1:sha256:3baa6cd3c3cb33dd69205d89eebd6f38e624195cc012ea96b4633e3f68766ac7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwMzFmYTI2ODZkMGQ4MDE1NjQzYjhjZDI2MWE5N2EzMDFjYmE2ZDk4YTQ1NDg1ZGE3Mjk1OTA0MzgzNWYwYzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxMzFmMjdiZDkwYjM3OGI3MWVhMjc1ZGI3ZTY0NjY5ZmY3MWVkYTZlMTQ5NDU0MTRiZmE4YTg2Y2VmYjRkOWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9369a3a086ab49169ba215641da3b97c",
+      "statement": "The external healthcheck uses a one-second end-to-end deadline, can negotiate TLS 1.3 and authenticate, and requires a RESP2 `PING`/`PONG`; optional checks separately test reported AOF status, logical payload headroom and an AOF write/sync/remove probe.",
+      "evidence": [
+        {
+          "resource": "repo://src/healthcheck.rs#L121-L236",
+          "version": "repo-lines-v1:sha256:63e4d707595d5090b1830ab0a2322d00f4bef75697fe0ae3e5b5f958ac41f3f7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkNzc4MGQ2YzljNGNkNDc1YTc4ZTNmZDk1M2VhMWNiNzE1Yzk4NTFlZDA5MjU0MDc2YmRjMzFiNDIxN2I5ZGY5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1ZjY1NDkwMzliZDEwYWZhOTZjOWEzZmI0MzM4ZjcyZDk4NTFmZTM2YTQyMTExYjZjMzMxZGVjMGM2OWUyMzBhIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2ZWE5YTVkZDY3ZjBhMzVhMjI5ZWFkZjhiMmIxNzkyNjFlNWIxYzg0YzAxN2ZkZDA0NzlkNWM2NDE2NDFkNjFkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkYmVhYmQ2ZDY3MzA2ZDJiZmYyODU3Y2I5MTE2MTNmNTZjY2ZmOTFhMWRkMTA5ODcyZWIxOTgwODUwNjNkOTU5In0"
+        },
+        {
+          "resource": "repo://src/main.rs#L87-L190",
+          "version": "repo-lines-v1:sha256:21ece9e9d4a8e81fe8802d1d07bd93d77f6f522f901e0c5a7ee3e860fc07d37f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1NTIyYzQyY2QxOWM2ZDAzZDgwOGM0NTI3MjA1NTI4MjViN2VhMWM1YjQ5MWIyMTg1MTFjYWM3NDE1Y2Y5ZDliIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3YzlkMTI4MTEzZTQwODRhMmFhM2FmOTM3NzUxYjI2NWNiZDZkYjVmMWUyMzI3NjE2OTFlYzMxZWQ3ZjFkMjY0IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlMDc3MGRkYzg0NzlmMTkyOTlmZTEyOGY5ODlmYzY0ZjllMWNiOGQ2M2EwYjQxMjNlZDJhNTAwOTBjZDUxN2M3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmOGMyYjFjZDE0Mjg2ODc5MmFlMzdjYmUyNzZhZDBhOWQ1MTZmM2U3OGJlMTk4NmI4MmU1NzNiZWNmYjVlNGE4In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_48e021a735c34558b0fdd08684f3a833",
+      "statement": "The healthcheck AOF write probe is a filesystem smoke test that creates a temporary file, writes one byte, calls `sync_all`, and removes the file; a passing probe therefore does not prove journal integrity, application-write durability or recovery safety.",
+      "evidence": [
+        {
+          "resource": "repo://src/healthcheck.rs#L174-L236",
+          "version": "repo-lines-v1:sha256:112e52370eb795df23c9f8a3da263208467d11e22508f352402578a5ed780e8d:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzMzc2NTIyYjRjNDI0ZTA2OGI1YzQ0OGI5MjhmZjkyNjI3NDM4MjQxMjE1YmIwNjEzMWQ1ZDc0NTM2NmYzNmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmNjU0OTAzOWJkMTBhZmE5NmM5YTNmYjQzMzhmNzJkOTg1MWZlMzZhNDIxMTFiNmMzMzFkZWMwYzY5ZTIzMGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1MjE2MDRiMzVmYzQwYWYwMGNiYTRlZWEyZmQ1ZTJjM2FmMTg2M2IzOTExODVkN2JmNGJiMDllNzJkMGM4YjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiZWFiZDZkNjczMDZkMmJmZjI4NTdjYjkxMTYxM2Y1NmNjZmY5MWExZGQxMDk4NzJlYjE5ODA4NTA2M2Q5NTkifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T13:02:59.063Z"
+    "at": "2026-12-02T13:51:26.449Z"
   }
 }

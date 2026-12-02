@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:eb1e01c905fdc09efb9477622884b4db52d174791d2365012737f191b1abaf6b",
+  "pageVersion": "sha256:2782949ba26dba8a2090f09ebb6070bb02988b1ce1ff7b3b1d089608c9291f2d",
   "claims": [
     {
       "id": "claim_8336ce8b64a94ca699d56ed7df75796f",
@@ -595,10 +595,24 @@
           "version": "repo-lines-v1:sha256:19ac4ea7731d5fd41cf0040d7d9e58413d0f3f587112f4d52f1d1d0982dac93a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlYzExMTZlMDU4ODg2YzI5YjRhN2JkNTFkZGQ0OGEzYWIyNGJlMmZlMTNmMDQ1Y2Y2NTZlOTUxZWFkNzQ3Zjg3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjNGUwOWI2MmJkZGU1MjA2ODRlZDFhMmVjMzg3NGY4ZDEwZGI3YWMzNjVlOWU1MjU4MDM2MjczMDY3YWJlZWQzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
+    },
+    {
+      "id": "claim_d5c97ccc917d40dfaf70bff3bbd4aaad",
+      "statement": "Multi-key string writes deduplicate repeated keys with the last value winning, validate the complete final payload before publication, and make MSETNX all-or-nothing across its distinct targets; MSETEX validates counted pairs and bounded expiry/condition options while rejecting GET and value-comparison conditions. MGET rejects an encoded reply over 2 MiB before emitting partial array output.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/multikey.rs#L14-L217",
+          "version": "repo-lines-v1:sha256:2b7e91f6a5348051ca11dd1b975c56421bc1b1c07e46482c337bb738ad15efba:eyJzZWxlY3RlZExpbmVDb3VudCI6MjA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3NTMwZjg3ODA5M2E5MmFkNmY4MDQ3N2JjYzY3YjA2MTUxZWZiMzU0NTllMzUzNDA4Mjk3NDIyNTQyMTE3NWUxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJhOWE1MTk4MzVkMTA2NzdhYTZkYWVlMTFiMjhjZTY1ODNjNzNiNDJjYjM0NTY2Y2VhMjE1OTM3NDhmZTlmMTY3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4ZDMxZThkNjY5YjAwOTcwM2RhYmU1YzViZDA3ODVkNmQ4OGVkYzQ4MjFiNWNkZWYxMjNhNjY0YWJlMDg3ODE4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmNjMwMmVmNWNjN2Q1ZTNiMjliNzdkMjdjYThjODU4MDVlNzAwOTFlYjc5OGNmM2IwYjFmNjc0ZGI3MGI4ZWE2In0"
+        },
+        {
+          "resource": "repo://tests/multikey.rs#L36-L156",
+          "version": "repo-lines-v1:sha256:19ac4ea7731d5fd41cf0040d7d9e58413d0f3f587112f4d52f1d1d0982dac93a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlYzExMTZlMDU4ODg2YzI5YjRhN2JkNTFkZGQ0OGEzYWIyNGJlMmZlMTNmMDQ1Y2Y2NTZlOTUxZWFkNzQ3Zjg3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjNGUwOWI2MmJkZGU1MjA2ODRlZDFhMmVjMzg3NGY4ZDEwZGI3YWMzNjVlOWU1MjU4MDM2MjczMDY3YWJlZWQzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T13:02:59.063Z"
+    "at": "2026-12-02T13:51:26.449Z"
   }
 }

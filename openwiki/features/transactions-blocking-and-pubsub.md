@@ -5,7 +5,7 @@ description: Explains which transaction, watch, blocked-command, pause, subscrip
 tags: [transactions, watch, blocking, pubsub, notifications, sessions]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T13:02:59.063Z
+    at: 2026-12-02T13:51:26.449Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -65,7 +65,7 @@ sources:
     resource: repo://tests/stream_block_group.rs
   - id: openwiki-source-6516f9d4305e1cfdaf1a1967
     resource: repo://tests/stream_pending.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:02:59.063Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:51:26.449Z" }
 ---
 
 # Transactions, blocking and Pub/Sub
@@ -249,10 +249,12 @@ unknown and module classes are rejected ([flag parser](../../src/engine/notify.r
 Lifecycle records are bounded queues with oldest-first discard at 1,024 entries.
 During journal commit, expired, evicted, expired-field, deleted, miss, new-key,
 and compound-hash lifecycle events are drained and published before the command's
-own mutation events. A blocking pop's notification is later than its journal
-commit. Notifications use the same in-process Pub/Sub delivery path, so they are
-observations for connected clients, not an audit log or durable work queue
-([lifecycle bounds](../../src/engine/data.rs#L431-L469), [lifecycle publication](../../src/engine/journal.rs#L1890-L1930), [blocking ordering](../../src/engine/blocking.rs#L66-L87)).
+own mutation events. The journal append happens before either notification stream
+is published; an append or journal-lock failure suppresses publication and turns
+the command into an error rather than exposing an unjournaled mutation. A blocking
+pop's notification is later than its journal commit. Notifications use the same
+in-process Pub/Sub delivery path, so they are observations for connected clients,
+not an audit log or durable work queue ([lifecycle bounds](../../src/engine/data.rs#L431-L469), [journal ordering and failure](../../src/engine/journal.rs#L1751-L1888), [lifecycle publication](../../src/engine/journal.rs#L1881-L1930), [blocking ordering](../../src/engine/blocking.rs#L66-L87)).
 
 ## Focused tests and change guide
 

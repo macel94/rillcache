@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5a6f53fadc834308227c91e6b14c597d8bcf1df7bd88b62512cfd3677de0c3ce",
+  "pageVersion": "sha256:0746f19ecc8eef72187a072d3279bec2a15c9c672fbdd0a78a0dac5c93247862",
   "claims": [
     {
       "id": "claim_e37653390082477fbdc6febd834939d7",
@@ -777,10 +777,46 @@
           "version": "repo-lines-v1:sha256:7001b0520a52762b71550a87b3fce21af0a572fd1a29f327cf5fcc318e82efaa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5MTFjZTUyMzM5M2I2ZmIxNmY1MmY2ZjMzYmNhNDg2NDg4NDRiNTdiNTE5ZTY4NzQ2MDE3OWMxNWM5ZWUxNWQzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyZDliZDI3MjZhMzJmZTdkMGU3YzAwMzBjMjJmNGNiZDMyZTU3NTlkMWY1M2YxNjk2ZTRkM2RhN2MwNDNkZDJkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIn0"
         }
       ]
+    },
+    {
+      "id": "claim_6029f01166d948b7be4c5c8e9147d953",
+      "statement": "The OpenMetrics listener distinguishes malformed or over-sized HTTP framing from well-formed routing errors: non-GET requests return 400, unknown paths return 404, while request size is bounded at 8 KiB and an over-sized request can terminate the connection without a response; responses are bounded at 64 KiB and use a two-second socket timeout.",
+      "evidence": [
+        {
+          "resource": "repo://src/server/metrics.rs#L14-L22",
+          "version": "repo-lines-v1:sha256:1c71de019fb4374d1de4870621a3e22c7bc8873d889acd2109984a3bf992c7e2:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzI2ZmFiMzk4MjgwN2FjODI0ZTkyYzRlYmVjYTI0OTYxM2E1OTk0YzQ0MmE2MDBiNDQxNTA0NGI4OGE5N2I5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWU2YmY5MjlmNjJhZDljM2JlM2Y5MjhiOTQ2Zjk3MmNhN2U3N2YyNjJhYWQ2Y2U5NTQyMTE4ZDA0YmJhODlmNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWRlMDc2OGJiNzYzYWVhNDg1OGI1NTVmNjJlOWVjY2NlZDYyZWUxOTRhNTBhNTgxMDQ0YmI3MTNmOTZhYmVmOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDQ1MjE4MjI3YmUyOWIyMzQwZjM3NWFhMzA2ZDI2MjQ3NzJkNGMxODQ4MDJkMGQ5MjQ4M2M0MjU1YzBlMzlmYSJ9"
+        },
+        {
+          "resource": "repo://src/server/metrics.rs#L45-L110",
+          "version": "repo-lines-v1:sha256:270c916d8d1a52f4483a067c54b5bf2c1dae8948cd4b77c9a3aac34786407903:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5YmI0NDNkMzgyYmVhMDU2NWRlMDM0YTQyMjQ2ZTdlYmViOTE5YTIwYzNkNDI0MGYwZDAyNWJjZjRjY2RhNDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1M2FlZTQ0M2JkYzBkYjEzMzIwYjUwMmFmN2JiMjNkYjRmZGU1MmUxZTYzOGNlNTM1ZDBiMGUxNzJmYTI0YmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1N2E2MzQyNWU4NGFhYWU3YzRhNjAyMmZiODJmYTM5ZTUwYjE0YzJhOWExMzM2ZTBkNDAyMjQxMWI2MDA3MDAifQ"
+        },
+        {
+          "resource": "repo://tests/metrics.rs#L245-L293",
+          "version": "repo-lines-v1:sha256:897785d60ab9be6e80c61a15464573671406db9b96b0af16cf29242e6c924b7f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkMjM2ZTRkZTA3MjcyOWQxMmQ2YWYxMTk5MTdkOGExMWRkMWEwYzkzMTI1M2M3OWU2MWMxYTMyZTFkZGY3OTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0ZTk4YmNhOTc1NzE0NGZlNGEzMmIyODcwNDZiNWU5ZDZhOTI1NDIyYzU3NWY1ZjVlMDQ4YjY3MzgwNDVjZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_36c7b75d89ad47e6bf8eab2e6af0a1ed",
+      "statement": "MONITOR output is a best-effort, bounded debugging stream: it escapes arguments, limits each argument to 128 bytes and each line to 4096 bytes, redacts AUTH, HELLO authentication, ACL SETUSER credentials and sensitive CONFIG SET values, and does not block command execution when its queue drops output.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/monitor.rs#L19-L99",
+          "version": "repo-lines-v1:sha256:7ade72dd20ac0f3a928af1a0c33dec7e33443b72e428fa190fe05a60b1da990e:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyYWFhN2RhZWFmYTIzMzZhYjIyMTRlMGE3NTViMGFmODRhMTQxMTg0MDY5ZmRjYmY0OWUzOWFjMjA0NGY1OGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU0MTk1Y2YyZGZhMmExOWIzN2RhMDgyYmE0OTU2ZTAxYTNhNzQzMTg1ODM2NWYzYjgxZDg2NGFkZDcyMWYzMTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0YmUyYmQzZTVlY2Y3NTc4MThjN2NhOWY5N2FkZjI1Y2U0YmQ4ZDRjMmRhODVhN2Y2YTE4Y2U3NGFkM2U1OGQifQ"
+        },
+        {
+          "resource": "repo://src/engine/monitor.rs#L8-L17",
+          "version": "repo-lines-v1:sha256:948f907b33938d4d360bd55fc2df8cb083b28d8bd8351af9e495bda12551aaf4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwZmU2Y2ZlZWI1MTRhNTYwMTY2OGU0OTg4ODM4YWIxZWMzZmI4ZmU5Y2U0MDY4ZmMyOTgyYWFlYWMwY2Q5NmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyMWYwMjU5NjJmZjhkYzljOGE4YzczODlmNjE1NWVjOGVlZTUxY2MyYmZiM2UzMjJkZjI1NTRjMGUzYWM2M2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2M2NhYmFlNGMwZGUyMzA2YThjZDUyMDE4ZGMyOGZmYmQ4MDA0NzI0ZDZjMTEwNDU0YTRiNzIzOWNjM2Y4MWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhZTFjNjUxZTkyMmEwZDEzZjBhNWU2YWQyZDlkNTMyZGU0ZTczM2FjYzQzZjM1MDkzNmE3M2RkZTQ5ZjhjNjMifQ"
+        },
+        {
+          "resource": "repo://src/session/mod.rs#L181-L242",
+          "version": "repo-lines-v1:sha256:ba0e25f08d163de941bfece4591403a2138890e6abe636cca6e63a41d49f1419:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5Y2M2MmRkYmU2YWU1YTMwNmExYjJkMTA2ODVlNjhhOGIyMjNlOGNjZDE3NGVmMzgyYTBiODFhZmVmYjlkYzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5OTA0MGUzYWY4MWEwMmJjN2IzZTc4ODM0NGRhNGVkNzVlNDQyMTM4MjRhNjc0YjI2NmU5ZTczMTgxZjc5ZDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIwN2RhYWM1MGJhZDU0MTNkNzJjZGMwZDQyNTk1YTkyMDlhNWE5YzRmMjNhN2IzOGMzYmFiNDkxYzBhNjIxMDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmMDA1OWQyOWNiYTJkNTUxN2UyZGFmODExZTk3NDlhMGFiYTk5ZjEwNmEwZTBmZDM1N2JmNGU0OWQwMTUwYzgifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T13:02:59.063Z"
+    "at": "2026-12-02T13:51:26.449Z"
   }
 }

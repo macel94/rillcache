@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:17dcea6fc0b92565f83ebb2ea9fabeef91e2811b10e9d4b278f332194ac7357a",
+  "pageVersion": "sha256:2e7899b7b4e21a63c97d9110e3e8fe0885563213638eca06ac0d120dcb89a0d2",
   "claims": [
     {
       "id": "claim_d25febe34a1045029495c9a922322cc7",
@@ -933,10 +933,24 @@
           "version": "repo-lines-v1:sha256:39e94868e165aa732fc742f3051cba508990d742b58b462b33b2ea6d4a0d0998:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyY2Q0ZGI0OGEzNTBlOGYwYjQ3OTQ0YzQ2ZTNmZmRiYmExMzJkMjI5MGE5MWQ3MDEyYjU2ZWI0NmM4YWI0ZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmZDIzYTk5MGJmYWRjOTRiYTFiMTNjODJiMTNjMGFmOWE4ZDZiZmVmOGE3M2E2MzAzMmMwNjcyY2M1MmU5ZDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlOWVjODA5YjAwNDRhMTE2OTNjZmNjZDkyOTI5MTI3NDFlMTMzZjQyNDI4N2Q0ODI4MDM4OGRkMTdiOWQyNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3N2ZmNzIyYWNiMWU3ZTkzMWYxODI0OGY2NjUyZWRhYzI3OTc2Yzg5YjI5ODcxMWE0NjhhZDMzZDRmNDc2ZWIifQ"
         }
       ]
+    },
+    {
+      "id": "claim_61ee5253d96548cb813a4b33818337fb",
+      "statement": "Offline backup opens the source journal in a no-repair validation mode: a torn final integrity group is rejected instead of being truncated into a shorter archive, whereas ordinary server startup may repair a torn tail.",
+      "evidence": [
+        {
+          "resource": "repo://src/bin/rillcache-backup.rs#L322-L365",
+          "version": "repo-lines-v1:sha256:fd38dff0bff1d7765753a57f2dd3e33d24f4b7c12b14177259e8d88fe4e88d84:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0OGFlODJmYTM2YjU1ZTM4MmNlMjk1MTQyZTg0MTA5NmQwY2Q1ZmExMDM4ZWNlYTdkMGU5ZjkzMmFhNDU3Y2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiNjRlY2QwMmY0M2JmODNmZDU2ZjEzMGU1ZDRiMGI4OWY4OTQ0NTY2NjQzMjMwOTBlZWY2ZDE4N2E0YzQ4OTIifQ"
+        },
+        {
+          "resource": "repo://src/engine/journal.rs#L620-L665",
+          "version": "repo-lines-v1:sha256:22a85207ea189dd79ff48fe14a7c932f85629975b37c4abf7f3c30e6044b236d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4YmM1ZjIwMTk0NTQ5ZDFhZmI4M2JhNjE3NmE5NTc3OTUyY2ZhZjI2MmYxNWU4MDI5YmJiODE5YzA2MmYwODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhNzhjNDc3M2NhODFhMWM2YmQ3ODk0NzdlYTA1M2JiZTQwYTBjY2RlOWFjNWNmNTRmNWY5NzY5NjJlMDg5ZjMifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T13:02:59.063Z"
+    "at": "2026-12-02T13:51:26.449Z"
   }
 }

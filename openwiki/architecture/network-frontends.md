@@ -1,11 +1,11 @@
 ---
 type: Concept
 title: Network frontends and connection workers
-description: Describes Rillcache's plaintext RESP, native TLS RESP, and loopback OpenMetrics listeners, including admission, readiness, handoff, bounded framing, deadlines, backpressure, and shutdown behavior.
+description: Describes Rillcache's plaintext RESP, native TLS RESP, and loopback OpenMetrics listeners, including admission, readiness, handoff, bounded framing, deadlines, backpressure, and shutdown behaviour.
 tags: [networking, resp, tls, connection-workers, timeouts]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T13:02:59.063Z
+    at: 2026-12-02T13:51:26.449Z
 sources:
   - id: openwiki-source-0f462242e3ff3eed32ba938e
     resource: repo://src/frame_deadline.rs
@@ -49,7 +49,7 @@ sources:
     resource: repo://tests/tls_write_stall.rs
   - id: openwiki-source-5ba236a56b1d53c865b1b6c1
     resource: repo://tests/transport_topology.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:02:59.063Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:51:26.449Z" }
 ---
 
 # Network frontends and connection workers
@@ -148,6 +148,26 @@ Certificate, key, CA, CRL, and client-mapping files are bounded to 1 MiB. A relo
 
 Configured OCSP is fail-closed. A staple is bounded to 1 MiB and must validate as a successful `id-pkix-ocsp-basic` response for the served leaf and issuer. Malformed, revoked, unknown, stale, or freshness-indeterminate data is rejected; `tls-require-ocsp` requires a usable staple for the default and every SNI identity ([OCSP validation](../../src/server/ocsp.rs#L1-L220)). Optional `tls-ocsp-fetch` refreshes only the default identity, with bounded endpoint and response data, configured attempts, deadlines, and backoff. Only a response accepted by the same validator is published. Startup fails if configured fetching cannot publish a usable staple; later failures leave the prior generation in place, and the refresher is joined during teardown ([refresh lifecycle](../../src/server/tls.rs#L78-L220)).
 
+## TLS and metrics boundaries
+
+The TLS and metrics surfaces are deliberately separate from RESP: TLS terminates before shared RESP dispatch, while metrics reads a single bounded HTTP request and renders counters directly from the store without entering a client session.
+
+```mermaid
+flowchart TD
+    Bind["configured listeners"] --> Plain["plaintext RESP"]
+    Bind --> Secure["TLS RESP"]
+    Bind --> Metrics["loopback OpenMetrics"]
+    Secure --> Handshake["TLS 1.3 handshake"]
+    Handshake --> RESP["shared RESP transport"]
+    Plain --> RESP
+    RESP --> Session["session and store"]
+    Metrics --> HTTP["one bounded HTTP GET"]
+    HTTP --> Snapshot["store INFO snapshot"]
+    Snapshot --> Body["fixed-cardinality metrics"]
+```
+
+*Figure: TLS joins the RESP path only after authentication and handshake policy; metrics remains a local HTTP adapter.*
+
 ## Loopback OpenMetrics listener
 
 `--metrics-bind` is optional, and configuration rejects non-loopback addresses. When enabled, a separate `rillcache-metrics` thread accepts one connection, handles it synchronously, and closes it. It reads at most 8 KiB with two-second read and write timeouts and emits at most 64 KiB ([metrics implementation](../../src/server/metrics.rs#L16-L110)).
@@ -156,7 +176,7 @@ Only a plain `GET` request line with an `HTTP/1.x` version is accepted. `GET /me
 
 ## Shutdown and boundary tests
 
-Shutdown stops acceptance, signals metrics and TLS workers, joins them, and reports worker exits or panics rather than silently detaching them. The client loop closes registered controls and releases client state. Tokio shutdown first stops reads, drains only within its bounded shutdown window, and closes controls; TLS signal shutdown verifies that pending TLS clients are cancelled without replaying mutations ([Tokio shutdown](../../src/server/tokio_io.rs#L100-L145), [TLS signal test](../../tests/server_tls_signal_shutdown.rs#L230-L418)).
+Shutdown stops acceptance, signals metrics and TLS workers, joins them, and reports worker exits or panics rather than silently detaching them. The client loop closes registered controls and releases client state. Tokio shutdown first stops reads and drains admitted output only within `CLIENT_DRAIN_TIMEOUT`; it then closes controls. A first SIGTERM therefore permits a bounded graceful drain, while a second SIGTERM forces non-zero termination. The TLS signal tests also show that pending handshake clients are cancelled without replaying their mutations, and that an unread large reply is only partially drained before successful exit ([Tokio shutdown](../../src/server/tokio_io.rs#L100-L145), [drain control](../../src/server/tokio_io.rs#L390-L430), [TLS signal test](../../tests/server_tls_signal_shutdown.rs#L230-L418)).
 
 Focused contracts are:
 

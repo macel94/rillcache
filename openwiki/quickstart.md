@@ -5,8 +5,10 @@ description: A compact route map for coding agents moving from repository orient
 tags: [quickstart, navigation, architecture, operations, compatibility, delivery]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T13:02:59.063Z
+    at: 2026-12-02T13:51:26.449Z
 sources:
+  - id: openwiki-source-164e2da859b5277df81c7d94
+    resource: repo://.github/workflows/ci.yml
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
   - id: openwiki-source-f317ee207e1653d2033c81a4
@@ -43,6 +45,8 @@ sources:
     resource: repo://src/session/mod.rs
   - id: openwiki-source-48b67f530493343084c06f5f
     resource: repo://tests/core_dispatch.rs
+  - id: openwiki-source-6379d286f608c9f7e3ff7e87
+    resource: repo://tests/documentation.rs
   - id: openwiki-source-2f9c767bcfca953553c05d19
     resource: repo://tests/durability_crash.rs
   - id: openwiki-source-b02c1992776a5de81c5a8eb9
@@ -51,7 +55,7 @@ sources:
     resource: repo://tests/protocol_fuzz.rs
   - id: openwiki-source-dd0f2e18f85f0b69b20826c3
     resource: repo://tests/security_gate.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:02:59.063Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:51:26.449Z" }
 ---
 
 # Rillcache coding-agent quickstart
@@ -77,14 +81,15 @@ process-memory, capacity or deployment guarantees.
 
 ## Trace the runtime before editing
 
-The binary entrypoint parses options, handles `--healthcheck` and the first-argument
-`--check-config` preflight, then binds a `Server` and installs signal-supervised
-shutdown in [`src/main.rs`](../src/main.rs#L801-L936). `--check-config` validates
-startup options without starting the server or binding sockets. `Server::bind`
-validates configuration, loads authentication/journal/TLS resources, configures the
-store and binds plaintext, optional TLS and optional metrics listeners;
-`Server::run_until` serves until stop and flushes an enabled journal
-([`src/server.rs`](../src/server.rs#L852-L1091)).
+The binary entrypoint parses bounded CLI/config-file options, handles `--healthcheck`
+and the first-argument `--check-config` preflight, then binds a `Server` and installs
+signal-supervised shutdown in [`src/main.rs`](../src/main.rs#L801-L936). The
+healthcheck is a read-only PING probe with optional authentication, journal-health,
+payload-headroom and TLS checks; `--check-config` validates startup options without
+starting the server or binding sockets. `Server::bind` validates configuration,
+loads authentication/journal/TLS resources, configures the store and binds plaintext,
+optional TLS and optional metrics listeners; `Server::run_until` serves until stop
+and flushes an enabled journal ([`src/server.rs`](../src/server.rs#L852-L1091)).
 
 Each connection has a private `Session`, initially RESP2, containing identity and
 reply metadata plus transaction/WATCH, authentication, pub/sub, blocking and pause
@@ -118,6 +123,21 @@ sequenceDiagram
 
 _Caption: routing overview only; the owning pages define framing, state, hand-off,
 ordering and failure semantics._
+
+### Choose the execution path deliberately
+
+`Server::bind` selects the transport topology from configuration. The normal Unix
+readiness path uses one reactor by default; `--socket-workers` can share connection
+work across reactors, while `--threads` selects the bounded worker-pool path. The
+opt-in `--io-mode tokio` path is currently limited to eligible plain-TCP startup
+(the server falls back to compatibility ownership when TLS or selected blocking
+services require it). `--storage-owners` enables the separate Unix multi-owner
+route, which seeds the owners from initial entries before serving. These are
+implementation modes, not clustering or replication: the default store remains a
+single local owner and every mode must preserve joined shutdown and bounded
+admission. Start ownership and topology changes with [ownership and sharding](architecture/ownership-and-sharding.md),
+then check [runtime overview](architecture/runtime-overview.md) and [network
+frontends](architecture/network-frontends.md).
 
 ## Route a change
 
@@ -156,14 +176,18 @@ the focused tests that exercise the changed invariant. Useful tests include:
   and `tests/socket_workers.rs`;
 - persistence and security changes: `src/engine/journal_tests.rs`,
   `tests/durability_crash.rs`, `tests/durability_faults.rs` and
-  `tests/security_gate.rs`.
+  `tests/security_gate.rs`;
+- repository/docs and readiness changes: `tests/documentation.rs`,
+  `scripts/production_readiness.py` and the linked acceptance/readiness inventories.
 
 These suites prove selected invariants, not the whole compatibility or deployment
 surface. Preserve failing seeds, logs and exit status. During editing run a focused
 locked offline test or `make dev-check`; after a logical change run `make test`;
 before review run `make ci`. `make test` covers worker modes 0, 1 and 4; `make check`
-adds readiness, constrained single-CPU and opt-in Tokio paths; `make ci` adds release
-smoke and the core benchmark. Use [testing and delivery](development/testing-and-delivery.md)
+adds readiness, constrained single-CPU and opt-in Tokio paths; `make ci` is
+`check` plus release smoke and the core benchmark. The opt-in async transport also
+has the narrower `make test-async` lane, while storage-fault and restore drills are
+separate evidence. Use [testing and delivery](development/testing-and-delivery.md)
 for the complete lane and gate policy.
 
 ## Single-node and compatibility boundary
@@ -180,3 +204,20 @@ Redis behaviour, RESP3 is a tested subset, and a client matrix covers only its
 pinned cases. Check the owning compatibility page and test the exact client and
 command path you intend to change. Treat the gap checklist and test matrix as scope
 and evidence, never as a reason to invent a broader status claim.
+
+## Delivery and operations boundary
+
+The required PR path is not just a local test run: protected delivery expects an
+up-to-date branch with **Tests and offline CI**, the Valkey performance gate and the
+Valkey four-CPU performance gate. The CI workflow also runs upgrade/rollback,
+backup/restore and real storage-fault drills before its `make ci` verification;
+benchmark output is retained as evidence, not a universal SLO. Do not edit workflow
+policy or benchmark scope casually; read [testing and delivery](development/testing-and-delivery.md)
+and the repository’s [`CONTRIBUTING.md`](../CONTRIBUTING.md) before changing a gate.
+
+Operational changes should route through [configuration and startup](operations/configuration-and-startup.md),
+[observability and health](operations/observability-and-health.md), and [security
+and audit](operations/security-and-audit.md). The binary’s default loopback start,
+optional TLS/metrics listeners, healthcheck, journal and bounded resource controls
+are configuration surfaces; they do not turn the standalone process into a
+cluster, replicated service or production-ready deployment.

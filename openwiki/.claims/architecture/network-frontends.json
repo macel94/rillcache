@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7642cee8b8203649f9917811cb41516d4dac9aa15f3751ffc8afdd86c78354e0",
+  "pageVersion": "sha256:f0ca57f8581fd938f3e0d5763a2da52ea69a16ab7c85ddf605baa5461c7da677",
   "claims": [
     {
       "id": "claim_4066a8021d384f1e9c2debbb56f1b3fd",
@@ -199,7 +199,7 @@
           "version": "repo-lines-v1:sha256:1223b91ff73a9ef0b0aa4346ed6b7d8199c01aaf4e9498b5dde1e63953f5c171:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJhMmJkMTM0MjYxNjZlNDk3MWQ4MmE0ODRmZTc4MTEwZWRhM2Q3OGVlNjdkOTY3MTJkNDRlYTFkMGFkYWVmN2YzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmM2YwMGI1NjYxZTNlZWJiNWYyODczMGZmYmQ3OTZmNGExMzdlOTE5YTZlYmM5MDAxNjFjNTY4YmI0NDk0YTg3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5ZTdjZjIyNmRlMmM2MDBlMzU2ODBkMDg2YjlmM2UzYWJlZmVjYzRlYmVlNjQ5M2MxNmViZTI0MGM1YzU4MGQzIn0"
         },
         {
-          "resource": "repo://src/server/tls.rs#L891-L969",
+          "resource": "repo://src/server/tls.rs#L914-L992",
           "version": "repo-lines-v1:sha256:7195ee814d9131463ffc63b3b9662b5de5b1b70b930017367800ec34197f65d7:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhNzBlMjQ1NGFjMjIxMjljMjk4NDk4ZjkyNzk2MDJjODFmMzlkMGI0M2Y4NTQ3YTFkMmJkZjM4ZTM5NDMwN2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhNzAxYzc4NDIyZTQ1NWMwOWJlYzljOTRiODViOTMzYzFiMjA3N2Q3OTkyZjg3ZmVjMDUzNGI1MzRkNDQxMjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVmYzk1MmNjZTdmNmEzYzViODhiMmQyZGNmMjQ0YWZmOTdmN2NmYTg0NGJiOGZhZWYwZjgwZjUzNTUzMzUzNTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiM2Q5MWZjNTdiMGQ0OWVlOGFkMjJjODY0MGJkZGJiMjkwMzc3MzRkNDU3OWYzOWFjN2I4NmYyYWVjNmQxMzgifQ"
         }
       ]
@@ -361,7 +361,7 @@
           "version": "repo-lines-v1:sha256:1223b91ff73a9ef0b0aa4346ed6b7d8199c01aaf4e9498b5dde1e63953f5c171:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJhMmJkMTM0MjYxNjZlNDk3MWQ4MmE0ODRmZTc4MTEwZWRhM2Q3OGVlNjdkOTY3MTJkNDRlYTFkMGFkYWVmN2YzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmM2YwMGI1NjYxZTNlZWJiNWYyODczMGZmYmQ3OTZmNGExMzdlOTE5YTZlYmM5MDAxNjFjNTY4YmI0NDk0YTg3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5ZTdjZjIyNmRlMmM2MDBlMzU2ODBkMDg2YjlmM2UzYWJlZmVjYzRlYmVlNjQ5M2MxNmViZTI0MGM1YzU4MGQzIn0"
         },
         {
-          "resource": "repo://src/server/tls.rs#L891-L969",
+          "resource": "repo://src/server/tls.rs#L914-L992",
           "version": "repo-lines-v1:sha256:7195ee814d9131463ffc63b3b9662b5de5b1b70b930017367800ec34197f65d7:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhNzBlMjQ1NGFjMjIxMjljMjk4NDk4ZjkyNzk2MDJjODFmMzlkMGI0M2Y4NTQ3YTFkMmJkZjM4ZTM5NDMwN2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhNzAxYzc4NDIyZTQ1NWMwOWJlYzljOTRiODViOTMzYzFiMjA3N2Q3OTkyZjg3ZmVjMDUzNGI1MzRkNDQxMjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVmYzk1MmNjZTdmNmEzYzViODhiMmQyZGNmMjQ0YWZmOTdmN2NmYTg0NGJiOGZhZWYwZjgwZjUzNTUzMzUzNTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiM2Q5MWZjNTdiMGQ0OWVlOGFkMjJjODY0MGJkZGJiMjkwMzc3MzRkNDU3OWYzOWFjN2I4NmYyYWVjNmQxMzgifQ"
         }
       ]
@@ -389,7 +389,7 @@
       "statement": "TLS replies are written in bounded 8 KiB plaintext chunks with encrypted output drained after each chunk, and timeout or no-progress errors close a stalled connection rather than buffering an unbounded reply.",
       "evidence": [
         {
-          "resource": "repo://src/server/tls.rs#L832-L886",
+          "resource": "repo://src/server/tls.rs#L855-L909",
           "version": "repo-lines-v1:sha256:aae158383733311572be3185ccca0aea24e89151b57bcfa8d89b7f5bc700fa4c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY3NzI3MWJjOTgxMmJiYmYxYzkwNGFhNGFkNTU5OTg2MzQ0M2MxOGNlNjE0M2U1YmMyMTk2YWQ4MTA3OTJkNGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2ODJkZDFkZGEzNjk2MGNmNjE5Mzg2ZGJiM2NkMTJkZDIxNmEwNWM5ZDkwNjBkYTE2YzE0ODdkNDZiMzZiNzUifQ"
         },
         {
@@ -1060,19 +1060,19 @@
     },
     {
       "id": "claim_3afc4d21f8e9443f8d0ed4e31f2ec554",
-      "statement": "Shutdown is fail-safe and joined: Tokio stops reads and closes registered controls, TLS signal shutdown cancels pending TLS clients without replaying their mutations, and transport-task panics publish a server stop rather than being silently detached.",
+      "statement": "Shutdown is joined and bounded rather than silently detached: Tokio stops reads, drains admitted output only within CLIENT_DRAIN_TIMEOUT, then closes registered controls; the TLS signal tests show that pending handshake clients are cancelled without replaying mutations, a first SIGTERM can exit successfully after a bounded partial drain, and a second SIGTERM forces non-zero termination.",
       "evidence": [
         {
           "resource": "repo://src/server/tokio_io.rs#L100-L145",
           "version": "repo-lines-v1:sha256:22f633ebab48f8748d2238a70b320d9fe5ae4cba726eadc39ad70c9dca052a6e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1NjhkOGFjMDRlZmU5NjUyMDcxZTU4ZTlmNTUyOTFhZDJlMzEzYmUyYWZmOGY3NWEzZjRjN2Q2ODBiNzIzMjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlYjQ0Y2NkOTIwOTdiZmU5MGViMDM5NGM2YzllMTVjZTIzZjA5OWM4ZTc5MTYxMGE2NjNkYjUwMzhkNjQxNjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwZDc3OTE5NGQ4MjA4NjViOWRlZDQxNjg0ZmNjOWQ1YzBlN2JlNTUyYWE5MGQ2OTExNmM4ZDcxYWUzNGQ1YmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyNWZlMjZjZDYyYzE3ZWI2NGE2YWJlMGJhMTE1ZDMzNDM1N2RkNjRhNjVhZDViZjAyMGNjNDc1OTU5NzQxNjkifQ"
         },
         {
-          "resource": "repo://src/server/tokio_io.rs#L30-L55",
-          "version": "repo-lines-v1:sha256:a3493f26369479e3bf6364ab2335e9f4bce338936dca6b74145e89e6178b25ed:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzODk1MWRjNGExNjY3NDBhNjBkOGMyN2JmZGZkOGExNTY4YWE2MGY1NzY1YjYxZGE4MzcyOWRhMDFlMTA0MDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwYjEzMGQ5YjIyODJiODljMjhjMjQ3ZGRkMGU4YjI2ZTI3ODE2MDJkMjc2NTlmMDdiN2RmNGVmOTU3ZWM4MzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4YWQ0MjA4OTk2ODM1Njk5YjE3ZDhmYTUxZGIxYjg4OGVkMDkyZmZmZTA1NWZjZGNlODlkNDNiZjY4NGExODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwMDE3M2NhMGY2MWU4NjJmMmE5ZTM0NzNmNmQ1ZWJiYzMzNGM5N2M5MTdiNmVmM2E5NjFkNmNlOTU2MDRhNjkifQ"
+          "resource": "repo://src/server/tokio_io.rs#L390-L430",
+          "version": "repo-lines-v1:sha256:dd54b13b7922171de7031a55e50277d81be650c00caf4ae679c9fa3d09a1e7ca:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1ZjJlMzEwMzg0YTZjOTljYmU5Y2U5OWU3YzY1OWNkZDU5NjFlYjRmZmMxMDZiNmMzMWQ4YTYyZTA4MmViOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3MGRiNzU2ZDhiOTFkMWYyODMzZGJkN2ZhM2MyOTQxYmRhMmUyYjZkODMxZGRjYjJmYjFlNDZiM2VmNzAxZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkMDM3N2QyZmIyZTQzMmY4ZmY4ZjU4MjNjNjk3OTdiZjdkZmUxOGZhMTFlZmYzNTllMjI3MWM5ZmM5NjIyZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxMDI3YTkzM2I3YWQ0ODMyYzhjNGVmYTg5ZDViZTBmYzliODE1ODQ1NjczZDBiYjg5Yzk5ZTk4Mjk4ZGM1YzIifQ"
         },
         {
           "resource": "repo://tests/server_tls_signal_shutdown.rs#L230-L418",
-          "version": "repo-lines-v1:sha256:d3bdc1c081a377eb82d13b166f5fb9558e2f0673aef3ba7f430c6b3b2fe6ddd8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTg5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxYzNlYzJiNWU4ZGQ0YjE1MDUwZjgxZjY0MzJkODEyYTgzYmQ2YzYxYTA4YzE3OTRjZjA0Mzg0N2NiOWZjNjJlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjMDEzNmZiY2NkMTAyMzViZGRkNjgxMmU5NDk4MWU0MzllN2M1ZjRhOWMzZTc0ZjY3NjU5MDhjNWExNTBlZjA3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "version": "repo-lines-v1:sha256:ab36bda4f543dabc921c6e66ec4b6b68b66984aa7666f8004aa0749cf41d307d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTg5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1OTNmYzk3ODk0MTQwNjIzMDk2Y2E5ZGI3MTU0NDIyZDQwNDRjZGRiZmM5NWFkNDBkYWE3ODVmOWI5MzQyY2ZhIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlYjBlMmFjZjc4MGFkMTkyMTFkNDMwYzUzMWRiZmRiNmU1MjU0MmU4YzdjYWQ0OTUxYWM5OTU5MmVjZDEyOWJjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmMDFkNTk4OTE4ZDg2YmJlYzRmNzViZTU1MjcxZDZlZjk0NTBmMTQ1NWM5ODVmNTEwYjBhZGU0Mjk0MGUwYTAwIn0"
         }
       ]
     },
@@ -1089,10 +1089,38 @@
           "version": "repo-lines-v1:sha256:f1330d9f8f9d4b886233d9443d93c25e9a318f6a29ebf885bed8b509d3f79854:eyJzZWxlY3RlZExpbmVDb3VudCI6OTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzODgyNzAyNTZmYTlhMDIwZDk3ZTgwYzhhY2E5NzE5NGRkYzI0OGZmNjRkMWZkYTY0Nzk3NmRjMzBiZWQ1NjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_9d61a241ed5047358c3895961f120db2",
+      "statement": "TLS RESP and loopback OpenMetrics are separate frontend boundaries: TLS completes its handshake before entering shared RESP transport, while metrics accepts one bounded HTTP request and renders a fixed metric response directly from a store snapshot without becoming a RESP session.",
+      "evidence": [
+        {
+          "resource": "repo://src/server/metrics.rs#L16-L110",
+          "version": "repo-lines-v1:sha256:e1f6045361477352038f4cae2c107428a634d60d7830f24f8db6770428b6bce0:eyJzZWxlY3RlZExpbmVDb3VudCI6OTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhMzFmMzdmYTNiNTRlMGY2ZTdmZTVlOWVlMjQxOGExM2IzYzdmYzFmNmFiOGU4NTYxODVmNDEyMjFhZTQ2YWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5YmI0NDNkMzgyYmVhMDU2NWRlMDM0YTQyMjQ2ZTdlYmViOTE5YTIwYzNkNDI0MGYwZDAyNWJjZjRjY2RhNDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5NjdlMGRlMzJjMzEwYjEyYjMyZTBiNmQ1MWE1ZGE5YzcxODkzOTQ1M2I0NzU3MDcwN2Q4YmYzM2MyMmYwNDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1N2E2MzQyNWU4NGFhYWU3YzRhNjAyMmZiODJmYTM5ZTUwYjE0YzJhOWExMzM2ZTBkNDAyMjQxMWI2MDA3MDAifQ"
+        },
+        {
+          "resource": "repo://src/server/tls.rs#L579-L635",
+          "version": "repo-lines-v1:sha256:b5792ed96192ea5ce355e075866de51cdc470ac58ba689aca9aa4c738938f1d6:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkZjYzNzg0NDQwMTQzNjE3NzkyZjViMzkzMzRhMGFkMjE3NDMwMTE1MjFmZWIxNTY4ZWExZmZkOTBmMWJhNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4NmQxZmExMmRjMzBlZDk0OGQ0NWUwY2NhNWIyYjZhNmQyZGU2ODUzMDUyNjljYWU4MTllNmY5OWNkMWUxYzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3YjZkODY1Y2VmN2Q2MGEyNTc0NjRkZWRhNGQwOGI5NGY4MWZlNjVmZjU4YjE3ZDk5YTQzNGVkYWM1ZWQzOTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f87b31ea86f54baab6d6cab9e535b786",
+      "statement": "The first shutdown signal permits a bounded graceful drain of admitted output, whereas a second SIGTERM forces a non-successful exit; an unread TLS reply is consequently only partially delivered before the graceful process exit.",
+      "evidence": [
+        {
+          "resource": "repo://src/server/tokio_io.rs#L114-L127",
+          "version": "repo-lines-v1:sha256:5c9160dd71122aff8ace776e9ee6989ccda8f011e0dedf96754238047a789c23:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlOTNjODVkNGM4ZTQ1YWFkMDhmZTFmMTM4ZDlmYWM2MGRjOTMwZjQzMTJmMjM2Y2NhNmQ4NTgzOTQ2YzA5MWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5ODBlZGI3ZWNmY2ExM2E1NDU4YmViYTgwMGMyNmE1OTJiZTk2M2UxNTA5YjFmNDU0NGJlOGU2Y2JjYjAwOGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1MmZiNjM2ZGQ4Y2IxNjE2ODI1ZGIxYmFkNDAwYmZmN2RiZTdiMzIyYWY5NjcxODM3YTMyOTA0ZTZlY2E3NjAifQ"
+        },
+        {
+          "resource": "repo://tests/server_tls_signal_shutdown.rs#L318-L418",
+          "version": "repo-lines-v1:sha256:9eef27a3a0cfc6f7bbe561abd6b2c1a7cddfb3967178557e81900aa3aadb7329:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3NTA3ZGZjNTZmZTE1YzY5MDUzMGIzMjNhZDI3ZTZiMWIwNWY2NmE0YTY3ZTRjOGExNDVjYTNiZTUyMzYxYmQ3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1OTNmYzk3ODk0MTQwNjIzMDk2Y2E5ZGI3MTU0NDIyZDQwNDRjZGRiZmM5NWFkNDBkYWE3ODVmOWI5MzQyY2ZhIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlYWNiNTY1MTk3MTgxNTA2YTczNTA1OGQwYzhjMjVmNGU5NmQ4MGU0ZTg1ZWFjOTQzNjcxMzcwY2Q4NGE2N2RkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmMDFkNTk4OTE4ZDg2YmJlYzRmNzViZTU1MjcxZDZlZjk0NTBmMTQ1NWM5ODVmNTEwYjBhZGU0Mjk0MGUwYTAwIn0"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T13:02:59.063Z"
+    "at": "2026-12-02T13:51:26.449Z"
   }
 }

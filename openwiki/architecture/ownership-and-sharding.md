@@ -5,7 +5,7 @@ description: How Rillcache separates socket-worker progress from thread-confined
 tags: [ownership, sharding, mailboxes, concurrency, blocking]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T13:02:59.063Z
+    at: 2026-12-02T13:51:26.449Z
 sources:
   - id: openwiki-source-305ffd806180900c66f1a2a1
     resource: repo://docs/availability.md
@@ -47,7 +47,7 @@ sources:
     resource: repo://tests/sharded_pubsub.rs
   - id: openwiki-source-269fe455062a5519417e42bf
     resource: repo://tests/tenant_boundary.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:02:59.063Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:51:26.449Z" }
 ---
 
 # Ownership and sharding
@@ -94,16 +94,13 @@ worker ([lease lifecycle](../../src/server/handoff.rs#L93-L143), [handoff tests]
 sequenceDiagram
     participant Worker as Socket worker
     participant Lease as Client lease
-    participant Coordinator as Coordinator
-    participant Owner as Storage owner
+    participant Coordinator as I/O coordinator
     Worker->>Lease: lend complete client after progress
-    Lease->>Coordinator: transfer buffers and session
-    Coordinator->>Owner: submit owned request
-    Owner-->>Coordinator: return owned reply
+    Lease->>Coordinator: transfer socket buffers and session
     Coordinator-->>Lease: return complete client
     Lease-->>Worker: resume socket ownership
 ```
-This sequence shows client lending; mutable `Data` remains on its storage owner.
+This sequence shows client lending only; the coordinator does not receive or move owner-local `Data`.
 
 ## Seeded placement and immutable partitions
 

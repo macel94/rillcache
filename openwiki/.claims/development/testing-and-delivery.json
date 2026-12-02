@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4ac69cdec7d790f0d266b90cdd8c860b3141cc423b6d89162c02b9439b2e9e1a",
+  "pageVersion": "sha256:d3eb1c3a02ac50031270ee7b7232998637e155e0bbee8bd836974d1396040ccf",
   "claims": [
     {
       "id": "claim_f4997e2c3629419888edcb6e68be02d2",
@@ -411,10 +411,122 @@
           "version": "repo-lines-v1:sha256:9269f5e3e9fbff0f5dfecc44e4da8bf0ea44b7a1c4989c5f2ca5813fb0636292:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmNzY1OGQ1MmM4YzY3NTEyOWI2ZTM3MTNkZGVjNTE2Y2I2NmZhNTA3NDMxY2JlZmI0MmE1NjIzZjRjMGZmOTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwNjE2OGU0YjkxZjA1ZGU0MDNiZmZkNTI2Y2Y0OTczYTEyOWU5MDJlZTUzOWU3MGQ2ZjhlNGMwZTU4MzQyNmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhOGYzOTkwYjI0NzBjNmZmM2I4YWI3NmRlNDY5NzdmYmQ5ZDYwMDExMDcwZTE5MGZjNzdjZjVhNGJiNzQ5N2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_8a94efde25a743aebc2fd9afd36960f1",
+      "statement": "The local validation ladder widens from focused offline Cargo tests and `make dev-check` through `make test`, `make check` and `make ci`; the Makefile's full targets exercise worker modes, readiness, constrained single-CPU and opt-in Tokio paths, while storage-fault testing is an explicit real-tmpfs drill outside ordinary `make test`.",
+      "evidence": [
+        {
+          "resource": "repo://Makefile#L27-L82",
+          "version": "repo-lines-v1:sha256:62d9c2145e4ecd2a2815ede28832dde4e54d06b67efc878ed9fafee1e21df9ec:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwMTU4MWY2Y2VkNThkOWVkMThlOWU3MzJmOGI1OGYxNWYyNTAwYmI1ODFhYmU4ODVhY2RjYmM2ZGRjMzc1OTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjYzRhZTAyZTc4OGUzOTVkNzEzYzJlYTlkYjE2N2EzYzFkZTdkY2JmYzJmZmU2YmI2ZjRlZWQ2YjU0YWJlZmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2MWNkNmZkYzZkZjAxMDRiMWYzY2IxNWIxZDU3NmVmNzRlNDEyOTFjMmVmZGMyNTgwMDIwYWExODFkMGUzZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmZDdmZjkwNzA0OTI5YTg3NDZhYTkzY2JjYWE4MWE2YjBjYzk3NGYxNjI1MmM0MGUwNTg1OGVjNTYxZTU1NzYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ccdbd45b22be415e8f9efb2750ecdf7a",
+      "statement": "The protocol property suite uses deterministic seeds to test fragmentation boundaries, random bytes, tight frame/bulk/argument limits and at-most-once dispatch; it establishes bounded parser/dispatcher behaviour rather than complete protocol coverage.",
+      "evidence": [
+        {
+          "resource": "repo://tests/protocol_fuzz.rs#L1-L41",
+          "version": "repo-lines-v1:sha256:757014f1972a881ac144a39597092053af90b1b082db702deab8885e7f72ea47:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhMWYwOTBiZTRiZDNmMDQwYzZhNmFiNzc1MTE4MDc0OTgyNjM2NTNlMjNmYjkzMmU5ZDQxODZhNTAyMTk2ODMifQ"
+        },
+        {
+          "resource": "repo://tests/protocol_fuzz.rs#L42-L160",
+          "version": "repo-lines-v1:sha256:dfcafd397c660d4efe89c7cee54982c990a241a96629dbdc20fbe4c6214b9e02:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkMmNkNGRiNDhhMzUwZThmMGI0Nzk0NGM0NmUzZmZkYmJhMTMyZDIyOTBhOTFkNzAxMmI1NmViNDZjOGFiNGY2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxOWU3NjM1NWNmMTE5OTQ4MGMzZjk5ODM2YjE0ODZjODQxZDg5MWZhYWQ5MDRjNjA4ZTA5MzAyMmQzNzU3YWVlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5ODZiNGQ3OGUwMzc5NTA3MzA3ZWI1MDExYjcyMzdlNzM2NWJhY2JmM2FlYzZkYmRkNTIwYWZmZjk5YjgwNjY3In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_7d8ed09d89934807ad6e7f53cdf47666",
+      "statement": "The crash durability suite starts the real binary and uses SIGKILL to verify narrow same-host append-only recovery properties: acknowledged writes with `appendfsync always`, contiguous recovery under `everysec`, and `WAITAOF` acknowledgements for `no` and `everysec`; it explicitly leaves ENOSPC, fsync failure and permission-loss injection open.",
+      "evidence": [
+        {
+          "resource": "repo://tests/durability_crash.rs#L1-L18",
+          "version": "repo-lines-v1:sha256:1c38b7c9ba07a74bb7ab4d197041768903c929904adcbbee61d9d3f2f144bfed:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwNjU3MzdlMDcxZjlmYmNkZjU0YjhhZDM4ZTY2ZTRiNmYxZjlmYTFjMDFlZDZhZjlkOTY2NGQyMjJhOTY0MDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYzNTU2YmQwYjEwZWI3OGNlZmViYWFhYzkzZjNmMmM2MjAyNjg5MmE2YTY5NTRhNmM3MDUyNTYyODU2NDRhNWYifQ"
+        },
+        {
+          "resource": "repo://tests/durability_crash.rs#L187-L239",
+          "version": "repo-lines-v1:sha256:06ac84a50ce816babda7ab4c4205e05d78c5fe7d2a1fbbf991db0f5f5a1d2ee3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNzVjNzBkOTQ2MzYyNWUxMDc5ZmQ4ZmM4ZWU2MmFkMmU5MmM0MmJlYWFiZmQ4NWI3OGQ4ZTBhNDk3OWI5NGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1NDE5ZGE5MGNlMmFhYWJlYmQ0NjYyZTkxZDM5Y2RkM2U4NmE2MmM1MGE0ODI1YTA3OTJkODAwMGEwNzNhNzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJlZDkyNzMyYTNjMDkwZmU3NzNlZTBlMDdlNDNhOWUxZmM1YWY3YTBlMDBiYzFhMTVmYzFkYjZhNzMwOWMzYWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4b3c7a5102464a3a9cbaead38a38769a",
+      "statement": "The security gate keeps scripting, replication, failover, cluster routing and module loading explicit refusals across zero-, one- and four-worker modes, and checks that refused commands leave existing state unchanged.",
+      "evidence": [
+        {
+          "resource": "repo://tests/security_gate.rs#L1-L10",
+          "version": "repo-lines-v1:sha256:2be71beeb9040167edf40dd5df7901f46214acec213890051ca5e07f5daedd71:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyMTJiMTNiMGExNWU0MGI0ZGQ1Y2FkZWFhMDYyYTNlMDU3MjViMGE5MTVkZWRlNDc0YjMxMjA2MjY2NTMxNWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxMGMwMDE5OTkwYzMzNDE3ZGY3MzBiM2EzNDQ3MTc5MWQ4MWRjOTM3MDBhYmI4ZjY4YjJmM2MzZDQ1ODk0ZmYifQ"
+        },
+        {
+          "resource": "repo://tests/security_gate.rs#L82-L150",
+          "version": "repo-lines-v1:sha256:1b071755714bd5b5ae4e6a8c9204cafc236009cdbafc4ba5cbcd2d367c89f1b7:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjMWY2MTViODM3M2NjY2FiMjRhZDg2ODUxMDI1NjJiNzRiMWIxMWQ5OWRkZjAyZjc4YWQxNmIwNThlMzA2NmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e4b631899c5a49dea730bcd56b13fc22",
+      "statement": "The PR gate inventory is checked locally against every workflow, job and matrix context; the live mode additionally verifies active workflows, effective main-branch rules and required checks, while redacted bypass-list visibility is reported as unverified rather than treated as proof.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/pr_gate_policy.py#L1-L12",
+          "version": "repo-lines-v1:sha256:e0484e31ecd5079a8a3a488c0f1784f4e79022658d00b165190147fada8c9ae1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ODJjYmRiNGM4YjA3NTE4YmY0ODZjNTg5OTBmYzM5MTc4M2FhMjBhOTE2YmZiMjdhZDIxMWViMWQ1YzM2NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4MzAzMzMzMTJjNGM5YzIyMzNiYjAyNzYyYmQ0OTgyMDNiMWMzYmYwNTI3NjE0NzM1NjkzYjRiNzlmNmQxNjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxNDRiNDA3OTU1ZGNkZTI0YzIyZTFkZTU2MTliZGZlMzlkNzFlNjFhNTdlNDlhMDRlMDQ0NWQxMjVhNTI4NzIifQ"
+        },
+        {
+          "resource": "repo://scripts/pr_gate_policy.py#L119-L171",
+          "version": "repo-lines-v1:sha256:8b1cfad83aacf46eebbdfaed150efe9b19276379a5c5358c661e2c6d9389a266:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlNTI5MTQ1MDhhMzA3MjNmMDRhNmMzYTFhYjE2ODEwODIxMTExZjFjOTY3MWYwZjcwNWJjOGU3YzhlMDNlYTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhZjAxYjg1Y2YxY2FiMDJkMTc1MGE3N2I3NzUxODNmZmQwNTg4ZjcwNGM2ZjRkMjVmMWU0OGM5MTU4NDlhYTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlYjk0MTI5MzQ2ZWQ1YWUzOWVjYjQ5YmFhMmQxODFkZTc3NmM4ZTg3Y2EzMzliMmUwZjYwZjk0NTM1MmExMmIifQ"
+        },
+        {
+          "resource": "repo://scripts/pr_gate_policy.py#L194-L243",
+          "version": "repo-lines-v1:sha256:b7b0c2b87a33a03a1d4d099dfa3c141ea65ce309fb8f7e73b24a638fa6e051a3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4ZDVmNzU2NmEyMDg4ZTY3YTE4MDc1OGViM2QwNmQyNzQ5MmM1ZjBiNWJmNTM1ZDJlNGVlMzgzNTNmMzI3NmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiNjRlOTIwMDBhMTljYTM4NTkzYTRlNmEwYmFjNzcwOTZkMWU5ODY5NDlhM2I2MjgyNmI3Y2VhNGY3M2Q5ZTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwYTE4MzE0NDg2OTUxNDlhYjViZjA0OWRmNTZmNmNlOTgwYTQxNzQ5YzM0ZTYzYTA1ZWI1ZTg0MzM4MGU0MjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ee9d4fe67c1e4b5ba98843c1f846f70a",
+      "statement": "The OpenWiki freshness audit resolves every grounded Claim evidence reference against current repository source and reports changed, missing or relocated evidence without rewriting or re-signing Claims; its workflow opens or updates a semantic-review issue for stale findings and closes it when evidence is current.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/openwiki-freshness.yml#L52-L127",
+          "version": "repo-lines-v1:sha256:2b78d063d816d59002b4f5e03187c5664408155f298f91cb0d6fca7cabd3581d:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmMzczNWZkYzE4MThiOGQ5MWU5ZTIzY2E0MTZlNjcwYTA1YTcwOTFkNjliYjhlNGYwN2YwZDAxMzgyMTc2ZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmNTU5NzljZTczMDIwMzNlNmIyZmQ3ZDg4ZjUzN2EzYjhlMDkxZWEzMDVjODExZmZhMTI3NGJmNTc2NGVhNWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmNDZjYmJkMGVjNjU4ZTVkMTQxNWRhNzMyOWFjOTc5NzI4OTg3MGJiYTE1MThmZDY5MmQzMjYzNGY2M2YwY2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://scripts/check_openwiki_freshness.mjs#L1-L12",
+          "version": "repo-lines-v1:sha256:722397f7c99975d26a591e75dd9b59a6d8e4ff2abb71afd5a4f5a91263aaaab1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1OWM0Nzg3MmI3MWYxMjU4OTk0Mjg5MjQ2NGU3NjRjMGRiMzUwYzIwYjcyMjI4NjQ1NjE1Y2MzNmUwYTA3MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViZTFhNTk3ZjQ1MzZmNTllNjk0MjM5OTM0YmEwYzMyNjQ1MTA1YjViNDY0OTk3ZDYwZjcwN2YxNDk2ZWUyOTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0MGI0NmJhMjhiOTFhZTY4MzAwZTAzOTIzOGE3NmUyZTZmZTY3MzFmOWY5MzlkZmI5NjJlY2YyMGI5MGE3ZGIifQ"
+        },
+        {
+          "resource": "repo://scripts/check_openwiki_freshness.mjs#L40-L109",
+          "version": "repo-lines-v1:sha256:17333af321146f81bbfb0184202e86383ade1eb09172a0f1993b55f2a327fb8c:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwNjE2OGU0YjkxZjA1ZGU0MDNiZmZkNTI2Y2Y0OTczYTEyOWU5MDJlZTUzOWU3MGQ2ZjhlNGMwZTU4MzQyNmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwNmYzMzg4OWNmN2VhYjUxZWI3YmViZTNlYTM2MjEzN2YzYzc4YmJjMGIyZGE3YzIwYzEwNjI2ZDQ2MGUzNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8b7b532f63d94901840008dcbcbe5eba",
+      "statement": "The harness-free core benchmark warms each operation, measures seven samples of 50,000 iterations and reports a median for parser, dispatch, encoding and store operations; it is a local microbenchmark rather than a production performance or protected comparison result.",
+      "evidence": [
+        {
+          "resource": "repo://benches/core.rs#L1-L31",
+          "version": "repo-lines-v1:sha256:c49bd79a35d01a731c9a1876e9600d5ae3f7d0c52441745b68fc850e9ff2ed33:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0ODBjYTIzNzg3MmRhZTk1OWM4MjY1NzUwYjZlNzFmMmFmYTE4NDZmMjJiZDdjZjI1MmY2OWE5MzE4ZDQ2NTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEzYzI0ZjZkODdiMDk4ZDRkNWY5ZTVjNGMwNDQ4MzgxNzc4MWIyYmQxZTYxOWNjZmE2ZGE5ODdlMDEzOGVjN2QifQ"
+        },
+        {
+          "resource": "repo://benches/core.rs#L57-L108",
+          "version": "repo-lines-v1:sha256:66920207c1052d8cb29c0bbf27c78a0ad95f602441475b04c5cdb5502f594342:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkNDY3M2JkYzc1YzdjYWQ3NDU2NDI1N2E2ZjFiZjU1ZWFiZjc4MmQ0MjI0MTA5ZTA1MTVkZmFjZDE4ZTM4YmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0OTVkOWM4NWJkMjVjZjFlODZmODI4NGFhNDI1Mjg4ODU1ODdjY2VhNDgwOTI5MmM5Y2Y3NjY3YzhiYmZlMmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2c30d870efdc41c68544e267097056bd",
+      "statement": "The CI verification job depends on upgrade/rollback, isolated backup/restore and real storage-fault drills before running `make ci`, preserves drill artefacts on failure, and labels its benchmark artefact as non-gating; successful main builds are packaged for testing rather than automatically deployed publicly.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L17-L91",
+          "version": "repo-lines-v1:sha256:313c815e6a70645eaad963c2cc9678a78d7436915747bc40cafa82ba1f36a815:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkYjY3OTRkMThiZDg4N2JhZjNlNjQ5MjdkMzY5YWRkNmI0MTNlMjEyNmE4ZGNlMTQ4MmY1ZWM0YjBhODZjNWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiYTAxNjNmN2U5NDNmYzNjMjg0OTM4Zjc1ZDhjZTIxOTViNGVjNjBiOTBjYjQyMWNkNTg5NjZiM2EwNzczYzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ0MWQ0ZjAzNzQxODhlYTZhYjc4MTZiYjRhYzRhMTI2YWZiZjY4ZGY3N2I1NTFmZDA0ZTkwMGVmMGFjNDQwYzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjOGEzNDkwMDFkNWY4ZWY4NjcwNWE2YTkxZGY5ZDljNWNkZDY2NGY2NmZhNDA1NGEyMDk5ZWRiYjM0MWViMWUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T13:02:59.063Z"
+    "at": "2026-12-02T13:51:26.449Z"
   }
 }

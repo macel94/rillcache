@@ -5,7 +5,7 @@ description: Explains how the single-process server starts, selects an I/O and o
 tags: [architecture, runtime, startup, scheduling, ownership, shutdown]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T13:02:59.063Z
+    at: 2026-12-02T13:51:26.449Z
 sources:
   - id: openwiki-source-ae8a355d88f50b3f18239449
     resource: repo://src/config_file.rs
@@ -45,7 +45,7 @@ sources:
     resource: repo://tests/shutdown.rs
   - id: openwiki-source-c95390410c68bc05a64b4fb1
     resource: repo://tests/socket_workers.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:02:59.063Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:51:26.449Z" }
 ---
 
 # Runtime architecture overview
@@ -227,13 +227,16 @@ polled without blocking other connections
 
 The serving loop periodically syncs the journal, purges expired data, evicts
 over-budget data, and performs due rewrites. In shared readiness mode only the
-owner/first reactor performs that maintenance, avoiding duplicate process-wide
-work. Tokio's maintenance work is submitted to its single-permit cold service,
-so it cannot create an unbounded blocking queue or run concurrently with another
-cold job ([`src/server.rs`](../../src/server.rs#L1239-L1300),
-[`src/server/reactor.rs`](../../src/server/reactor.rs#L95-L110),
+owner/first reactor performs that process-wide maintenance, avoiding duplicate
+work. Eligible plain Tokio with a local owner purges expired data on that owner;
+Tokio compatibility paths submit purge/eviction maintenance to the single-permit
+cold service. Journal sync and rewrite configurations use the managed fallback
+rather than this eligible Tokio path, so cold work cannot create an unbounded
+blocking queue or run concurrently with another cold job ([`src/server.rs`](../../src/server.rs#L1239-L1300),
+[`src/server/reactor.rs`](../../src/server.rs#L95-L110),
 [`src/server/reactor.rs`](../../src/server/reactor.rs#L521-L555),
-[`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L142-L238)). Serving stops
+[`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L142-L238),
+[`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L480-L503)). Serving stops
 on the shared stop flag or the store's protocol shutdown request.
 
 A failure in a bridge submission or owner marks `owner_failed`, requests shared

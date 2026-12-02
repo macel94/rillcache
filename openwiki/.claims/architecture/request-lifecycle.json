@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:aeacdb5cf4067eff6ac71a6154975c1fa465d98491cd2ee5ec97d1e8d1bf3137",
+  "pageVersion": "sha256:8dd62166df260ae858ca3a357155210d57d04cca3add186f3137844e903e5ca2",
   "claims": [
     {
       "id": "claim_781d8e19dfb64a53a737bd52b8852132",
@@ -885,10 +885,30 @@
           "version": "repo-lines-v1:sha256:e8e0216c7b24695866fd84d3197add960b04571315773eb81e7fb4dbfd5831e8:eyJzZWxlY3RlZExpbmVDb3VudCI6OTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_cc731eaed39c414f858f18eaee252fe6",
+      "statement": "The reactor turns an accepted socket into a live connection by creating and peer-initializing a Session, registering the client, allocating bounded input/output buffers, and acquiring an admission permit; it registers readable interest and queues the connection for service.",
+      "evidence": [
+        {
+          "resource": "repo://src/server/reactor.rs#L171-L210",
+          "version": "repo-lines-v1:sha256:c3dc34ba310d51f729613db9845f0383d09397be8643488500349428d2522d4b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiNzk4MDQ4YTY4NGQzNDU3ODA2Y2ZjMzkwY2NhNWY1NzYyODZiZTEwNjNlZjVlMzdjMDhmYjAwOTY0NWMxOGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyZDVmNmViOWRlZjhhMGY4ZDc3MTliNDAzMjMwYmJjOWI5Yjk5ZjVhYTg2Nzg3ZDY0NzYxNTZiMjhlZjdkMjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4YWNlZThmMTFjNmNlNWI0MDU5NTdlZjE3OGNkNTE2YzdlOTc4ZWQ5ZWJkYzkwODM3YmZjMDZlOTRjM2RiOTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1e815373fe9347d7bbe097aab89c7a25",
+      "statement": "The reactor adds writable interest only while a connection has pending output, and detachment removes the readiness token and unregisters the client so connection resources and client registration are released.",
+      "evidence": [
+        {
+          "resource": "repo://src/server/reactor.rs#L334-L369",
+          "version": "repo-lines-v1:sha256:78a3ee80b72fc20e8a7ec557499a0a8878dc33c5f7563744d079e2e7549dcdd2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0ZmQ0N2RmZGRiNjkyYzVmZDE1YTYwYmU2ZmEyNWJlOTBiOWM2ZDhkYzM0MzdjM2I3YWExM2E1MTkwNjY1MzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiN2FiMTRlNmY0MTM4ZjQzNmJmZDI1NDgyYzc0NzE3NWJiMGJhNTUwMGU3OTk1MzQ2NDI0YmJhNjNkMDdmZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2OTAwYjkzYTNmNGUwNTY1NTMzOTY1MzE3OTE3N2NhNDVhYjRmYzQ3Nzc4MGQ5M2M2MjZjMWZiYzYyOGNkZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjMGFiNjJiZmU5ZTk1NGZiOTEwYmVlMDdjZTczOGMzZmNiMGNlYmI2YzQ3ZjhmMTBiYjJlNGQxZjE4NDg3OGQifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T13:02:59.063Z"
+    "at": "2026-12-02T13:51:26.449Z"
   }
 }

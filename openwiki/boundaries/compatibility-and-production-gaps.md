@@ -5,7 +5,7 @@ description: Evidence-backed limits of Rillcache’s tested Redis and Valkey com
 tags: [compatibility, unsupported, production-readiness, redis, boundaries]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T13:02:59.063Z
+    at: 2026-12-02T13:51:26.449Z
 sources:
   - id: openwiki-source-14cac9eba6718a2e04e05589
     resource: repo://ci/daily-pins.json
@@ -95,7 +95,7 @@ sources:
     resource: repo://tests/stream_consumer_activity.rs
   - id: openwiki-source-752ca826b2e5c2d392344065
     resource: repo://tests/unsupported_surface.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:02:59.063Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:51:26.449Z" }
 ---
 
 # Compatibility boundaries and production gaps
@@ -146,10 +146,19 @@ name-level and option-level authorities
 The compatibility evidence is deliberately bounded to RESP2 and the documented
 RESP3/session subset. Binary-safe payloads, pipelined and fragmented requests,
 authentication, common client metadata, and selected `HELLO 3`/Pub/Sub push cases
-are tested. Arbitrary client-library interoperability, full RESP3 type parity,
-cluster routing, caching/tracking, and all client versions are not established
+are tested. The pinned client matrix exercises redis-py 5.2.1, node-redis 6.4.0,
+and go-redis v9.14.0; those versions and declared cases are evidence, not a support
+window. Arbitrary client-library interoperability, full RESP3 type parity, cluster
+routing, caching/tracking, and all client versions are not established
 ([compatibility.md](../../docs/compatibility.md#L29-L39),
+[compatibility-matrix.md](../../docs/compatibility-matrix.md#L30-L44),
 [requirements/compatibility.md](../../docs/requirements/compatibility.md#L92-L100)).
+
+The pinned load model is equally narrow: RESP2 loopback, 16 clients at pipeline 1
+and 16, five simple workloads, 30,000 warm-up requests, 300,000 measured requests
+per condition, six repetitions, and one fixed server worker. It omits coordinated-
+omission-corrected tails, client saturation, mixed or large-value workloads, TLS,
+persistence, and a second hardware generation ([compatibility-matrix.md](../../docs/compatibility-matrix.md#L47-L64)).
 
 ## Request, discovery, and resource boundaries
 
@@ -217,13 +226,16 @@ change their design or use another server.
 
 ## Migration and messaging boundaries
 
-The supported migration route is offline and bounded: import a standard RESP
-command stream containing supported DB 0 `SET` records, publish a private journal,
-create and verify a backup, then perform a controlled first start. The importer
-rejects unsupported records and refuses to overwrite an existing journal. This is
-not live cutover, a transactional import, RDB conversion, private-journal
-interchange, or a general snapshot converter
-([migration_path.rs](../../tests/migration_path.rs#L1-L18),
+The supported migration route is offline and bounded: `rillcache-migrate import`
+reads a standard RESP command stream containing supported writes for DB 0, publishes
+the private journal, and is followed by backup verification and a controlled first
+start. The importer rejects unsupported records, refuses to overwrite an existing
+journal, and can resume only from a verified input prefix; `MULTI`/`EXEC` wrappers
+are flattened rather than replayed atomically. This is not live cutover, a
+transactional import, RDB conversion, private-journal interchange, or a general
+snapshot converter ([migration.md](../../docs/migration.md#L1-L18),
+[migration.md](../../docs/migration.md#L24-L58),
+[migration.md](../../docs/migration.md#L76-L103),
 [migration_path.rs](../../tests/migration_path.rs#L86-L203)).
 
 Pub/Sub is process-local and at-most-once: bounded queues can lose delivery on
@@ -238,8 +250,8 @@ external durable transport when recovery beyond the process or host is required
 
 The private append-only journal supports replay, checksums, optional HMAC framing,
 rollback anchors, cooperative rewrite, and verified backup/restore. The recovery
-matrix exercises SIGKILL at four acknowledged-write boundaries across a host
-directory and an ext4 loop image, CRC32 and HMAC framing, and `always` and
+matrix exercises `SIGKILL` after 0, 1, 5, and 20 acknowledged writes across a
+host directory and an ext4 loop image, CRC32 and HMAC framing, and `always` and
 `everysec` policies. Its recorded result is zero lost acknowledged writes in 32
 cells, with recovery to first `PING` between 21.3 ms and 30.2 ms
 ([recovery-matrix.md](../../docs/recovery-matrix.md#L1-L64)).

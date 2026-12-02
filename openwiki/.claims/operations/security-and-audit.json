@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:633c7ea08534684442cac56e5517e5d9dd57e90121be7a053ff4648fe1e2c608",
+  "pageVersion": "sha256:0a6506eb1eeb2d62a9467ae1e5dda0a45ef88bcaaa068f17a785f55a42023aac",
   "claims": [
     {
       "id": "claim_c4f4b2bdaf5e4265b73469851519a393",
@@ -358,15 +358,19 @@
     },
     {
       "id": "claim_57200825a67e4726805cd1aa9fe97feb",
-      "statement": "The native TLS listener is a separate rustls TLS 1.3 RESP listener with exact-name SNI selection; configured client CAs require mTLS, optional CRLs fail closed for unusable client status, and handshake, idle, frame-assembly and write-stall deadlines bound slow peers.",
+      "statement": "The native TLS listener is a separate rustls TLS 1.3 RESP listener with exact-name SNI selection; configured client CAs require mTLS, optional DER CRLs require the client CA and fail closed for revoked, unknown, or expired client status without fetching distribution points, and handshake, idle, frame-assembly and write-stall deadlines bound slow peers.",
       "evidence": [
         {
           "resource": "repo://docs/tls.md#L1-L95",
-          "version": "repo-lines-v1:sha256:bfe3fddc4524652e36f73d8dd83532c066c867e1ddd2c5264b1efb3b563cdcf6:eyJzZWxlY3RlZExpbmVDb3VudCI6OTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhNDg5NzFjNzFhNDU2MzUzYzE3OWRjNTA0OTZmYThkMzc1NmQ4NGIyNTIwNGNkZGU2MzgwMjZkNWRiMGZmZTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwODY2Y2QyNmZhNWI3NWU1ZDYwYjMwZTg4MDhlYmExODYyMWI0MTkwOTJmNGY2MDFmNjlhYzczMzQyYWIzMzcifQ"
+          "version": "repo-lines-v1:sha256:c1841f47f788c02dd187d3a8a207c75d2f8ffc668d23a31c739784dd7f54a5c6:eyJzZWxlY3RlZExpbmVDb3VudCI6OTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhNDg5NzFjNzFhNDU2MzUzYzE3OWRjNTA0OTZmYThkMzc1NmQ4NGIyNTIwNGNkZGU2MzgwMjZkNWRiMGZmZTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiN2ZjOGQ3YjNhZDNhZWEyYzA4NjNiN2QxMTIyNWVkYTI2MTIzMTY0OGMxY2Y4MjM4YjU3MTdlMzI1ZGI5YzUifQ"
         },
         {
-          "resource": "repo://src/server/tls.rs#L1-L510",
-          "version": "repo-lines-v1:sha256:d188340b06adc03ac3817153ad7775a91cb23877aad01becb3d8999edc94e30e:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmN2UzNjYxZjU4YmQ4OWFlOWRlYzYxMmIwNDk5YzNhMzM3OTYyYjU5NzU2Mzg0ODkyNGQ4Y2VlNTdjZWE0M2ZjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5NzU5ZmE3MDJlMTM4NzM1NGE5ZTVkYjAxOTk5YzRmZmE3MjAyYzM4Zjk5ZTlhMTk5OWU2NDAwYmVhNmU4ZDFlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxNTQwYjFkZjg5MzNkM2RjMDEwY2VjMTdlYTYzYjVlMTg2NzZlZGViMjgzZjg0NGM0NzIwYzhkYjQ2N2Q4NTdhIn0"
+          "resource": "repo://src/server/tls.rs#L1-L80",
+          "version": "repo-lines-v1:sha256:4ced4349813de15889820d2fd1bf629236c3442f2d87e63988b9640a3e7a5d7e:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3ZTM2NjFmNThiZDg5YWU5ZGVjNjEyYjA0OTljM2EzMzc5NjJiNTk3NTYzODQ4OTI0ZDhjZWU1N2NlYTQzZmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2YmZiMTAzZGRlOTA1ZDQzY2I5MzViODNkZmFiNWVhNDIyNjA2NDE0ODA1ZGZkMGMzZTg3Y2NiMDI2ZmRhYWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljMGI3OWNjYmJiNDRlODc1ZThmMGNkNzZmMGZmZmY5ZmYzODk2NDliYzE0YWRiNmJkN2EzZTdkNzlhM2E5NTUifQ"
+        },
+        {
+          "resource": "repo://src/server/tls.rs#L560-L637",
+          "version": "repo-lines-v1:sha256:6cbbafaa11fd2e4b6c198f25030b23abb61bf9d51214b34c2934d39a81cd1761:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwMDVlMWMzY2Y2N2U1NmIwYWU4YzkwZDU2MzQxOWU4MGMyNGQ2MDhhZTAwZTk1NDA1NTYwOGJiODgzOGFjNjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhMDQ0ODVkOWY1YzY1ZjdiYWZiYTdiMWM3YzVjMTY5NDU0ODA4MTU1NGI3MDY0MmY5NDg4YWJiNTdlMDZmYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhZTZkODYzNzMzOWI2MTZiMzRlNGZlOGQ4MWIzYmJhZTM1YjVlZGU3MmYwZjgwYzI2ZDllYzk4OThlZDVlNzIifQ"
         },
         {
           "resource": "repo://tests/native_tls.rs",
@@ -379,7 +383,7 @@
       "statement": "A verified client certificate becomes an ACL identity only through a configured SHA-256 leaf-fingerprint mapping to an enabled user; unmapped certificates are rejected before RESP, and AUTH or RESET follow the documented identity-switching rules.",
       "evidence": [
         {
-          "resource": "repo://docs/tls.md#L96-L146",
+          "resource": "repo://docs/tls.md#L98-L148",
           "version": "repo-lines-v1:sha256:56dd1664c7803c9087d21afb71daa2b1dfb6efc0f8316a1f559ab47d73460556:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjNDNmYjg5ZGQ3MTM5MTcwNmJiNjU1MzM3MTM5YWU2NmFjMTBmYWNjNDI2MmJjZDI0OGMyMjljZjBlMjVkMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3YzA2YzU2MWQ1YzMyNzM0MzY4NTI2OGE0NmIzMzkxZjM5OThlZWU4OTBkMmJlNTFmMGQyMWNjNGE1M2FlNmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0MmU0YTkzN2IyNzMxN2MyNzk2MmQ1MmY2YzczNGRkZGRhODQxYTNmNzlkODhhNDJlZDE0ZDBiMTc2ODI4OTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFkNzU3ZjE4YjgwYjJiYjI1MDcyZTA0OGFkYWU3MWFiODZmYWE1OTAzMDYxMTdlNGM2ZmIyNzU1YTA3OGFiNWIifQ"
         },
         {
@@ -415,7 +419,7 @@
       "statement": "TLS certificate, client policy, OCSP/CRL and reloadable certificate-user mappings are validated and published as one immutable generation; invalid reloads retain the active generation, while established sessions keep their captured identity and new handshakes use the active generation.",
       "evidence": [
         {
-          "resource": "repo://docs/tls.md#L148-L215",
+          "resource": "repo://docs/tls.md#L150-L217",
           "version": "repo-lines-v1:sha256:98d74e4c151a9abf501970901d8309d2e6f4810e226dfa39230b15b082b32d35:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwMGYyOTk3MTU0MTUwZTMzOTVkYWRiOTlhNjgxNzQ1ZTk2ODJhZDIxZDE3NWVhMmY3MGNlNGNmNjk1YjBhMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyOGI1MDU2ODExNDEwOTJmMTFkYzhlNzkyZWJlNmNlNGM4ZmM0MTY1NzZhMTJlZjgzZDYzOGEwMDhmNzZjZmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5Zjk5NWEyNGVjOGEyNTllYjE1ZGUyMGY3NGYxZjdhYmMzZjZjMzQ1M2RhOGFlNDRjYmU2NjVkNmZjNDdjMTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1M2YxMTE1OWY4YjJkODllM2UzMmNhODgyNDRmYmYwZGZlNGE3MDVhNTdhYTJiODc1Mzk3NTc1ODIyMjZmMDMifQ"
         },
         {
@@ -513,7 +517,7 @@
       "statement": "OCSP stapling is optional unless --tls-require-ocsp is explicitly enabled; when a staple is present, load and reload validate bounded DER structure, successful and good status, freshness, issuer authorisation, the issuer signature and an exact SHA-256 CertID binding, while certificate selection rejects a staple outside its validated time window.",
       "evidence": [
         {
-          "resource": "repo://docs/tls.md#L216-L258",
+          "resource": "repo://docs/tls.md#L218-L260",
           "version": "repo-lines-v1:sha256:5db8c141c66eb059b18ebb252ba4a81a7b1164ce83d8f117a7805bc85a959749:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2NWNjMTNhNThkYTE4OTRmNDU4ZTViODgxYjE3ZDE4NWRhZjIzYmJlNjhiZmQ5ZDg1NjljYWQ4YmY0NDgxZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3N2JhYWQ2NzA1NDFjN2RlYzdkMTAwZDEwZmU3MGIzYTk2ZWYyYzYwMTc5NjM4MmJkZjFjOWJjMTJjN2FmMDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwMWIwM2NhMzk1NjNkNjM3MzdkMzU3YzhhNjk2MDZjZWZkNzlmZWIyZWJiN2UzN2Y1NWNjYjVjMmNjOWQ0Y2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlNzA1MmQyY2Q2MGFjOWEwMjNiMTQ4NjNiYjZmYjkxNDljNzZkMjk1NGY4MDRjMzllNTJhMWQ1OTBiY2IxNGQifQ"
         },
         {
@@ -535,7 +539,7 @@
       "statement": "The opt-in OCSP refresher serves only the default identity: it builds one bounded unsigned nonce-free SHA-256 request for the configured leaf and issuer, contacts only an operator-configured http:// endpoint with bounded attempts, timeouts and response size, validates the response with the normal staple validator, then atomically publishes the cache and reload trigger; failed or invalid refreshes publish nothing and an expired prior window rejects new handshakes.",
       "evidence": [
         {
-          "resource": "repo://docs/tls.md#L260-L283",
+          "resource": "repo://docs/tls.md#L262-L285",
           "version": "repo-lines-v1:sha256:d88abcc1c729d42c85a28109e9af42fde01e64b4dc28f00216dd40c8fe8ab64d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4YjUyMjI4YTZhYmU2YjkwNTdiNWNhZDA2M2RmOWVjMTU2MDFiM2ZlMDNiMDk5MWU4OWE2NTExMzQ4MjU2MmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2ZmQ0YzUwNjc1NzAwNTgxMzk2MThjMmQ2NzE0N2FhNjFkNTg5MTM0OTUyYmM0MmRhZmFhZDEwNjk3YWIwMTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzZjE2Mzg0OGFiNWYxY2YwZTQ5ODZhYjA3MDg5ODZmYmI3MDRiOTVhMzY5OWU2OThhY2JiNGM0MjNjNzU1MjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2MjA1YjFkNTBjYzk4NGM0NzMwYzk1NmFiZGQ1NGE2ZWY0MGRmYzQ3ZmIxMmEwNjQ5NWZlMDNhY2Q5ZDg3OGQifQ"
         },
         {
@@ -561,7 +565,7 @@
       "statement": "TLS generation reload is a single publication boundary for certificates, client policy, OCSP/CRL and certificate-user mappings: a failed candidate records the changed token and retains the previous generation, whereas a successful candidate is used by new handshakes and established sessions retain their handshake-time identity.",
       "evidence": [
         {
-          "resource": "repo://docs/tls.md#L144-L210",
+          "resource": "repo://docs/tls.md#L146-L212",
           "version": "repo-lines-v1:sha256:277ed4fad7857ff90d346a2c949163edec4400a7ed283bd277fac1941fd11b3f:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3YjcyNzFlOTA1NDgwMWQyYWJlZGY1ZDdkNDMyYzkwMjNhM2U0MWVhNjExNTE2ZDdlOWJlMDkyMjU0NzZhOWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjZjQ5MzNkZTMyMTEwZGVhZTI4ODAxZWY2NWJmNWU2OTA3ZmU3OTAyZTkwYzM3NGY4NGE5Y2QzZThkYmExYTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3Mjc3NThmOTAyNTA3NjBhNjVhNDIzYjA3N2UyMGU1NWQ4OTY0NWNjY2MxYjYyYzY0OTJhNDdkNDM5OTU1NjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiYmM1YmYxYzdkZTExZjRkNGQwY2E3MDE3OGZjYzAzNTYyOTZjODcxNGU2Zjc2MmE4N2Y3ZGJlZTRhZjhmOGYifQ"
         },
         {
@@ -785,6 +789,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T13:02:59.063Z"
+    "at": "2026-12-02T13:51:26.449Z"
   }
 }

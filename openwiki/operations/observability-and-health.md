@@ -5,7 +5,7 @@ description: Reference for the bounded INFO, command and latency accounting, slo
 tags: [observability, metrics, introspection, healthcheck, operations]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T13:02:59.063Z
+    at: 2026-12-02T13:51:26.449Z
 sources:
   - id: openwiki-source-4fa3524567a5716d4731b072
     resource: repo://ci/slo-v1.json
@@ -41,6 +41,8 @@ sources:
     resource: repo://src/engine/journal.rs
   - id: openwiki-source-84304c3a8d6d447af08a384f
     resource: repo://src/engine/latency.rs
+  - id: openwiki-source-4391be2df097d2c8de6ea07e
+    resource: repo://src/engine/monitor.rs
   - id: openwiki-source-c705f67bddee0ab9f486f1ec
     resource: repo://src/engine/process_memory.rs
   - id: openwiki-source-9607bfe862332e4141e98c0b
@@ -79,7 +81,7 @@ sources:
     resource: repo://tests/slo_contract.rs
   - id: openwiki-source-b07bbc792e3e438bc741cc0a
     resource: repo://tests/slowlog.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:02:59.063Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:51:26.449Z" }
 ---
 
 # Observability and health
@@ -154,29 +156,32 @@ rejects a non-loopback address and the default is off ([`src/server/metrics.rs`]
 [`tests/metrics.rs`](../../tests/metrics.rs#L225-L293)). This endpoint has no
 application authentication layer: loopback binding is its network boundary,
 so expose it through a separately controlled local sidecar or tunnel if remote
-scraping is required. `GET /metrics` is the only successful route; malformed or
-non-GET requests return `400`, and unknown paths return `404`. The listener
-accepts one bounded request per connection, limits the request to 8 KiB and the
-response to 64 KiB, uses a two-second socket timeout, sends `Cache-Control:
-no-store`, and closes the connection. Other methods are `400`; unknown paths are
-`404`.
+scraping is required. `GET /metrics` is the only successful route; a
+well-formed non-GET request returns `400`, and an unknown path returns `404`.
+Malformed framing is rejected, and an over-sized request may close the
+connection without a response. The listener accepts one bounded request per
+connection, limits the request to 8 KiB and the response to 64 KiB, uses a
+two-second socket timeout, sends `Cache-Control: no-store`, and closes the
+connection.
 
-The body is OpenMetrics text ending in `# EOF`. It has a fixed metric-name set
+The body is OpenMetrics text ending in `# EOF`. It has a bounded metric-name set
 with no labels for keys, users or command names; the only labels are the bounded
-`le` histogram boundaries. It includes process counters, client/keyspace gauges,
-logical payload fields, optional RSS and journal gauges, error and audit-failure
-counters, plus the aggregate command-dispatch latency histogram. It is rendered
-from one internal `INFO all` snapshot and the aggregate histogram. Rendering
-uses direct `Store::execute`, so a scrape does not increment the counters it
-reports; an ordinary network `INFO` command does count as a dispatch. Scrapes
-are therefore read-only with respect to the reported counters, although they
-still consume a local listener connection and perform the bounded snapshot work.
-The aggregate histogram is recorded only while this listener is enabled, and
-`CONFIG RESETSTAT` clears its retained samples (the reset command may then be
-recorded by the dispatch epilogue). The output contains logical payload bytes,
-not resident memory; RSS, when available, is a separate observational gauge
-including allocator and shared-page overhead. The endpoint exposes no per-key,
-per-user or per-command metric series.
+`le` histogram boundaries. RSS and journal metrics are conditional on those
+observations or modes being available. It includes process counters,
+client/keyspace gauges, logical payload fields, optional RSS and journal gauges,
+error and audit-failure counters, plus the aggregate command-dispatch latency
+histogram. It is rendered from one internal `INFO all` snapshot and the
+aggregate histogram. Rendering uses direct `Store::execute`, so a scrape does
+not increment the counters it reports; an ordinary network `INFO` command does
+count as a dispatch. Scrapes are therefore read-only with respect to the
+reported counters, although they still consume a local listener connection and
+perform the bounded snapshot work. The aggregate histogram is recorded only
+while this listener is enabled, and `CONFIG RESETSTAT` clears its retained
+samples (the reset command may then be recorded by the dispatch epilogue). The
+output contains logical payload bytes, not resident memory; RSS, when
+available, is a separate observational gauge including allocator and
+shared-page overhead. The endpoint exposes no per-key, per-user or per-command
+metric series.
 
 ### Server, memory and keyspace
 
@@ -272,9 +277,9 @@ not persisted or included in INFO.
 `MONITOR` sends a best-effort simple-string command stream from other clients.
 Arguments are escaped, capped at 128 bytes each and the line at 4 KiB. Its
 bounded queue drops output rather than blocking command execution. Credentials
-are redacted for `AUTH`, `HELLO ... AUTH`, ACL credential rules and sensitive
-`CONFIG SET` values. `RESET` or disconnect exits monitor mode; it is a debugging
-stream, not a complete audit trail.
+are redacted for `AUTH`, `HELLO ... AUTH`, `ACL SETUSER` credential rules and
+sensitive `CONFIG SET` values. `RESET` or disconnect exits monitor mode; it is a
+debugging stream, not a complete audit trail.
 
 ## LATENCY
 

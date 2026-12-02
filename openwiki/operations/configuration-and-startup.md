@@ -5,7 +5,7 @@ description: Rillcache parses a bounded startup schema, applies deterministic ar
 tags: [configuration, startup, cli, persistence, healthcheck, tls]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T13:02:59.063Z
+    at: 2026-12-02T13:51:26.449Z
 sources:
   - id: openwiki-source-5f5b95b3d6a215fa02ceb945
     resource: repo://.env.example
@@ -61,7 +61,7 @@ sources:
     resource: repo://tests/runtime_config.rs
   - id: openwiki-source-1da14808bee51dea7172d5c5
     resource: repo://tests/secret_sources.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:02:59.063Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:51:26.449Z" }
 ---
 
 # Configuration and startup
@@ -191,6 +191,17 @@ rillcache --healthcheck 127.0.0.1:6379
 ```
 
 Healthcheck mode is selected instead of normal startup. It connects with one end-to-end second deadline, optionally negotiates TLS 1.3 using `--healthcheck-tls-ca-file`, optionally authenticates from `--healthcheck-password-file` and `--healthcheck-user`, sends RESP2 `PING`, and requires `PONG`. Optional checks require reported healthy AOF status, minimum logical payload headroom, or a one-byte write/sync/remove probe (the write probe requires the AOF status check). `--healthcheck-server-name` requires the CA option. Invalid healthcheck arguments and missing probe secrets return exit 2; connection, authentication, timeout, protocol and status failures return exit 1. [`src/healthcheck.rs`](../../src/healthcheck.rs#L121-L236) [`src/main.rs`](../../src/main.rs#L87-L190)
+
+Treat the checks as separate gates rather than one production-readiness verdict:
+
+| Gate | What it establishes | What it does not establish |
+| --- | --- | --- |
+| `--check-config` | The merged startup arguments, ranges and checked secret-file policy are valid without starting the server | Socket availability, certificate parsing, journal replay, listener binding or protocol service |
+| Startup readiness | `Server::bind` completed resource setup, the signal supervisor is ready, and the process has announced a listener | A successful client protocol exchange, replication, quorum or durable storage |
+| Basic `--healthcheck` | A reachable endpoint completed optional TLS/authentication and RESP2 `PING`/`PONG` within one second | Journal integrity, a durable sync, capacity headroom or failover safety unless the corresponding optional checks are requested |
+| AOF and write-probe checks | The endpoint reports the requested journal status and, when selected, the probe directory accepted one-byte write/sync/remove | That application writes are durably committed, that the journal is uncorrupted, or that recovery has been tested |
+
+The AOF write probe is deliberately a filesystem smoke test, not a durability guarantee: it uses a temporary file in the supplied directory and removes it after `write_all` and `sync_all`. Even a passing probe therefore does not replace journal replay/recovery testing or an operational backup policy. [`src/healthcheck.rs`](../../src/healthcheck.rs#L174-L236)
 
 Startup readiness is earlier and narrower than a healthcheck: after `Server::bind` and the signal supervisor are established, the process announces listening and accepts work. The readiness tests exercise reachable listeners and the configured transport; they do not turn readiness into a replication or durability guarantee. Route traffic away from a failing instance, restart it, and add it back only after the application probe passes. [`src/main.rs`](../../src/main.rs#L697-L876) [`tests/readiness.rs`](../../tests/readiness.rs#L1-L208)
 

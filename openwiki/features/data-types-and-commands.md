@@ -5,7 +5,7 @@ description: Maps Rillcache’s binary-safe data representations to command-fami
 tags: [data-types, collections, streams, geo, hyperloglog, commands]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T13:02:59.063Z
+    at: 2026-12-02T13:51:26.449Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -89,7 +89,7 @@ sources:
     resource: repo://tests/streams.rs
   - id: openwiki-source-752ca826b2e5c2d392344065
     resource: repo://tests/unsupported_surface.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:02:59.063Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:51:26.449Z" }
 ---
 
 # Data types and commands
@@ -140,8 +140,16 @@ merge are staged before admission, so an admission failure cannot publish a
 partial value.
 
 `MGET` returns null for a non-string key, whereas `MSET` may replace existing
-values. Numeric and floating-point operations reject invalid, overflowing or
-non-finite results without writing.
+values. Multi-key writes deduplicate repeated keys before admission, with the
+last value winning; `MSETNX` checks every distinct target and publishes either
+all of them or none. `MSETEX` applies the same counted key/value validation and
+supports the bounded expiry/condition options, while rejecting `GET` and
+value-comparison conditions. These commands calculate the final payload before
+publication, so an OOM or failed condition cannot leave a partial pair. `MGET`
+also rejects a reply whose encoded size would exceed 2 MiB before emitting any
+array elements. Numeric and floating-point operations reject invalid, overflowing
+or non-finite results without writing. This is the tested multi-key contract, not
+a general claim about every Redis multi-key option ([`src/engine/multikey.rs`](../../src/engine/multikey.rs#L14-L217), [`tests/multikey.rs`](../../tests/multikey.rs#L36-L156)).
 
 ## Collections
 

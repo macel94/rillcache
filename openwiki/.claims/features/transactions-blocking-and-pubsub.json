@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a0f4f8fa242fbd7c1eb19c355119a428ae947efc27aa3c9a752de5808217ef73",
+  "pageVersion": "sha256:1faac80bb063e9da2e9e81207ed0ac8586ba3dea517894f1499abc73c6697fce",
   "claims": [
     {
       "id": "claim_d70107cc891a4fceb6d508f0245eb2d3",
@@ -881,10 +881,24 @@
           "version": "repo-lines-v1:sha256:d22131c9deec2d64fe4a0eb9dee8e93ed322548bfcc64cc1b7f2665fc0af56f9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMWQ3ODQzMjYzYmI0YjYxNTAyYjdhZTlkOTJhYzdiMTIxYjhkNzBlNGYxNDIxYWZkNzE5YmZmYzVlODk4ZjU1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NGU0MjA4Y2Q2ZmZiOGM0YTM1NDdiMmY1NGFkYTE5OTc4YzNmMzY1ZTc4Zjk1MDJlZjUxNDVjZGQyYWE4NTQzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1NDA1MTdjMTAwOTVlNzRjYmZlNTQ3NGMzN2MwNDgwNGJlYjJmYzE1ZWQ1ZTBmZmMzYTJjYjc0NWY3NGEyZTBkIn0"
         }
       ]
+    },
+    {
+      "id": "claim_f8bcc78512a7451a937aae8020be7d57",
+      "statement": "Journal-backed command publication orders the journal append before lifecycle and command notifications; if the journal lock or append fails, the command reply is replaced with an internal journal error and notifications are not published.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/journal.rs#L1799-L1888",
+          "version": "repo-lines-v1:sha256:3d26e3ee7119bfb3194f5131c3283c82a99068075ceb40b8932379717b453b3c:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4ZjMwODEwZjg3NTdiZGU0MTkyYmFhNmQ3OGVkYjkzNWZhYTNlMGYwZTk3NDU0MDFjNzUyNjUwMGJmYmI4MmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzMjhmYjljYTNjZTdiYzAwZjk0MjVhMDZiZjVmNzU5NzRlNGI0NzlhZGI1NDQyODg0YzBmNTM0MmFlOGM5ODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhYTUzYTU1NmFhN2QyZTE3OWM4OTFhNjRmNDRjOWVlZTBhMDMxMTA0ZDY4MWFlNmJlMGJhMTEyNTE2ODM2ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5M2QyZDIxNjcyODFmZWYwZWZjNzc2ZDNiMTcxMGVjY2VmOGE1NjA5YTc3YzkxMWEwMmJiMDcwYWUzYmYwODgifQ"
+        },
+        {
+          "resource": "repo://src/engine/journal.rs#L1881-L1895",
+          "version": "repo-lines-v1:sha256:f306cc481b091913eb7c1d429e1a77c0397d97d4902b99a5ae6a0c70c5c7c8e8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzYzI5NzU2ZWU0N2EzMGE4ZGM2YmY4ZTFlMWM0MjJmYzFmYTc3NTVhNzVjMGY3YzYxZGFlNjM2NzcxZDVmNzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmOWVlMWVkNzNkMDNiNTllMzU0MWZiMDQ1NDc0ZGM4MjdkM2FmZTgyNTllYWJjNGFkMjE2MzY5NDYwNDU0NDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyM2JlZDMyYzc1MzZjZGZmZDg5NzY2MDRhOTkxN2U4YmNjMmEzMDVlMzRmYmI2ODczYzIyNjhlYTY5Mjc3MWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhN2MzNGUxZDAyZWNhYTk0NzY4MjMxYzBlMzdlN2NkYTE4YjliZmFiMDlhY2UzZWIwYTNiZTk2NzRlY2ExNDYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T13:02:59.063Z"
+    "at": "2026-12-02T13:51:26.449Z"
   }
 }

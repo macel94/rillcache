@@ -5,7 +5,7 @@ description: Trace a request from socket acceptance through bounded framing, ses
 tags: [request-path, resp, sessions, dispatch, ownership, ordering]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T13:02:59.063Z
+    at: 2026-12-02T13:51:26.449Z
 sources:
   - id: openwiki-source-ccfe8cc4504f25c304787a46
     resource: repo://src/engine.rs
@@ -49,7 +49,7 @@ sources:
     resource: repo://tests/protocol_fuzz.rs
   - id: openwiki-source-ffeb9f2d8f9cde98f744eef4
     resource: repo://tests/xadd_journal_delta.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:02:59.063Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:51:26.449Z" }
 ---
 
 # Request lifecycle
@@ -149,6 +149,14 @@ Only owned argument and reply buffers cross the session/router/owner boundary
 ([`src/session/mod.rs`](../../src/session/mod.rs#L126-L183), [`src/engine/router.rs`](../../src/engine/router.rs#L1-L28), [`src/engine/bridge.rs`](../../src/engine/bridge.rs#L333-L418)).
 
 ## Acceptance, framing and transport
+
+A readiness event is turned into a live connection only after the server accepts the
+socket, creates a `Session`, records the peer address, registers the client, installs a
+bounded input buffer and acquires an admission permit. The reactor registers the
+socket for readable interest and queues it for service; later writable interest is
+added only while the output buffer is non-empty. Detach removes the readiness token
+and unregisters the client, so the permit and pub/sub registration are released with
+the connection ([`src/server/reactor.rs`](../../src/server/reactor.rs#L171-L210), [`src/server/reactor.rs`](../../src/server/reactor.rs#L334-L369)).
 
 `dispatch_request` parses one RESP array of non-null bulk strings or one Redis inline
 command. RESP argument slices borrow from the input buffer; inline decoding owns token
