@@ -15,15 +15,33 @@ missing. It is not a production-readiness claim.
 | Topology | One process, one local volume, external health routing; no replication, failover or cluster |
 | Transport | TLS 1.3 with authenticated, least-privilege access |
 | Owner | **Unassigned — this is an owner-level item, not an engineering one** |
-| Decision | **Pending**: no go/no-go is recorded here |
+| Decision | **NOT QUALIFIED for the TLS-required pilot profile (2026-12-02)**: the native TLS listener degrades about 8x from 8 to 32 connections while the plaintext listener and both reference servers scale. Tracked as #897. |
 
 ## Acceptance criteria and their evidence
+
+### Blocking finding
+
+A connection-scaling probe on the same dedicated host, with the same .NET client,
+shows the TLS listener collapsing under concurrency while plaintext and both
+reference servers do not:
+
+| Target | 8 connections | 32 connections |
+| --- | ---: | ---: |
+| rillcache TLS 1.3 | 10,095 ops/s, p50 328 µs | **1,203 ops/s, p50 32.8 ms** |
+| rillcache plaintext | 63,047 ops/s, p50 120 µs | 61,758 ops/s, p50 504 µs |
+| Redis 8.10.2 TLS | 47,539 ops/s | 50,029 ops/s |
+| Valkey 9.1.2 TLS | 46,823 ops/s | 47,987 ops/s |
+
+Per-request latency grows roughly with the connection count, which points at
+serialised TLS service rather than the client or the network. Because the declared
+pilot profile requires TLS, the profile cannot be qualified until #897 is fixed and
+the qualification is re-run. The full record and reproduction steps are in #897.
 
 | Criterion (#872 EARS) | Evidence | State |
 | --- | --- | --- |
 | Common behaviour for the supported command subset matches pinned Redis and Valkey | differential corpus, profile matrix and Tcl matrix in the protected PR checks | covered |
 | Startup requires TLS and authenticated, least-privilege access and fails closed when security configuration is missing or invalid | `--tls-require-ocsp`, ACL validation, `docs/tls.md`, `tests/native_tls.rs`, `tests/ocsp_fetch.rs` | covered |
-| Limits, rejection and eviction counters, and per-connection pipeline ordering are preserved | `INFO`/OpenMetrics surface, `tests/clients.rs`, conformance `pipeline_order` check | covered |
+| Limits, rejection and eviction counters, and per-connection pipeline ordering are preserved | `INFO`/OpenMetrics surface, `tests/clients.rs`, conformance `pipeline_order` check | covered for plaintext; **fails under 32 TLS connections** (#897) |
 | Malformed, unauthorized or over-limit requests fail without crashing or cross-client exposure | `tests/boundaries.rs`, `tests/acl_*.rs`, conformance `empty_value_distinct_from_missing` | covered |
 | Restart or reconnect documents cached-data and in-flight status | [single-node availability contract](../availability.md) and its executed drills, plus the 24-hour soak | covered |
 | Both required .NET clients work (StackExchange.Redis and the caching adapter, hash-backed entries, absolute and sliding expiry) | `benchmarks/dotnet-pilot`, client parity across rillcache, Redis 8.10.2 and Valkey 9.1.2 | covered on a rented host |
