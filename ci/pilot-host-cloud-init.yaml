@@ -107,9 +107,14 @@ write_files:
 
       # --- measure -------------------------------------------------------------
       if [ "$PROFILE" = gate ] || [ "$PROFILE" = both ]; then
+        # The gate harness validates 40-hex source SHAs and refuses refs such as
+        # `origin/main`, so resolve the checked-out commit first.
+        source_sha=$(git rev-parse HEAD)
+        printf '%s\n' "$source_sha" >> "$EVIDENCE/env/binary.sha256"
         python3 scripts/pr-performance-gate.py \
           --candidate "$candidate" --valkey "$valkey" --client "$client" \
-          --base-source "$COMMIT" --candidate-source "$COMMIT" --head-source "$COMMIT" \
+          --base-source "$source_sha" --candidate-source "$source_sha" \
+          --head-source "$source_sha" \
           --valkey-version "$valkey_version" --out "$EVIDENCE/gate"
         python3 scripts/controlled_run.py --binary "$candidate" \
           --json > "$EVIDENCE/controlled-cohort.json"
