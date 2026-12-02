@@ -1,0 +1,42 @@
+name: TLS 897 diagnostic (branch only)
+on:
+  push:
+    branches: [diagnostics/tls-scaling-897]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+      CARGO_BUILD_JOBS: '2'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Record hardware and build pinned release clients and server
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          { git rev-parse HEAD; git rev-parse HEAD^; uname -a; lscpu; cat /sys/fs/cgroup/cpu.max; } > evidence/environment.txt
+          read -r url hash < <(python3 -c 'import json; d=json.load(open("ci/daily-pins.json"))["dotnet_sdk"]; print(d["url"], d["sha512"])')
+          curl --proto '=https' --tlsv1.2 -fsSL "$url" -o "$RUNNER_TEMP/sdk.tar.gz"
+          printf '%s  %s\n' "$hash" "$RUNNER_TEMP/sdk.tar.gz" | sha512sum -c
+          mkdir "$RUNNER_TEMP/pilot-sdk"
+          tar xzf "$RUNNER_TEMP/sdk.tar.gz" -C "$RUNNER_TEMP/pilot-sdk"
+          sdk="$RUNNER_TEMP/pilot-sdk/dotnet"
+          "$sdk" --version >> evidence/environment.txt
+          "$sdk" restore benchmarks/dotnet-pilot --locked-mode
+          "$sdk" build benchmarks/dotnet-pilot -c Release --no-restore
+          cargo build --locked --offline --release --bin rillcache
+          sha256sum target/release/rillcache benchmarks/dotnet-pilot/bin/Release/net10.0/PilotChecks.dll >> evidence/environment.txt
+      - name: Matched plaintext and TLS controls
+        run: python3 scripts/tls-897-probe.py "$RUNNER_TEMP/pilot-sdk/dotnet"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: tls-897-probe
+          path: evidence/
+          retention-days: 30
