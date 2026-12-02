@@ -5,7 +5,7 @@ description: Evidence-backed limits of Rillcache’s tested Redis and Valkey com
 tags: [compatibility, unsupported, production-readiness, redis, boundaries]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T01:01:21.733Z
+    at: 2026-12-02T05:27:02.334Z
 sources:
   - id: openwiki-source-14cac9eba6718a2e04e05589
     resource: repo://ci/daily-pins.json
@@ -73,6 +73,8 @@ sources:
     resource: repo://tests/migration.rs
   - id: openwiki-source-26f7552c4be3cb3adc2d2112
     resource: repo://tests/redis_cli_interop.rs
+  - id: openwiki-source-a353bdd30a04fa6967165033
+    resource: repo://tests/reference_baseline.rs
   - id: openwiki-source-fbeacbafb7704906bae36231
     resource: repo://tests/reference.rs
   - id: openwiki-source-e7df2c90b7ec740840811e6f
@@ -85,7 +87,7 @@ sources:
     resource: repo://tests/stream_consumer_activity.rs
   - id: openwiki-source-752ca826b2e5c2d392344065
     resource: repo://tests/unsupported_surface.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T01:01:21.733Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T05:27:02.334Z" }
 ---
 
 # Compatibility and production gaps
@@ -142,6 +144,14 @@ assertions for 201 of 247 advertised names with explicit dispositions for the
 remainder. This is coverage accounting, not full equivalence
 (`docs/reference-conformance.md#L70-L82`, `docs/reference-conformance.md#L124-L150`).
 
+The local baseline corpus is executable in the default, one-worker and four-worker
+modes; it covers binary and empty values, pipelines, fragmented requests, expiry,
+transactions, collections, streams, pub/sub and the supported command families.
+Its optional native-reference comparison is ignored unless a disposable reference
+address is supplied, so a green local baseline is not a full differential or
+support result (`tests/reference_baseline.rs#L180-L231`,
+`tests/reference_baseline.rs#L2059-L2088`, `tests/reference.rs#L34-L58`).
+
 ## Wire, discovery and client boundaries
 
 The request path is bounded before command execution. RESP arrays and bulk strings
@@ -177,7 +187,8 @@ are rejected. `SAVE` and `BGSAVE` reject RDB persistence, while `DUMP`, `RESTORE
 `MIGRATE` reject Redis serialization interchange with one capability error. These
 are explicit profile decisions, not dormant implementations
 (`docs/unsupported.md#L1-L49`, `docs/compatibility.md#L60-L104`,
-`tests/unsupported_surface.rs#L91-L220`).
+`src/engine/unsupported.rs#L1-L220`, `tests/replication_boundary.rs#L1-L220`,
+`tests/security_gate.rs#L1-L150`, `tests/unsupported_surface.rs#L91-L260`).
 
 The supported migration route is offline `rillcache-migrate import` from a bounded
 standard Redis/Valkey AOF command stream into the private journal. It accepts the

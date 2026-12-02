@@ -5,7 +5,7 @@ description: Rillcache parses a bounded startup schema, applies deterministic ar
 tags: [configuration, startup, cli, persistence, healthcheck, tls]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T20:41:26.228Z
+    at: 2026-12-02T05:27:02.334Z
 sources:
   - id: openwiki-source-5f5b95b3d6a215fa02ceb945
     resource: repo://.env.example
@@ -59,7 +59,7 @@ sources:
     resource: repo://tests/runtime_config.rs
   - id: openwiki-source-1da14808bee51dea7172d5c5
     resource: repo://tests/secret_sources.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T20:41:26.228Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T05:27:02.334Z" }
 ---
 
 # Configuration and startup
@@ -68,24 +68,23 @@ Rillcache has one startup configuration model. The binary starts with `Config::d
 
 ## Parse, validate, bind and readiness
 
-<!-- openwiki: mermaid parse failed and this diagram was converted to a text fence so it does not break rendering. Fix the diagram source and restore the mermaid fence. Parser error: Heuristic: a semicolon inside a label breaks rendering; rephrase the label. -->
-```text
+```mermaid
 flowchart TD
     A["CLI arguments"] --> B["Expand each bounded config file in place"]
     B --> C["Last value in argument order wins"]
     C --> D["Parse startup options"]
-    D -->|"parse or mode error"| E["Exit 2; no listener"]
-    D --> F["Config::validate and memory-bound resolution"]
+    D -->|"parse or mode error"| E["Exit 2 with no listener"]
+    D --> F["Config validation and memory bound resolution"]
     F -->|"invalid dependency or secret policy"| E
-    F --> G["Read credentials, ACL, keys and journal"]
-    G -->|"resource, replay or TLS prerequisite fails"| H["Exit 1; serve nothing"]
-    G --> I["Bind plaintext, metrics and optional TLS"]
+    F --> G["Load credentials ACL keys and journal"]
+    G -->|"resource replay or TLS prerequisite fails"| H["Exit 1 and serve nothing"]
+    G --> I["Bind plaintext metrics and optional TLS"]
     I -->|"bind failure"| H
     I --> J["Start workers and signal supervisor"]
     J --> K["Application is reachable for healthcheck"]
 ```
 
-*The diagram shows the normal run boundary: option validation precedes resource loading, and successful listener binding precedes service readiness. A healthcheck proves a reachable application endpoint; it does not prove replication, fencing or durability.*
+*This flow shows the normal run boundary: validation precedes resource loading, binding precedes readiness, and a healthcheck proves a reachable application endpoint rather than replication, fencing or durability.*
 
 `--check-config` is a different path: it must be the first argument, parses the merged startup options, reads configured password-file inputs and runs `Config::validate`, but does not bind, start workers, open journal or audit files, or build ordinary TLS runtime state. Exit 0 means the option and prerequisite check passed; exit 2 means parsing or validation failed. It is not a port-availability, certificate-content, journal-replay or general startup-I/O test. Diagnostics deliberately avoid echoing user-controlled values and paths. [`src/main.rs`](../../src/main.rs#L615-L645) [`src/main.rs`](../../src/main.rs#L856-L919) [`tests/config_schema.rs`](../../tests/config_schema.rs#L29-L133)
 

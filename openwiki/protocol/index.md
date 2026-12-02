@@ -1,3 +1,3 @@
 # Files
 
-- [Client sessions and discovery](client-sessions-and-discovery.md) - RESP2 and bounded RESP3 negotiation, binary-safe request framing, connection-local client state, authentication entry points, discovery replies, error dialects, deadlines, and protocol limits in Rillcache.
+- [Client sessions and discovery](client-sessions-and-discovery.md) - RESP2 and bounded RESP3 negotiation, binary-safe request framing and reply conversion, connection-local client state, authentication, discovery metadata, error dialects, and database restrictions in Rillcache.

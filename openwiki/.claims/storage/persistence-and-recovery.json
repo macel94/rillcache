@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f85c6ff23a4768461f8f4b43053a8639ceed6185c195eac62c7fd82405ab4fb8",
+  "pageVersion": "sha256:31dfd23b0502dd8745004cbe9711a8f9d7df32f733f31b0e7b50ef14a10e9ac4",
   "claims": [
     {
       "id": "claim_d25febe34a1045029495c9a922322cc7",
@@ -779,10 +779,54 @@
           "version": "repo-lines-v1:sha256:db704d701439658e89ad177c4540b49e64c45cde926768400db1e7690a66b053:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwNzI4NGZjYzkzM2NkOTU3NDc0OTExNjFiODEzZDJiYmVhNTg5YTEwZTU1MzA5OWM4MDZkNGQ5MTlmZTA2NTk4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwYzY0NzljYzIzMDQ0MGZkNDFlODIyNDIxODY3OTY5ODU1OWQyODkzYmQ2N2I0MzgwYWZhYjgxMWIzOGE1NWFhIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlMjRjMmE3YTc1MmUxN2NlNzA3YWMwOWQ3YjNmYmI2ZWQ0NjgyZTMyYTdmMWFkNWY4MjJkY2ZmYWVhMDQwNDgyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyMzZjY2ZlZDU5MGZkZTU0YTk3NTY0YWFjYWY2OGM4NWE2OTYxNDY2NzYwNzJlNTE1NmExMjgzOWU1N2ExNDA2In0"
         }
       ]
+    },
+    {
+      "id": "claim_5fc69a0bfc37473eb69ef89791260d08",
+      "statement": "Persistence follows the storage-owner boundary: external work enters through a bounded bridge, replayed state is transferred to owners before serving, and a mutation is captured and appended in owner order; an append failure leaves the in-memory mutation in place but returns an append-only error and latches later journal writes as failed.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/bridge.rs#L143-L214",
+          "version": "repo-lines-v1:sha256:851d035825c53dd210c4715a31874f6cb42a67635099ca45b3d85a22e96c96b8:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjODFkNDMxZDhiZDNhZDViNmRjOWJmNWI5M2JkMjM3Nzk1MzZkZTI3NGE5OGFhYzI4NzE4Yzc2MWEwY2I4MDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiNmJmMmQ2YmY5NjI0NzBhOWViM2U4NDM3ZmY2ZDgzNTQxZjUyNDNmMDI0ZDJkYzNjYTdhYTYwN2FjZWUzMGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhZTdjNWIwYjU3OWY3ZDM0ZDM5MDkyMmFkMmIxY2E5ZGMxNDBjYzhlN2E3OGMzZjRiMmFjYzQwZGIxNTUzNjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4ZmRhZGI5Zjg3YWFkMjNkNDEzOTE1ZmM4YTlmZGE0NDg5ZTZmNmQ2NGIyNjkwNWRiNDY1NDA3NjI3NDBkNzMifQ"
+        },
+        {
+          "resource": "repo://src/engine/bridge.rs#L90-L120",
+          "version": "repo-lines-v1:sha256:4d6384ae12c04d771acc8dd7f2ccef32bb472d6fd75b6a1c1ef4aca183167afb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhNTlhZDI0NWZlZGU5MzdkMTU0NzgwNmZkOTc5ODhmMTMyNjZiN2QwMGIyMjY3ZDFhMWIyNzkwZTNkOTc2NzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiZjkzODY2MDhmYTNmYWIzNTFiNjE2YTdkMWQzNzNkNDI5ZGNmYzI5Y2U3OTZjMzA1OWQxYzVhM2VkYzNiZTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjOWE2MDVhZjBhOWZhMmNmMDYwZWIwYTc2ZDYyZjE4OGVlMDc5ZGM2MTU4OTMwY2VlYmM5YjNkZTFmMzAzMjUifQ"
+        },
+        {
+          "resource": "repo://src/engine/journal.rs#L1334-L1408",
+          "version": "repo-lines-v1:sha256:21ca8dd466d32bdda4b069b575314963929e35b0d5cf141f538d6596bee3d065:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0NmIwYThhNDFiNGVlOTY2NGU4MDhhYmU4MmJmZGIxM2U4NTUxZGU5NWFhMDk2YzI0YWE5ZWUyYzIxYjAyNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAwZTNmZWM4MjQyM2RmZGE5MzRhOWVlNzc1YWFkZWQ5NGY2MjIwZGYyMDI5ZTQ5MzdhYzlmZWEyNTk1NjBmZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE2MmVlNTdlNDFhOGMyMGFlMDE2NGRmMjYxNDM5ZGNjNDk5ZDM1MjA4MzQxNTE1MTZkMDQ3ZThkZWFlOGE0NjYifQ"
+        },
+        {
+          "resource": "repo://src/engine/journal.rs#L1711-L1810",
+          "version": "repo-lines-v1:sha256:576d8f7abd9045e396040fc44175540cd1a08e89078313d8647d2bbc2da6a9f2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzNmU3MTE5ZGNiMzFiMTU0MWNlZTE3Y2UyOTRkMTk3MjljMGM2YTBiNzFkZmE2OGRiNTVkZDM4YjE4NDdiMzE1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJkZDQ1MDA0ZjVjNjc1NzMyZWQzNGFmNzQyNDgzNzQxN2EzYjdmNTQyM2FmMWVjYjZlZGQ3OTUxOWE2ZTcxZjNlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiOWI4NTAxYWI0YjVhNTZjOWE1ZTUyYTk2OTgyMzc0NDgzNjFiOTAwMTY1NTBiY2YwN2I3NGUxZjE3MjVkZjUwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5ZjczOTdmMzlkY2RlYjIwNzk0YzBmYmJjY2QzZmYwM2Y2NTJlMDkzM2I2MDY5YTIzZDQ1YTg2ZTg1MGU0MmQ1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_fc7b33232098483db182cab8e35c99ce",
+      "statement": "The documented recovery boundary is one Rillcache process on one host with no replica promotion, quorum, fencing, or reconciliation; process crashes recover by restart on the same volume, while host loss recovers only from the newest verified offline archive and must abort on corruption or unsafe occupied destinations.",
+      "evidence": [
+        {
+          "resource": "repo://docs/runbooks/single-node-recovery.md#L1-L15",
+          "version": "repo-lines-v1:sha256:9e3d736caca952e197e664286c42a17bb1759ef0cd01774c5784b0f510ca5a54:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjODZjNTM0ZGMyYWUyOWQ4NWQwODg1MzhjMTExODIyZmNlNGNhNTkzMTAxYTk0MWVlNTU5NjQ2MjY2ZTU3MWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4YWEyZDY5NWY5ZmFhMGU3YWNkZDkzNGFjYjE1YWQwM2UyNGU5Mjc2NTg3ZThlMmNjOTIzNGVhYTFhMGE2ODMifQ"
+        },
+        {
+          "resource": "repo://docs/runbooks/single-node-recovery.md#L141-L165",
+          "version": "repo-lines-v1:sha256:4f128af9efe36fdd69759a6da4e60a5037551d1527209d4102f8e4f442481d33:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNTAwNjU2OTM5YWM0MGQ1YmE3ZjcwODFlOTY3YTVmODVjNmI2NDMzNWRkY2U4NmU5MDVkNGE5MTAxYmI2NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxYjg2ZjkxYjNmODE0Mjg3YWMwYzEyOTE5Mjk5ZDE3MDI2ZTNhYzljYzA5NDkzNDQ5YWMxZjRlYWI0NTZkYTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3YjQ0MzA2ZDJiYjc4ZWEwNzU5NDlkMzBlZGQyYmRhMjEzZDNjNzM0M2E5NDU4MDA2Y2QxOWZkMGFhYjE0NmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://docs/runbooks/single-node-recovery.md#L35-L67",
+          "version": "repo-lines-v1:sha256:5d1691c2d33025b30f1b971222baea70a2fd9bbfdc0d7508a822ae9c512a8f2a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwNmU0ZWUyM2QwNTY0MDg2MWYwNmNmYTg2YTA2NjY0OGJjNzU1Zjg4NDY2ZjAwZjZkY2QwYTliN2RiYzlmNWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzMmQ2M2M4MjllOTUwN2EyZDI4NmY1ZWFlMTg5NDVlMWYyM2UwM2IyNDBjZGJlNWE2NzBhZmY1MjkwZTRmNTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY0OWViMWQwYzhiNmM5ZWIxNTlkYWY2MThiZjdiODQ3YTNjNTk4YjNmZWNhYmUwMjllYzJlYTc4M2YzYzExNGYifQ"
+        },
+        {
+          "resource": "repo://docs/runbooks/single-node-recovery.md#L75-L111",
+          "version": "repo-lines-v1:sha256:0057209ea5a9a9f9f46625bd22e90a5a56043f2c55af8cd23f09a447da11f15d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlOTJiZDI5Y2U4OGIxYWM4MGUzMWIwOWNkODcxNGZmZDE1MmM2ZTU5Mzc0OGY5ZDIxNWZhODkyMWUzMTJlN2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjczMzgyZDYzZTQwOGQwNmU4NGRiZGY1MTFiNTQ2OGE1NTQzZjNlNGI0MTkzODVmODc3NzI0NTFkNTYzOGUwNjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFkNGYyOTIxYjVjYjc0OWFkYzBmM2U0MjYxMzZlOTJmM2NhYmQ1MDNlMDk5MDg5YTk2MTg0MjRkMTdmMzg5NjAifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-01T20:41:26.228Z"
+    "at": "2026-12-02T05:27:02.334Z"
   }
 }

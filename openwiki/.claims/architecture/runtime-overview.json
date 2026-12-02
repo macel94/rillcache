@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:179bf96b243210a76a5b2fb1ce421170cc85d07814517bb9c2b84632c3da4154",
+  "pageVersion": "sha256:c8603afd3f7693a0cc1f73ea568fc37798a52242e4dcfb74d4951f32757621f1",
   "claims": [
     {
       "id": "claim_0434f7d542be40c9829a2ba7060bfa6e",
@@ -875,10 +875,70 @@
           "version": "repo-lines-v1:sha256:ffa6795da306431f43283743b0d0d3a6c962c7558abf62de5ed9c397924e05c6:eyJzZWxlY3RlZExpbmVDb3VudCI6ODgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkMDA3ODg4NjdkYzViMjZlMGM3NjhiYjgzZGYzOWI2NjczN2ZiMzRlMmRlMTRhMzM4ZDBjM2JiNjkyMDAyYmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUzYzM3NDcwNzBhYWMyZTcwZmQ1ODVhZTRkYjAwNGJhNWI4ZTQ4MzNkNzY5YTVhYTEyNDJmZTZjNGU0ODIzYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_1ad09387be0f448fa773797a5aa70827",
+      "statement": "Owner execution confines each ShardExecutor and its mutable data to the owner thread; reservation and fence states can stop data turns while scoped control work runs, so multi-owner execution does not move Data between threads.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/owner_actor.rs#L1-L18",
+          "version": "repo-lines-v1:sha256:2ed7be37b9b87f31679ae32c4933893cba0afb27f8695805e105db118a01fb3f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyZDQwNDcxYjY5YWYxMDBlMjA0N2JhODNlNzAzNmZkN2IwZDg3MzY0NzMyNjJjYzNmYjRmNWQyOWQwZWJlNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3MTgzNWU5YTg2ZWUwNzgzODJiMjAxYWZiYmEzOTNiNzhiZWRjMzIyZWRhNDgzMTIzNzQ4ODhlOWY5ODk1ZDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwNDIxMTJjNjVjMjEwZTc4NDcxYTZkZThiZmU5NjE3MDAzNzdjNmM2YWY3YjE2YmEzM2IzYzQ0Yzc0NjUzZGIifQ"
+        },
+        {
+          "resource": "repo://src/engine/owner_actor.rs#L80-L145",
+          "version": "repo-lines-v1:sha256:b1a8b58f679f86176dd3e3d9f973287a70e12d509541ce97b5ab152fe15ed2db:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0MzkyMmE1NmU5ZjI0MzIzNjljMjE4ZTVmMTUxNWZkYzhlZDVmZDc1YzVhY2NlMGQwZWVmNzZmNGY4ZDM0OWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlOTA2YzE2NjkzN2JkODhhYmFkNzU1ZTZhOTIwNDlkYTlkYWJjYWM4NzAyMmIwZGRmNTFhZDBmN2QzNzE3NjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4NzQ3NmI2MGI1MjkyMThkMTdmOWEzMjM1ZmM0Mzc1ODZlNzA4NWVhZmZhYmFhMTY2N2EzMzc4M2ZlOWQ5NjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhjMDZiZDYzY2MzZDU4ZTg4NmMxMTNjMDFlZDE0ZDVlNThiNzc1ZGVkMzBjOTEwZWM4MTBhMTcwMWY5MWM2YWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4e5a5e2c648443aca9ff47014a7f222f",
+      "statement": "Tokio compatibility work uses one bounded cold-I/O queue and a single permit for filesystem, paused, blocked, and maintenance operations; the queue is closed only after client tasks join so queued jobs retain session and output ownership.",
+      "evidence": [
+        {
+          "resource": "repo://src/server/tokio_io.rs#L142-L238",
+          "version": "repo-lines-v1:sha256:ea6e4b201a6d0188bd88e6e8310bf5911374b19f8af0e84f934304ec990177f8:eyJzZWxlY3RlZExpbmVDb3VudCI6OTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliMDc1YmUxZTdjMWZmMzc1M2M3NzRiMTNkZWFiMjUyMWMyMGZjZGQ4MGI0ZGRkNDJiMTllNTAyOTc1MjIwMTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5ZmZiMGZkNWQzMDY2MjYzNjE2YzNkZDEzNzhhZTQwYTk5ZTQ0YzA4ZmVmMThmNTYzM2U1MjBjZmE5NmM4MWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5Y2FhYzBmMGEwZTY1OTIyNTkxMzBiMjNlNTA4OGQ0NGI2NDVhNTlkNjNjNWZkODM5MDIxYTZhMmE3NDgyMDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhM2U3ZDk2ZmEwZmY4OWMzMTFkYzIxODRjMmVlOGExZGE5ZDE2N2MwMjc3NjQ4YWMwMzBmMjljYjkyNTFlN2UifQ"
+        },
+        {
+          "resource": "repo://src/server/tokio_io.rs#L300-L430",
+          "version": "repo-lines-v1:sha256:cf57e0ccb7ba417ce7030dc285d76ae7b5fe354495fc6909c4d6efac050c379e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0ODg2ZjIxY2UyZTAzOWVhN2RlZDAxNTJmOWE4MGZlYTUyY2E3MTI1ZGJkOTAzYWQyZDQyZGNjNGIxMTBiMmIxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxNzBkYjc1NmQ4YjkxZDFmMjgzM2RiZDdmYTNjMjk0MWJkYTJlMmI2ZDgzMWRkY2IyZmIxZTQ2YjNlZjcwMWVhIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwOGYxZjQwNzE4ZmZiZGM5MWI2M2U1Mjg4NDRjZWIzM2YzNDNkMDc2ODEzYzI3NzQ5NTQ5ZmZkZTkwNTVlY2IyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiMTAyN2E5MzNiN2FkNDgzMmM4YzRlZmE4OWQ1YmUwZmM5YjgxNTg0NTY3M2QwYmI4OWM5OWU5ODI5OGRjNWMyIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_6d393a360710442bb2d31fb2c3b66fa3",
+      "statement": "The runtime is unsafe-free: the library forbids unsafe code, while readiness passes, fixed-worker quanta, Tokio routing, and shutdown bounds rely on safe ownership and synchronization.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib.rs#L1-L5",
+          "version": "repo-lines-v1:sha256:007d36582c123349533af13bdfebdd6b0f1f3b7109aefd068ac4ab474f2a1333:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzFkNzg0MzI2M2JiNGI2MTUwMmI3YWU5ZDkyYWM3YjEyMWI4ZDcwZTRmMTQyMWFmZDcxOWJmZmM1ZTg5OGY1NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWRkN2M2NmQxMmRiYTE3YzhlZWVkNjJiYzJlNjlmNzIzNGM5ZjA1MGQ2YjA2NjM3YTBlMWMyYzM1MmU3OGE3NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjA4Yzg3MTYwYTJkMzVkZDhkZTEzNjM4Y2M2MmMyYTk2YzU3ZTJjODFkNzNiNGYwYmU2MzVkZWY5NzI0YjJiOCJ9"
+        },
+        {
+          "resource": "repo://src/server/pool.rs#L1-L20",
+          "version": "repo-lines-v1:sha256:99b7a4ae423be5e072cedd7ff8b3578c0ab5a820019a13e10b7b5b245b060a9c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0MWI0NTU5MTcyMjI4OWY5ZDRhZjg3MGIwNmQ2ZWUwNmNhMDQ0NjIyYzM1ZjY2MGFmNTNhMWU3NjBmYWZmYjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmOGQ2YzdlMGJhM2Y5Zjg3OTAzMjEwZjc5NjY2NzRjMDZhM2EzZmRmNjE1YmY5NzA2MTBlOGQxNmI2NjM1MTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyNTQzZTIxNDgwMjYwMGQyYTU2N2Q5ODA3ZWE0NGIxZjUxNGFhY2FiOTMwYTM2YTg0ZGVmMjUzOWVmOGJkMDkifQ"
+        },
+        {
+          "resource": "repo://src/server/reactor.rs#L1-L12",
+          "version": "repo-lines-v1:sha256:e9203615f3293345b5ff12f7fad312e30e68842fbe64a7ae0cfe08ac57253e82:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3Y2RmMzkzZWYwMThhMmM4MTFjMzU5OWMxYWUxMzVlZmYzYzA3MjIzNzIxNWY2Y2ZkNjRjMWRhZjA4OGU2YjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4NWViNGRhOWM5NmJhNjI1MGQzYTA0NGJmMTRiODBkMDRlMDJkM2RmNjQ4NTMxZGI3MGQxZjY4NGMwODUwYjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlYWIxYzYxNjZjOWYwNDNkYTJiODNjODljNTk5N2FkNjJkOGYxYWY5ZTA3OTk1MzUxMDAyYzJmM2ZlZmQxYmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ae543e37c2634011b97f58712f5448c0",
+      "statement": "The binary signal supervisor runs on a current-thread Tokio runtime, marks the shared stop flag on the first termination signal, and forces non-zero termination on a second signal or when the configured shutdown deadline expires; graceful completion is reported only after workers join and enabled journal flushing completes.",
+      "evidence": [
+        {
+          "resource": "repo://src/main.rs#L720-L850",
+          "version": "repo-lines-v1:sha256:78bf9655014fd55f217d3e67505186a3939b3a9ee06febd0d31a107bd7dada36:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxZDdkNTE5OWIwODI5ZTljYzkyYTdlODE1NDVlYzIxOGE0MWNiZjczM2RmNjhlZWJlYzUyZGIyZWNmMzNlODAyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlNmIwNDQ5MTQ2OTcyMmU4MzYzYTk0ZTQwNDQ1MzhlMDEzYTJhMjE3ZTM2YjFlNTY4YmE2MGFjYjdiNGM4ZjJlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwMTMwN2QzNjk1ZDNmYjNiMjg2Njg5ZGJjOWRlY2Y2YTYwNTE1MmQ5ODE5NzAwMGI3ZGUxZTNjN2Q5Zjc1ZmQxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxOTAyNWUzMDk5MWYxOWE0MDM1OWRlNTg5YTNlYjQwZjI4YTJiMmQzYTAwZDI2YjdlYThiZjc0ZGVlNDFkNWU3In0"
+        },
+        {
+          "resource": "repo://src/server.rs#L520-L536",
+          "version": "repo-lines-v1:sha256:f9d450dd2498038cbe1766d9283e21d1d94cc41a91a8131d0eed8b9ce69de72f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmM2IwYzQ2ZjA3NzJlZDFjM2EyZjY1ZjZhZjAwNTVmOWVkYWJiZmJjZWQwZmQzMzdjODRhM2IwYzdmNWFmYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmMjdkNDk2YTE4YTI1Zjc4MzlkZTMyMTlmMDk3ZjY2ZWYwMTczOGUyMGE5NmM2NzJhNTJhZWNjODkyMjViNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwMmVlZWM1ZGViYjU5MzkxNTE0MGZjZjBhNzhjZGRlMzY3YjQwMTg3NGY2OWMwZjE3MWFhODUzYWRjZjQzYzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExMGRjYWNjYmEyMzE1ODNlZDdlMDAzZWUxNWI5YTUzMWRhOTg3NjFiMWU0YmQ2ZmQxNWRhYWM4MGI2YjE0YTkifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-01T20:41:26.228Z"
+    "at": "2026-12-02T05:27:02.334Z"
   }
 }

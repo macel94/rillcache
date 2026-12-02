@@ -5,7 +5,7 @@ description: Session-local transactions, optimistic watches, blocked commands, p
 tags: [transactions, watch, blocking, pubsub, notifications, sessions]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T20:41:26.228Z
+    at: 2026-12-02T05:27:02.334Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -27,6 +27,8 @@ sources:
     resource: repo://src/engine/pubsub.rs
   - id: openwiki-source-74d568dc47e4ce6770c164e9
     resource: repo://src/engine/router.rs
+  - id: openwiki-source-2d83b8f3eb99936a26e47924
+    resource: repo://src/engine/streams.rs
   - id: openwiki-source-16d5a915c8d16cb1ab8f97b3
     resource: repo://src/engine/transaction_tests.rs
   - id: openwiki-source-25333cc3d57e3513eb3cde72
@@ -57,7 +59,9 @@ sources:
     resource: repo://tests/pubsub.rs
   - id: openwiki-source-231e0f89c89fa04fc6819752
     resource: repo://tests/sharded_pubsub.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T20:41:26.228Z" }
+  - id: openwiki-source-f973395715fc1b666fbe1c33
+    resource: repo://tests/stream_block_group.rs
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T05:27:02.334Z" }
 ---
 
 # Transactions, blocking and Pub/Sub
@@ -165,6 +169,18 @@ stateDiagram-v2
 This is session-local state: polling and mutation are owner-local, not a
 cross-owner notification subscription. Blocking commands are rejected while
 queueing in `MULTI`, so `EXEC` cannot suspend part-way through.
+
+### Streams and consumer groups are a different coordination choice
+
+`XREAD BLOCK` and `XREADGROUP BLOCK` use the same session-local blocked
+continuation and polling machinery, but streams provide durable entries rather
+than one-shot list delivery. A consumer group also records consumer progress
+and pending ownership in the stream data model; use it when readers need
+consumer identity, pending-entry recovery or explicit acknowledgement (`XACK`).
+A plain blocked list pop has none of those replay or acknowledgement semantics:
+a successful pop removes the value before the reply. Blocking stream reads
+therefore offer the stream/group coordination model, not a wake-up channel for
+other blocked commands.
 
 ## Pub/Sub subscriptions and delivery
 
@@ -280,6 +296,9 @@ session states; owner reservations/data turns do not make their queues durable.
   [unblock tests](../../tests/client_unblock.rs),
   [`src/session/blocking.rs`](../../src/session/blocking.rs) and
   [`src/engine/blocking.rs`](../../src/engine/blocking.rs).
+- Stream blocking and consumer-group progress, including timeout and replay of
+  an existing group-visible entry: [stream group blocking tests](../../tests/stream_block_group.rs),
+  [`src/engine/streams.rs`](../../src/engine/streams.rs).
 - Normal and sharded namespace separation, RESP3 framing, subscriber-mode
   restrictions and queue capacity: [Pub/Sub tests](../../tests/pubsub.rs),
   [sharded tests](../../tests/sharded_pubsub.rs) and
