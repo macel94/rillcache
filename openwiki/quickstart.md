@@ -1,11 +1,11 @@
 ---
 type: contributor quickstart
 title: Quickstart
-description: A concise route map for coding agents and maintainers changing Rillcache’s frontend, runtime, configuration, security, observability, protocol, persistence, compatibility and delivery boundaries. It records the safe-change workflow without implying replication, failover, broad Redis interchange or production readiness.
-tags: [quickstart, navigation, architecture, operations, storage, protocol, compatibility, delivery]
+description: A concise route map for coding agents and maintainers changing Rillcache’s runtime, protocol, operations, compatibility and delivery boundaries. It points to the owning evidence pages and preserves the early-stage, single-node status caveats.
+tags: [quickstart, navigation, architecture, operations, compatibility, delivery]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T20:41:26.228Z
+    at: 2026-12-02T01:01:21.733Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -13,8 +13,14 @@ sources:
     resource: repo://CONTRIBUTING.md
   - id: openwiki-source-b5cb75f58b84021d06bb81f9
     resource: repo://docs/acceptance/owner-acceptance-v1.0.0.md
+  - id: openwiki-source-2ebd60ec7fcf22573068e5c5
+    resource: repo://docs/acceptance/signoffs.tsv
   - id: openwiki-source-305ffd806180900c66f1a2a1
     resource: repo://docs/availability.md
+  - id: openwiki-source-13b88bc68a8f7d3107a6a226
+    resource: repo://docs/compatibility-matrix.md
+  - id: openwiki-source-491734283c0612f21b1858f0
+    resource: repo://docs/compatibility.md
   - id: openwiki-source-0a0581e2de722f4939b087f2
     resource: repo://docs/development-cycle.md
   - id: openwiki-source-c23acd0ff2503357d054416d
@@ -25,6 +31,12 @@ sources:
     resource: repo://docs/runbooks/single-node-recovery.md
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
+  - id: openwiki-source-fe3b2704e0fc84c0566a1b10
+    resource: repo://scripts/check_acceptance.py
+  - id: openwiki-source-1da3c3666683b4276c68f6ff
+    resource: repo://scripts/lane_check.py
+  - id: openwiki-source-7f85b81d10a090802da0489a
+    resource: repo://scripts/pilot_host.py
   - id: openwiki-source-ccfe8cc4504f25c304787a46
     resource: repo://src/engine.rs
   - id: openwiki-source-b55a21a31ede1b56cd31a6a6
@@ -37,17 +49,19 @@ sources:
     resource: repo://src/session/mod.rs
   - id: openwiki-source-6379d286f608c9f7e3ff7e87
     resource: repo://tests/documentation.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T20:41:26.228Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T01:01:21.733Z" }
 ---
 
 # Quickstart
 
 Rillcache is early-stage software for development and evaluation. This page is a
-route map for coding agents and maintainers, not an end-user guide. Source and
-executable tests are authoritative. A familiar RESP interface or a passing test
-does not establish production readiness, replication, failover or broad Redis
-compatibility; begin with [compatibility and production gaps](boundaries/compatibility-and-production-gaps.md)
-and the repository’s [`docs/production-readiness-gaps.md`](../docs/production-readiness-gaps.md).
+route map for coding agents and maintainers, not an end-user guide. The repository
+currently evidences a bounded standalone profile and selected pinned client and
+benchmark cases; that does not establish broad Redis or Valkey compatibility,
+production readiness, replication or failover. Start with [compatibility and
+production gaps](boundaries/compatibility-and-production-gaps.md), the
+[compatibility matrix](../docs/compatibility-matrix.md) and the canonical
+[`docs/production-readiness-gaps.md`](../docs/production-readiness-gaps.md).
 
 ## Orient yourself
 
@@ -58,7 +72,7 @@ The standalone binary defaults to `127.0.0.1:6379`, 128 clients, a 64 MiB payloa
 budget, no authentication, no append-only journal and RESP2. `--check-config` must
 be the first argument and validates options without binding sockets or opening
 runtime resources. Read [configuration and startup](operations/configuration-and-startup.md)
-before changing startup behavior.
+before changing startup behaviour.
 
 ## Route a change
 
@@ -77,7 +91,7 @@ before changing startup behavior.
 | Authentication, ACLs, TLS/mTLS, secrets, journal authentication or audit | [Security and audit](operations/security-and-audit.md) | [Configuration and startup](operations/configuration-and-startup.md) |
 | Metrics, logs, latency, memory, readiness or health signals | [Observability and health](operations/observability-and-health.md) | [Network frontends](architecture/network-frontends.md) |
 | Command surface, client expectations or unsupported features | [Compatibility and production gaps](boundaries/compatibility-and-production-gaps.md) | [Client sessions and discovery](protocol/client-sessions-and-discovery.md) |
-| Tests, delivery gates, acceptance or evidence | [Testing and delivery](development/testing-and-delivery.md) | [Compatibility and production gaps](boundaries/compatibility-and-production-gaps.md) |
+| Tests, lane classification, delivery gates, acceptance or benchmark-host evidence | [Testing and delivery](development/testing-and-delivery.md) | [Compatibility and production gaps](boundaries/compatibility-and-production-gaps.md) |
 
 These pages own the technical explanations. Keep this page as navigation rather
 than copying their limits, state machines or failure matrices.
@@ -110,6 +124,23 @@ See [request lifecycle](architecture/request-lifecycle.md), [client sessions and
 discovery](protocol/client-sessions-and-discovery.md) and [ownership and
 sharding](architecture/ownership-and-sharding.md) for ordering and failure rules.
 
+## Evidence and status boundaries
+
+Use [testing and delivery](development/testing-and-delivery.md) to classify a
+change with `python3 scripts/lane_check.py`, choose the narrowest local checks,
+and distinguish protected merge gates from daily comparisons, exact-candidate
+acceptance and the optional disposable pilot. `scripts/lane_check.py` is an
+advisory local classifier; it is not a merge gate. `python3 scripts/pilot_host.py`
+produces candidate-specific hosted measurements and destroys the host by default;
+its output is not portable performance or production proof.
+
+The compatibility matrix is exact-scope evidence: it pins Redis `8.10.2`, Valkey
+`9.1.2`, redis-py `5.2.1`, node-redis `6.4.0` and go-redis `v9.14.0`. Daily
+Dragonfly, Garnet and .NET comparisons are not compatibility gates, and a client
+result is not a support promise. The acceptance registry currently contains
+unassigned historical scopes as well as maintainer sign-offs, so acceptance must
+be checked for the exact candidate rather than inferred from a sign-off row.
+
 ## Single-node boundary
 
 The supported persistence and availability story is one process with an owner-local
@@ -133,7 +164,7 @@ fencing, point-in-time recovery, online backup or an SLO.
    After a complete logical change run `make test`; before review run `make ci`.
    Follow [testing and delivery](development/testing-and-delivery.md), preserve
    failed evidence and do not replace required gates with a focused pass.
-5. Update the owning page and the compatibility boundary when behavior changes.
+5. Update the owning page and the compatibility boundary when behaviour changes.
    For availability changes, rerun the documented drills against the exact
    binary or image; never reuse an old pass.
 

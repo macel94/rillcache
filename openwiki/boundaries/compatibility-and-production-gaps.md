@@ -5,8 +5,10 @@ description: Evidence-backed limits of Rillcache’s tested Redis and Valkey com
 tags: [compatibility, unsupported, production-readiness, redis, boundaries]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T20:41:26.228Z
+    at: 2026-12-02T01:01:21.733Z
 sources:
+  - id: openwiki-source-14cac9eba6718a2e04e05589
+    resource: repo://ci/daily-pins.json
   - id: openwiki-source-4fa3524567a5716d4731b072
     resource: repo://ci/slo-v1.json
   - id: openwiki-source-4eea667aeacec0bf591770a7
@@ -49,6 +51,8 @@ sources:
     resource: repo://scripts/check_acceptance.py
   - id: openwiki-source-0aeec8340bbf1272cfe00cec
     resource: repo://scripts/check_slo_baseline.py
+  - id: openwiki-source-6a04ba8233a9f7d53ce168fa
+    resource: repo://scripts/production_readiness.py
   - id: openwiki-source-48c84a451bc541a1bb256a33
     resource: repo://src/engine/discovery/mod.rs
   - id: openwiki-source-f9ac37fcb58515328264e06d
@@ -81,7 +85,7 @@ sources:
     resource: repo://tests/stream_consumer_activity.rs
   - id: openwiki-source-752ca826b2e5c2d392344065
     resource: repo://tests/unsupported_surface.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T20:41:26.228Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T01:01:21.733Z" }
 ---
 
 # Compatibility and production gaps
@@ -120,11 +124,15 @@ authoritative (`docs/compatibility.md#L9-L28`, `docs/production-profile.md#L31-L
 
 The pinned client cases are redis-py `5.2.1`, node-redis `6.4.0` and go-redis
 `v9.14.0`. Dragonfly `2.0.2`, Garnet `2.2.5` and dotnet `10.0.14` are daily
-comparisons only, not compatibility gates. The protected load shape is RESP2
-loopback traffic from 16 clients at pipeline 1 and 16 using `ping`, `set`, `get-hit`,
-`get-miss` and `incr`, with 64-byte values and a 1,024-key namespace. It excludes
-TLS, persistence, mixed workloads, client saturation, corrected tail latency and
-other hardware generations (`docs/compatibility-matrix.md#L14-L63`).
+comparisons only, not compatibility gates; dotnet SDK `10.0.404` is a disposable
+pilot-host dependency and never a gate or runtime dependency. The protected load
+shape is RESP2 loopback traffic from 16 clients at pipeline 1 and 16 using `ping`,
+`set`, `get-hit`, `get-miss` and `incr`, with 64-byte values and a 1,024-key
+namespace, 30,000 warm-up requests, 300,000 measured requests, six repetitions
+and one fixed server worker. It excludes coordinated-omission-corrected tails,
+client saturation and queueing, mixed read/write or TTL-churn workloads, large
+values, TLS, persistence and a second hardware generation
+(`docs/compatibility-matrix.md#L14-L63`, `ci/daily-pins.json#L1-L32`).
 
 Optional `redis-cli` interop skips when the CLI is unavailable unless
 `RILLCACHE_REQUIRE_REDIS_CLI=1` is set; reference comparisons require a disposable
@@ -256,11 +264,17 @@ and the unvalidated status to remain documented (`ci/slo-v1.json#L1-L23`,
 
 This evidence does not establish TLS or persistence performance, multi-host capacity,
 general production tails or production readiness. The canonical readiness checklist
-records explicit profile exclusions and a remaining C11 geospatial-complexity
-limitation; its gate table is checklist state, not a general production claim
-(`docs/production-readiness-gaps.md#L49-L74`,
+contains contradictory generations: its opening header says `PRODUCTION READY`,
+while the executable documentation checks require an explicit not-ready status and
+its V5 record says the acceptance verdict is **STOP** with no production acceptance
+claimed. C11 geospatial complexity remains an open checklist item. Treat the
+not-ready early-stage boundary, the open C11 item and the STOP verdict as the
+limitation; a maintainer acceptance row or a checklist gate summary cannot widen
+it (`docs/production-readiness-gaps.md#L1-L16`,
 `docs/production-readiness-gaps.md#L374-L378`,
-`docs/build-reproducibility.md#L1-L15`).
+`docs/production-readiness-gaps.md#L1981-L2047`,
+`scripts/production_readiness.py#L20-L31`,
+`scripts/test_check_acceptance.py#L104-L123`).
 
 Release acceptance has five scopes: `profile`, `security`, `performance`, `recovery`
 and `release`. A valid decision is tied to the exact candidate, names the reviewer
@@ -268,12 +282,17 @@ and scope, cites evidence and records findings and retest evidence. Maintainer
 acceptance is permitted but is not independent review
 (`docs/release-acceptance.md#L8-L25`, `docs/release-acceptance.md#L37-L91`).
 
-For `v1.0.0`, the owner record accepts those five scopes and records F-001, F-002
-and F-003 closed, while explicitly making no independent-review claim. The separate
-signoffs TSV still displays `unassigned` rows for security, performance and recovery;
-that registry projection must not be mistaken for independent signatures
-(`docs/acceptance/owner-acceptance-v1.0.0.md#L1-L37`,
-`docs/acceptance/signoffs.tsv#L1-L6`).
+The current signoff registry is candidate-specific rather than a blanket release
+certificate. It records signed maintainer profile and release rows for
+`b27da3441219514a2e9badb777be3dfbcd0904dd`, but leaves that candidate's security,
+performance and recovery rows `unassigned`; a later `f69d992c1584889aaf2fd2a4895ae89c7951a009`
+candidate has maintainer signatures for all five scopes, while the independent
+security row remains unfilled. The acceptance checker permits maintainer or
+independent human reviewers, validates full candidate SHAs, evidence, review scope,
+findings and dates, and `--require-all` is the mode that requires every scope
+(`docs/acceptance/signoffs.tsv#L1-L11`, `scripts/check_acceptance.py#L2-L16`).
+These records are review evidence, not independent assurance or a production
+certification.
 
 ## How to verify a boundary change
 
