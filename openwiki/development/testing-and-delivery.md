@@ -5,10 +5,12 @@ description: Repository-specific proof and delivery workflow for lane classifica
 tags: [testing, continuous-integration, acceptance, benchmarks, delivery, security]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T01:01:21.733Z
+    at: 2026-12-02T03:14:40.287Z
 sources:
   - id: openwiki-source-d9332865c23c8b4a4c8af05d
     resource: repo://.github/pr-workflow-gates.json
+  - id: openwiki-source-b6c17b83ab773985589883f6
+    resource: repo://.github/workflows/pilot-benchmark.yml
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
   - id: openwiki-source-14cac9eba6718a2e04e05589
@@ -45,7 +47,7 @@ sources:
     resource: repo://tests/documentation.rs
   - id: openwiki-source-2f9c767bcfca953553c05d19
     resource: repo://tests/durability_crash.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T01:01:21.733Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T03:14:40.287Z" }
 ---
 
 # Testing and delivery
@@ -214,26 +216,32 @@ Caption: the registry records a candidate-specific human decision; automated val
 
 ## Disposable pilot-host execution
 
-The pilot is deliberately separate from protected merge gates. The driver
+The pilot is deliberately separate from protected merge gates. The manual
+`.github/workflows/pilot-benchmark.yml` workflow is `workflow_dispatch` only and
+uploads the evidence as an artefact; it is never a merge gate. Its driver
 `scripts/pilot_host.py` rents one labelled dedicated-CPU host, renders
 `ci/pilot-host-cloud-init.yaml`, waits for `/var/lib/pilot/DONE`, collects
 `/var/lib/pilot/evidence` with `rsync`, and destroys the host. `--dry-run` renders
-without contacting the provider; `cleanup --label ...` removes leftovers after a
-client failure.
+without contacting the provider; `cleanup --label ...` removes labelled leftovers
+after a client failure.
 
 Token secrecy is an invariant: `HCLOUD_TOKEN` is read from the environment or a
-file and supplied to the `hcloud` child through its environment, never as a
-command-line argument or cloud-init content. The rendered recipe contains no
-credential. The driver destroys the host on success, failed completion and
-unexpected collection failure by default. `--keep-on-failure` is an explicit
-exception that keeps a billable host and prints the deletion command; it must
-not be used to hide a failure.
+file and supplied to the `hcloud` child through that child process's environment,
+never as a command-line argument or cloud-init content. The rendered recipe
+contains no credential. After a host has been created, the driver destroys it on
+success, failed completion and evidence-collection failure by default.
+`--keep-on-failure` is the explicit billing-risk exception: it keeps a failed host
+and prints the deletion command. A failed create has no host to destroy.
 
-Lifetime is bounded twice. The client stops waiting one minute before
-`--max-lifetime`; cloud-init schedules host shutdown at the same limit and the
-recipe's exit trap writes `EXIT` and `DONE` before shutdown. Thus a lost client
-cannot silently leave a running host, while the retained evidence directory,
-`run.log`, exit status and partial results keep a failed pilot diagnosable.
+The client deadline is `--max-lifetime` minus one minute. Independently, cloud-init
+schedules `shutdown -h +<max-lifetime>` when the host is initialised, including if
+the recipe never starts. On normal or failed recipe exit, its trap writes the
+numeric status to `/var/lib/pilot/EXIT` and touches `/var/lib/pilot/DONE`; the
+client then collects the evidence before its normal destruction path. If the host
+powers off before `DONE`, the driver reports that boundary and stops waiting. A
+collection error is a failure, not a successful pilot, but the default cleanup
+still runs. These boundaries leave the retained logs, exit status and partial
+results available when collection succeeds.
 
 The cloud-init recipe records CPU, kernel, memory, governor and process metadata,
 checks out the requested commit, verifies the pinned .NET SDK hash, builds the
@@ -242,8 +250,8 @@ profile, the daily matrix profile or both. Its evidence is exact-candidate
 measurement on one hosted VM: it does not prove bare-metal performance,
 portability, power-loss recovery, compatibility beyond the declared scope or
 production readiness. `scripts/test_pilot_host.py` tests token handling,
-complete rendering, command secrecy and success, failure, cleanup and lifetime
-behaviour without contacting the provider.
+complete rendering, command secrecy and success, failure, cleanup, collection
+failure, powered-off-host and lifetime behaviour without contacting the provider.
 
 ```mermaid
 sequenceDiagram
@@ -252,14 +260,14 @@ sequenceDiagram
     participant Host as Disposable host
     participant Store as Retained evidence
     Driver->>Cloud: Create labelled host with rendered cloud-init
-    Cloud-->>Host: Boot and run pinned recipe
-    Host->>Store: Write logs, status and partial or complete results
-    Driver->>Host: Poll DONE until bounded deadline
+    Cloud-->>Host: Boot and schedule shutdown timer
+    Host->>Host: Run recipe and trap writes EXIT and DONE
+    Driver->>Host: Poll DONE until client deadline
     Driver->>Store: Collect evidence with rsync
-    Driver->>Cloud: Destroy host or report explicit keep-on-failure
+    Driver->>Cloud: Destroy host by default
 ```
 
-Caption: pilot lifecycle protects the token, bounds billing lifetime and retains failure evidence before cleanup.
+Caption: the client waits to its deadline, collects evidence after DONE and then destroys the labelled host unless the explicit billing-risk exception is selected.
 
 ## What the repository checks in CI
 
@@ -304,10 +312,18 @@ ready”.
 - **Pilot secrets and lifecycle are bounded:**
   `repo://scripts/pilot_host.py#L21-L66`, `repo://scripts/pilot_host.py#L100-L169`
   and `repo://scripts/pilot_host.py#L207-L338` keep tokens out of argv, bound
-  waiting, collect evidence and clean up; `repo://ci/pilot-host-cloud-init.yaml#L1-L43`
-  and `repo://ci/pilot-host-cloud-init.yaml#L113-L129` provide host shutdown and
-  failure sentinels. `repo://scripts/test_pilot_host.py#L1-L12` and
-  `repo://scripts/test_pilot_host.py#L124-L217` preserve those invariants.
+  waiting, collect evidence and clean up; `repo://ci/pilot-host-cloud-init.yaml#L21-L43`,
+  `repo://ci/pilot-host-cloud-init.yaml#L113-L129` show the exit trap, independent
+  shutdown timer and recipe work. `repo://scripts/test_pilot_host.py#L1-L12`,
+  `repo://scripts/test_pilot_host.py#L49-L86` and
+  `repo://scripts/test_pilot_host.py#L124-L217` preserve rendering, token,
+  cleanup, collection-failure and powered-off-host invariants.
+- **The hosted pilot is manual and non-gating:**
+  `repo://.github/workflows/pilot-benchmark.yml#L1-L12`,
+  `repo://.github/workflows/pilot-benchmark.yml#L35-L99` define manual dispatch,
+  the driver invocation and retained artefact upload; the policy inventory marks
+  it non-PR and never a merge gate in
+  `repo://.github/pr-workflow-gates.json#L131-L139`.
 - **CI checks documentation rather than manufacturing acceptance:**
   `repo://tests/documentation.rs#L249-L293` invokes acceptance controls, while
   `repo://AGENTS.md#L1-L18` and `repo://CONTRIBUTING.md#L8-L32` prohibit bypass,
