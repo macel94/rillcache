@@ -109,16 +109,27 @@ write_files:
         > "$EVIDENCE/env/binary.sha256"
 
       # --- measure -------------------------------------------------------------
-      if [ "$PROFILE" = gate ] || [ "$PROFILE" = both ]; then
-        # The gate harness validates 40-hex source SHAs and refuses refs such as
-        # `origin/main`, so resolve the checked-out commit first.
-        source_sha=$(git rev-parse HEAD)
-        printf '%s\n' "$source_sha" >> "$EVIDENCE/env/binary.sha256"
+      source_sha=$(git rev-parse HEAD)
+      printf '%s\n' "$source_sha" >> "$EVIDENCE/env/binary.sha256"
+      run_gate() {
+        # $1 is the output directory; the harness refuses an existing one.
         python3 scripts/pr-performance-gate.py \
           --candidate "$candidate" --valkey "$valkey" --client "$client" \
           --base-source "$source_sha" --candidate-source "$source_sha" \
           --head-source "$source_sha" \
-          --valkey-version "$valkey_version" --out "$EVIDENCE/gate"
+          --valkey-version "$valkey_version" --out "$1"
+      }
+      if [ "$PROFILE" = hour ]; then
+        # Hetzner bills every started hour in full, so this profile fills the hour
+        # with useful work instead of idling: two independent gate cohorts (a
+        # consistency check) plus a short soak, so a rented hour is not wasted.
+        run_gate "$EVIDENCE/gate"
+        run_gate "$EVIDENCE/gate-repetition"
+        python3 scripts/soak.py --binary "$candidate" --duration 900 \
+          --json "$EVIDENCE/soak-hour.json" > "$EVIDENCE/soak-hour.md" 2>&1
+      fi
+      if [ "$PROFILE" = gate ] || [ "$PROFILE" = both ]; then
+        run_gate "$EVIDENCE/gate"
         python3 scripts/controlled_run.py --binary "$candidate" \
           --json > "$EVIDENCE/controlled-cohort.json"
       fi

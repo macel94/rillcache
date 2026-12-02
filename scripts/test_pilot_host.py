@@ -137,6 +137,30 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(pilot_host.parse_server(payload), ("203.0.113.7", "pilot-x"))
 
 
+class PaidHourTests(unittest.TestCase):
+    def test_a_short_profile_is_refused_by_default(self):
+        message = pilot_host.paid_hour_check("gate", 50, False)
+        self.assertIsNotNone(message)
+        self.assertIn("every started hour in full", message)
+        self.assertIn("hour", message)
+
+    def test_the_hour_profile_is_allowed(self):
+        self.assertIsNone(pilot_host.paid_hour_check("hour", 50, False))
+        self.assertIsNone(pilot_host.paid_hour_check("matrix", 50, False))
+
+    def test_explicit_opt_in_allows_a_short_run(self):
+        self.assertIsNone(pilot_host.paid_hour_check("gate", 50, True))
+        self.assertIsNone(pilot_host.paid_hour_check("gate", 10, False))
+
+    def test_utilisation_counts_full_billed_hours(self):
+        self.assertEqual(pilot_host.utilisation(47 * 60)[:2], (47, 1))
+        self.assertEqual(pilot_host.utilisation(3 * 60)[:2], (3, 1))
+        self.assertEqual(pilot_host.utilisation(75 * 60)[:2], (75, 2))
+        used, hours, percent = pilot_host.utilisation(55 * 60)
+        self.assertEqual((used, hours), (55, 1))
+        self.assertAlmostEqual(percent, 91.7, places=1)
+
+
 class LifecycleTests(unittest.TestCase):
     def settings(self, keep: bool) -> "pilot_host.RunSettings":
         return pilot_host.RunSettings(

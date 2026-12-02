@@ -37,6 +37,17 @@ PLACEHOLDER = re.compile(r"@@([A-Z0-9_]+)@@")
 DEFAULT_REPO = "https://github.com/macel94/rillcache"
 DEFAULT_SSH_USER = "root"
 EVIDENCE_DIR = Path("/var/lib/pilot/evidence")
+# Hetzner bills every started hour in full, so a short run pays for minutes nobody
+# uses. These are the busy minutes each profile is expected to occupy.
+PROFILE_BUSY_MINUTES = {
+    "smoke": 15,
+    "diagnose": 12,
+    "gate": 30,
+    "matrix": 600,
+    "both": 640,
+    "hour": 55,
+}
+DEFAULT_MINIMUM_BUSY_MINUTES = 50
 SENTINEL = Path("/var/lib/pilot/DONE")
 
 
@@ -190,6 +201,38 @@ def destroy(*, token: str, name: str) -> None:
         )
 
 
+def paid_hour_check(profile: str, minimum: int, allow_short: bool) -> str | None:
+    """Return a refusal message when the profile cannot fill the paid hour."""
+    busy = PROFILE_BUSY_MINUTES.get(profile)
+    if busy is None or allow_short or busy >= minimum:
+        return None
+    return (
+        f"refusing to rent for profile {profile!r}: it keeps the host busy for about "
+        f"{busy} min, but Hetzner bills every started hour in full, so roughly "
+        f"{max(0, 60 - busy)} paid minutes would be unused. Use the 'hour' profile "
+        f"(designed to fill the hour), or pass --allow-short-run if the waste is intended."
+    )
+
+
+def utilisation(seconds: float) -> tuple[int, int, float]:
+    """Return (used minutes, billed hours, utilisation percent)."""
+    used = int(seconds // 60)
+    billed_hours = max(1, -(-int(seconds) // 3600))
+    return used, billed_hours, (seconds / 3600.0) * 100.0
+
+
+def report_utilisation(settings: "RunSettings", seconds: float) -> None:
+    used, billed_hours, percent = utilisation(seconds)
+    print(f"billing: used {used} min of {billed_hours} paid hour(s) ({percent:.0f}% utilisation)")
+    minimum = PROFILE_BUSY_MINUTES.get(settings.profile, 0)
+    if used < minimum:
+        print(
+            f"warning: profile {settings.profile!r} finished after {used} min "
+            f"(expected about {minimum}); paid time was left unused",
+            file=sys.stderr,
+        )
+
+
 def read_exit_status(path: Path) -> int | None:
     """Read the recipe's published status; missing or malformed means failure."""
     try:
@@ -232,6 +275,7 @@ def run(settings: RunSettings, token: str) -> int:
         handle.write(rendered)
         user_data = Path(handle.name)
     deadline = time.monotonic() + settings.max_lifetime * 60 - 60
+    started = time.monotonic()
     ip = ""
     succeeded = False
     try:
@@ -262,6 +306,7 @@ def run(settings: RunSettings, token: str) -> int:
             print("error: the recipe did not finish before --max-lifetime", file=sys.stderr)
             return 1
         collect(ip=ip, user=settings.ssh_user, destination=settings.evidence)
+        report_utilisation(settings, time.monotonic() - started)
         status = read_exit_status(settings.evidence / "env/exit.txt")
         if status is None:
             print(
@@ -301,7 +346,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--ssh-user", default=DEFAULT_SSH_USER)
     parser.add_argument("--repo", default=DEFAULT_REPO)
     parser.add_argument("--commit", default="origin/main")
-    parser.add_argument("--profile", choices=("matrix", "gate", "both"), default="matrix")
+    parser.add_argument(
+        "--profile", choices=("matrix", "gate", "both", "hour"), default="hour"
+    )
     parser.add_argument(
         "--max-lifetime",
         type=int,
@@ -309,6 +356,20 @@ def main(argv: list[str] | None = None) -> int:
         help="minutes before both the host and this client give up (default: 240)",
     )
     parser.add_argument("--evidence", type=Path, default=ROOT / "target/pilot-evidence")
+    parser.add_argument(
+        "--minimum-busy-minutes",
+        type=int,
+        default=DEFAULT_MINIMUM_BUSY_MINUTES,
+        help=(
+            "refuse a profile that cannot keep the host busy this long "
+            f"(default: {DEFAULT_MINIMUM_BUSY_MINUTES}); Hetzner bills full started hours"
+        ),
+    )
+    parser.add_argument(
+        "--allow-short-run",
+        action="store_true",
+        help="rent anyway although the profile uses less than the paid hour",
+    )
     parser.add_argument(
         "--keep-on-failure",
         action="store_true",
@@ -339,6 +400,11 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         print(f"deleted servers labelled {args.label}")
         return 0
+
+    refusal = paid_hour_check(args.profile, args.minimum_busy_minutes, args.allow_short_run)
+    if refusal is not None:
+        print(f"error: {refusal}", file=sys.stderr)
+        return 2
 
     settings = RunSettings(
         server_type=args.server_type,
