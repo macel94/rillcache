@@ -73,7 +73,6 @@ def create_arguments(
     *, name: str, server_type: str, location: str, image: str, ssh_key: str, user_data: Path
 ) -> list[str]:
     return [
-        "hcloud",
         "server",
         "create",
         "--name",
@@ -121,8 +120,25 @@ def hcloud(
     )
 
 
+def server_state(token: str, name: str) -> str | None:
+    """Return the live server status, or None when it cannot be determined."""
+    result = hcloud(["server", "describe", name, "--output", "json"], token=token)
+    if result.returncode != 0:
+        return None
+    try:
+        return json.loads(result.stdout)["status"]
+    except (json.JSONDecodeError, KeyError):
+        return None
+
+
 def wait_for_sentinel(
-    *, ip: str, user: str, deadline: float, interval: float = 15.0
+    *,
+    ip: str,
+    user: str,
+    deadline: float,
+    token: str = "",
+    name: str = "",
+    interval: float = 10.0,
 ) -> bool:
     """Poll for the run sentinel; cheap ssh rather than cloud API calls."""
     ssh = [
@@ -141,6 +157,12 @@ def wait_for_sentinel(
     while time.monotonic() < deadline:
         if subprocess.run(ssh, capture_output=True, check=False).returncode == 0:
             return True
+        if token and name:
+            state = server_state(token, name)
+            if state is not None and state != "running":
+                # A powered-off host can never answer again; waiting would only
+                # keep the rental alive and hide the failure.
+                return False
         time.sleep(interval)
     return False
 
@@ -221,7 +243,13 @@ def run(settings: RunSettings, token: str) -> int:
             return 1
         ip, server_name = parse_server(created.stdout)
         print(f"server {server_name} is up at {ip}; waiting for the recipe")
-        if not wait_for_sentinel(ip=ip, user=settings.ssh_user, deadline=deadline):
+        if not wait_for_sentinel(
+            ip=ip,
+            user=settings.ssh_user,
+            deadline=deadline,
+            token=token,
+            name=server_name,
+        ):
             print("error: the recipe did not finish before --max-lifetime", file=sys.stderr)
             return 1
         collect(ip=ip, user=settings.ssh_user, destination=settings.evidence)
@@ -251,7 +279,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--ssh-user", default=DEFAULT_SSH_USER)
     parser.add_argument("--repo", default=DEFAULT_REPO)
     parser.add_argument("--commit", default="origin/main")
-    parser.add_argument("--profile", choices=("matrix", "gate", "both"), default="matrix")
+    parser.add_argument("--profile", choices=("matrix", "gate", "both", "diagnose"), default="matrix")
     parser.add_argument(
         "--max-lifetime",
         type=int,

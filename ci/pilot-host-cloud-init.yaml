@@ -30,6 +30,10 @@ write_files:
       #!/bin/bash
       # Pilot benchmark recipe: build, isolate, measure, record, stop.
       set -euo pipefail
+      # cloud-init's runcmd does not provide HOME, and `set -u` would abort on
+      # the first `$HOME` right after a successful clone.
+      export HOME=/root CARGO_HOME=/root/.cargo RUSTUP_HOME=/root/.rustup
+      export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
       export DEBIAN_FRONTEND=noninteractive
       export DOTNET_CLI_TELEMETRY_OPTOUT=1
       export DOTNET_NOLOGO=1
@@ -43,7 +47,7 @@ write_files:
       echo "pilot run @@RUN_ID@@ profile=$PROFILE commit=$COMMIT"
       # If anything fails the sentinel still records the failure and the host
       # powers off, so the client never waits past its own deadline.
-      trap 'status=$?; printf "%s\n" "$status" > "$STATE/EXIT"; touch "$STATE/DONE"; sleep 5; shutdown -h +1' EXIT
+      trap 'status=$?; printf "%s\n" "$status" > "$STATE/EXIT"; touch "$STATE/DONE"; sleep 5; shutdown -h +10' EXIT
 
       # --- clock, topology and isolation evidence -----------------------------
       date -u > "$EVIDENCE/env/started.txt"
@@ -115,6 +119,25 @@ write_files:
         python3 scripts/upstream/daily_prepare.py
         python3 scripts/upstream/daily.py --smoke
         cp -r target/upstream/evidence/daily-smoke "$EVIDENCE/dotnet-matrix"
+      fi
+
+      if [ "$PROFILE" = diagnose ]; then
+        mkdir -p "$EVIDENCE/diagnose"
+        python3 scripts/pilot_servers.py --work "$STATE/tls" > "$EVIDENCE/env/servers.txt" 2>&1
+        cat "$EVIDENCE/env/servers.txt"
+        rc_port=$(sed -n 's/^ready rillcache 127\.0\.0\.1:\([0-9]*\)$/\1/p' "$EVIDENCE/env/servers.txt")
+        [ -n "${rc_port:-}" ] || { echo "candidate TLS listener did not start" >&2; exit 5; }
+        for connections in 8 16 32; do
+          python3 scripts/dotnet_benchmark.py \
+            --server "rillcache=127.0.0.1:$rc_port" \
+            --server-cert tests/fixtures/tls/server.crt \
+            --output "$EVIDENCE/diagnose" --smoke \
+            --connections "$connections" --run-seconds 20 --warmup-seconds 3 \
+            --runs 1 --keys 2000 > "$EVIDENCE/diagnose/stdout-$connections.txt" 2>&1 || true
+          mv "$EVIDENCE/diagnose/rillcache-v1024-p1.json" \
+            "$EVIDENCE/diagnose/rillcache-conn$connections.json" 2>/dev/null || true
+        done
+        python3 scripts/pilot_servers.py --work "$STATE/tls" --stop > /dev/null 2>&1 || true
       fi
 
       # --- final evidence ------------------------------------------------------

@@ -108,7 +108,7 @@ class CommandTests(unittest.TestCase):
             ssh_key="pilot",
             user_data=Path("/tmp/u.yaml"),
         )
-        self.assertEqual(arguments[0], "hcloud")
+        self.assertEqual(arguments[:2], ["server", "create"])
         self.assertIn("--label", arguments)
         self.assertIn("pilot-run=pilot-x", arguments)
         self.assertFalse(any("token" in argument.lower() for argument in arguments))
@@ -118,6 +118,24 @@ class CommandTests(unittest.TestCase):
             {"server": {"name": "pilot-x", "public_net": {"ipv4": {"ip": "203.0.113.7"}}}}
         )
         self.assertEqual(pilot_host.parse_server(payload), ("203.0.113.7", "pilot-x"))
+
+
+class ServerStateTests(unittest.TestCase):
+    def test_status_is_parsed(self):
+        with mock.patch.object(
+            pilot_host, "hcloud", return_value=mock.Mock(returncode=0, stdout='{"status": "off"}')
+        ):
+            self.assertEqual(pilot_host.server_state("token", "pilot-x"), "off")
+
+    def test_unknown_status_is_none(self):
+        with mock.patch.object(
+            pilot_host, "hcloud", return_value=mock.Mock(returncode=1, stdout="")
+        ):
+            self.assertIsNone(pilot_host.server_state("token", "pilot-x"))
+        with mock.patch.object(
+            pilot_host, "hcloud", return_value=mock.Mock(returncode=0, stdout="not json")
+        ):
+            self.assertIsNone(pilot_host.server_state("token", "pilot-x"))
 
 
 class LifecycleTests(unittest.TestCase):
