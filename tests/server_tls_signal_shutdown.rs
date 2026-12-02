@@ -49,6 +49,14 @@ mod unix {
     }
 
     fn start_with_fsync(directory: &Path, appendfsync: &str) -> (ServerProcess, SocketAddr) {
+        start_with_options(directory, appendfsync, &[])
+    }
+
+    fn start_with_options(
+        directory: &Path,
+        appendfsync: &str,
+        extra: &[&str],
+    ) -> (ServerProcess, SocketAddr) {
         // Bind in the child to avoid releasing a port before it can use it.
         let mut command = Command::new(env!("CARGO_BIN_EXE_rillcache"));
         command
@@ -72,6 +80,7 @@ mod unix {
                 "--max-bulk-bytes",
                 "8388608",
             ])
+            .args(extra)
             .stdout(Stdio::null())
             .stderr(Stdio::piped());
         if let Ok(mode) = std::env::var("RILLCACHE_TEST_THREADS")
@@ -247,6 +256,37 @@ mod unix {
         let (mut restarted, address) = start(&directory.0);
         signal_cancellation::verify_cancelled_mutations_were_not_replayed(connect(address));
         sigterm(&mut restarted);
+    }
+
+    #[test]
+    fn expired_tls_subscriber_closes_and_does_not_block_shutdown() {
+        let directory = signal_cancellation::TestDirectory::new();
+        let (mut server, address) =
+            start_with_options(&directory.0, "no", &["--idle-timeout-ms", "500"]);
+        let mut subscriber = connect(address);
+        subscriber
+            .sock
+            .set_read_timeout(Some(Duration::from_secs(3)))
+            .unwrap();
+        subscriber
+            .write_all(b"*2\r\n$9\r\nSUBSCRIBE\r\n$4\r\nnews\r\n")
+            .unwrap();
+        let expected = b"*3\r\n$9\r\nsubscribe\r\n$4\r\nnews\r\n:1\r\n";
+        let mut reply = [0; 33];
+        subscriber.read_exact(&mut reply).unwrap();
+        assert_eq!(&reply, expected);
+        assert_eq!(
+            subscriber.read(&mut [0]).unwrap(),
+            0,
+            "idle subscriber stayed open"
+        );
+
+        let mut healthy = connect(address);
+        healthy.write_all(b"*1\r\n$4\r\nPING\r\n").unwrap();
+        let mut pong = [0; 7];
+        healthy.read_exact(&mut pong).unwrap();
+        assert_eq!(&pong, b"+PONG\r\n");
+        sigterm(&mut server);
     }
 
     fn dispatch_large_reply(address: SocketAddr) -> (TlsStream, Vec<u8>) {

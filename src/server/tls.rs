@@ -784,8 +784,31 @@ impl DeadlineSocket {
 impl Read for DeadlineSocket {
     fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
         self.ensure_handshake_time()?;
-        self.stream.set_read_timeout(self.read_timeout()?)?;
-        let result = self.stream.read(buffer);
+        let result = (|| {
+            self.stream.set_read_timeout(self.read_timeout()?)?;
+            self.stream.read(buffer)
+        })();
+        if result.as_ref().is_err_and(|error| {
+            matches!(
+                error.kind(),
+                io::ErrorKind::TimedOut | io::ErrorKind::WouldBlock
+            )
+        }) {
+            // A polling session may retry a socket timeout, but no later read
+            // can make progress once an absolute established deadline expires.
+            let now = Instant::now();
+            if self
+                .plaintext_idle_deadline
+                .into_iter()
+                .chain(self.frame_deadline)
+                .any(|deadline| now >= deadline)
+            {
+                return Err(io::Error::new(
+                    io::ErrorKind::ConnectionAborted,
+                    "TLS read deadline expired",
+                ));
+            }
+        }
         self.check_after_handshake_io(result)
     }
 }
@@ -1243,6 +1266,24 @@ mod tests {
             io::ErrorKind::TimedOut
         );
         assert!(before <= Duration::from_millis(30));
+        assert_eq!(
+            socket.read(&mut [0]).unwrap_err().kind(),
+            io::ErrorKind::ConnectionAborted,
+            "expired idle deadline must not look like a retryable polling timeout"
+        );
+        socket.reset_plaintext_idle_deadline();
+        socket.stream.set_nonblocking(true).unwrap();
+        assert_eq!(
+            socket.read(&mut [0]).unwrap_err().kind(),
+            io::ErrorKind::WouldBlock,
+            "a live polling session can retry when a read would block"
+        );
+        socket.frame_deadline = Some(Instant::now());
+        assert_eq!(
+            socket.read(&mut [0]).unwrap_err().kind(),
+            io::ErrorKind::ConnectionAborted,
+            "frame deadline is also terminal"
+        );
         drop(peer);
     }
 
