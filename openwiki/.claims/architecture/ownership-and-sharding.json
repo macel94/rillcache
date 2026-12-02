@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7bebef8c0c18a67c10d9036c18559800a9b4d1f17077af07cef11e2b4a180e0b",
+  "pageVersion": "sha256:5f81741b4f9fba88779bc1ae8a7638a161b72fd582478639d6b3e0d3a9017b94",
   "claims": [
     {
       "id": "claim_fc3b4cad3713425e8e480b0353bea427",
@@ -961,10 +961,56 @@
           "version": "repo-lines-v1:sha256:eab2f84b0777552d8c2298a5d7da718490a396a4609068d2f7ae85e0394e26ae:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiMjU5NjU3YTMzN2E2ZmJiMmQyNzhhYzMxYzZlMDlmY2FjMzk0ZTdmMmVmYTExN2FjNzZkMDE2ZDVjNmI4ZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzZWEwZjEyNTg0NWViNWIxYzcxNDFjZmJiYjIzMWE5MDk2ZTE3MGU2YmQ3MTcwNTRiNzlhODllM2Q3MDRhY2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5NzRlOWMwYWVjZDk3NzIzZjdhMTQ1OGMyMjI0Zjg0OGI3ODlhMDUxOGY5MzM5MDIzYmNmMGZmYTIyYzllYjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1MDQ3MTdlNmI2YmNkOWUwM2MzOWRjMmRhZmRhOWYxYzhlZTg0OWI5ODgxZjdlNjQ2NmE3ODUxYmUwYmY1MjUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_40994dc41ebf437880a70347162dc464",
+      "statement": "Virtual partitions are an in-process execution-placement layer rather than Redis Cluster routing: the process uses one shared seeded layout, maps each virtual partition to a local owner, and does not represent live migration or rebalancing.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/partition.rs#L1-L108",
+          "version": "repo-lines-v1:sha256:ae9d2c3c9252e8e614f34450536a4bf64f76d45b7b7a082696ed7770c99f2c38:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3MmQ0MDQ3MWI2OWFmMTAwZTIwNDdiYTgzZTcwMzZmZDdiMGQ4NzM2NDczMjYyY2MzZmI0ZjVkMjlkMGViZTZjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhNTIxNjA0YjM1ZmM0MGFmMDBjYmE0ZWVhMmZkNWUyYzNhZjE4NjNiMzkxMTg1ZDdiZjRiYjA5ZTcyZDBjOGIzIn0"
+        },
+        {
+          "resource": "repo://src/engine/router.rs#L225-L300",
+          "version": "repo-lines-v1:sha256:df78c2492b515fa1168d362e10a983b0ddd7fbda7a9bd6d6a8ba9ed3997ce26e:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1NmJiZDM1MzY5MmJlYzc3MTAzYjI3Yzk0YmI4OGVmYjBkYTZhYjc4NjcwYWQ5ZmMxNjlmMWYyNDhkYWQzZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjMjgwNDMyNWFlYmJhNTkyZTc3Nzk3ZjkzNTU0NjFiMzZlNGNjMTNjZDFiNjRmOWRmMDA3ZmU2N2IyMDhhYTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjNGY3ZmFjMGI4YmYwMmY5YTc4ODUzODc1MWNlYjU1ZGY5MWI0MTcwNjc0NWI3Mjk2MjRkNTUwODY1NzI4ZmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhNDVkMjE0MDU3YzY1NDhjMWViMDA0ZDJhMmVmNTkwMTM2MTQ2MTg1MTE4OWVmODQ4NWI2N2U1NjUwYjRjZDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2895ee6c30b348a3ae896a897420ad70",
+      "statement": "Owner mailbox DATA and CONTROL lanes have independent retained-byte and message-slot budgets, so DATA saturation or closure does not consume CONTROL capacity; CONTROL remains available while a reservation fences DATA.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/mailbox.rs#L250-L449",
+          "version": "repo-lines-v1:sha256:6fd216f872079e979c67b8d2f0fc9cc5e143d29bbe117a24dd70aadf6d4b8cbc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4NWMyNTJhNzg1YTkzZmVjYmVkNWQxNjk1NzI3NjY1MDQ1OWIyNmI5YzhkNmMwYjM4ZTJkMDllMTczNjlmZTI4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1NTIyYzQyY2QxOWM2ZDAzZDgwOGM0NTI3MjA1NTI4MjViN2VhMWM1YjQ5MWIyMTg1MTFjYWM3NDE1Y2Y5ZDliIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5NGM0MDg1NzQ4MGZmYzlmMGNiYTgzZmI1NTRjOTM2ZTJiMDJjZWVkMGFlZDNkNWRiYjMyZmM5ODEwOGJiZDdkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0OTI1ZTkyMTJkOGFiMjliN2NkODA1MTkyYzUzMWU0MDk5ZTQwNmJmZGY4Nzk0OTY4OTAwNTUzN2Q2OWYyZmRiIn0"
+        },
+        {
+          "resource": "repo://src/engine/owner_actor.rs#L99-L112",
+          "version": "repo-lines-v1:sha256:7bee5c2836f7d8a9bc9a984b5ff066c081e4f45c8458b17cbd28a0ab0593f7d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhYTRhODE0YjdiMTFkYjM0NDdjMGRlZTNiZjI2MjJiNTY2YTI2MTY2YjFkYzg4OTBhY2NlMzEwNTM5NTMzYWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkMDRkZjUwOGNmN2U1YzUwYWQwMzkwMzM1MTg2ZWMyZjY5ZjRiZjhjNWQzOTYwZGYyZTY3YjVlNWM3YTI4MGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdhMGRjODYxNGQ1MmE5MjU3OGZjYTJmZDI1YzVkYmFhN2MyN2VmOGExNTY5YTI2YmI1ODk0N2QwOTNjNGNjYTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjViNmMzZmViYzk1Y2E2YmY4N2Y1YTFmODEyNjkxMGIxODY3N2I4ZTBiN2VmOTgwOTBjZTk5MDEyOWYxMGUwN2UifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_be424e04b43141ee8540c13a560f72b8",
+      "statement": "Reply-budget credit remains charged for the retained capacity of owned results while those results are held in reply channels, deferred slots, or reply guards, providing a bound on retained reply bytes separate from request admission.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/mailbox.rs#L430-L501",
+          "version": "repo-lines-v1:sha256:de8e231ca33d8614f65e814ab6039c5c3a59011424b103cfbf6433ed87362865:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3NWU1ZGRkMjU5NzRmMzlhZGQ4YjcyNDAyOGEwNmVkOWEzMmYwN2M1NDNkYWE3OWEyODA2ODBkNzExMjNiNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0OGYxNmIwNDg0YmIyMzc5ZTkzYTRhNzMwNGIzZjZjZDJjZGEwNmNmNGZlZmQ5OGQ0M2ZhZjJjZmNlZjRjNTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkYmUwZDM3MTg4OTY3YTVjYWI5MmRhZDg5ZmJjMzlmZTc3NTlhNWRlOWZiZDg0YTlkZTM5MjUwYzJiNDU0MGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5NThlZDVlYjA0ZGExN2RlMDlhNGExYTViY2E5YzhkNTM4ODhkN2IyZGVhYzU5NjQ2ZmY3NjNhYTViYmRkZWQifQ"
+        },
+        {
+          "resource": "repo://src/engine/router.rs#L39-L84",
+          "version": "repo-lines-v1:sha256:0cfb334c4ca2ec4a2be6146b3fa5dd5770ba1343d545762e211102376a98789f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiNjEyOWM3ZGU3OTBkOGIyNDg1YjhlZDk0MGE4ZjQ0NTBhYTQ0NTkyZTFjMWJjM2FjMzA2MDc1NTMwY2ZmYjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1ZGZiNTg1NzNlY2Q3N2NjOGZhNjgzYzI4ODdhNjZhNzY4YWMwYmQ0YmNjZjNmMjRjY2ExMjZlZDA1NDI4ZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlOTY4Y2FkMTE4OTg3NWM2MGIwNTE2NTIwODVlNTAyNWRmYmVhMzUwY2ZmOGEzZmU3OWM0ZWY4YmI5MzdhZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyNjg4NzNiMDY1ZWQ4NDM5MWM0ZDkwZDNmYWMzNjA2Y2VlMzEzMmYwYjI0MDA0YmFjMjg2MjAyNDEwMzM0NmQifQ"
+        },
+        {
+          "resource": "repo://src/engine/router.rs#L501-L566",
+          "version": "repo-lines-v1:sha256:2f8e3fc6bcbc1e964b418f6c348928d8b095c188fd27c09cb7c3b0fdb66c3df8:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0ZDRlNGQyNjI5NDBiMDQwZjQxYmI4OThhOWQ0MzdkMDE2MTA3Y2FlOTYxOTViMDI1MGY0YTYzODJmMjBjZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4ZjI5OWU0MGEwN2Y0YmI0M2JjOWU5NGYyYmFhNDQwNWJjMDBjZDhmMjBiMzZhYjZkMmU5ZTA1Y2E5MDA4OTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZmMGQ3NTk1MGRmMGZmOWEzZWU5NjYzOWRjYzhmZjVlYWVkYjQwZDY4MmJlYTkyNjIyYjUyMGRkODg3ZDkzZTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5YjA4NTA5ZTBhNjZjNmI3NGQxNWE3NmQyZjdkZDMzMjg3NDkyYmI0YWQ3ZGViYTdmNmFmOTJhNzU4MmE4ZGEifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T08:38:52.484Z"
+    "at": "2026-12-02T13:02:59.063Z"
   }
 }

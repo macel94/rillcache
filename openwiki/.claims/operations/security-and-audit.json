@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:cdb769332f05b2dd1fa112a6d6ce656a8282d0a9ed2218552b0a786f264e2e22",
+  "pageVersion": "sha256:633c7ea08534684442cac56e5517e5d9dd57e90121be7a053ff4648fe1e2c608",
   "claims": [
     {
       "id": "claim_c4f4b2bdaf5e4265b73469851519a393",
@@ -236,15 +236,19 @@
     },
     {
       "id": "claim_17a45fc4862b4d8286bf0758c346504e",
-      "statement": "When authentication is configured, Rillcache fail-closes unauthenticated connections before store dispatch; AUTH and HELLO AUTH validate credentials before changing session state, and credential failures use a generic WRONGPASS response.",
+      "statement": "When authentication is configured, Rillcache fail-closes unauthenticated connections before store dispatch; AUTH and HELLO AUTH validate credentials before changing session state, credential failures use a generic WRONGPASS response, and AUTH, HELLO, QUIT and RESET bypass the authentication gate without granting data or administrative access.",
       "evidence": [
         {
-          "resource": "repo://docs/security.md#L10-L47",
-          "version": "repo-lines-v1:sha256:a7254cdfe220bb4c1179f17a3d3e61d4c61fda802b9e0d7d8c5b51832646d800:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjMDIxOTgxOTk4YmFlZmViNTJkZTdhZWVkYmI5YTU2YzZlMDdhN2NlM2RjMGE1OTIwYTMwMGZiZjUxZjU2NzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZDdlY2Y0ZGU0ZDI2NDhjNDBiMTdiNmVlMmRkZGZkZDFjNmJmNjRkYzA1NjcyNTU0MGE2MzMwNzIxNzcxMjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjN2Q2NjE1ZTgzNGVkMWZmODhiOTI1ZDAyNmQ5MjM2MDIyOGJjNjBhMTIwMDUwY2VlY2E2NDFmZTlhODIyMjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwOTA2YzljMjk5ZGEzZjQ2YzM0NjhjYjhjNzc1ZjA4Y2Q3NDFkMjYyNjE5MTE0MjAwOTI5ZTgxM2Y5YjhiODMifQ"
+          "resource": "repo://src/session/command.rs#L11-L16",
+          "version": "repo-lines-v1:sha256:cc13773c13319e29557c088d006f7f58b2ac6a16a70ec1c4d484f747719245d3:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDBiNDg4YjM1YTkwODBlNzlkZjg5YzZhMjFlYzE2MTE0MjIwZjNkYjFjMTVkZGFlNmNlOWYwOTk4NGU5Yzc5NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWJiYWNlMWQxMTZmZjVkNDRmNzBkMzQ2ZTc4NjQ0NTQ3M2EwZjVhYjFlMWY3OGJhZWEwZTFjOWY1NWE1NGQxZCJ9"
         },
         {
-          "resource": "repo://tests/auth.rs",
-          "version": "repo-file-v1:sha256:2a6896934080014a30f12227dc67a6b4391663e9e45a38c719ccfa0d943dcbbb"
+          "resource": "repo://src/session/dispatch.rs#L141-L160",
+          "version": "repo-lines-v1:sha256:5ff16a43f7b10260fe48769f3a27d0fd652b2c61799d5f270e90684726b9bb04:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjNjUxZTFjNjQwY2FmMTFhZWY2OTYxMzliN2Q4NWI4NTcyZmMzZGE3YjZhNTg3YzQ4Nzk3N2JkZmMzOGQyMmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5ZWZhOWZhNDc2Y2Y5YjA3MWRjNmZkYmEyN2ZhOGMzYmQ4YjRjZmQ1MDcwYjcwNTY3NmMyMmMyMjhkOWU5YTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlNDYwNzRlM2EzMjJiZjMzMjQyZTA3MDE1NGJkNmE3MDExYzkxYWFlMDg5MjEyOGM2ZjYzZTU2NWU3MjY0ZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4ZDVhYjU1NTBkNTVjMDRjZTkyZjZlY2EzZTFhZjUwMzE2NjJiMjQwOTA3MGQ1MTEzYjEwOGZmZTVhMjhjYTAifQ"
+        },
+        {
+          "resource": "repo://tests/auth.rs#L44-L99",
+          "version": "repo-lines-v1:sha256:7c3335c5a2ca6336c8e8ca3099509f716b7b8b2e5bad528a6e81746a6b013574:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0MzVjZTI0YTQwNzBmM2Q0ZmM3NjNlMGQwOGQ5OGEwODM3ZTg2YTdiMmM0NTNiNTVkNjVjMTVlZmZlNGI2YTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhMmIyMWQzMmRhYmQ1MmY5YTQzZTFkMWE5NDI5NjI1Y2RmYWNmOGI4ZmVlOTgxYzk2YTYxNjcyODJjODc5ZDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyYTAxNWFjYzdlYTE2ZDE3YTJlNzY2MDdiZmUxNjc3OWMwY2NjNmYwMGFiYzY0ZmNlZDUzZTRhNjA5NTViNDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmNTQwYzdlMzgxZDI0Zjg4YzE3NzM0NjU3ODA3Y2U3YTJhYTU0MGVkMWJjMTc1MWNhZjBhMThlOGYwNjQyZGEifQ"
         }
       ]
     },
@@ -767,10 +771,20 @@
           "version": "repo-lines-v1:sha256:4fd8088f753a8e1e6e3a1adae68c0a96ab18beded7c15c49226a64b925726416:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMWQ3ODQzMjYzYmI0YjYxNTAyYjdhZTlkOTJhYzdiMTIxYjhkNzBlNGYxNDIxYWZkNzE5YmZmYzVlODk4ZjU1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
+    },
+    {
+      "id": "claim_d4467075889b4965823e079c0624cfb3",
+      "statement": "The repository directs suspected vulnerability reports to GitHub's private vulnerability reporting form or another private owner-provided channel, requests affected-version or digest, deployment, impact and reproduction details with secrets and production data redacted, and describes response targets as best-effort rather than an SLA.",
+      "evidence": [
+        {
+          "resource": "repo://SECURITY.md#L1-L17",
+          "version": "repo-lines-v1:sha256:c100522213853ba4274f126df80acfe286bbb5e538fd0fc3065c7f901bd1372f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0MTNhN2UzMjdjZjA4NjhlY2RhNmNlZWY0OTFhYmJhODg1Y2E3MDRlNzE0ZTQyOTYyYWFkOGE4NmRmZTQ4YmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjOTA0ZTc5MTNmZGRmOGVkNjRkNjM0YjMxZGZiMDM2MDZmZmJmYTEwMTE2NGQzOWFkZGM4MmMwM2UxZmM4ODkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T08:38:52.484Z"
+    "at": "2026-12-02T13:02:59.063Z"
   }
 }

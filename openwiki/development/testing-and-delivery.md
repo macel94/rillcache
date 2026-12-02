@@ -5,7 +5,7 @@ description: Maps focused tests, full CI, compatibility checks, security and dur
 tags: [testing, continuous-integration, compatibility, security, durability, benchmarks, delivery]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T08:38:52.484Z
+    at: 2026-12-02T13:02:59.063Z
 sources:
   - id: openwiki-source-d9332865c23c8b4a4c8af05d
     resource: repo://.github/pr-workflow-gates.json
@@ -69,7 +69,7 @@ sources:
     resource: repo://tests/protocol_fuzz.rs
   - id: openwiki-source-dd0f2e18f85f0b69b20826c3
     resource: repo://tests/security_gate.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T08:38:52.484Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:02:59.063Z" }
 ---
 
 # Testing and delivery
@@ -283,14 +283,17 @@ than knob changes.
 ## Candidate-specific hosted evidence
 
 Manual comparison workflows and the pilot are separate from PR gates. The pilot
-workflow is `workflow_dispatch` only, invokes `scripts/pilot_host.py`, uploads an
-artefact and is explicitly non-gating. Its driver reads `HCLOUD_TOKEN` from the
-environment or a file and passes it through the `hcloud` child environment, never
-argv or cloud-init. It waits until a deadline one minute before `--max-lifetime`,
-requires the `DONE` sentinel, collects evidence, rejects a missing or malformed
-`env/exit.txt` and any non-zero status, and destroys a created host by default on
-success, timeout or collection failure. `--keep-on-failure` is the explicit
-billing-risk exception; labelled cleanup can remove leftovers.
+workflow is `workflow_dispatch` only, exposes `hour` and `gate` choices, invokes
+`scripts/pilot_host.py`, and uploads `target/pilot-evidence` on every job outcome
+(with a 90-day retention). It is explicitly non-gating. The driver reads
+`HCLOUD_TOKEN` from the environment or a file and passes it through the `hcloud`
+child environment, never argv or rendered cloud-init. It waits until a deadline
+one minute before `--max-lifetime`, requires the `DONE` sentinel, collects evidence
+before cleanup, rejects missing or malformed `env/exit.txt` and any non-zero
+status, and destroys a created host by default after success, timeout or collection
+failure. `--keep-on-failure` is the explicit billing-risk exception; labelled
+cleanup can remove leftovers. The workflow keeps the host lifetime below its
+360-minute job timeout and rejects values above 330 minutes.
 
 ```mermaid
 sequenceDiagram
@@ -313,20 +316,22 @@ The cloud-init recipe records host metadata, checks out the requested commit,
 verifies the checked-out `dotnet_sdk` URL and SHA-512 pin, then runs
 `cargo build --locked --offline --release --bins`, `make competitors` and TLS-enabled
 Redis/Valkey competitor builds. It records SHA-256 identities for the candidate,
-Valkey, frozen benchmark client and backup binary. For `gate` or `both`, it resolves `git rev-parse HEAD`, runs
-`scripts/pr-performance-gate.py` with the candidate, Valkey and frozen client plus
-that exact source SHA, and runs the controlled cohort. For `matrix` or `both`, it
-runs `daily_prepare.py` and the `daily.py --smoke` path and copies its smoke
-evidence. The default `hour` profile runs two independent gate cohorts and a
-15-minute candidate soak to use the rented hour; the driver refuses shorter
-profiles by default unless `--allow-short-run` is explicit. These benchmark
-outputs are run artefacts under `/var/lib/pilot/evidence`, not generated benchmark
-source committed to the repository. The exit trap writes status to
-`/var/lib/pilot/EXIT` and `evidence/env/exit.txt`, preserves the log and touches
-`DONE`; an independent shutdown timer limits a host even if the recipe never
-starts. Failed evidence is retained for diagnosis, but a hosted VM does not prove
-bare-metal performance, portability, power-loss recovery, compatibility beyond the
-selected profile or production readiness.
+Valkey, frozen benchmark client and backup binary. For `gate` or `both`, it resolves
+`git rev-parse HEAD`, runs `scripts/pr-performance-gate.py` with the candidate,
+Valkey and frozen client plus that exact source SHA, and runs the controlled cohort.
+For `matrix` or `both`, it runs the managed `scripts/dotnet_benchmark.py` path and
+writes its output under the evidence directory; it does not run the old daily smoke
+scripts. The default `hour` profile runs two independent gate cohorts and a
+15-minute candidate soak to use the rented hour. The driver also refuses profiles
+that cannot use the paid hour unless `--allow-short-run` is explicit, and enforces
+longer minimum lifetimes for the matrix profiles. These benchmark outputs are run
+artefacts under `/var/lib/pilot/evidence`, not generated benchmark source committed
+to the repository. The exit trap writes status to `/var/lib/pilot/EXIT` and
+`evidence/env/exit.txt`, preserves the log and touches `DONE`; an independent
+shutdown timer limits a host even if the recipe never starts. Failed evidence is
+retained for diagnosis, but a hosted VM does not prove bare-metal performance,
+portability, power-loss recovery, compatibility beyond the selected profile or
+production readiness.
 
 ## Acceptance and release review
 

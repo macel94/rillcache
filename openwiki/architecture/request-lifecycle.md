@@ -5,7 +5,7 @@ description: Trace a request from socket acceptance through bounded framing, ses
 tags: [request-path, resp, sessions, dispatch, ownership, ordering]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T08:38:52.484Z
+    at: 2026-12-02T13:02:59.063Z
 sources:
   - id: openwiki-source-ccfe8cc4504f25c304787a46
     resource: repo://src/engine.rs
@@ -47,7 +47,9 @@ sources:
     resource: repo://tests/frame_assembly_deadline.rs
   - id: openwiki-source-0bc71f0932833b3c08525798
     resource: repo://tests/protocol_fuzz.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T08:38:52.484Z" }
+  - id: openwiki-source-ffeb9f2d8f9cde98f744eef4
+    resource: repo://tests/xadd_journal_delta.rs
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:02:59.063Z" }
 ---
 
 # Request lifecycle
@@ -104,6 +106,8 @@ sequenceDiagram
     end
 ```
 
+*The sequence shows ownership moving from the socket frontend to the session and then to an owner executor, with replies returning through the session-owned output buffer.*
+
 This sequence distinguishes parsing failure, connection-local work, deferred owner
 work, persistence, publication and output. A protocol error is connection-fatal;
 authentication, ACL, overload, command and journal errors are command replies. An
@@ -130,9 +134,19 @@ stateDiagram-v2
     Closing --> [*]: output drained or shutdown deadline expires
 ```
 
+*The states describe the connection's read, dispatch, deferred completion, output, and close ownership transitions.*
+
 The state machine describes connection lifecycle, not individual command semantics:
 `Action::Close` stops new commands, while already queued output is still drained when
 the frontend can do so.
+
+Ownership boundaries are deliberate: the frontend owns socket input, incomplete-frame
+deadlines, pipeline slots, output bytes, and transport close; `Session` owns identity,
+transaction, subscription, blocking, pause, protocol, and reply-mode state; the router
+owns admission, partition classification, bounded mailboxes, and ordering metadata; an
+owner executor owns thread-confined `Data`, journal capture, and notification commit.
+Only owned argument and reply buffers cross the session/router/owner boundary
+([`src/session/mod.rs`](../../src/session/mod.rs#L126-L183), [`src/engine/router.rs`](../../src/engine/router.rs#L1-L28), [`src/engine/bridge.rs`](../../src/engine/bridge.rs#L333-L418)).
 
 ## Acceptance, framing and transport
 
@@ -142,7 +156,13 @@ bytes only for the callback. Advertised lengths are checked before payload use, 
 frame, bulk and argument limits are enforced. Defaults are a 2 MiB frame, 1 MiB bulk
 strings and a frame-derived argument cap. A complete command invokes its callback once
 and returns exactly the bytes consumed, leaving later pipelined commands untouched
-([`src/protocol.rs`](../../src/protocol.rs#L8-L126)).
+([`src/protocol.rs`](../../src/protocol.rs#L8-L126)). The parser accepts RESP arrays of
+non-null bulk strings and Redis inline lines; inline quoting and escapes create
+short-lived owned tokens, whereas canonical one-argument `PING` takes a guarded
+exact-frame fast path. The engine then keeps command-family routing inside
+`src/engine/dispatch/mod.rs`; its `Action` result is the control signal consumed by
+the session and frontend rather than a second reply protocol
+([`src/protocol.rs`](../../src/protocol.rs#L76-L132), [`src/engine/dispatch/mod.rs`](../../src/engine/dispatch/mod.rs#L1-L67)).
 
 Frontends retain an incomplete suffix and attach a frame-assembly deadline; they do
 not execute a partial command. The multi-owner reactor processes at most its run
@@ -224,8 +244,10 @@ before publishing lifecycle or keyspace notifications. A data-borrow or journal-
 failure changes the command reply to an internal journal error and suppresses
 publication; append failure similarly replaces the reply and publishes nothing. Idle
 maintenance eviction has a separate journal path. An append is not automatically an
-`fsync` guarantee: durability follows the configured journal policy
-([`src/engine/journal.rs`](../../src/engine/journal.rs#L1686-L1870)).
+`fsync` guarantee: durability follows the configured journal policy. The capture
+also chooses compact deltas where supported: plain `XADD` records the appended
+entry rather than re-encoding the whole stream, while replay restores the full
+stream ([`src/engine/journal.rs`](../../src/engine/journal.rs#L1686-L1870), [`src/engine/journal.rs`](../../src/engine/journal.rs#L2355-L2360), [`tests/xadd_journal_delta.rs`](../../tests/xadd_journal_delta.rs#L1-L95)).
 
 ## Backpressure, close and shutdown
 

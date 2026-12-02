@@ -1,11 +1,11 @@
 ---
 type: feature
-title: Data types and commands
-description: How Rillcache models strings, collections, streams, geospatial values and HyperLogLogs; maps commands to family dispatch; and defines mutation, accounting and deliberate unsupported boundaries.
+title: Data types, commands, and atomicity
+description: Maps Rillcache’s binary-safe data representations to command-family dispatch, key discovery, limits, atomicity boundaries, and tested compatibility constraints.
 tags: [data-types, collections, streams, geo, hyperloglog, commands]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T08:38:52.484Z
+    at: 2026-12-02T13:02:59.063Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -47,6 +47,8 @@ sources:
     resource: repo://src/engine/hll.rs
   - id: openwiki-source-bf29b82edaf42d2255c8c96c
     resource: repo://src/engine/keyspace.rs
+  - id: openwiki-source-261649597bd07c1ba14caff6
+    resource: repo://src/engine/multikey.rs
   - id: openwiki-source-74d568dc47e4ce6770c164e9
     resource: repo://src/engine/router.rs
   - id: openwiki-source-ff46390327e8b07fc9fcf698
@@ -79,13 +81,15 @@ sources:
     resource: repo://tests/hyperloglog.rs
   - id: openwiki-source-c9210d71e41208cc0892f414
     resource: repo://tests/model_suite.rs
+  - id: openwiki-source-9e6cff8624459bc2edae8891
+    resource: repo://tests/multikey.rs
   - id: openwiki-source-e6e2b0066bbd9f4b898df142
     resource: repo://tests/stream_pel_tombstones.rs
   - id: openwiki-source-3551cd20d92842177e81b286
     resource: repo://tests/streams.rs
   - id: openwiki-source-752ca826b2e5c2d392344065
     resource: repo://tests/unsupported_surface.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T08:38:52.484Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:02:59.063Z" }
 ---
 
 # Data types and commands
@@ -118,8 +122,10 @@ Plain strings are arbitrary `Vec<u8>` payloads: empty and missing values are
 distinct, and commands remain binary-safe unless they explicitly parse a number.
 Collection members, hash fields and values, sorted-set members and stream field
 pairs use byte vectors as well, so they are not constrained to UTF-8 by the data
-model. Focused TCP coverage exercises collection type errors and binary-safe
-values across the supported worker modes ([`src/engine/data.rs`](../../src/engine/data.rs#L2-L7), [`tests/collections.rs`](../../tests/collections.rs#L130-L180)).
+model. `Entry::is_string` is structural: only an entry with neither `collection`
+nor `stream` is a string, which is why string commands reject every collection
+and stream value with `WRONGTYPE`. Focused TCP coverage exercises collection type
+errors and binary-safe values across the supported worker modes ([`src/engine/data.rs`](../../src/engine/data.rs#L347-L384), [`tests/collections.rs`](../../tests/collections.rs#L130-L180)).
 Bitmaps use MSB-first bit offsets; `SETBIT` zero-fills gaps and checks the 512 MiB
 string limit and 32-bit offset range before allocation.
 
@@ -262,9 +268,12 @@ family owns explicit bounded capability replies.
 
 Discovery also has command-specific key extraction for ACL and routing metadata.
 It counts keys in `MSETEX`, separates the destination from source keys in
-`BITOP`, honours counted set-cardinality forms, and extracts only the key half
-of dynamic `XREAD`/`XREADGROUP` `STREAMS` blocks; malformed or incomplete forms
-produce no inferred key list rather than guessing ([`src/engine/discovery/mod.rs`](../../src/engine/discovery/mod.rs#L154-L229)).
+`BITOP`, honours counted set-cardinality, `LMPOP` and `BLMPOP` forms, extracts
+only the key half of dynamic `XREAD`/`XREADGROUP` `STREAMS` blocks, and finds
+`STORE` destinations for legacy geo and `SORT` forms. Malformed or incomplete
+forms produce no inferred key list rather than guessing; this is important because
+the router uses the same extraction to decide which owners to fence
+([`src/engine/discovery/mod.rs`](../../src/engine/discovery/mod.rs#L154-L300), [`src/engine/router.rs`](../../src/engine/router.rs#L856-L930)).
 `COMMAND` exposes the table's arity, flags and key-spec fields, while command
 execution performs its own arity and option validation and returns RESP2 status,
 integer, bulk, array or error replies. Selected wording can use the configured
@@ -321,7 +330,9 @@ For commands whose keys span owners, the router fences all participating owners 
 increasing order, gathers only the addressed entries into a bounded scratch
 executor, validates and executes once, then scatters only touched keys back. The
 scratch copy is capped at 32 MiB; over-limit requests return an error without
-publishing a partial mutation. This is the cross-owner atomicity boundary, distinct
+publishing a partial mutation. A single-owner command takes the direct owner path,
+while a shared command uses the shared owner; neither is silently treated as a
+cross-owner transaction. This is the cross-owner atomicity boundary, distinct
 from the single-owner request/reply hop ([`src/engine/router.rs`](../../src/engine/router.rs#L851-L965)).
 
 ## Proof-oriented command coverage
@@ -343,19 +354,19 @@ option, subcommand or data-semantic compatibility.
 
 Focused tests are the behavioural evidence beneath that name-level proof:
 collection tests exercise type errors, bounds and representation-sensitive
-operations; stream tests cover delivery and pending-entry lifecycle; the HLL
-suites cover the private payload rather than Redis interchange; and
-`unsupported_surface.rs` checks exact wire responses for deliberately excluded
-serialisation, cluster, module and administration surfaces. The seeded
-`model_suite.rs` additionally drives a live TCP server and a small reference model
-through reproducible random `SET`, `GET`, `DEL`, `APPEND` and `EXPIRE` sequences,
-checking every observable reply after each step. For example,
-`DUMP`/`RESTORE`/`MIGRATE` return a bounded capability error while `PFSELFTEST`
-and `PFDEBUG GETREG` are implemented diagnostics. A command name in `COMMAND`
-or a passing matrix row must therefore be read alongside the focused tests and
-explicit exclusions, not as broad Redis compatibility ([`tests/collections.rs`](../../tests/collections.rs#L120-L160),
-[`tests/streams.rs`](../../tests/streams.rs#L100-L180),
-[`tests/unsupported_surface.rs`](../../tests/unsupported_surface.rs#L81-L151)).
+operations; multikey tests exercise binary keys, duplicate ordering, reply bounds,
+all-or-nothing `MSETNX` admission and concurrent pair consistency; stream tests
+cover delivery and pending-entry lifecycle; the HLL suites cover the private
+payload rather than Redis interchange; and `unsupported_surface.rs` checks exact
+wire responses for deliberately excluded serialisation, cluster, module and
+administration surfaces. The seeded `model_suite.rs` additionally drives a live
+TCP server and a small reference model through reproducible random `SET`, `GET`,
+`DEL`, `APPEND` and `EXPIRE` sequences, checking every observable reply after each
+step. For example, `DUMP`/`RESTORE`/`MIGRATE` return a bounded capability error
+while `PFSELFTEST` and `PFDEBUG GETREG` are implemented diagnostics. A command
+name in `COMMAND` or a passing matrix row must therefore be read alongside the
+focused tests and explicit exclusions, not as broad Redis compatibility
+([`tests/collections.rs`](../../tests/collections.rs#L208-L338), [`tests/multikey.rs`](../../tests/multikey.rs#L36-L156), [`tests/streams.rs`](../../tests/streams.rs#L100-L180), [`tests/unsupported_surface.rs`](../../tests/unsupported_surface.rs#L81-L151)).
 
 ## Atomicity, limits and unsupported surfaces
 

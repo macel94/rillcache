@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:72b94abd88b53ab2ab4e51c91c080affe4dda05b68e4dc054308dfea4df86d01",
+  "pageVersion": "sha256:f1e1f3ad6c993204e3094238cfead53f39dfa6b1911ac9c8d60f36e0506ef4a0",
   "claims": [
     {
       "id": "claim_0434f7d542be40c9829a2ba7060bfa6e",
@@ -763,10 +763,24 @@
           "version": "repo-lines-v1:sha256:cb7a28ff6688bb62ab843a6484fb9357d510bc2f2173672ef63d0f3353e0a718:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4ODZmMjFjZTJlMDM5ZWE3ZGVkMDE1MmY5YTgwZmVhNTJjYTcxMjVkYmQ5MDNhZDJkNDJkY2M0YjExMGIyYjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3MDA2MWE3YzVhYzlkYmMwOTE0NWRmYmQ2M2EzNTUxNDBlOWRkZGIzOWQ2MDkyMmExY2M5NjkxZTQ4ZTI1NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA4ZjFmNDA3MThmZmJkYzkxYjYzZTUyODg0NGNlYjMzZjM0M2QwNzY4MTNjMjc3NDk1NDlmZmRlOTA1NWVjYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIyODhiZDYyZjUzNzdkZWM0N2FmNDM1NDA5NmJiZmJiNzRiOTZiZWU1YmNlMzIwMmMxNmQyY2QxOWQ2YzZlN2IifQ"
         }
       ]
+    },
+    {
+      "id": "claim_0fd4955cb18f48ebab0b77e95c13a434",
+      "statement": "Tokio is an explicit opt-in transport path rather than the default, and the repository documents it as a P1 trade-off; selecting it does not guarantee production readiness or latency isolation.",
+      "evidence": [
+        {
+          "resource": "repo://src/server.rs#L41-L56",
+          "version": "repo-lines-v1:sha256:20c1aaddf74a7d1b4e2316eba6a54a01d71e1ef1fe3074bdc60f96e31c9705ba:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhMDU0YjdhYjI4MDZlMDMwYjQ1MjBkOTNkMDcxMmI0OTkyYWM1OWZlOTM1OTk1YjlmMWJkOWRmZTdhNzUzZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEyOTFlYmVjOWIyODIxYzVlOTRiMmVhNWMxNjYzMjg1ZjlmZDYwMjM3NWNmYjcxNzM1ZGNlZTQ2YjQxYWQ4MGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4ZTAxNjc0NDQwOWVlZDg4ZmVmNjA0NjgyYmVmMjRmYzc1ZDI5NGE5NTc2ODg1YThjODczNWQyZTE2ZmMyMWYifQ"
+        },
+        {
+          "resource": "repo://src/server.rs#L851-L884",
+          "version": "repo-lines-v1:sha256:c664734bbb445069a0d06f88978a0df275b786eeb0aa3aa49af4b5d23d30d542:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2OTgyNTE3OTI0ZmU4ZDNlMTU2NjcxMTViMWY1YTIwMThlMGQ1NWNlNWEwMDFiMWUyZDVlMzFiOGIyNDEyMmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxYWM2OGQzM2UwMjE2ODBhY2NiMmYxNTAwMWVjNDRiMzBkMTM1Njc0ZTIxMzk2NDI4YjgyYjdhMTA3ODk5OTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyZmRiNmI3MjUwYWQ3MjE5MTg0NzQxMjVkOTc1ZDk0ODg4ODEwMDUzM2FkYjI3Mzk2Njg2YzIyNGRkYjc1MmIifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T08:38:52.484Z"
+    "at": "2026-12-02T13:02:59.063Z"
   }
 }

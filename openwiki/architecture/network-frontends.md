@@ -1,11 +1,11 @@
 ---
 type: Concept
-title: Network frontends
-description: Describes Rillcache's separate plaintext RESP, native TLS RESP, and loopback OpenMetrics listeners. Covers admission, bounded framing, deadlines, execution hand-offs, TLS policy, and frontend-specific failures.
-tags: [networking, resp, tls, metrics, timeouts]
+title: Network frontends and connection workers
+description: Describes Rillcache's plaintext RESP, native TLS RESP, and loopback OpenMetrics listeners, including admission, readiness, handoff, bounded framing, deadlines, backpressure, and shutdown behavior.
+tags: [networking, resp, tls, connection-workers, timeouts]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T08:38:52.484Z
+    at: 2026-12-02T13:02:59.063Z
 sources:
   - id: openwiki-source-0f462242e3ff3eed32ba938e
     resource: repo://src/frame_deadline.rs
@@ -43,26 +43,28 @@ sources:
     resource: repo://tests/native_tls.rs
   - id: openwiki-source-8b1cf066d6cb019122f073f8
     resource: repo://tests/network_modes.rs
+  - id: openwiki-source-c8abb5e89a8b91e13c75a5f8
+    resource: repo://tests/server_tls_signal_shutdown.rs
   - id: openwiki-source-3db94691943bea6f6ca8fe88
     resource: repo://tests/tls_write_stall.rs
   - id: openwiki-source-5ba236a56b1d53c865b1b6c1
     resource: repo://tests/transport_topology.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T08:38:52.484Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:02:59.063Z" }
 ---
 
-# Network frontends
+# Network frontends and connection workers
 
-Rillcache exposes three deliberately separate TCP surfaces:
+Rillcache deliberately separates its TCP surfaces:
 
 - `--bind` accepts plaintext RESP sessions.
 - `--tls-bind`, when configured, accepts RESP only after a native TLS 1.3 handshake.
-- `--metrics-bind`, when configured, accepts one bounded plain HTTP/1.1 scrape request and is restricted to a loopback address ([listener setup and validation](../../src/server.rs#L941-L1015), [HTTP adapter](../../src/server/metrics.rs#L1-L78)).
+- `--metrics-bind`, when configured, accepts one bounded plain HTTP/1.1 scrape request and is restricted to a loopback address ([listener setup](../../src/server.rs#L941-L1015), [HTTP adapter](../../src/server/metrics.rs#L1-L78)).
 
-Plaintext and TLS sessions eventually use the common RESP session loop. The metrics listener never becomes a RESP session and is not included in the client-connection count.
+Plaintext and TLS sessions eventually use the common RESP session machinery. The metrics listener never becomes a RESP session and is not included in the client-connection count.
 
-## Acceptance, framing, and deadlines
+## Accept to close
 
-The RESP transport contract is: accept a socket, read into a bounded buffer, parse one complete request, execute it once, buffer a bounded reply, and write while progress is possible. Complete pipelined requests may remain in the input buffer; a partial frame is never dispatched.
+The transport contract is: accept a socket, read into bounded storage, parse one complete request, execute it once, buffer a bounded reply, and write while progress is possible. Complete pipelined requests may remain in the input buffer; a partial frame is never dispatched.
 
 ```mermaid
 sequenceDiagram
@@ -93,26 +95,25 @@ sequenceDiagram
                 Transport->>Transport: write under deadline
             end
             alt idle, assembly, or write-stall deadline
-                Transport-->>Peer: protocol error only when specified
                 Transport->>Transport: close and release admission
             end
         end
     end
 ```
 
-*Figure: socket acceptance through bounded read, parse, execution, reply, and timeout handling.*
+*Figure: acceptance, admission, framing, execution, reply delivery, and connection cleanup.*
 
-Default RESP limits are `max_frame_bytes = 2 MiB`, `max_bulk_bytes = 1 MiB`, `idle_timeout = 30 s`, `frame_assembly_timeout = 60 s`, and `write_stall_timeout = 30 s` ([defaults](../../src/server.rs#L414-L468), [parser defaults](../../src/protocol.rs#L8-L35)). Startup validation permits timeout tuning within its configured bounds; `max_frame_bytes` cannot exceed 512 MiB and `max_bulk_bytes` cannot exceed the frame limit ([validation](../../src/server.rs#L496-L535)). The argument count is derived from the frame size and capped at 1,048,576. Advertised lengths are checked before payload allocation, and ordinary RESP arguments are borrowed from the input buffer. Redis inline commands use the same dispatch API but own decoded arguments only for the callback; this page does not imply support for another wire protocol ([parser and dispatch](../../src/protocol.rs#L68-L132)).
+Default RESP limits are `max_frame_bytes = 2 MiB`, `max_bulk_bytes = 1 MiB`, `idle_timeout = 30 s`, `frame_assembly_timeout = 60 s`, and `write_stall_timeout = 30 s` ([defaults and validation](../../src/server.rs#L414-L535), [parser limits](../../src/protocol.rs#L8-L35)). `max_frame_bytes` is capped at 512 MiB and `max_bulk_bytes` cannot exceed it. Argument count is derived from frame size and capped at 1,048,576. Advertised lengths are checked before allocation; ordinary RESP arguments are borrowed from the input buffer. Inline commands use the same dispatch API but own decoded arguments only for the callback.
 
-If a partial frame fills the frame limit, the session receives `-ERR Protocol error: request frame limit exceeded` and closes. Malformed RESP receives the corresponding `-ERR Protocol error: ...` and closes that connection. A complete frame is dispatched exactly once, including when later pipelined bytes are already buffered. The first observation of an incomplete frame starts a monotonic assembly deadline; further fragments do not extend it, and completing the frame clears it ([frame deadline state](../../src/frame_deadline.rs#L1-L46)). An otherwise idle connection uses `idle_timeout`. A pending reply uses the smaller of `write_stall_timeout` and `idle_timeout` when both are configured. A reader that continues to make write progress is retained; a no-progress write is shed. Unsent output is discarded on close, and session registration, Pub/Sub state, and admission are released by the client-loop cleanup ([shared client loop](../../src/server.rs#L1527-L1830)).
+If a partial frame fills the frame limit, the session queues `-ERR Protocol error: request frame limit exceeded` and closes. Malformed RESP queues the corresponding `-ERR Protocol error: ...` and closes that connection. A complete frame is dispatched exactly once, including when later pipelined bytes are buffered. The first observation of an incomplete frame starts a monotonic assembly deadline; fragments do not extend it, and completing the frame clears it ([deadline state](../../src/frame_deadline.rs#L1-L46), [client polling](../../src/server/pool.rs#L145-L185)). An idle connection uses `idle_timeout`. Pending output uses the smaller of `write_stall_timeout` and `idle_timeout` when both are configured. Successful writes clear the stall; a peer that makes no write progress is shed, and unsent output is discarded on close ([I/O state](../../src/server/pool.rs#L45-L125)).
 
-## Plaintext admission and execution modes
+## Plaintext admission and connection ownership
 
-Admission occurs immediately after plaintext accept. The server records the connection and, if the live count is already at `max_clients`, writes `-ERR max number of clients reached\r\n`, shuts down the socket, and does not register it as a client. Accepted clients receive configured idle and write-stall socket deadlines before entering the session loop ([plaintext accept path](../../src/server.rs#L1220-L1300)). EOF, protocol failure, worker failure, and shutdown all release the client registry and related handles.
+The readiness reactor accepts at most 64 sockets per pass and services at most 256 runnable turns per pass. It retains runnable connections until `WouldBlock`, so correctness does not depend on another readiness edge. Selector tokens are monotonic and checked against the live slot, preventing a stale event from operating on a replacement socket ([reactor](../../src/server/reactor.rs#L1-L180)).
 
-On the Unix readiness path, the reactor is edge-triggered: it accepts at most 64 sockets per pass and services at most 256 runnable turns per pass. Runnable connections remain queued until `WouldBlock`, so correctness does not depend on another readiness edge. Selector tokens are monotonic and checked against the live slot, preventing a stale event from operating on a replacement socket ([reactor](../../src/server/reactor.rs#L1-L180)).
+Admission records the connection before comparing the live count with `max_clients`. At the limit it records a rejection, writes `-ERR max number of clients reached\r\n` on plaintext, shuts down the socket, and does not register a client. Accepted clients receive configured deadlines before the session loop. EOF, protocol failure, worker failure, and shutdown all release the registry, Pub/Sub state, and admission permit ([readiness accept path](../../src/server/reactor.rs#L150-L215), [client cleanup](../../src/server/reactor.rs#L40-L75)). The Tokio frontend applies the same live limit to admission and task start; an already admitted client is not evicted when the limit is lowered ([Tokio admission](../../src/server/tokio_io.rs#L70-L100), [test](../../tests/network_modes.rs#L78-L120)).
 
-A configured `socket_workers` value partitions connection-I/O ownership, not the keyspace. A worker reactor may execute only connection-local commands such as `PING`, `ECHO`, and `QUIT`. Before transactions, subscriptions, MONITOR, blocked or paused sessions, or data commands, it hands the socket, buffers, session, and Pub/Sub receiver to the data owner; the receiving reactor registers a fresh selector token. Handoff changes the connection executor, not the data-owner boundary ([handoff](../../src/server/handoff.rs#L1-L180), [shared reactor selection](../../src/server.rs#L1218-L1229)).
+A configured `socket_workers` value partitions connection-I/O ownership, not the keyspace. A worker reactor may execute only connection-local commands such as `PING`, `ECHO`, and `QUIT`. Before transactions, subscriptions, MONITOR, blocked or paused sessions, or data commands, it hands the socket, buffers, session, and Pub/Sub receiver to the data owner; the receiving reactor registers a fresh selector token. Handoff changes the connection executor, not the data-owner boundary ([handoff](../../src/server/handoff.rs#L1-L180), [worker coverage](../../tests/socket_workers.rs#L125-L232)).
 
 ```mermaid
 sequenceDiagram
@@ -127,66 +128,44 @@ sequenceDiagram
     Owner-->>Worker: continue transport ownership when applicable
 ```
 
-*Figure: connection-local work can stay on a worker; stateful and data work crosses to the owner.*
+*Figure: local commands can remain on a worker while stateful and data work crosses to the owner.*
 
-The fixed-worker fallback uses managed worker lanes rather than an unbounded queue. Blocking-client socket loans have a bounded 100 ms lease, and fixed workers use nonblocking polling with a 50-microsecond active window after progress; these are scheduling mechanisms, not latency or fairness guarantees. On Linux, the managed accept path may install a 10 ms receive timeout before switching the listener to blocking accept. If setup fails, accept remains nonblocking; other platforms do not use that optimization ([accept setup](../../src/server/accept.rs#L1-L38)).
+The managed fixed-worker path uses bounded per-client loans rather than an unbounded queue. A blocking-client loan has a bounded 100 ms lease; fixed workers use nonblocking polling with a 50-microsecond active window after progress. These are scheduling mechanisms, not latency or fairness guarantees. On Linux, accept may install a 10 ms receive timeout before switching the listener to blocking accept. If timeout setup or the mode change fails, the listener remains nonblocking; other platforms do not use that optimization ([accept setup](../../src/server/accept.rs#L1-L38), [failure tests](../../src/server/accept.rs#L42-L105)).
 
-Explicit Tokio is selected only when bind-time policy permits it. The policy disables that path for combinations requiring the compatibility owner, including append-only persistence, ACL files, audit logging, and TLS; Tokio uses bounded routing and cold-I/O services when enabled. A saturated lane does not drop an already accepted socket. Transport-task panics stop the server, while connection-local I/O errors close only the affected session ([policy selection](../../src/server.rs#L995-L1047), [Tokio transport](../../src/server/tokio_io.rs#L1-L180)).
+Explicit Tokio is selected only when bind-time policy permits it. The policy disables it for combinations requiring the compatibility owner, including append-only persistence, ACL files, audit logging, and TLS; Tokio uses bounded routing and a cold-I/O executor when enabled. Saturating a lane does not drop an already accepted socket. A transport-task panic stops the server, while connection-local I/O errors close only the affected session ([policy](../../src/server.rs#L995-L1047), [Tokio transport](../../src/server/tokio_io.rs#L1-L180)).
 
 ## Native TLS RESP frontend
 
-The TLS listener is separate from plaintext. Each accepted socket is handled by the TLS accept worker; the handshake completes before the socket enters the shared RESP loop. TLS is configured for TLS 1.3 only, with ALPN left empty because this is RESP rather than HTTP/2 or HTTP/3 ([TLS configuration](../../src/server/tls.rs#L1-L12), [TLS listener setup](../../src/server.rs#L955-L996)).
+The TLS listener is separate from plaintext. Each accepted socket is handled by the TLS accept worker; the handshake completes before the socket enters the shared RESP loop. TLS is TLS 1.3 only, with no ALPN because this is RESP rather than HTTP/2 or HTTP/3 ([TLS configuration](../../src/server/tls.rs#L1-L12), [listener setup](../../src/server.rs#L955-L996)).
 
-The handshake timeout defaults to 5 seconds and is an absolute phase deadline. It covers socket I/O and rustls work that can finish from already-buffered bytes. On success, the handshake deadline is removed and the socket receives the configured idle and effective write-stall deadlines. A timeout, certificate or client-certificate policy error, identity-mapping failure, or handshake I/O error closes the TLS socket without a plaintext RESP error. Thus TLS admission differs from plaintext admission: an over-limit TLS peer is closed rather than sent the plaintext max-client reply ([handshake transition](../../src/server/tls.rs#L579-L635)).
+The handshake deadline defaults to 5 seconds and is absolute across socket I/O and rustls work that can finish from already-buffered bytes. On success it is removed and the socket receives the configured idle and effective write-stall deadlines. Timeout, certificate or client-certificate policy error, identity-mapping failure, and handshake I/O error close the TLS socket without a plaintext RESP error. An over-limit TLS peer is likewise closed rather than sent the plaintext max-client reply ([handshake transition](../../src/server/tls.rs#L579-L635)).
 
-```mermaid
-sequenceDiagram
-    participant Listener as TLS listener
-    participant Worker as TLS worker
-    participant Rustls
-    participant RESP as shared RESP loop
-    Listener->>Worker: accept socket and apply admission
-    Worker->>Rustls: select generation and handshake
-    alt deadline or TLS policy failure
-        Rustls-->>Worker: error
-        Worker->>Worker: unregister and close
-    else success
-        Rustls-->>Worker: encrypted stream
-        Worker->>RESP: bounded RESP reads and replies
-    end
-```
+SNI names are matched case-insensitively. With no configured SNI identities, any name uses the default identity; with identities configured, an unknown name is rejected. Optional CA and CRL files enable mutual TLS and revocation checks. Fingerprint-to-user mapping rejects a missing certificate or unmapped fingerprint and must reference an enabled ACL user ([SNI and certificate mapping](../../src/server/tls.rs#L40-L75), [mapping validation](../../src/server/tls.rs#L521-L570)).
 
-*Figure: native TLS validation finishes before encrypted RESP processing starts.*
+Certificate, key, CA, CRL, and client-mapping files are bounded to 1 MiB. A reload builds a complete certificate/SNI/OCSP/CA/CRL/mapping generation before atomic publication. Failed builds retain the previous generation; established connections retain their captured generation and new handshakes use the published one ([reload](../../src/server/tls.rs#L521-L570)).
 
-SNI names are matched case-insensitively. With no configured SNI identities, any SNI name uses the default identity; with identities configured, an unknown name is rejected rather than silently falling back. SNI identities have separate certificate/key pairs and are bounded by configuration. Optional CA and CRL files enable mutual TLS and revocation checks. If fingerprint-to-user mapping is configured, a missing certificate or unmapped fingerprint is rejected, and the mapping must reference an enabled ACL user ([SNI resolver and certificate mapping](../../src/server/tls.rs#L40-L75), [mapping validation](../../src/server/tls.rs#L521-L570)).
+### OCSP
 
-Certificate, key, CA, CRL, and client-mapping files are bounded to 1 MiB. A reload trigger builds a complete certificate/SNI/OCSP/CA/CRL/mapping generation before atomic publication. Failed builds retain the previous generation; established connections retain the generation they captured, while new handshakes use the published generation ([reload](../../src/server/tls.rs#L521-L570)).
-
-### OCSP behavior
-
-Configured OCSP is fail-closed. A staple is bounded to 1 MiB and must validate as a successful `id-pkix-ocsp-basic` response for the served leaf and issuer. The validator rejects malformed, revoked, unknown, stale, or freshness-indeterminate data; `tls-require-ocsp` requires a usable staple for the default and every SNI identity ([OCSP validation](../../src/server/ocsp.rs#L1-L220), [configuration check](../../src/server.rs#L496-L512)).
-
-Optional `tls-ocsp-fetch` refreshes only the default identity. Its endpoint and fetch response are bounded and subject to configured attempts, deadlines, and backoff. Only a response accepted by the same validator is atomically published. If fetching is configured but startup cannot publish a usable staple, startup fails; a later refresh failure leaves the prior generation in place. SNI identities retain their operator-provisioned staples, and the refresher is joined during teardown ([refresh lifecycle](../../src/server/tls.rs#L78-L220)).
+Configured OCSP is fail-closed. A staple is bounded to 1 MiB and must validate as a successful `id-pkix-ocsp-basic` response for the served leaf and issuer. Malformed, revoked, unknown, stale, or freshness-indeterminate data is rejected; `tls-require-ocsp` requires a usable staple for the default and every SNI identity ([OCSP validation](../../src/server/ocsp.rs#L1-L220)). Optional `tls-ocsp-fetch` refreshes only the default identity, with bounded endpoint and response data, configured attempts, deadlines, and backoff. Only a response accepted by the same validator is published. Startup fails if configured fetching cannot publish a usable staple; later failures leave the prior generation in place, and the refresher is joined during teardown ([refresh lifecycle](../../src/server/tls.rs#L78-L220)).
 
 ## Loopback OpenMetrics listener
 
 `--metrics-bind` is optional, and configuration rejects non-loopback addresses. When enabled, a separate `rillcache-metrics` thread accepts one connection, handles it synchronously, and closes it. It reads at most 8 KiB with two-second read and write timeouts and emits at most 64 KiB ([metrics implementation](../../src/server/metrics.rs#L16-L110)).
 
-Only a plain `GET` request line with an `HTTP/1.x` version is accepted. `GET /metrics` returns `application/openmetrics-text; version=1.0.0; charset=utf-8`; another path is 404, while a non-GET or malformed request line is 400. An over-8 KiB request is rejected and the connection closes. Query text is stripped from path matching. This is a tiny HTTP/1.1 scrape adapter, not a general HTTP server, authenticated client surface, or RESP endpoint ([request parser](../../src/server/metrics.rs#L78-L110)).
+Only a plain `GET` request line with an `HTTP/1.x` version is accepted. `GET /metrics` returns `application/openmetrics-text; version=1.0.0; charset=utf-8`; another path is 404, while non-GET or malformed request lines are 400. An over-8 KiB request is rejected and the connection closes. Query text is stripped from path matching. This is a tiny HTTP/1.1 scrape adapter, not a general HTTP server, authenticated client surface, or RESP endpoint.
 
-The body is rendered from one internal `INFO all` snapshot plus a bounded latency histogram, ends with `# EOF`, and uses fixed metric names with no labels for keys, users, or command names. Rendering does not increment the counters it reports, and a scrape is not counted as a client connection. The integration tests check agreement with `INFO`, fixed cardinality, no key/value leakage, operation beside worker modes and TLS, and rejection of non-GET or unknown paths ([metrics rendering](../../src/server/metrics.rs#L112-L220), [focused tests](../../tests/metrics.rs#L122-L238)).
+## Shutdown and boundary tests
 
-## Shutdown and focused tests
+Shutdown stops acceptance, signals metrics and TLS workers, joins them, and reports worker exits or panics rather than silently detaching them. The client loop closes registered controls and releases client state. Tokio shutdown first stops reads, drains only within its bounded shutdown window, and closes controls; TLS signal shutdown verifies that pending TLS clients are cancelled without replaying mutations ([Tokio shutdown](../../src/server/tokio_io.rs#L100-L145), [TLS signal test](../../tests/server_tls_signal_shutdown.rs#L230-L418)).
 
-Shutdown stops acceptance, signals metrics and TLS workers, joins them, and reports worker exits or panics rather than silently detaching them. The client loop closes registered controls and releases client state; append-only mode flushes the journal on server-handle shutdown ([server shutdown](../../src/server.rs#L1470-L1530)).
+Focused contracts are:
 
-Focused contracts include:
-
-- [`tests/network_modes.rs`](../../tests/network_modes.rs): fragmented and pipelined RESP, wire-error isolation, admission limits, blocked/Pub/Sub sessions, and plaintext modes.
+- [`tests/network_modes.rs`](../../tests/network_modes.rs): fragmented and pipelined RESP, malformed-wire isolation, live client limits, blocked/Pub/Sub sessions, and plaintext, worker, and Tokio modes.
 - [`tests/frame_assembly_deadline.rs`](../../tests/frame_assembly_deadline.rs): a trickled partial frame expires while a healthy client remains usable; a complete buffered request can outlive that deadline.
+- [`tests/socket_workers.rs`](../../tests/socket_workers.rs): owner-local readiness, migration preserving session state and pipeline order, blocked/Pub/Sub ownership, and large local replies under backpressure.
 - [`tests/native_tls.rs`](../../tests/native_tls.rs): TLS 1.3, SNI, mTLS, CRL policy, OCSP, handshake deadlines, and reload retention.
 - [`tests/tls_write_stall.rs`](../../tests/tls_write_stall.rs): a non-reading TLS client is shed after the configured write-stall deadline, while a progressing reader is retained ([test](../../tests/tls_write_stall.rs#L112-L209)).
-- [`tests/transport_topology.rs`](../../tests/transport_topology.rs): runtime affinity, mixed TLS topology, and joined shutdown.
+- [`tests/server_tls_signal_shutdown.rs`](../../tests/server_tls_signal_shutdown.rs): signal cancellation, joined TLS shutdown, and no replay of pending mutations.
 - [`tests/metrics.rs`](../../tests/metrics.rs): loopback-only binding, bounded HTTP parsing, fixed-cardinality output, and operation beside worker and TLS modes.
 
 For sequencing after admission, see [request lifecycle](request-lifecycle.md).

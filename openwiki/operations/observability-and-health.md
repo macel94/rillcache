@@ -5,7 +5,7 @@ description: Reference for the bounded INFO, command and latency accounting, slo
 tags: [observability, metrics, introspection, healthcheck, operations]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T08:38:52.484Z
+    at: 2026-12-02T13:02:59.063Z
 sources:
   - id: openwiki-source-4fa3524567a5716d4731b072
     resource: repo://ci/slo-v1.json
@@ -71,11 +71,15 @@ sources:
     resource: repo://tests/persistence_info.rs
   - id: openwiki-source-80947940e183a54d01f593c5
     resource: repo://tests/readiness.rs
+  - id: openwiki-source-67be2bd7d87f3d0c5f362413
+    resource: repo://tests/shutdown_deadline.rs
+  - id: openwiki-source-341fd2f595f4be1920e978e5
+    resource: repo://tests/shutdown.rs
   - id: openwiki-source-b6ada455759c2274aaf2834c
     resource: repo://tests/slo_contract.rs
   - id: openwiki-source-b07bbc792e3e438bc741cc0a
     resource: repo://tests/slowlog.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T08:38:52.484Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:02:59.063Z" }
 ---
 
 # Observability and health
@@ -507,6 +511,75 @@ stateDiagram-v2
 ```
 
 This state flow distinguishes the probe's evidence gates from the operator's separate traffic-routing decision.
+
+## Shutdown, signals and deadlines
+
+Shutdown is a lifecycle guarantee, not an observability reading. The RESP
+`SHUTDOWN` command validates its modifiers before requesting termination;
+`ABORT` is only valid while a shutdown is already in progress, and `SHUTDOWN`
+is rejected inside a transaction. Accepted shutdown forms close the caller and
+stop the server; `SAVE` flushes the enabled append-only journal before the
+server finishes. The focused shutdown tests exercise the default, one-worker
+and fixed-worker modes, modifier handling, transaction rejection, and journal
+flush/replay ([`tests/shutdown.rs`](../../tests/shutdown.rs#L119-L223)).
+
+For a process launched by the CLI, a dedicated signal supervisor listens for
+Unix `SIGINT` and `SIGTERM` (and Windows console interrupt), while a cancellation
+channel covers normal server termination. On a signal it sets the shared
+stopping flag, which stops admission and causes the serving loop to close its
+listeners and join transport workers. During a draining stop, worker control
+sockets are first shut down for reading; the transport gives pending replies a
+one-second `CLIENT_DRAIN_TIMEOUT`, then force-closes workers that have not
+finished. `Server::run_until` flushes the journal after the serving loop, so a
+successful signal shutdown reports joined workers and an enabled journal flush
+([`src/main.rs`](../../src/main.rs#L701-L849), [`src/server.rs`](../../src/server.rs#L1071-L1123), [`src/server.rs`](../../src/server.rs#L1433-L1471)).
+
+```mermaid
+sequenceDiagram
+    participant Supervisor
+    participant Server
+    participant Workers
+    participant Journal
+    Supervisor->>Supervisor: receive SIGINT or SIGTERM
+    Supervisor->>Server: set stopping flag
+    Server->>Workers: stop admission and request read drain
+    Workers-->>Server: finish replies or reach drain limit
+    Server->>Workers: force-close unfinished sockets
+    Server->>Journal: flush enabled journal
+    Server-->>Supervisor: joined or server error
+```
+
+This sequence shows signal shutdown ordering; the probe and metrics listener are
+not readiness gates for this lifecycle.
+
+The supervisor deadline is separate from the one-second per-worker reply-drain
+limit. `--shutdown-deadline-ms` defaults to 25 seconds and accepts 1 ms through
+600 seconds. The supervisor waits for worker/server completion while also
+watching for a second signal; if the deadline expires, or another signal arrives
+while joining, it logs `forced termination: ...` and exits with status 1 rather
+than claiming graceful completion. This is a bounded termination guarantee, not
+a promise that every in-flight command completes. The deadline tests deliberately
+hold a large reply unread and verify forced termination for plain Mio, Tokio and
+native TLS, then restart from the unchanged journal to confirm the acknowledged
+write was preserved ([`src/main.rs`](../../src/main.rs#L720-L800), [`src/main.rs`](../../src/main.rs#L824-L856),
+[`tests/shutdown_deadline.rs`](../../tests/shutdown_deadline.rs#L202-L306)).
+
+```mermaid
+stateDiagram-v2
+    [*] --> Serving
+    Serving --> Stopping: signal or SHUTDOWN
+    Stopping --> Draining: stop admission and close listeners
+    Draining --> Flushing: workers join or one-second drain expires
+    Flushing --> Stopped: journal flush succeeds
+    Flushing --> Failed: journal flush or server error
+    Draining --> Forced: supervisor deadline or second signal
+    Forced --> Exit1: log forced termination
+```
+
+This state diagram distinguishes the cooperative drain and journal flush from
+the supervisor's forced-exit path. A forced exit is not evidence that the
+journal was fully flushed, although the deadline tests verify that their
+already-acknowledged write remained recoverable in the exercised scenario.
 
 ## SLO, durability and performance evidence
 

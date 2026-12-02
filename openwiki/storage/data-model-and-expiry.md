@@ -1,11 +1,11 @@
 ---
 type: storage
-title: Data model and expiry
-description: Owner-local entries share one keyspace and account for key and payload bytes. Covers absolute key and field TTLs, lazy and maintenance expiry, atomic admission, eviction, lifecycle notifications and WATCH or journal invariants.
+title: Data model, expiry, memory, and eviction
+description: Owner-local entries share one keyspace and account for key and logical payload bytes. Covers collection representations, absolute key and field TTLs, bounded expiry maintenance, payload admission, memory-bound derivation, eviction, lifecycle notifications, and WATCH or journal invariants.
 tags: [storage, expiry, ttl, accounting, eviction, watch]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T08:38:52.484Z
+    at: 2026-12-02T13:02:59.063Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -59,7 +59,7 @@ sources:
     resource: repo://tests/memory_stats.rs
   - id: openwiki-source-c2771999110ca1c32a1e6b67
     resource: repo://tests/subkey_stats.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T08:38:52.484Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:02:59.063Z" }
 ---
 
 # Data model and expiry
@@ -104,9 +104,10 @@ Collection payload is the sum of stored member bytes; hashes count field and
 value bytes, sorted sets count member bytes (their numeric scores are excluded),
 and streams count field and value bytes. Empty collections are not retained. The
 key itself is counted once in addition to `payload_len`; expiry maps, collection
-nodes and representation capacity are not. A successful mutation records the
+nodes and representation capacity are not. A committed mutation records the
 payload high-water mark and mutation sequence, even when the logical value is
-unchanged.
+unchanged; conditional no-ops are not committed mutations and do not invalidate
+`WATCH`.
 
 The payload budget and process-memory observation are intentionally separate:
 `max-data-bytes` (and its `maxmemory` compatibility setting) limits the counted
@@ -191,10 +192,12 @@ flowchart TD
     Maintenance["maintenance tick at configured interval"] --> ReapBatch["purge_expired(128)"]
 ```
 
-Each server transport's maintenance loop calls `purge_expired(128)` when the
-configured `maintenance_interval` elapses. The default is about 100 ms, and the
-configuration accepts an interval from 10 ms to 600 s. A single admission also
-reaps due keys in bounded batches, stopping when the candidate fits. `DBSIZE`
+Each server transport's maintenance loop calls `purge_expired(128)` and then
+`evict_over_budget()` when the configured `maintenance_interval` elapses. The
+default is about 100 ms, and the configuration accepts an interval from 10 ms to
+600 s. A single admission also reaps due keys in bounded batches, stopping when
+the candidate fits; maintenance therefore handles both expiry backlog and a
+runtime budget reduction without making RSS itself an eviction trigger. `DBSIZE`
 reaps one bounded batch. `KEYS`, `RANDOMKEY` and `SCAN`-family commands filter
 logically dead entries while traversing rather than necessarily reclaiming the
 whole backlog. A backlog can therefore still occupy payload memory until a

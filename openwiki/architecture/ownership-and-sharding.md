@@ -5,7 +5,7 @@ description: How Rillcache separates socket-worker progress from thread-confined
 tags: [ownership, sharding, mailboxes, concurrency, blocking]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T08:38:52.484Z
+    at: 2026-12-02T13:02:59.063Z
 sources:
   - id: openwiki-source-305ffd806180900c66f1a2a1
     resource: repo://docs/availability.md
@@ -47,7 +47,7 @@ sources:
     resource: repo://tests/sharded_pubsub.rs
   - id: openwiki-source-269fe455062a5519417e42bf
     resource: repo://tests/tenant_boundary.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T08:38:52.484Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:02:59.063Z" }
 ---
 
 # Ownership and sharding
@@ -116,6 +116,12 @@ layout but seed-sensitive across layouts ([router](../../src/engine/shard.rs#L40
 otherwise. Partition `p` maps to owner `p % owner_count`, so every owner count
 through 64 is supported and the fixed partition set is balanced ([layout](../../src/engine/partition.rs#L42-L108)). Empty and binary keys still have exactly one owner. A fresh process seed can therefore place the same key differently after restart; replayed entries are routed into the new layout before serving.
 
+These virtual partitions are an **in-process execution-placement layer**, not
+Redis Cluster routing: they do not advertise hash slots, redirect clients, or
+coordinate nodes. There is one shared layout for the router and all owners, and
+there is no live migration or rebalancing. Changing the owner count or process
+seed is consequently a restart/replay boundary, not a cluster reshard.
+
 ```mermaid
 flowchart LR
     Key["binary key"] --> Hash["seeded XXH3 and SplitMix64"]
@@ -173,7 +179,7 @@ Each owner has separate bounded DATA and CONTROL lanes. A lane admission
 reserves retained input bytes and one message slot under one lock, before the
 retained envelope is constructed; input credit is released when the envelope
 is consumed or discarded. Reply bytes and deferred-reply bytes use separate
-budgets ([budget invariants](../../src/engine/mailbox.rs#L1-L20), [admission and credit](../../src/engine/mailbox.rs#L90-L210), [lanes](../../src/engine/mailbox.rs#L250-L330)).
+budgets, and reply credit remains charged while the owned result is retained in a reply slot or guard ([budget invariants](../../src/engine/mailbox.rs#L1-L20), [admission and credit](../../src/engine/mailbox.rs#L90-L210), [retained reply accounting](../../src/engine/mailbox.rs#L430-L501), [lanes](../../src/engine/mailbox.rs#L250-L330)).
 
 Readiness submission is non-blocking. A full lane returns `None`, and the caller
 keeps the original command vector for retry; oversize and closed lanes are
@@ -182,7 +188,7 @@ bridge callers use blocking admission outside an owner runtime. CONTROL has
 priority, but after eight consecutive CONTROL deliveries a ready DATA delivery
 gets a turn. A reservation disables DATA reception but leaves CONTROL available
 for reserve, decision, scoped read/apply, release, abort, and stop
-([scheduling](../../src/engine/mailbox.rs#L360-L449), [owner state](../../src/engine/owner_actor.rs#L1-L12)).
+([scheduling](../../src/engine/mailbox.rs#L360-L449), [owner state](../../src/engine/owner_actor.rs#L1-L12)). DATA and CONTROL are independent: saturating or closing DATA does not consume CONTROL capacity. These are retained-memory and admission bounds, not throughput, latency, or CPU guarantees.
 
 These are retained-memory bounds, not throughput or latency promises. Router
 sizing derives request capacity from four frame sizes, ordinary reply capacity
@@ -292,9 +298,9 @@ introspection and memory, connection, and process limits remain shared
 
 ## Focused verification
 
-- [Storage-ownership tests](../../src/server/storage_ownership_tests.rs#L1-L240) cover deferred ordering, owner layouts, seeding, and multi-key behavior.
-- [Owner actor](../../src/engine/owner_actor.rs#L180-L327), [router](../../src/engine/router.rs#L651-L1000), and [mailbox](../../src/engine/mailbox.rs#L90-L449) code paths define reservation, confinement, and admission invariants.
-- [Multi-key tests](../../tests/multikey.rs#L1-L156), [sharded pub/sub](../../tests/sharded_pubsub.rs#L84-L194), and [tenant boundary](../../tests/tenant_boundary.rs#L105-L168) exercise the cross-owner and shared-control-plane boundaries.
+- [Storage-ownership tests](../../src/server/storage_ownership_tests.rs#L1-L240) cover deferred ordering, owner layouts, seeding, and multi-key behavior; [owner capacity](../../tests/owner_capacity.rs#L1-L108) documents the default single-owner envelope and explicit client-capacity refusal.
+- [Owner work contract](../../tests/owner_work_contract.rs#L1-L86) keeps O(N) work outside the latency contract; [owner actor](../../src/engine/owner_actor.rs#L180-L327), [router](../../src/engine/router.rs#L651-L1000), and [mailbox](../../src/engine/mailbox.rs#L90-L501) define reservation, confinement, and retained-byte admission invariants.
+- [Multi-key tests](../../tests/multikey.rs#L1-L156), [sharded pub/sub](../../tests/sharded_pubsub.rs#L84-L194), and [tenant boundary](../../tests/tenant_boundary.rs#L105-L168) exercise atomic cross-owner work and the shared control-plane boundaries.
 - [Handoff ownership tests](../../src/server/handoff_ownership_tests.rs#L1-L190) verify client-state preservation and shutdown behavior; [journal ownership](../../tests/journal_ownership.rs#L1-L168) checks exclusive ownership and stale-lock handling.
 
 See [request lifecycle](request-lifecycle.md) for connection sequencing,

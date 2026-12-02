@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:08e924cc5b7a1cb2d9adbe33394ac39fe89178129c32b1846b889f7c62f66083",
+  "pageVersion": "sha256:e02b79670366448d43d01a07bee2276df0885d5165e512d2e6781fe85e0d86bd",
   "claims": [
     {
       "id": "claim_9750a9bdf3634aa7a3c993d8ffb91330",
@@ -849,10 +849,46 @@
           "version": "repo-lines-v1:sha256:def38352692314c7e529d7c803e5b0d515240aff179d293765990278c1c3a462:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyNjRkNWI4ZTkxM2MxYjNkZjhiNmUwYWFmNTAxMDU1MmVmZjRkNWQ5NjYzZjFkODgwNjk0MDU3NTk4NGI2MWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI3MTA0YjUxYjJmMTBlMTllMDBjZGE4MmY5YmVkMmZiZjljYTZjNmQ3M2RiNzA1YTY2ZGRiZTMwZDlmZDc4OTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmY2ZlNmFkZTI5ZWRkYWUxZjVmZGRkOGU1MTU4MWUyNzRlNzkyODhlOTBhMWY4MTA5NjQ4YzZmY2QyZjZmODEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_5761b43ba3934776b8e3e574c3c635d5",
+      "statement": "The startup-file schema is narrower than the CLI: it intentionally omits current CLI controls such as maintenance interval, shutdown deadline, write-stall timeout, command budgets and OCSP fetch settings, and rejects those directives rather than ignoring them.",
+      "evidence": [
+        {
+          "resource": "repo://src/config_file.rs#L119-L182",
+          "version": "repo-lines-v1:sha256:dae66c335b3f69b9c8ff5104fa21578518c4b364a21dfb118a2fea32c0c4f6d2:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxZjEyMjY2N2U3ZjczZTY3NzI2MDZkMjgxNzYyNzczNmRkOTYxZDA3NjIxYTliNTA4M2E4MDdkMmRhOGZkOTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjN2YzYjAwYjlkZWQxYmMwZjdlZjJjYjFkNzAxYjc2YTRjZjhjYjcyM2ZjZDgzNGQ5MGZiMDM5MDg4YTk2MWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4ZjAwYWNkNWJjZmY3YzQxMTBkY2MxYWNiNDU4MWUxNDEwM2I1YTA2ODI0NzQ4ZWIwYmVlMDFlOTgxZjRmMzAifQ"
+        },
+        {
+          "resource": "repo://src/config_file.rs#L19-L70",
+          "version": "repo-lines-v1:sha256:8362505ce3de1feb837c79862bcabf0d7bb05e1bd382c7efe901277356878669:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxYTY5MjAyZGEzYTQ3ODRiNDliNzcyYWNjMmNkMmVkOTA4YjQ0ODEzN2NiNDY4YTJkOGQzOTdiYWNlMDk1MjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNjMmMzNDU4NTczNzdhZWFmNjgyMjFhN2VhOTY0YTBmZjkwZGYxY2FhYzEwZDYxZmY4NDVlYjRhZDc3NWYwZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0OGI0YjllYjA4ODEyNDhjODkwZmRjZmJmNDBiMDZjYjM5NzQzNDM5NzRmMWM1ZWNkMjcwNmZiNzM3ZWFiZjAifQ"
+        },
+        {
+          "resource": "repo://src/main.rs#L197-L240",
+          "version": "repo-lines-v1:sha256:aaf70f4589fae4a5f275ba0cbba9c58a666328fd81b527f491222b7ae78253ba:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjY2Q2NmRiYjNhZTY4NDcxZjQ0OTYxYzM0MTMzODE4MjVkY2Q0MzI5MTMzOGY3ZTM0ZDUxMTU0OGQzZDRmNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0OTEyNjhiMGM2OGY1Mjc3OWUyMzEwZjIyMWYxNDkzMTlmNDJkOWZiZTUzNDcyM2NjNjI0ZDRmZWZiZTgwNmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzMTFkYWQxOWM0ZmIwOTcyMzBkYWQzMTI0NDI3NzRjNzA2MzQ3M2U2NDFiYWQwZjIxMDcxNjkzNTA4ZWQxN2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2NjZhMDQ2YzE4ZTU5MmUwYzNhOTI2OTFmNjdmNWJjNjdjYWUzY2NjZTk5NGYxODMwOGUzNzEyYWU1MjNjMWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a6c1d7c01ab34b59849c61c5c72d11dc",
+      "statement": "`Server::bind` validates and loads startup state before service, binds plaintext and metrics listeners before constructing and binding the optional TLS listener, and returns errors without starting workers or accepting clients if later resource construction or binding fails; journal replay is therefore completed before service begins.",
+      "evidence": [
+        {
+          "resource": "repo://src/server.rs#L1043-L1081",
+          "version": "repo-lines-v1:sha256:f385337438ae8ba9c4a790385d7f468a37801896f39f32b5786dd9d16c076952:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2MmVmMjdmNDkzMGExMjVmZjhlNmJlNTFkYTk3MzYzN2UzOGM0MzZkYzBkNjJhOTM4YmIwZjk3NDg0ZWQzNzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyNmU1YTg1NTY4MDE2YmVlMjFmYTVmNzExMWU5ZmY4NmZhMmE3NGQxMzJkMWM3MzEzMjcwMGQyYTk5YzVjMTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhNWVkN2I3MTcxYTBkY2FiMWJmZDllYzI1MTZmMzI4MmYxOTBhNWU1YTE0NzA5ZTM3Y2JlMmVlODhjZDg2NDUifQ"
+        },
+        {
+          "resource": "repo://src/server.rs#L867-L1005",
+          "version": "repo-lines-v1:sha256:3fa0ba87b27a9c26804b36b805c69722c8ceddbdeebb046499ca949358a0a5ea:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiNzhhNmEzMDkzOWNmOGMxNmJmZjczOWViYjg5M2EwMDNmNTJkMjNkZDkwMWI3NzI0YWJmOGMxYzMwODk2YThkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0NjViNzQyMTYwNDY2ZjE4MmY5OGIzNTY5NjQ4ZjRlMDBkNmM2MTcxOTQwYjA0YzFjZTIyYWU4NmQ3ZjEwOTU3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyMzEyYTIzNGRhYTIxNDgyN2E3NTc3Zjk2YWJmYzVmNGM0MjUzYjk5Yjg3MTdkMjI1NTE5OWQyODQ1NzAwMGE0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1MWQ4NDkyZjE4OTdkMmM3NzkzMTNmZjg0ZGZjMDcwMGNhZTJmYzA0MTFjZDg5NmM4N2U2YWRkNDUzN2NjZmQ4In0"
+        },
+        {
+          "resource": "repo://tests/config_schema.rs#L91-L133",
+          "version": "repo-lines-v1:sha256:f82bd203e22efec7905c75df6d05f1c7a733599c1c7ee7ad51bd9221f6260aa2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZGEyMDgwNzc1ODgwZjk2ODkxOTQ5OGFjNjRiZGU1ZmRjYTE3YzRlOTQ3M2VhZDc2MTExMzk3ZThhMDZkODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxYTRjYjFlYjRjOTI5NWQ4ZWRhNDIzMmQzZDM3OWI3YTdkNWMzMmFjYjQ0NDM3MTM0NTU1ZDVlOTcwNmIxNGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T08:38:52.484Z"
+    "at": "2026-12-02T13:02:59.063Z"
   }
 }

@@ -5,7 +5,7 @@ description: Explains which transaction, watch, blocked-command, pause, subscrip
 tags: [transactions, watch, blocking, pubsub, notifications, sessions]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T08:38:52.484Z
+    at: 2026-12-02T13:02:59.063Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -63,7 +63,9 @@ sources:
     resource: repo://tests/sharded_pubsub.rs
   - id: openwiki-source-f973395715fc1b666fbe1c33
     resource: repo://tests/stream_block_group.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T08:38:52.484Z" }
+  - id: openwiki-source-6516f9d4305e1cfdaf1a1967
+    resource: repo://tests/stream_pending.rs
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:02:59.063Z" }
 ---
 
 # Transactions, blocking and Pub/Sub
@@ -159,8 +161,9 @@ A successful blocking mutation performs its owner mutation and journal commit
 before publishing its keyspace notification and completing the reply. List
 moves and pops therefore expose the committed owner state before their
 notification ([blocking owner operation](../../src/engine/blocking.rs#L24-L87)). Stream blocking reuses the same session continuation, but consumer groups
-retain pending ownership and acknowledgement-oriented recovery; a destructive
-list pop does not ([stream group test](../../tests/stream_block_group.rs#L101-L164)).
+retain pending-entry ownership until acknowledgement and can redeliver or claim
+those pending entries; a destructive list pop removes the value without a
+pending-entry/redelivery record ([stream group test](../../tests/stream_block_group.rs#L101-L164), [stream pending behavior](../../tests/stream_pending.rs#L1-L220)).
 
 ```mermaid
 stateDiagram-v2
@@ -231,8 +234,9 @@ sequenceDiagram
 
 Pub/Sub is process-local and at-most-once. Frames are not journaled, persisted,
 replicated, acknowledged, replayed, or queued for reconnect. A subscriber that
- disconnects can miss messages; resubscription starts with an empty delivery
-history ([pub/sub implementation](../../src/engine/pubsub.rs#L1-L12), [reconnect test](../../tests/pubsub.rs#L199-L267)).
+disconnects can miss messages; resubscription starts with an empty delivery
+history, and a process restart loses all registrations and in-flight frames as
+well ([pub/sub implementation](../../src/engine/pubsub.rs#L1-L12), [reconnect test](../../tests/pubsub.rs#L199-L267)). This is delivery loss, not replication lag: Pub/Sub does not make an owner’s data durable or copy it to another owner.
 
 ## Keyspace notifications and persistence ordering
 

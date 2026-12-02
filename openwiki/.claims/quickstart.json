@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4cb77f8705436ff43d9d2f33d5ce1eb1c9b44a71c4d5935c33822b902ba861a1",
+  "pageVersion": "sha256:ba9245ec82ebc2c23090ea31fd38d5d148e83fb68e8ba697bee0e483784a1c40",
   "claims": [
     {
       "id": "claim_f03fd7123db449208843b723b91790a3",
@@ -211,10 +211,66 @@
           "version": "repo-lines-v1:sha256:68141e8a9e7713b3a644c823be2addc7704dd632ab88928c880b89cc8dd6efa7:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4YjJhNzVjZTBmM2Y3ZDU0MGJkYWYwZGU2YjM3MDQzYzc0MWI5ZTZjZTU0NzRiNWI0YWI1ZTc4NzYxNDMwOWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5YWMzNmMwMWNkMDQ0OGVmYTgxNTg2OGRhMTUxMmVlOTZmNjY1NzEyOTI1NjAxZjlhYjBhNjBkZDkzZjBmN2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3ZjBlYzdmM2M1ZGY2YWNjZjI4Y2RiNzRmNWQ4ZDA0MTliMTcwNmYyMTYxOWFlNTc1YjlmMmY1ZmI1ZmQyMmIifQ"
         }
       ]
+    },
+    {
+      "id": "claim_b39e4788b2494b9698f80a70d151fa77",
+      "statement": "The repository maps important change surfaces to focused proof suites: protocol/framing changes to `tests/protocol_fuzz.rs`, `tests/frame_assembly_deadline.rs` and `tests/core_dispatch.rs`; ownership changes to owner/router and hand-off tests; and persistence/security changes to journal, durability and security-gate tests.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/journal_tests.rs",
+          "version": "repo-file-v1:sha256:7e045078a36f8fabb6ecbe954e062061c200f3100c4861a47de47cbb34ba98ce"
+        },
+        {
+          "resource": "repo://src/engine/owner_actor/tests.rs",
+          "version": "repo-file-v1:sha256:95e6392676a47303a50ece333655300ec512ed284bb9604c613b1d92cf128419"
+        },
+        {
+          "resource": "repo://src/engine/router/tests.rs",
+          "version": "repo-file-v1:sha256:9e3087302f4f5cdce780797d7b683f1916fe12976b5e1ac9f995a45be713bb85"
+        },
+        {
+          "resource": "repo://src/server/handoff_ownership_tests.rs",
+          "version": "repo-file-v1:sha256:fe02b9efed3e0ef6ce580979ef6ffb011d5259ccd3943334a092294c834a6c3a"
+        },
+        {
+          "resource": "repo://tests/core_dispatch.rs",
+          "version": "repo-file-v1:sha256:d38ccac4c70c830f87a02cdf3616575eb27388c17c238b75ff800c385f964a99"
+        },
+        {
+          "resource": "repo://tests/durability_crash.rs",
+          "version": "repo-file-v1:sha256:8bed6b9d697b698708283ae39a5533e9a40a06f7fb49887215b401c666fef6f2"
+        },
+        {
+          "resource": "repo://tests/frame_assembly_deadline.rs",
+          "version": "repo-file-v1:sha256:d51d418360de8713da0b41872263c47ba5f896ac593cb6759bd873af2d821220"
+        },
+        {
+          "resource": "repo://tests/protocol_fuzz.rs",
+          "version": "repo-file-v1:sha256:a87582d25458a734a546330f67a92c482249576641aa3731f087511d766f22b0"
+        },
+        {
+          "resource": "repo://tests/security_gate.rs",
+          "version": "repo-file-v1:sha256:4fd8088f753a8e1e6e3a1adae68c0a96ab18beded7c15c49226a64b925726416"
+        }
+      ]
+    },
+    {
+      "id": "claim_527f2fc19dbb4887a3bbf5523a97b4b9",
+      "statement": "The Makefile widens validation by stage: `make test` runs the Cargo graph under worker modes 0, 1 and 4, `make check` adds readiness, constrained single-CPU and opt-in Tokio paths, and `make ci` adds release smoke and the harness-free core benchmark.",
+      "evidence": [
+        {
+          "resource": "repo://Makefile#L177-L181",
+          "version": "repo-lines-v1:sha256:e20cc84cdeef59bc5b9b6a45120f82673f0b73a757bf72421b12e4da3959172b:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDQ0NjA1M2YzYjlhNzhjMjcwY2RiMWIwYjQxYjIyNjU0NmIxNDdkN2MyOTE4ZjkxNzgzNDczMDJkYzc1MThhMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTI0NWZhNjFiNDM1M2VjZDVjM2QxYTQ3ZmU4ZWFmZWE1OTQ4Nzg4MjVlY2IzZjQwZGU3MGMxMzI4ZjdjODY2NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzYxMGFlYzY4ZDY3NGEyYWQ4YTZlYTMzODYxNzVhMGU3NzdiOGQ1N2NlMmQyZTViOTMyZWRjOTNiM2Y5MWU1MCJ9"
+        },
+        {
+          "resource": "repo://Makefile#L37-L74",
+          "version": "repo-lines-v1:sha256:fd7bba6f9f1a8fd3ac789d79e036691b6f1e1a53c2bf8d4963d9f0e75d0c2f51:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3ODg1Yzg3NDlkN2JjNTFhNzExNGJkNzJkMjMyYzg2MzNlOTFmOWFiNDA1MjU4MjY5MzIxN2U3ZTNkZDUxMmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlNGM3ZjY4NjVmNTY0NmM0ZDYwYzQ2ODYwZWJiZGU2NGEwOWJkMzRjN2Y0ZGQ0ODg0Mzk1ZjYyM2UwNWU1ZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0MTY5NjlhYzMyOGI5NDQwZGQyOTY0MmRlMmEwZDU1ZTI2NDIwZjMyN2E0M2NlZDIxYTQwMTg1NmI3YTc5NDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExMTc2YmNlYWRlMTY5MGM5NjU2ODY1Njk4Zjg4MGM4ZGYzYzFiMmNhMWE3NWFlYmUwN2ZjZTM2NWNiMjIxNjcifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T08:38:52.484Z"
+    "at": "2026-12-02T13:02:59.063Z"
   }
 }

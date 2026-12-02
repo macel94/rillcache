@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:da6cdb0b9b84cf1ec78aea260bba5978bfb96b5ab2547d6bf8f8d70d67283e2a",
+  "pageVersion": "sha256:605e480d9df55c2c824127179fce6549f713dc959484ecb84a02d28bd8af45c3",
   "claims": [
     {
       "id": "claim_75dd9939d0c74e9f8fa06d6b5d17a635",
@@ -675,10 +675,74 @@
           "version": "repo-lines-v1:sha256:a971b7c55ea8e39b886b27c4e71b326e8c89d4c4d9cdce1913c86456241a7da3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMWQ3ODQzMjYzYmI0YjYxNTAyYjdhZTlkOTJhYzdiMTIxYjhkNzBlNGYxNDIxYWZkNzE5YmZmYzVlODk4ZjU1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5N2RiODRjYmY1ZDBhZWZiNmNlOGUyMzVjYWVjMzk2OWU3NmM3MDk3YTIxM2M1NDEwYTBkN2UxNWJlYmQ3YjM4IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlZjQ4OWE5NmFhMTk0ZTBhMTg3NGE0N2Y5ODMyMDZmZTdmODY1NjI2YjQ3ODY5Zjg0OTYzOGQ1NDQ3YTVlNDdlIn0"
         }
       ]
+    },
+    {
+      "id": "claim_f916babeb10242c5ac426b89acaa6af1",
+      "statement": "The server exposes only database zero: all-zero SELECT indexes succeed, non-numeric indexes return an invalid-DB error, and numeric non-zero indexes return an out-of-range error; there is no per-database routing or isolation state.",
+      "evidence": [
+        {
+          "resource": "repo://src/session/client.rs#L653-L672",
+          "version": "repo-lines-v1:sha256:7a7b774c2cdea42141649a84e4b1df2593025121e5a3b65b138ea8e3959929f1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjZGMxOTkwMDg1YzJkNWE4N2RkMTQzNjMwNmExYWRmZjlmZTgxYThmOWFhN2M3NDdiZmE4OWNhMGI5NTg0MDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxOTYwMzhjMTdkOGIzNmRiNWIzODBjNzRiNjA3NzYxZWIwNWVlYmFlZDI0MWJhYzJmMDE2MjAxMjEwOTlmZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/sessions.rs#L182-L209",
+          "version": "repo-lines-v1:sha256:8860956b595a3d295cddb1dc6d9e8e75e41eb6b3406f718aff1a6e595ccc2d32:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlYTFmMmFiMDU1YTBmNWY1YTVjOWY0NmRiZmI2MzUxMGYwNjAyZDc2ZjA2YWZmMWI0YWFmNGU2MzNlYjM3YjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2NWZhYTcxYjM2YjBiNjIyNDk4Y2ZlZTM4NzllN2EwZDBjOGM1Yjc4Y2Q1ZTBlMGM3ZmYxNzViYjZlYzk5MjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjMzZjNDVlMzQ1MGU3NjJlODQ5YzI3ZDIxNmFkOTliZTQ2NjkxZjE0YTljN2MxNmVjNzAyNTUxMWM1MWU0NjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQzOGZkMDZjMDA2ZTBkMTlhZGM1ZDgyNDZiYTAzOGFhYjhmMjZkMTlhY2YxMTc1NWJjMTYyMDcxYzlmZjA1OTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c4bd89e330d847b3a526a40bab88499c",
+      "statement": "The server is standalone rather than a cluster router: ROLE reports a master with zero replicas, replication commands do not establish a replication stream, and CLUSTER topology probes such as SHARDS, SLOTS, and NODES return a cluster-disabled error.",
+      "evidence": [
+        {
+          "resource": "repo://docs/compatibility.md#L42-L60",
+          "version": "repo-lines-v1:sha256:d4494ebb3df92bc4d9fef91bcbc25a9c93af2d1e178332eeb288b1f5be6206f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyYzM5NGM5OGFlOGU0MTkwNmE4NWZiMTgzMWFhMjFhNmU4Zjg3NmVjMTYzM2Y3YmJiNDBiOTVmZGQxY2NmZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiNTMxMTFhZDI4ODE4ZmExM2M5YjQ5MzA1YTI3ZjBkYzg4MDI1NTMxMzRiZTVkMDVmMjljM2UwOGVkMGIxOGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxNWU1ZWYxNTBkNjk5YzRlMzQzMzM4OTFlM2MwYzNmYTVhNGU0OWQ5NmIxMjE0YjhhZDJkNTQwMDBlNzhmNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY0NGRiMmQxMDliMTRjZGEyOTcyNjM5NTU4YjRiZjEzZGNhMTBkMmM4NDhhNDRjMzgxZjJhZTExY2Q2MjQxZGQifQ"
+        },
+        {
+          "resource": "repo://src/engine/discovery/mod.rs#L1028-L1045",
+          "version": "repo-lines-v1:sha256:553fce6940e7663ef2f95ed6d8a131b3e004d4fb709c2f78fd2f143187b53c89:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5YzU5NDQyOTljZmVhNDQ5YjQxYjAwYzdkMDIzOTBiYzVkMDkyYjc5ZDg3N2Q1YjVmZjIyNTQyYmJjNzZmZjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNGZkOThmZDhiODhjMzI5NTAyZjE0Y2M4MzVmNTRjNTA2ZDhlZTM0YWU3MjZjODQwYzI0NmVjY2QxYWM5ZjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0ODYyNjc4ZmE4ODA5YmZkZjdiNmQyODEzMjU2MzdhNmFlNzM1MzBmZWMxZmYxNzgzZmY5Y2U2OTIxZjgwMjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlOGZkZWEzMzUwZGVjMDI3ZGFiYzRlZTRiYjUzMTA4YjY0Y2I1MmViNjNjYTZiOWJkZGU1NTE2ZGY2ZmE0MjAifQ"
+        },
+        {
+          "resource": "repo://tests/discovery.rs#L154-L205",
+          "version": "repo-lines-v1:sha256:8017dee23049b21c098e86ffe2a9914515bca10b97068fc8d474aaf8bda59dcb:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3NmQ1NWUyOGQwMDMzYjUwYTg3OWNhYWQ5MzY3MjY3MDE5NWE5ZTUxNWVlYjY5MGUzMDViMWRlMDE5ZTJiODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNzVjNzBkOTQ2MzYyNWUxMDc5ZmQ4ZmM4ZWU2MmFkMmU5MmM0MmJlYWFiZmQ4NWI3OGQ4ZTBhNDk3OWI5NGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4YTA2MTc0MmU0ZWE0NDU4ODQyNTQ5MDUxNTVkYjBjMmEyNWYzNjZhZGMyMGFmZjRjYmEzM2E3MjQzZTM0MzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjliZGEyMTM4MTdkODEzMGYzZTY1MjY1MGUxZWE1MmVmYTQ4MmM3YWE0MDQ3NWI2MjZhYTllZWI2MzgzYTU1ZDYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fa53ed1b099e43c0ac88b13502c57fce",
+      "statement": "Lua scripting and server-side functions are not an execution surface, and loadable modules are not supported: execution entry points are absent or explicitly unsupported, flush forms only acknowledge an empty registry, and COMMAND LIST FILTERBY MODULE returns no names.",
+      "evidence": [
+        {
+          "resource": "repo://docs/compatibility.md#L61-L76",
+          "version": "repo-lines-v1:sha256:fcfe41655938216c0db9a2688800b57159ac782d1b66f8d451b815b9d0848da6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5ZTI4NDc2NzZmYjEzNWU5MWM5YTA1OWMwNzY1NzU0YTJjODQ5ZGNmODA1ZTFiZWIwMTZhNDY3ZjlmZTI4YjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3Mjk0MDBlNWNkM2U5YjQwM2U2OGI4MzZkZGE3MTFhMWIzYTM5ZWIzZTYxMjljNzhiYmY1MDY5NmJkZTZjYmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkMzk5MDczZjAzNzdiMzVmZGI0NGVkOTY4OGRkYzBjNGMxYzNkZjg1Y2FhMDNjMjY4NWUxZTYzYTQyMDAyNDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVjMzU2N2E3YzdmNDExMzUzNmUwODMyNmJmMjljODE5YTkxMDcyNjY0ZmYxZGJhMjQ4NjU1MWI1ZWRiNjdkMzUifQ"
+        },
+        {
+          "resource": "repo://src/engine/discovery/mod.rs#L1320-L1409",
+          "version": "repo-lines-v1:sha256:0cca77198188ee58183762d58d9cdca01e03317b6704ee6ebb792116cc2c7d27:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjMWEyMTA2ZjZmYjhkMWM5ZTA1Y2ZiMmNmY2U3NzNhM2QwZmMwZjljNGIzMWY4MjczOWNiMjgwYTE2ZmQ1MDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjMTBkODc1YTIxNTU4NmI1OThjMzU0NjY2NzUzNzQ2Y2U5YzM3NmM2ZjFhYzY0NzVkYTY0N2Q2MTYwNjI5ZjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczODg1ZDM3YWU1OTQzYzQ4NmQ0M2VmNmIwYzhhYjFhZGEzMWVmYTZmZTliNGYzNDcyYTY4YzMyOTZkYWUxODAifQ"
+        },
+        {
+          "resource": "repo://tests/discovery.rs#L1010-L1022",
+          "version": "repo-lines-v1:sha256:16219e6e30d4adf13d8097dcbf3339cb1c2435ae11587e49945a9bd542f2b2b5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3OTMxOWQxNTY3YTI4NWZmZmIyYjZhNDE2OGJmZTExMjE0ZjkwYzdkOWNiNDg5YTQ5NDk3NGY4OTQ4MDYxMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkOWRjYTk2ZWY3NTE3M2IwNjc3YTdhMTUyMzI0NTFhMjdiNDdkYzQ0OWQ0NjYwMzQ4NTIwOGE3ZWE3ZDczNzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdiYzYwMzZiNWRkMDA0YmVlMzBlYzVmZGJiNDA5NDcxZjM4NmZmYWM1ZTQ1YjlmNDc0ODMwMTRkZmQ1NTNiNWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxNzZlMjI1NTA4ZDBlZWU3YmE2Nzc1YzNiMzBiMzFiMTNhYTA5ZTk2ZjRiNGZkZDRmYzEyZWVmNDY1NmFmODUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bbdc7a1120a44fef91f14bb9bd4ab77d",
+      "statement": "Clients must use the bounded standalone compatibility contract rather than expect MOVED or ASK redirects, cluster slot refresh, Lua/functions, or module loading.",
+      "evidence": [
+        {
+          "resource": "repo://docs/compatibility.md#L42-L76",
+          "version": "repo-lines-v1:sha256:48c5ba597a2880a44df11baea0da4bf81b3de969ce4defc97d210d2ef04f714c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyYzM5NGM5OGFlOGU0MTkwNmE4NWZiMTgzMWFhMjFhNmU4Zjg3NmVjMTYzM2Y3YmJiNDBiOTVmZGQxY2NmZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3Mjk0MDBlNWNkM2U5YjQwM2U2OGI4MzZkZGE3MTFhMWIzYTM5ZWIzZTYxMjljNzhiYmY1MDY5NmJkZTZjYmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxNWU1ZWYxNTBkNjk5YzRlMzQzMzM4OTFlM2MwYzNmYTVhNGU0OWQ5NmIxMjE0YjhhZDJkNTQwMDBlNzhmNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVjMzU2N2E3YzdmNDExMzUzNmUwODMyNmJmMjljODE5YTkxMDcyNjY0ZmYxZGJhMjQ4NjU1MWI1ZWRiNjdkMzUifQ"
+        },
+        {
+          "resource": "repo://tests/discovery.rs#L154-L205",
+          "version": "repo-lines-v1:sha256:8017dee23049b21c098e86ffe2a9914515bca10b97068fc8d474aaf8bda59dcb:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3NmQ1NWUyOGQwMDMzYjUwYTg3OWNhYWQ5MzY3MjY3MDE5NWE5ZTUxNWVlYjY5MGUzMDViMWRlMDE5ZTJiODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNzVjNzBkOTQ2MzYyNWUxMDc5ZmQ4ZmM4ZWU2MmFkMmU5MmM0MmJlYWFiZmQ4NWI3OGQ4ZTBhNDk3OWI5NGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4YTA2MTc0MmU0ZWE0NDU4ODQyNTQ5MDUxNTVkYjBjMmEyNWYzNjZhZGMyMGFmZjRjYmEzM2E3MjQzZTM0MzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjliZGEyMTM4MTdkODEzMGYzZTY1MjY1MGUxZWE1MmVmYTQ4MmM3YWE0MDQ3NWI2MjZhYTllZWI2MzgzYTU1ZDYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T08:38:52.484Z"
+    "at": "2026-12-02T13:02:59.063Z"
   }
 }
