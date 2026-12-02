@@ -80,7 +80,10 @@ hcloud server list -l pilot-run          # or list them by label prefix
 5. Writes `/var/lib/pilot/DONE` and powers the host off.
 
 The evidence directory is the only thing that leaves the host, so a failed run
-still leaves the logs, exit code and partial results for diagnosis.
+still leaves the logs, `env/exit.txt` and any partial results for diagnosis. The
+driver reads `env/exit.txt` after collection and exits non-zero when it is
+missing or non-zero, so the workflow cannot report a failed measurement as a
+successful run.
 
 ## Limits
 

@@ -25,6 +25,12 @@ sys.modules.setdefault(SPEC.name, pilot_host)
 SPEC.loader.exec_module(pilot_host)
 
 
+def write_status(destination: Path, value: str) -> None:
+    path = Path(destination) / "env" / "exit.txt"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(value + "\n", encoding="utf-8")
+
+
 class TokenTests(unittest.TestCase):
     def test_token_file_is_used_and_stripped(self):
         with tempfile.NamedTemporaryFile("w", delete=False) as handle:
@@ -98,6 +104,11 @@ class RenderTests(unittest.TestCase):
         for reference in sorted(references):
             self.assertTrue((ROOT / reference).is_file(), f"recipe references missing {reference}")
 
+    def test_the_recipe_publishes_status_and_logs_with_evidence(self):
+        text = pilot_host.render(pilot_host.TEMPLATE, self.values())
+        self.assertIn('$EVIDENCE/env/exit.txt', text)
+        self.assertIn('$EVIDENCE/run.log', text)
+
     def test_the_recipe_never_contains_a_token(self):
         text = pilot_host.render(pilot_host.TEMPLATE, self.values())
         self.assertNotIn("HCLOUD_TOKEN", text)
@@ -161,6 +172,10 @@ class LifecycleTests(unittest.TestCase):
                 pilot_host,
                 "collect",
                 side_effect=RuntimeError("boom") if collect_error else None,
+            ) if collect_error else mock.patch.object(
+                pilot_host,
+                "collect",
+                side_effect=lambda **kwargs: write_status(kwargs["destination"], "0"),
             ),
             mock.patch.object(pilot_host, "destroy"),
         )
@@ -198,6 +213,26 @@ class LifecycleTests(unittest.TestCase):
         with create, wait, collect, destroy as destroy_mock:
             self.assertEqual(pilot_host.run(self.settings(False), "token"), 1)
             destroy_mock.assert_not_called()
+
+
+    def test_a_nonzero_recipe_exit_fails_the_run(self):
+        create, wait, collect, destroy = self.patches(created=True, sentinel=True)
+        with create, wait, mock.patch.object(
+            pilot_host,
+            "collect",
+            side_effect=lambda **kwargs: write_status(kwargs["destination"], "4"),
+        ), destroy as destroy_mock:
+            self.assertEqual(pilot_host.run(self.settings(False), "token"), 1)
+            destroy_mock.assert_called_once()
+
+    def test_a_missing_recipe_exit_fails_the_run(self):
+        create, wait, collect, destroy = self.patches(created=True, sentinel=True)
+        with create, wait, mock.patch.object(
+            pilot_host,
+            "collect",
+            side_effect=lambda **kwargs: Path(kwargs["destination"]).mkdir(parents=True, exist_ok=True),
+        ), destroy:
+            self.assertEqual(pilot_host.run(self.settings(False), "token"), 1)
 
 
 class InterfaceTests(unittest.TestCase):
