@@ -11,8 +11,8 @@ on:
       profile:
         description: Which measurements to run
         type: choice
-        options: [gate, matrix, both]
-        default: gate
+        options: [hour, gate, matrix, both]
+        default: hour
       commit:
         description: Commit, branch or ref to check out on the host
         default: origin/main

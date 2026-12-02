@@ -43,6 +43,38 @@ Keep the token in the CI secret store and materialise it as a file, or export
 `HCLOUD_TOKEN`. The script never passes the token on a command line: `hcloud`
 receives it through the child environment.
 
+## Billing: every started hour is charged in full
+
+Hetzner Cloud bills **each started hour in full** — there is no pro-rata by the
+minute, and the Cloud API exposes no usage or invoice endpoint, so the console
+invoice is the only source of truth. A `ccx33` in `hel1` is **EUR 0.2297260/h
+gross** (VAT 22% included, verified through `GET /v1/pricing`), which means:
+
+- a two-minute smoke test costs the same as a full hour: **about EUR 0.23**;
+- a run that overruns 60 minutes bills a **second** hour;
+- `ccx23` is EUR 0.1427400/h and a primary IPv4 adds EUR 0.0009760/h.
+
+### The paid-hour rule
+
+A rented host must be used for **roughly 50 of the 55 paid minutes**. The driver
+enforces this instead of trusting the operator:
+
+- every profile declares its expected busy minutes (`hour` 55, `gate` 30,
+  `matrix` 600, `both` 640, `smoke` 15, `diagnose` 12);
+- `run` **refuses to rent** when that is below `--minimum-busy-minutes`
+  (default 50) and prints why, naming the wasted minutes and the `hour` profile;
+- `--allow-short-run` is the only way to override, and it is meant for diagnosing
+  the recipe, not for measuring;
+- after a run the driver prints `used N min of M paid hour(s) (X% utilisation)`
+  and warns when the profile finished below its declared floor.
+
+### What the `hour` profile does
+
+`hour` fills one paid hour with useful work rather than idling: it runs the
+protected 120-record gate cohort **twice** (an independent consistency check) and
+then a 15-minute soak, on top of the roughly fifteen minutes of toolchain and
+reference builds. The workflow dispatches `hour` by default.
+
 ## Billing and safety
 
 - Hetzner Cloud bills hourly with a monthly cap, so a two-hour run costs two
