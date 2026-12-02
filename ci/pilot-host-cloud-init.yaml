@@ -9,6 +9,8 @@ package_update: true
 packages:
   - build-essential
   - ca-certificates
+  - cmake
+  - cpufrequtils
   - curl
   - git
   - jq
@@ -16,16 +18,18 @@ packages:
   - linux-tools-common
   - linux-tools-generic
   - openssl
+  - pkg-config
   - python3
   - rsync
   - time
+  - xz-utils
 write_files:
   - path: /usr/local/sbin/pilot-run.sh
     permissions: "0755"
     content: |
       #!/bin/bash
       # Pilot benchmark recipe: build, isolate, measure, record, stop.
-      set -uo pipefail
+      set -euo pipefail
       export DEBIAN_FRONTEND=noninteractive
       export DOTNET_CLI_TELEMETRY_OPTOUT=1
       export DOTNET_NOLOGO=1
@@ -34,7 +38,7 @@ write_files:
       PROFILE='@@PROFILE@@'
       STATE=/var/lib/pilot
       EVIDENCE="$STATE/evidence"
-      mkdir -p "$EVIDENCE/env" "$EVIDENCE/dotnet" /root/.cache/pilot-dotnet
+      mkdir -p "$EVIDENCE/env" /root/.cache/pilot-dotnet
       exec > >(tee -a "$STATE/run.log") 2>&1
       echo "pilot run @@RUN_ID@@ profile=$PROFILE commit=$COMMIT"
       # If anything fails the sentinel still records the failure and the host
@@ -52,11 +56,13 @@ write_files:
       cpupower frequency-info > "$EVIDENCE/env/cpufreq-info.txt" 2>&1 || true
       nproc > "$EVIDENCE/env/nproc.txt"
       free -b > "$EVIDENCE/env/free.txt"
+      grep -E '^(cpu |btime|processes|procs_running|procs_blocked)' /proc/stat \
+        > "$EVIDENCE/env/proc-stat-start.txt" || true
 
       # --- source --------------------------------------------------------------
       git clone --filter=blob:none "$REPO" "$STATE/repo"
       cd "$STATE/repo"
-      git checkout "$COMMIT"
+      git checkout --detach "$COMMIT"
 
       # --- toolchains (pins come from the checked-out commit, one source) ------
       curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
@@ -64,11 +70,11 @@ write_files:
       . "$HOME/.cargo/env"
       read -r sdk_url sdk_hash <<<"$(python3 - <<'PY'
       import json
-      pin = json.load(open("ci/pilot-dotnet-pins.json", encoding="utf-8"))["sdk"]
+      pin = json.load(open("ci/daily-pins.json", encoding="utf-8"))["dotnet_sdk"]
       print(pin["url"], pin["sha512"])
       PY
       )"
-      [ -n "${sdk_url:-}" ] || { echo "missing ci/pilot-dotnet-pins.json at $COMMIT"; exit 3; }
+      [ -n "${sdk_url:-}" ] || { echo "missing ci/daily-pins.json dotnet_sdk pin"; exit 3; }
       curl -sSL "$sdk_url" -o /tmp/sdk.tar.gz
       got=$(sha512sum /tmp/sdk.tar.gz | cut -d' ' -f1)
       [ "$got" = "$sdk_hash" ] || { echo "dotnet sdk hash mismatch: $got != $sdk_hash"; exit 3; }
@@ -84,36 +90,32 @@ write_files:
       make competitors
       for family in redis valkey; do
         version=$(sed -n "s/^$(echo "$family" | tr a-z A-Z)_VERSION := //p" benchmarks/targets.mk)
+        make -C "target/competitors/$family-$version" clean >/dev/null 2>&1 || true
         make -C "target/competitors/$family-$version" BUILD_TLS=yes -j"$(nproc)"
       done
-      sha256sum target/release/rillcache target/release/rillcache-backup \
-        target/competitors/*/src/*-server > "$EVIDENCE/env/binary.sha256"
+      redis_version=$(sed -n 's/^REDIS_VERSION := //p' benchmarks/targets.mk)
+      valkey_version=$(sed -n 's/^VALKEY_VERSION := //p' benchmarks/targets.mk)
+      candidate=target/release/rillcache
+      valkey=target/competitors/valkey-"$valkey_version"/src/valkey-server
+      client=target/competitors/redis-"$redis_version"/src/redis-benchmark
+      sha256sum "$candidate" "$valkey" "$client" target/release/rillcache-backup \
+        > "$EVIDENCE/env/binary.sha256"
 
       # --- measure -------------------------------------------------------------
-      python3 scripts/pilot_servers.py --work "$STATE/tls" > "$EVIDENCE/env/servers.txt" 2>&1
-      cat "$EVIDENCE/env/servers.txt"
-      declare -A ports=()
-      while read -r _ label address; do
-        [ -n "${label:-}" ] && ports[$label]=$address
-      done < <(sed -n 's/^ready \([a-z]*\) \(.*\)$/ready \1 \2/p' "$EVIDENCE/env/servers.txt")
-      servers=()
-      for label in rillcache redis valkey; do
-        [ -n "${ports[$label]:-}" ] && servers+=(--server "$label=${ports[$label]}")
-      done
-      if [ "${#servers[@]}" -lt 6 ]; then
-        echo "not all three servers started" >&2
-        exit 4
+      if [ "$PROFILE" = gate ] || [ "$PROFILE" = both ]; then
+        python3 scripts/pr-performance-gate.py \
+          --candidate "$candidate" --valkey "$valkey" --client "$client" \
+          --base-source "$COMMIT" --candidate-source "$COMMIT" --head-source "$COMMIT" \
+          --valkey-version "$valkey_version" --out "$EVIDENCE/gate"
+        python3 scripts/controlled_run.py --binary "$candidate" \
+          --json > "$EVIDENCE/controlled-cohort.json"
       fi
       if [ "$PROFILE" = matrix ] || [ "$PROFILE" = both ]; then
-        python3 scripts/dotnet_benchmark.py "${servers[@]}" \
-          --server-cert tests/fixtures/tls/server.crt \
-          --output "$EVIDENCE/dotnet" > "$EVIDENCE/dotnet/stdout.txt" 2>&1
+        export GITHUB_ACTIONS=true
+        python3 scripts/upstream/daily_prepare.py
+        python3 scripts/upstream/daily.py --smoke
+        cp -r target/upstream/evidence/daily-smoke "$EVIDENCE/dotnet-matrix"
       fi
-      if [ "$PROFILE" = gate ] || [ "$PROFILE" = both ]; then
-        python3 scripts/dotnet_pilot.py "${servers[@]}" --require-parity \
-          --json "$EVIDENCE/dotnet-parity.json" > "$EVIDENCE/dotnet-parity.txt" 2>&1
-      fi
-      python3 scripts/pilot_servers.py --work "$STATE/tls" --stop > "$EVIDENCE/env/stopped.txt" 2>&1 || true
 
       # --- final evidence ------------------------------------------------------
       cat /proc/stat > "$EVIDENCE/env/proc-stat-end.txt"

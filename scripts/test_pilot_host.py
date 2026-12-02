@@ -11,6 +11,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -82,6 +83,14 @@ class RenderTests(unittest.TestCase):
     def test_the_recipe_powers_off_even_without_the_run(self):
         text = pilot_host.render(pilot_host.TEMPLATE, self.values())
         self.assertIn("shutdown -h +120", text)
+
+    def test_every_recipe_script_exists(self):
+        text = pilot_host.render(pilot_host.TEMPLATE, self.values())
+        references = set(re.findall(r"scripts/[A-Za-z0-9_./-]+\.py", text))
+        self.assertIn("scripts/pr-performance-gate.py", references)
+        self.assertIn("scripts/upstream/daily.py", references)
+        for reference in sorted(references):
+            self.assertTrue((ROOT / reference).is_file(), f"recipe references missing {reference}")
 
     def test_the_recipe_never_contains_a_token(self):
         text = pilot_host.render(pilot_host.TEMPLATE, self.values())

@@ -25,8 +25,10 @@ way to keep a failed host, and it prints the `hcloud server delete` command.
 `--dry-run` renders the cloud-init and prints the exact `hcloud`, `ssh` and
 `rsync` steps without contacting Hetzner (it also does not read the token).
 
-`--profile` selects the work: `matrix` (the .NET adapter benchmark and client
-parity from issue #872), `gate` (the repo's three-server comparison) or `both`.
+`--profile` selects the work: `matrix` (the .NET-inclusive five-server daily
+smoke, including Garnet on its pinned private .NET runtime), `gate` (the
+protected three-server performance comparison plus the controlled SLO cohort) or
+`both`.
 
 ## Run it from a pipeline
 
@@ -68,9 +70,13 @@ hcloud server list -l pilot-run          # or list them by label prefix
    and Valkey from the same pinned archives with `BUILD_TLS=yes` (the repository's
    default build has no TLS support, so a plaintext reference would otherwise be
    compared against a TLS candidate).
-4. Starts the three TLS instances through `scripts/pilot_servers.py`, runs the
-   selected profile, and records `binary.sha256`, the server ports, the exit code
-   and the finished timestamp.
+4. Builds the candidate and both TLS-capable references, records
+   `binary.sha256`, then runs the selected profile:
+   - `gate`: `scripts/pr-performance-gate.py` and
+     `scripts/controlled_run.py`;
+   - `matrix`: `scripts/upstream/daily_prepare.py` followed by
+     `scripts/upstream/daily.py --smoke`, the pinned five-server matrix that
+     includes .NET-based Garnet.
 5. Writes `/var/lib/pilot/DONE` and powers the host off.
 
 The evidence directory is the only thing that leaves the host, so a failed run
@@ -82,9 +88,9 @@ still leaves the logs, exit code and partial results for diagnosis.
   governor and core pinning are recorded, but physical topology and SMT siblings
   are the provider's choice. Do not compare these numbers with a bare-metal run
   without saying so.
-- The client runs on the same instance as the server for `matrix`, so absolute
-  latency includes client/server contention on the same vCPUs. The three servers
-  are graded identically, so the comparison is fair; absolute numbers are not
+- The gate comparison runs client and server on the same host; its own affinity
+  placement separates the measured server CPU from the generator CPU, but this
+  is still a single VM, not two physical machines. Absolute numbers are not
   portable.
 - No secrets are baked into the image or the repository: the token stays in the
   client's environment and the recipe contains no credentials.
