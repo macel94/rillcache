@@ -5,7 +5,7 @@ description: Maps focused tests, full CI, compatibility checks, security and dur
 tags: [testing, continuous-integration, compatibility, security, durability, benchmarks, delivery]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T05:27:02.334Z
+    at: 2026-12-02T06:28:50.086Z
 sources:
   - id: openwiki-source-d9332865c23c8b4a4c8af05d
     resource: repo://.github/pr-workflow-gates.json
@@ -65,7 +65,7 @@ sources:
     resource: repo://tests/protocol_fuzz.rs
   - id: openwiki-source-dd0f2e18f85f0b69b20826c3
     resource: repo://tests/security_gate.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T05:27:02.334Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T06:28:50.086Z" }
 ---
 
 # Testing and delivery
@@ -275,12 +275,21 @@ sequenceDiagram
 Caption: the pilot publishes bounded candidate evidence before normal cleanup; the hosted measurement remains non-portable and non-gating.
 
 The cloud-init recipe records host metadata, checks out the requested commit,
-verifies the pinned SDK archive, performs a locked offline build and records
-competitor/candidate identities. Its exit trap writes status and `DONE`; an
-independent shutdown timer limits a host even if the recipe never starts.
-Retained evidence can diagnose partial or failed runs, but a hosted VM does not
-prove bare-metal performance, portability, power-loss recovery, compatibility
-beyond the selected profile or production readiness.
+verifies the checked-out `dotnet_sdk` URL and SHA-512 pin, then runs
+`cargo build --locked --offline --release --bins`, `make competitors` and TLS-enabled
+Redis/Valkey competitor builds. It records SHA-256 identities for the candidate,
+Valkey, frozen benchmark client and backup binary. For `gate` or `both`, it resolves
+`git rev-parse HEAD`, runs `scripts/pr-performance-gate.py` with the candidate,
+Valkey and frozen client plus that exact source SHA, and runs the controlled cohort;
+for `matrix` or `both`, it runs `daily_prepare.py` and the `daily.py --smoke` path
+and copies its smoke evidence. These benchmark outputs are run artefacts under
+`/var/lib/pilot/evidence`, not generated benchmark source committed to the
+repository. The exit trap writes status to `/var/lib/pilot/EXIT` and
+`evidence/env/exit.txt`, preserves the log and touches `DONE`; an independent
+shutdown timer limits a host even if the recipe never starts. Failed evidence is
+retained for diagnosis, but a hosted VM does not prove bare-metal performance,
+portability, power-loss recovery, compatibility beyond the selected profile or
+production readiness.
 
 ## Acceptance and release review
 

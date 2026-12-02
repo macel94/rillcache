@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:dcc5d88f612597539fcb6572363201e8cb02d15cc63f4671229faae3cc0b700d",
+  "pageVersion": "sha256:bcffc084c54ed7c33a12f9b73daa793513f85a1a8573183c169331bd7b1c42aa",
   "claims": [
     {
       "id": "claim_4066a8021d384f1e9c2debbb56f1b3fd",
@@ -719,10 +719,120 @@
           "version": "repo-lines-v1:sha256:d6635de0ad6e47edfb483f92c9be707859621ecae9aeb14d00e6b3182f94a38d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5M2NmZjBmZGZiYmI4ZTBjNzIxZjk1Y2Y1ZjM5N2E5ZDM2YzAwYmY5NmFiYWNmZTQ3MzEzNGFlYmIwM2Y2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhZjg3NzA0MzZkZDUwMTE1MTMzYmQ4OWRjNzA0ZDllMGI4MjRjYjI3ZGJlYTRmYzJmMDg4OTQ3OWFmOTk4YTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdhZTBlNTcyOWNlNzdhZjA0NjgxZWM0OTZmYzNkOTBkODk4OGZhYWRjMWIxNzZiYmM1MzY0YWM0NmFmYTBmMTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgyZWJhMzk3NGY1NGY3MjRjMjY3MDA4MTM0NWExNzg2MGViMmViNjE2YjMwNWE5ZTZmZDQxN2E2MzhkM2Y3ZjQifQ"
         }
       ]
+    },
+    {
+      "id": "claim_3bc7cf78143946269b7d239659f61d20",
+      "statement": "The common RESP transport contract reads bounded bytes into a per-connection buffer, dispatches only complete frames exactly once, supports pipelined complete requests, and applies separate frame-assembly, idle, and write-stall deadlines; a partial frame that reaches the configured frame limit returns the protocol frame-limit error and closes.",
+      "evidence": [
+        {
+          "resource": "repo://src/protocol.rs#L72-L120",
+          "version": "repo-lines-v1:sha256:a4072d9d663ad4717ba081b2d1f98a826aa5a3f4ec93112da81e193fb4cbfc59:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5OGVlOTUxZDNkZjczYzJmMmVlYWJiYzRhYmU3YTliYTA1OTMyNGQxNjM0MmU0YTE5MWY4ODlmNjVmM2VlYWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzNGFmNmE5NTA0NTJkOTIwY2YzNDI0NzI5NGViNzAzOWM4ODNmMTkxODZkOGU1YzFkNDBjMzU5YzUzNDAyNjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwNjNjNGQxYWY4Y2Q4OWJiMGJkZDc2NTdmZmNiZjY4MDZhNjEwZDc5ZDZjOGQ0YzMwN2MyNDFkZjM5MDA1MjIifQ"
+        },
+        {
+          "resource": "repo://src/server/reactor.rs#L250-L334",
+          "version": "repo-lines-v1:sha256:7d3be5cd0ae58a0d6c20418c942e70a5a473b4977f84e19cd47b9bfbe11c8922:eyJzZWxlY3RlZExpbmVDb3VudCI6ODUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDk2OGEwZWM1ZDJlMDg5OTY2NzMwZDkxYWMyOGVlNDRjZTJlZTg2ODI3OTkzZjVlZmU3OTJkNzhmMWM4YzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0ZmQ0N2RmZGRiNjkyYzVmZDE1YTYwYmU2ZmEyNWJlOTBiOWM2ZDhkYzM0MzdjM2I3YWExM2E1MTkwNjY1MzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhOWM2MTUwYTMzMGJhNzkzNmM4MTUxZjYxNzJkZjY1MWQxNDVkMDcyMDVmOTMzYzY2N2U1MDk1NjhlMjJkMDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5ODgxMDU4YWNmZWE5ZDkzODI0MTgzMDA5MTljMmViYWZmYTc5ZjY2ZTcyYjNkNDBlNTZhODg4NDAxZDhmNGQifQ"
+        },
+        {
+          "resource": "repo://src/server/tokio_io.rs#L780-L880",
+          "version": "repo-lines-v1:sha256:59a09300cf61e501a6a17776bc96fc729c996bdc6ddb5237504ff067bca69c20:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0ZTVjMzZlNTE5OTM5NWY1NGRjNmQxNWRhZTMyMmRjODU1MThkNTJiMThmMjY2ZDNmMWRlYjFlOWQ4MTdlMWMwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1NTIyYzQyY2QxOWM2ZDAzZDgwOGM0NTI3MjA1NTI4MjViN2VhMWM1YjQ5MWIyMTg1MTFjYWM3NDE1Y2Y5ZDliIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhMGY3MzYyODE5YzQ3ODI4N2UxZDdlOGJiZDRkNmI2NWNlYTMxYTQxM2FhY2YwYWU4N2M3ZTNmYzhlMmFkNWM3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3NDE2MjFlNjhjZDBjZGM1MTdjZTQ5YjNmNWRiYTU2NmJjZDdjY2RlMTJmZDllMmRiZGE5ZGVmMmJmZmIxYjUwIn0"
+        },
+        {
+          "resource": "repo://tests/frame_assembly_deadline.rs#L42-L183",
+          "version": "repo-lines-v1:sha256:5d8a63a60ce06f72e7119d26febe8c64e32ac78a2554242bd3b5f23ebaa2d54f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NmViMzVhMWJiZWExZTAxMjE0YWFhMzEwMmYxMzNkODcxODBiY2RkYzVlYzE1MDVkMGJmNDI4NTU2Mjc0ZDA3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyMDg1Y2RkNmQ1NmZiNjhhNTZiMDQwMTQ4OTI2ODBjMWQxYzBkYjM3YTdmZDg1YTE0Nzc1ZjlkZDdiMDFmOTBmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2MWUzNjgwYjc4MGU2ZmVmYjA0Mjg3MzYzNGVkZmQ0Y2FmZjhlZjgxZDRmMjY2ODVmMDIxYTgxNDA2NDU1MmY2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjYjgwZjgzM2YwYmE3NWM0YmUzYTYzMTlhMjc3ODYyODM0NGMyNWIwMjNjNzU4NjVmOGNjMGJlMWU0Njg4ZjdmIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_958162f49b0c47bfa878b594df95852a",
+      "statement": "Plaintext admission sends the max-client RESP error before closing an over-limit peer, while registration and the client permit are created only for admitted sockets and are released on connection removal.",
+      "evidence": [
+        {
+          "resource": "repo://src/server/reactor.rs#L144-L214",
+          "version": "repo-lines-v1:sha256:deddd8a03b936a6c93d447a97dcf950f22f3aa0956efe1031f6ac7e2e2c84f8b:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1MGQ2YjNkNmIzMDI3ZjQ0YmU0M2ZhMmRiNWQ3ODlmNGQ1NjM4ZTc4NzkxOGUxZGUxMmU3YTI0NjFkMTM1NjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1NWM1NTBkMjgxZmEyZDIxYzE4ZDY2MTlmZjBkMGUxNmJkNWQ2YTRjYmQwZGFlMGZlMDU2YTVhYWY4OTcyMWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0MjY0OTc1NzQwODQwYWFiMjBlOGExZjFjZTg5NTM3OWM3MTEwOWE2ZTE2ZGZlMGIwMTU4YWUxMTMxZjJhZTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVlN2MwNzE1NDExNjIwNTU2MzQyZWRkYWVkY2RiOWEzZDZlYjQ5OWViM2QxMmNlODJjY2VhODMzMTc1ODY5ZjEifQ"
+        },
+        {
+          "resource": "repo://tests/network_modes.rs#L95-L132",
+          "version": "repo-lines-v1:sha256:d59bb5876a2eafa4589fbb99ef4205252bec144e5861af2bb0be060599edeae8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0YWJmOTczNTY4MGY1NDQwYzY5ZDAxOTM2ZjBmOTdiMTkxYjlhMTNkMjY5MDdlZjBhOWRlZGFkMmJkNGM4MzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzNzBhZWFhMzY1MDVlMTM0YzI0N2U0YWU3YTNkYjI2YmZjNzJjNDdiMjMxYWI4NjRmY2RmNzRmNmVlNjBjMDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjZThkMTM3ZmE0NGFjNjY0OGIzYTRhNmY1NmY1MGJhYmE2NzczNDE0NWQwNDc0YTRlNTU1Njk3ZmQyNmJlYzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ0NTUzN2I5MTBlMzUzZTI4MGYxN2E1ZGE3YmEzNjViZDk4ODNlMzczNGM3NWIzNWY3MjczMTU3NzUxYTAzMGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5edb0dd8491e412399c0c0749a37f3a4",
+      "statement": "With socket workers, worker reactors execute only connection-local work and migrate stateful, blocked, paused, subscribed, monitored, transactional, or data work to the owner reactor with the socket, buffers, session, and Pub/Sub receiver.",
+      "evidence": [
+        {
+          "resource": "repo://src/server/handoff.rs#L1-L220",
+          "version": "repo-lines-v1:sha256:972b733948e9aeb1842f100d2a86a88ad16f6e9e2b71b5abe7322749fcb5c0be:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmYTJlNTkxNGZmYjgyYjcxNGE5ZmVhOWZkYmYxZDVlMTZkMzA4ZDFhMjk1NDhiNjA2ODdhOWM5YmE5MDExYzI5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmYTY5MTFhN2QwNGUwMGY2NDRjMTJjYjFhN2NmZDVjMzg4MjAxZDY1N2Q4NmU3MjdiODIwMGNjYWZjM2YyYzE2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzYWNiMTc0Y2Q3NmQzZGZkNmVjNjY4MzUxOTljM2ViYzE1NzE4MzQyZGE0MDBjNDUzNTgzODdmZTVmMDFlZTgxIn0"
+        },
+        {
+          "resource": "repo://src/server/reactor.rs#L250-L334",
+          "version": "repo-lines-v1:sha256:7d3be5cd0ae58a0d6c20418c942e70a5a473b4977f84e19cd47b9bfbe11c8922:eyJzZWxlY3RlZExpbmVDb3VudCI6ODUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDk2OGEwZWM1ZDJlMDg5OTY2NzMwZDkxYWMyOGVlNDRjZTJlZTg2ODI3OTkzZjVlZmU3OTJkNzhmMWM4YzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0ZmQ0N2RmZGRiNjkyYzVmZDE1YTYwYmU2ZmEyNWJlOTBiOWM2ZDhkYzM0MzdjM2I3YWExM2E1MTkwNjY1MzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhOWM2MTUwYTMzMGJhNzkzNmM4MTUxZjYxNzJkZjY1MWQxNDVkMDcyMDVmOTMzYzY2N2U1MDk1NjhlMjJkMDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5ODgxMDU4YWNmZWE5ZDkzODI0MTgzMDA5MTljMmViYWZmYTc5ZjY2ZTcyYjNkNDBlNTZhODg4NDAxZDhmNGQifQ"
+        },
+        {
+          "resource": "repo://tests/transport_topology.rs#L1-L220",
+          "version": "repo-lines-v1:sha256:e5a388e2c3f4345be2c9d75f695b3fc7cd3930e084b46e7041d1446bf7c36a98:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMWQ3ODQzMjYzYmI0YjYxNTAyYjdhZTlkOTJhYzdiMTIxYjhkNzBlNGYxNDIxYWZkNzE5YmZmYzVlODk4ZjU1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxMWJkODFjMmZhNGI1MmIzMjdlYzQxNzI3MDM1Njk0YWM1NTU1MDJmMzI0Nzg2OWVjZTgzZTM0NzZiYzM4OGM3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzMTU0NDgxYjZiYmIxNjE0OGQwOTkzMWJmZjAzYmQxYjk4YWY1MjVjODZiMzNhMDMxY2JkNWU1OTViMmNiYjdjIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_bbc28f5a83b343efabd3e953dbee6974",
+      "statement": "Native TLS uses a separate TLS 1.3 handshake phase with a default five-second absolute deadline; successful handshakes then enter the shared RESP runtime with idle and effective write-stall deadlines, while handshake and TLS policy failures close the socket without a plaintext RESP error.",
+      "evidence": [
+        {
+          "resource": "repo://src/server/tls.rs#L574-L636",
+          "version": "repo-lines-v1:sha256:075131a69d06a229b079ecbec46460a4cf27d272bad6e267b780e7ee8e0d09cd:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExNDE3MTJmYjVmYmMxMGMwNzY1ZDllN2FiYjRlOGZkOTYyZmMxOWU0NjBiMjEyMWZlZDFkNDU3MmUyYjllMjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4YjhkNGVlY2FmNGQ2NzA3NWRlZDRiMzZhNjA1ZDhiZTU4OTBjNWVlZjQ3M2MzNGMxOWI1NWQxNmMyM2UyYmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyNDQxYTJhYjE4MWUxYzJhNTlhODQ5MDk3NDg2NTFlNTNkNzNmYzBjYjE4ODNlZDVhZWY5Y2MyZTg5NzVhNDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUifQ"
+        },
+        {
+          "resource": "repo://tests/native_tls.rs#L20-L180",
+          "version": "repo-lines-v1:sha256:0a8f30be78ccfa30764b1073ce35df3c4d00ccbb4fb77204d757916994460abe:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1MTg1YTU1ZjNiMjIwMThkNjdjNzE5YzFmMWY0MjZiNWE1ZWU3ZGFhMzhjNzIxY2FmMmQwMzhmNmQ1N2ZlNDNjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwNzNhMDI0NDJlZTQxMjMxYzA0ODUzZmQ4Y2NkNDM1MGEwMzQ2N2M5Y2U0MTliZDE3M2M0MDNlMTNjODE4OGUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwMjU4ZjVmMjNhYWE4Yjk2OTVjZDYyOTQwMWQxODY0YTc3ZjdkY2YyMGI5ZDVhZTQ2MDc0ODE1N2U2ODYxY2E1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxNzRiMjFmNDI4YjQ2NTViMzE2YTAwNjIwYzAyZjg3OWEyNmEwNTU3ZTNjMGJmNTVhMzViZDQxZTI1OThlNTE1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_9e1cf7ed615c4ced964156d8aa6d4867",
+      "statement": "The metrics frontend is loopback-only, accepts one bounded plain HTTP/1.1 request per connection, limits requests to 8 KiB and responses to 64 KiB, uses two-second read and write timeouts, serves only GET requests, and does not enter the RESP client runtime.",
+      "evidence": [
+        {
+          "resource": "repo://src/server/metrics.rs#L1-L115",
+          "version": "repo-lines-v1:sha256:8c1608e62f79b47fcf14249a0df80d65c4e66423645798665b55643fe85f063d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3MDBjNjQ3NzU1Zjk2ZDMyMTgyMWY1MmVmNjc4ZTQ2MjJiZmJmZGYxM2M2OWM0ZjQ0Zjk1YmM1ZjZlYzNlZmQ4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJjYmM5ODI4YjJlNDgwOTZiNTllYTAzODE3ZjM2NDhiNDEyNmQwN2MzOWU1NGY2MmYyYTA5MDI5Yzg0ZDI0ZmM2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiZjNkMjFhZmYxNmJjMzdhZTFjOTRhYmQyNjMxNDQ3NzUxNDZmYjcyYjFiY2MyM2RlNjQwYzQ5NjE5MGU0ZmRkIn0"
+        },
+        {
+          "resource": "repo://tests/metrics.rs#L1-L220",
+          "version": "repo-lines-v1:sha256:6e8866de5f82db0534de6e14496faacbcdcbd599e3938b3f49a22ab0a12db545:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMWQ3ODQzMjYzYmI0YjYxNTAyYjdhZTlkOTJhYzdiMTIxYjhkNzBlNGYxNDIxYWZkNzE5YmZmYzVlODk4ZjU1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1ZTFjYzg1MWVlNDVlYWJkNmRjNDA2OTUxZmY4ZmIxZTc2NDkxZDAxOTU5OGM5MGZjZGZhNjgyZDY1NGI5YzhiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4MmZjOTgyMDlhYTBmZGE4NDEzNjIwMjZhM2I3MTExZWM0ZDJjMWEyMjA1ODRiNTllNGNhZWYzZDRkODJhY2VlIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_40daac2a3487479ba2a411055065fea3",
+      "statement": "A non-reading TLS client is closed after the configured write-stall deadline and its unsent encrypted output is discarded, while a reader that continues making progress is retained.",
+      "evidence": [
+        {
+          "resource": "repo://src/server/tls.rs#L620-L635",
+          "version": "repo-lines-v1:sha256:63c6d3fd9bb346921a615fb746db5a73ea4af368950baf84d747345c07282d10:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2ZDBjNDM3Y2UyNmM5MTM2MDgxZWU5ODIyNTA1ZDA4Nzg4OGIyYzkzYWNjNjNhOWU0ZDQ1ODk4ZjA1MjU2MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4NmQxZmExMmRjMzBlZDk0OGQ0NWUwY2NhNWIyYjZhNmQyZGU2ODUzMDUyNjljYWU4MTllNmY5OWNkMWUxYzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2ZDdhMWUzMDllYTRkZmY5YTkyNDZlNjJkZWM0NmFmZTdjMDdjN2ZlOGRmNWUwNTAyZWRhMzFjMzVjYTMzMGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3YjZkODY1Y2VmN2Q2MGEyNTc0NjRkZWRhNGQwOGI5NGY4MWZlNjVmZjU4YjE3ZDk5YTQzNGVkYWM1ZWQzOTkifQ"
+        },
+        {
+          "resource": "repo://tests/tls_write_stall.rs#L115-L180",
+          "version": "repo-lines-v1:sha256:17e0a0cba1b4a54febc8e7a7c55a1283d649555c672110ff0e9388ef72ae75b8:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyYmU1MTMyMWU2Nzc1OGRiMWQ5MmI3ZWRkNmVkNWUyMmY5NTM4NmNlNzRlMTgyZDcyODBlZDE2YWRiMzgyNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxZThhMmFhMjhiOGVhYTY1NTE5NzFmZDdlNWUyZjBhYzUxMTljZDQ3ZmI3NjJlY2QwZTY0YWQzMzA5MDNkMjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM3NjhiMWM4YTgyMjk1ZTZmNWI1ZGIwMGJjNjc4ZWI4ZGQyOTQ4ZGRhN2MwYTliMzgxNWVhNDBhOTA0NzJhZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0MTljMzk2NmFlYjQxNTlhNDBjZDFkMGE4MTI2OGEwYjYxODIzOGU3YThiZTNhMzYzMGVlNGYzOTA1NGM4MTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f73ed6607e084f3d9a3fa2ae4e59f1c7",
+      "statement": "TLS reload builds and atomically publishes a complete certificate, SNI, OCSP, CA/CRL, and client-certificate mapping generation; a failed build retains the previous generation and established connections keep the generation they captured.",
+      "evidence": [
+        {
+          "resource": "repo://src/server/tls.rs#L300-L340",
+          "version": "repo-lines-v1:sha256:8582c20789e8a7bf92c598762f87a4118f567a3bbb9cd834af76c444707f3cfd:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmYjc0MmUwZGNlODAzMTFmNGYzNjE3MTI5OGYzNDJiMGM5N2NjMDE3N2M2YTRjYmQyMjUzM2Y5NDQwYjYwOTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3OTZlODg1MjYzMjY3YzhlNGMwN2FmNzI3YjBkYTE0M2YwYjYzNzQ0NTdkZmQ0YWE3NmU4OWNmY2MyMTJmYzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIyOWVmN2YyOTMxMTI0YTEwYTIwZDdlYTA5ZWViN2RiNTE1Nzg0ZjcxZjI0ZjMxNTZjNTBiODIxMzE3NDM5NmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4NmQ5YWFhZDZjOGU3OWJiNWNjNjc5YTU5MzM4NmZjNDRkZWNmYzYyNDljZjIxZjI5NmZjYmE4OWJmZTM4OWQifQ"
+        },
+        {
+          "resource": "repo://src/server/tls.rs#L541-L570",
+          "version": "repo-lines-v1:sha256:8e15538eceb1e57ab4315ae620fa71e738025a1bfb8ec3438a80dbaef5432b72:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhYmRkYzFhZGQ4YjQwZmI5ZTIzZWU2YTVmYTAwZTNmMmU3ZGJlZmQ1OWU2ZjIwODVjNjdjYmQ4ODJlMzY0ZTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4NjhiYTRiN2E2ZmVhNDQzNDhjM2VmYmFjOGQwOThjOGNkODljOWIxODgyNjFiZjVlNTM4MzZhZjIzNGUzZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmZjk2YzUwZjc0YTM5YzI4NDlmMDQyYWQwMjNjYjQ4YTE5ZmY0MjMyMDlmYTJiY2IyMTkzYzQ4YmQ5M2Q2ZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyNDQxYTJhYjE4MWUxYzJhNTlhODQ5MDk3NDg2NTFlNTNkNzNmYzBjYjE4ODNlZDVhZWY5Y2MyZTg5NzVhNDgifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T05:27:02.334Z"
+    "at": "2026-12-02T06:28:50.086Z"
   }
 }

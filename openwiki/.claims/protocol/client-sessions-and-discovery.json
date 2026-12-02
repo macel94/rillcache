@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5450b5658c2fcb6adc0c5f042e6deb4adf6704a53273aed099cb26b54b6f23d7",
+  "pageVersion": "sha256:4402abeff3c4b3cd6e64567a4f86111e13911ba527103104615a06ca9cf39cbe",
   "claims": [
     {
       "id": "claim_75dd9939d0c74e9f8fa06d6b5d17a635",
@@ -563,10 +563,66 @@
           "version": "repo-lines-v1:sha256:e27f4485aec40319994a84d69ad16e77aaeeecc735e2b5058a0e36386b7268f3:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmI5YTE0MDdlMmY2ODE2OGZkZGZhZTdkZTExZDczMmYwYTliM2JkNWE5ZDMzYzEyOTJkNjU5NzE3MGZmYzQ2NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjBjMzk3YjY5N2IyZDFhNmU5ZDVkN2Y4ZmFkZDllNjViYjNlODk0Zjk0YTI4MTdlMjdkYjIzYzE5NDIzNjU4MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzI4MjcxMmZlNTQ2MDM1MThlNGM0NGE4YTAzODc1ODA3ZGVmMTE0NTUwMzUzMGU1MTk2MTk1MGVkMDcyMDNmOCJ9"
         }
       ]
+    },
+    {
+      "id": "claim_359c3457082449648a84b2e79e67e091",
+      "statement": "The process-local connection registry is bounded by max_clients: CONFIG SET can raise or lower the live positive limit at runtime, lowering does not close admitted sessions, excess new sockets are rejected and counted, and the limit is not a file-descriptor, memory, or cross-process capacity guarantee.",
+      "evidence": [
+        {
+          "resource": "repo://docs/client-sessions.md#L42-L60",
+          "version": "repo-lines-v1:sha256:3b0963fe15f49db7c9902a3f30ab38a8e53cbd11d35867ec88b13cc022f8458c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2YzdhYjA2M2JiNzZmMWI4NmQ1MWFhMDUyMmQ4MjQ1OWU3YWQyYzk2ZWM0MmZmMGJhMDM3ZGIzYWUxNzE5MzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiYWU5YTAyZWNhNmY2MzBiYTJiY2JhZDMyYjM5MzE0MTkxYTY2M2VhYWNjZDY5NmVmODI2NTAxNDg0NDFmZmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjOTU3NjBkNmU2ZmQ5YWM1NGY4ZjIzOTkxZDMxZjk4NzUwYTdiNDdkY2VhMjZjNTUzNjFjOGUzZTkyNmNkMDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiOTYxOGY2YzBlOTQxZDFhNjBjNTllMTE3YzBiMGYzM2M0MGRiNDhjODdkODY5NTkzNzRjN2Y3OGRjOTMxN2MifQ"
+        },
+        {
+          "resource": "repo://src/server.rs#L1690-L1795",
+          "version": "repo-lines-v1:sha256:96edec4aa0bc8c6095be6d7d58f8c332f46e8366d2437436ed20a768a4f760d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwYzY0NzljYzIzMDQ0MGZkNDFlODIyNDIxODY3OTY5ODU1OWQyODkzYmQ2N2I0MzgwYWZhYjgxMWIzOGE1NWFhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4YmY3NGFiOWMzMDM1ZTgwNTlmNjVkZjg0NzY3MDRmYjAzNGFiNjQ2ZTU0MWVmNjhhM2JjM2I0MzZhMjk4NmM3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4YjZkMWZjNTY0MDg3ZDMzZmU0NzkyYzE2NWJiMDRkY2YzZmM0NTI3ODAwZDYzYTcyZmViNmEwM2NlYzhmNjg1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5NTY5MDUxZDk4NTVjMTcxYzk5YzdlMmU0MTFkM2RlNzg1YjA0YzRhYzdjYjlmNzY2ZGNkNWQxYTgxNjAxMTFkIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_f6118455927042799d1ba66891e85c64",
+      "statement": "CLIENT LIST and CLIENT KILL operate on live process-local connections: LIST exposes measured addresses, identity, age and idle, descriptor, flags, database, subscription counts, RESP version, user, and library metadata; KILL combines connection filters with SKIPME semantics and immediately shuts down matched sockets, so killing the caller can race its reply.",
+      "evidence": [
+        {
+          "resource": "repo://docs/client-sessions.md#L19-L41",
+          "version": "repo-lines-v1:sha256:ef083b1fe56fa616f7124a1d1c55b1ae04c98e553a470804099abb961e88893f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3MTMzYWNhMjA5MTQ4MmI1MmUzNjgzZjMxNzRiYjE3YzgxNmJhNGJmMjc5YWZlZmMwYjk3YmIxOTE4ZDNhZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4MjI3NmQ1NjY5OTE4YzgyYzRlYjVjZTAwZGU3ZjlmMGE1Mzk5MzA4OGI3YWYxNTlhNzNiNmE3ZGFkMmI2OTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwZWEzNTkzNWNjYzRlNDE4NDgzZWMyMjJkMDI5ZmEyMTFmZmEyMDIzZmE5MTQxYmVjNTlhNmVhNjgxNTc0NDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3NGU4ZWE3OWExMWZjZjBmNDcwNDYzZDU0YjY4MjVkYmM3MjUwYzUzZTNhOTVkODQ3Y2RiMjMzYzE0YTYxYjAifQ"
+        },
+        {
+          "resource": "repo://docs/client-sessions.md#L61-L76",
+          "version": "repo-lines-v1:sha256:1f3190b1d8f1c109eb426f12f8ddff48240b3755f1e7a56bea0e4d0231bd3182:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliYWJkYTNmYzUyYjAwMGMyOGFmYjgzOTM4YjJkNDRmMzNiODA1YTIzNDY1NDdiNGVlOGVlYTgyOTNmYTI5ZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5YWRhNzNmNmU1NmM5NDBiNTNiYWQ0MzQ2MzlkYzBkZmU4ZGM5NmJlOGU4N2E3NWY3ZGRlYjNkMGZkYWQyNWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2NTlmNmJjZTI1N2QzYzg2YTRiN2Y1ZDg5M2Y4OTczMzA4MThjMDJiMTdiMjE4YmQxNzY0ZDkxZDEyNTE0ODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjNDFkOWE2ZjQxZDMxNmMyNzAwYjM4NWU5MWUxZWQ5MGU3YjA3YzgyOTM5OTRiNTY1MmJmOGJjYzliNzkzNTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_090a1c176331468c853eb3fbab9323cd",
+      "statement": "CLIENT PAUSE is a client-command gate whose default ALL mode defers new commands while WRITE permits read-only commands; later deadlines win, an active ALL pause cannot be weakened by WRITE, and a paused connection handles at most one deferred command before stopping further pipelined parsing, without pausing already-running commands or background maintenance.",
+      "evidence": [
+        {
+          "resource": "repo://docs/client-sessions.md#L78-L101",
+          "version": "repo-lines-v1:sha256:1eb3e19b4f852f488e5cbadc1f093f61c9bea31a298c6629798fbd052b25ace5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4NzRjNDM3YWE1MDdlMDIzM2EwYjAxYmE5ZjUyODBiMmU1YTJiNjE5Y2ZhZGUzMWExNWI0YThmYzZkMTkzYjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM3ODQ4MTUzM2YxZTdjMjM5NTdiY2I3NWM5ZGM0MjZiZTRhNDkzMGJiZmMwM2U4ZTMzZjAzNzQwYWJjODEzNzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3NzY2YzEzYmU3MDA2MzJjMGZlOTZkYjU5YmFiZjNhMDI4YjVlNGNhNDc4NmIzMjdmZjU0MWU3Y2ZiYTgwYjcifQ"
+        },
+        {
+          "resource": "repo://src/session/pause.rs",
+          "version": "repo-file-v1:sha256:28175701659d9012e4a26a6a72481839cf91d26ee8b3d6778c7fa04551b2c24c"
+        }
+      ]
+    },
+    {
+      "id": "claim_c6c286f5a0a049b68610e476dc4ef6f2",
+      "statement": "CLIENT UNBLOCK is process-local and one-shot: TIMEOUT wakes a blocked client with a protocol null, ERROR returns an unblock error, and unknown or non-blocked IDs return zero; CLIENT REPLY suppression covers deferred and blocked command completions but not Pub/Sub or MONITOR delivery, and disables multi-owner deferral for the session.",
+      "evidence": [
+        {
+          "resource": "repo://docs/client-sessions.md#L103-L125",
+          "version": "repo-lines-v1:sha256:1e14b4c883937edd6b741c940d86b92efafe06f90852de0db8f14472eb8d4659:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3MDk3OTU0NmIwOWU4MzkxMzk0NDE2MzliMDAxOWZhYWZhMjhmNjJiOTU0Y2UwMDM4NzFhMGQ2ODJmYTIwNTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxOTNiZjg4ZDc2MTU0ZDFlNjFlZmViMTU0NjlmMTNhYWI5MDY0ZTFjMTFhNmUwMDk0NWM3NWZkNjZmN2NkYjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0MDY0NDdiYmE5MThlNzBhZmQ4MGJmZTFlYTQ1MTk1ZmY4OTZjN2IwZjBlODVjNzU0NGMyNjcxYjIwY2M4N2YifQ"
+        },
+        {
+          "resource": "repo://src/session/dispatch.rs#L388-L440",
+          "version": "repo-lines-v1:sha256:36f1290957bf3ef080e97ad095c811f7eed120d79f1a35a08d4a0bb3444feaf3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxODlmODFiZDI1ZTAzN2E3YTBmMzNjY2YwZDA0OWY2Nzc2ZmQ0YjkxNzQ2YWUwNGI2OTY2OGUzYmM1YmU0YzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExYTNjYmZjYmE3ZGRiYjZkMDNlY2EwNmU0ZGM1NTYzZmUwMDFiZDJiYTFiM2UxYzY4YzNiYmM3YjRiYWI0MGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxZDA4OTZhNjMzN2U4ZmFiYTIwMWFlMzdhNzEyZDZlNDk4NzQ0Y2VhNzkyMTJlNzA0NGM0MzY3NDZlOTg0MGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhMDAwNTgyYjE5ZjI4ZjdiZTBhMWQ0NWYwMDlmNDA3NDM4ZmMxMjI5Yzg2YmRhODgzOTRlY2VlZGQ3OTNkZTMifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T05:27:02.334Z"
+    "at": "2026-12-02T06:28:50.086Z"
   }
 }

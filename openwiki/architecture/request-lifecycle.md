@@ -5,7 +5,7 @@ description: Trace a request from socket bytes through bounded RESP or inline pa
 tags: [request-path, resp, sessions, dispatch, ownership, ordering]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T05:27:02.334Z
+    at: 2026-12-02T06:28:50.086Z
 sources:
   - id: openwiki-source-ccfe8cc4504f25c304787a46
     resource: repo://src/engine.rs
@@ -37,6 +37,8 @@ sources:
     resource: repo://src/session/dispatch.rs
   - id: openwiki-source-bf6cda76234f60dd7eecaa7f
     resource: repo://src/session/mod.rs
+  - id: openwiki-source-37f17626b3a21801ddbbcf46
+    resource: repo://src/session/observability_tests.rs
   - id: openwiki-source-cf4980b5015623603aeae602
     resource: repo://src/session/reply.rs
   - id: openwiki-source-48b67f530493343084c06f5f
@@ -45,7 +47,7 @@ sources:
     resource: repo://tests/frame_assembly_deadline.rs
   - id: openwiki-source-0bc71f0932833b3c08525798
     resource: repo://tests/protocol_fuzz.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T05:27:02.334Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T06:28:50.086Z" }
 ---
 
 # Request lifecycle
@@ -69,6 +71,7 @@ sequenceDiagram
     participant Router as Owner router
     participant Owner as Owner actor
     participant Journal
+    participant Observers
     participant Output
     Client->>Frontend: socket bytes
     Frontend->>Parser: buffered frame
@@ -92,8 +95,9 @@ sequenceDiagram
         else ordinary owner turn
             Session->>Router: bounded request/reply hop
             Router->>Owner: execute command
-            Owner->>Journal: append mutation records when enabled
-            Journal-->>Owner: append result
+            Owner->>Journal: capture and append mutation records when enabled
+            Journal-->>Owner: append result or failure
+            Owner->>Observers: publish lifecycle and keyspace events after append
             Owner-->>Router: RESP2 reply
             Router-->>Session: reply bytes
         end
@@ -102,6 +106,9 @@ sequenceDiagram
         Output-->>Client: bounded flush
     end
 ```
+
+*The sequence shows normal owner execution, connection-local handling, and deferred
+owner batches, including reply ordering, observer publication, and failure returns.*
 
 The diagram's deferred branch is used only when connection state and the configured
 observers permit it. The owner reply is not visible until its original pipeline slot
@@ -152,6 +159,15 @@ commands maintain subscriptions; `SHUTDOWN` returns `Action::Close` after the st
 accepts the request. A worker may execute only a narrow local set—eligible `PING`,
 `ECHO` and `QUIT`; transactions, subscriptions, monitoring, blocking, pause state,
 security and enabled observers force migration to the owner ([`src/session/mod.rs`](../../src/session/mod.rs#L151-L183), [`src/session/dispatch.rs`](../../src/session/dispatch.rs#L230-L398)).
+These exclusions are semantic, not merely performance choices: deferring `MULTI` or
+`EXEC` could separate queued state from its connection, deferring blocking or pub/sub
+would lose wakeups or subscription delivery, and deferring monitoring, latency or
+commandstats would bypass the session's accounting and timing epilogue. The deferred
+predicate therefore checks every such state before `store.defer`, while local-worker
+selection additionally rejects security and all enabled observer paths
+([`src/session/dispatch.rs`](../../src/session/dispatch.rs#L63-L131), [`src/session/mod.rs`](../../src/session/mod.rs#L151-L183)).
+The observer matrix tests preserve replies, error counts, command counts and slowlog
+behavior across RESP2 and RESP3 configurations ([`src/session/observability_tests.rs`](../../src/session/observability_tests.rs#L32-L140)).
 
 The store emits RESP2. In RESP3 mode the session parses reply boundaries and converts
 nulls, arrays and scalar values without searching payload bytes; command-aware hash

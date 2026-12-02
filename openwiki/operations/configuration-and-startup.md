@@ -5,7 +5,7 @@ description: Rillcache parses a bounded startup schema, applies deterministic ar
 tags: [configuration, startup, cli, persistence, healthcheck, tls]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T05:27:02.334Z
+    at: 2026-12-02T06:28:50.086Z
 sources:
   - id: openwiki-source-5f5b95b3d6a215fa02ceb945
     resource: repo://.env.example
@@ -59,7 +59,7 @@ sources:
     resource: repo://tests/runtime_config.rs
   - id: openwiki-source-1da14808bee51dea7172d5c5
     resource: repo://tests/secret_sources.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T05:27:02.334Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T06:28:50.086Z" }
 ---
 
 # Configuration and startup
@@ -92,7 +92,9 @@ A normal start returns exit 2 for malformed or unknown options and exit 1 for a 
 
 ## Bounded configuration files and exact precedence
 
-A file contains one directive and one value per non-blank, non-comment line. `directive value` and `directive=value` are accepted; long-option names may use `_` in place of `-`. Values may be unquoted single tokens, single-quoted literals, or double-quoted strings with only `\"`, `\\`, `\n`, `\r` and `\t` escapes. `config-version 1` is optional, but when present must be the first directive. Files must be UTF-8, non-empty and no larger than 1 MiB; all files in one invocation share a 4 MiB byte budget and repeated paths count repeatedly. [`src/config_file.rs`](../../src/config_file.rs#L9-L116) [`src/config_file.rs`](../../src/config_file.rs#L119-L281)
+A file contains one directive and one value per non-blank, non-comment line. `directive value` and `directive=value` are accepted; long-option names may use `_` in place of `-`. Values may be unquoted single tokens, single-quoted literals, or double-quoted strings with only `\"`, `\\`, `\n`, `\r` and `\t` escapes. `config-version 1` is optional, but when present must be the first directive and a file containing only the marker is rejected. Files must be UTF-8, non-empty and no larger than 1 MiB; all files in one invocation share a 4 MiB byte budget and repeated paths count repeatedly. [`src/config_file.rs`](../../src/config_file.rs#L9-L116) [`src/config_file.rs`](../../src/config_file.rs#L119-L281)
+
+The file grammar deliberately exposes a bounded subset of startup options rather than every CLI flag: for example, healthcheck, `--check-config`, `--help`, `--version`, and runtime-only options cannot be file directives, and directives absent from the parser's supported schema fail closed. Use the CLI for options that are not in that file schema; a file cannot silently stand in for the full `--help` surface. [`src/config_file.rs`](../../src/config_file.rs#L19-L70) [`src/main.rs`](../../src/main.rs#L197-L240)
 
 The precedence rule is **last value in the expanded argument stream wins**:
 
