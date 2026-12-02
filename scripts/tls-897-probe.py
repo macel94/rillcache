@@ -56,7 +56,7 @@ def measure(dotnet, label, n):
                        '--label', label, '--connections', str(n), '--inflight', '1',
                        '--keys', '10000', '--value-bytes', '1024', '--ttl-seconds', '300',
                        '--warmup-seconds', '3', '--run-seconds', '8', '--runs', '1',
-                       '--output', str(prefix.with_suffix('.json'))]
+                       '--out', str(prefix.with_suffix('.json'))]
                 if tls:
                     cmd += ['--tls-cert-fingerprint', FINGERPRINT]
                 with prefix.with_suffix('.client.log').open('wb') as client_log:
