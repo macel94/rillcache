@@ -25,21 +25,51 @@ write_files:
     content: |
       #!/bin/bash
       # Pilot benchmark recipe: build, isolate, measure, record, stop.
-      set -uo pipefail
+      set -euo pipefail
+      # cloud-init's runcmd does not guarantee HOME/PATH for a non-login shell, and
+      # `set -u` would abort on the first `$HOME`; pin both explicitly.
+      export HOME=/root
+      export CARGO_HOME=/root/.cargo
+      export RUSTUP_HOME=/root/.rustup
+      export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
       export DEBIAN_FRONTEND=noninteractive
       export DOTNET_CLI_TELEMETRY_OPTOUT=1
       export DOTNET_NOLOGO=1
       REPO='@@REPO@@'
       COMMIT='@@COMMIT@@'
+      REF='@@REF@@'
       PROFILE='@@PROFILE@@'
       STATE=/var/lib/pilot
       EVIDENCE="$STATE/evidence"
       mkdir -p "$EVIDENCE/env" "$EVIDENCE/dotnet" /root/.cache/pilot-dotnet
       exec > >(tee -a "$STATE/run.log") 2>&1
       echo "pilot run @@RUN_ID@@ profile=$PROFILE commit=$COMMIT"
-      # If anything fails the sentinel still records the failure and the host
-      # powers off, so the client never waits past its own deadline.
-      trap 'status=$?; printf "%s\n" "$status" > "$STATE/EXIT"; touch "$STATE/DONE"; sleep 5; shutdown -h +1' EXIT
+      # On any exit: keep the log with the evidence, record the failing command,
+      # write the sentinel and power off, so the client never loses the reason and
+      # never waits past its own deadline.
+      on_exit() {
+        local status=$?
+        set +e
+        {
+          echo "exit_status=$status"
+          [ -n "${failed_line:-}" ] && echo "failed_at_line=$failed_line command=$failed_command"
+          echo "--- tail of /var/log/pilot-run.log"
+          tail -n 80 /var/log/pilot-run.log 2>/dev/null
+        } > "$EVIDENCE/env/exit.txt"
+        cp -f /var/log/cloud-init-output.log "$EVIDENCE/env/cloud-init-output.log" 2>/dev/null
+        cp -f /var/log/pilot-run.log "$EVIDENCE/env/pilot-run.log" 2>/dev/null
+        printf '%s\n' "$status" > "$STATE/EXIT"
+        date -u > "$EVIDENCE/env/finished.txt"
+        touch "$STATE/DONE"
+        sleep 5
+        shutdown -h +5
+      }
+      on_error() {
+        failed_line=$1
+        failed_command=$2
+      }
+      trap on_exit EXIT
+      trap 'on_error "$LINENO" "$BASH_COMMAND"' ERR
 
       # --- clock, topology and isolation evidence -----------------------------
       date -u > "$EVIDENCE/env/started.txt"
@@ -54,9 +84,15 @@ write_files:
       free -b > "$EVIDENCE/env/free.txt"
 
       # --- source --------------------------------------------------------------
-      git clone --filter=blob:none "$REPO" "$STATE/repo"
+      # Clone the branch, not a raw SHA: GitHub refuses to serve an arbitrary
+      # commit by SHA, while an ancestor of the cloned tip is present locally.
+      git clone --filter=blob:none --branch "$REF" --single-branch "$REPO" "$STATE/repo"
       cd "$STATE/repo"
-      git checkout "$COMMIT"
+      if [ -n "$COMMIT" ] && [ "$COMMIT" != "$(git rev-parse HEAD)" ]; then
+        git checkout "$COMMIT"
+      fi
+      git rev-parse HEAD > "$EVIDENCE/env/checked-out.txt"
+      git log -1 --format='%H %ci %s' >> "$EVIDENCE/env/checked-out.txt"
 
       # --- toolchains (pins come from the checked-out commit, one source) ------
       curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
@@ -104,14 +140,37 @@ write_files:
         echo "not all three servers started" >&2
         exit 4
       fi
+      if [ "$PROFILE" = both ]; then
+        python3 scripts/dotnet_pilot.py "${servers[@]}" --require-parity \
+          --server-cert tests/fixtures/tls/server.crt \
+          --json "$EVIDENCE/dotnet-parity.json" > "$EVIDENCE/dotnet-parity.txt" 2>&1
+      fi
+      if [ "$PROFILE" = smoke ]; then
+        python3 scripts/dotnet_pilot.py "${servers[@]}" --require-parity \
+          --server-cert tests/fixtures/tls/server.crt \
+          --json "$EVIDENCE/dotnet-parity.json" > "$EVIDENCE/dotnet-parity.txt" 2>&1
+        python3 scripts/dotnet_benchmark.py "${servers[@]}" --smoke \
+          --server-cert tests/fixtures/tls/server.crt \
+          --output "$EVIDENCE/dotnet" > "$EVIDENCE/dotnet/stdout.txt" 2>&1
+      fi
       if [ "$PROFILE" = matrix ] || [ "$PROFILE" = both ]; then
         python3 scripts/dotnet_benchmark.py "${servers[@]}" \
           --server-cert tests/fixtures/tls/server.crt \
           --output "$EVIDENCE/dotnet" > "$EVIDENCE/dotnet/stdout.txt" 2>&1
       fi
       if [ "$PROFILE" = gate ] || [ "$PROFILE" = both ]; then
-        python3 scripts/dotnet_pilot.py "${servers[@]}" --require-parity \
-          --json "$EVIDENCE/dotnet-parity.json" > "$EVIDENCE/dotnet-parity.txt" 2>&1
+        # The same 120-record, 20-median comparison the protected CI gate runs,
+        # but on this dedicated host with server and client on separate CPUs.
+        sha=$(git rev-parse HEAD)
+        valkey_version=$(sed -n 's/^VALKEY_VERSION := //p' benchmarks/targets.mk)
+        mkdir -p "$EVIDENCE/gate"
+        python3 scripts/pr-performance-gate.py \
+          --candidate target/release/rillcache \
+          --valkey "target/competitors/valkey-$valkey_version/src/valkey-server" \
+          --client target/release/rillcache-bench \
+          --base-source "$sha" --candidate-source "$sha" --head-source "$sha" \
+          --valkey-version "$valkey_version" \
+          --out "$EVIDENCE/gate" > "$EVIDENCE/gate/stdout.txt" 2>&1
       fi
       python3 scripts/pilot_servers.py --work "$STATE/tls" --stop > "$EVIDENCE/env/stopped.txt" 2>&1 || true
 

@@ -1,0 +1,99 @@
+# Disposable dedicated-CPU pilot benchmark host (issue #888).
+#
+# Manual only, never a merge gate. The benchmark recipe lives in
+# `ci/pilot-host-cloud-init.yaml`; this workflow installs the CLI, materialises two
+# secrets as files, calls `scripts/pilot_host.py`, and uploads the evidence. The
+# driver deletes the server on success, on failure and on cancellation.
+name: Pilot benchmark host
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Which measurements to run
+        type: choice
+        options: [smoke, matrix, gate, both]
+        default: smoke
+      ref:
+        description: Branch to clone on the host
+        default: main
+      commit:
+        description: Commit to check out after cloning the ref (empty = ref tip)
+        default: ""
+      server_type:
+        description: Hetzner server type; empty uses the PILOT_SERVER_TYPE variable
+        default: ""
+      location:
+        description: Hetzner location; empty uses the PILOT_LOCATION variable
+        default: ""
+      max_lifetime:
+        description: Minutes before the host powers off; empty uses the PILOT_MAX_LIFETIME variable
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pilot-benchmark-host
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 480
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install hcloud
+        env:
+          HCLOUD_VERSION: v1.71.0
+        run: |
+          base="https://github.com/hetznercloud/cli/releases/download/${HCLOUD_VERSION}"
+          curl -sSL -o /tmp/hcloud.tar.gz "${base}/hcloud-linux-amd64.tar.gz"
+          curl -sSL -o /tmp/checksums.txt "${base}/checksums.txt"
+          grep ' hcloud-linux-amd64.tar.gz$' /tmp/checksums.txt \
+            | awk '{print $1"  /tmp/hcloud.tar.gz"}' | sha256sum -c -
+          tar -xzf /tmp/hcloud.tar.gz -C /tmp hcloud
+          sudo install -m 0755 /tmp/hcloud /usr/local/bin/hcloud
+          hcloud version
+      - name: Materialise secrets
+        env:
+          HCLOUD_TOKEN: ${{ secrets.HCLOUD_TOKEN }}
+          PILOT_SSH_KEY: ${{ secrets.PILOT_SSH_KEY }}
+        run: |
+          umask 077
+          printf '%s\n' "$HCLOUD_TOKEN" > "$RUNNER_TEMP/hetzner.token"
+          printf '%s\n' "$PILOT_SSH_KEY" > "$RUNNER_TEMP/pilot.key"
+          test -s "$RUNNER_TEMP/hetzner.token" && test -s "$RUNNER_TEMP/pilot.key"
+      - name: Rent, measure and destroy
+        env:
+          INPUT_SERVER_TYPE: ${{ inputs.server_type }}
+          INPUT_LOCATION: ${{ inputs.location }}
+          INPUT_MAX_LIFETIME: ${{ inputs.max_lifetime }}
+          VAR_SERVER_TYPE: ${{ vars.PILOT_SERVER_TYPE }}
+          VAR_LOCATION: ${{ vars.PILOT_LOCATION }}
+          VAR_MAX_LIFETIME: ${{ vars.PILOT_MAX_LIFETIME }}
+        run: |
+          server_type="${INPUT_SERVER_TYPE:-${VAR_SERVER_TYPE:-ccx33}}"
+          location="${INPUT_LOCATION:-${VAR_LOCATION:-hel1}}"
+          max_lifetime="${INPUT_MAX_LIFETIME:-${VAR_MAX_LIFETIME:-240}}"
+          echo "host: $server_type in $location, lifetime ${max_lifetime}m"
+          python3 scripts/pilot_host.py run \
+            --token-file "$RUNNER_TEMP/hetzner.token" \
+            --ssh-identity "$RUNNER_TEMP/pilot.key" \
+            --profile "${{ inputs.profile }}" \
+            --ref "${{ inputs.ref }}" \
+            --commit "${{ inputs.commit }}" \
+            --server-type "$server_type" \
+            --location "$location" \
+            --max-lifetime "$max_lifetime" \
+            --evidence target/pilot-evidence
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pilot-evidence
+          path: target/pilot-evidence
+          retention-days: 90
+          if-no-files-found: warn

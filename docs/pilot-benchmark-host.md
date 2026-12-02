@@ -12,7 +12,7 @@ and destroys. Nothing in a pipeline needs to know how the benchmark works.
 # token: either a file you control, or HCLOUD_TOKEN in the environment
 python3 scripts/pilot_host.py run \
     --token-file ~/hetzner.token \
-    --ssh-key pilot --commit <sha> --profile matrix \
+    --ssh-key rillcache-pilot --commit <sha> --profile matrix \
     --server-type ccx33 --location hel1 --max-lifetime 240 \
     --evidence ./pilot-evidence
 ```
@@ -25,21 +25,39 @@ way to keep a failed host, and it prints the `hcloud server delete` command.
 `--dry-run` renders the cloud-init and prints the exact `hcloud`, `ssh` and
 `rsync` steps without contacting Hetzner (it also does not read the token).
 
-`--profile` selects the work: `matrix` (the .NET adapter benchmark and client
-parity from issue #872), `gate` (the repo's three-server comparison) or `both`.
+`--profile` selects the work: `smoke` (client parity plus a shortened benchmark,
+the cheap end-to-end check of the host and the recipe), `matrix` (the .NET adapter
+benchmark and client parity from issue #872), `gate` (the repo's three-server
+comparison) or `both`.
 
 ## Run it from a pipeline
 
 The whole workflow step is one line:
 
 ```sh
-python3 scripts/pilot_host.py run --token-file "$TOKEN_FILE" --ssh-key "$KEY" \
+python3 scripts/pilot_host.py run --token-file "$TOKEN_FILE" --ssh-key rillcache-pilot \
     --commit "$GITHUB_SHA" --profile matrix --evidence target/pilot-evidence
 ```
 
 Keep the token in the CI secret store and materialise it as a file, or export
 `HCLOUD_TOKEN`. The script never passes the token on a command line: `hcloud`
 receives it through the child environment.
+
+## SSH key
+
+The driver logs in as `root` with the key registered in the Hetzner project.
+Register the public half once, named `rillcache-pilot` (the script's default), so
+no key flag is needed:
+
+```sh
+cat ~/.ssh/hetzner-pilot_ed25519.pub
+```
+
+The driver signs in with `/root/.ssh/hetzner-pilot_ed25519` by default (pass
+`--ssh-identity PATH` for a different key) and adds `IdentitiesOnly=yes`, so it
+never depends on an ssh agent. Rotate by registering a new key under a new name
+and passing `--ssh-key <name> --ssh-identity <path>`; the private key never leaves
+the machine that drives the run.
 
 ## Billing and safety
 

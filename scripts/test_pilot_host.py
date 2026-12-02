@@ -60,6 +60,7 @@ class RenderTests(unittest.TestCase):
         return {
             "REPO": "https://example.invalid/repo",
             "COMMIT": "deadbeef",
+            "REF": "main",
             "PROFILE": "matrix",
             "RUN_ID": "pilot-test",
             "MAX_LIFETIME_MIN": "120",
@@ -71,6 +72,8 @@ class RenderTests(unittest.TestCase):
         self.assertIn("deadbeef", text)
         self.assertIn("shutdown -h +120", text)
         self.assertIn("BUILD_TLS=yes", text)
+        self.assertIn('--branch "$REF"', text)
+        self.assertIn("--single-branch", text)
 
     def test_a_missing_value_fails_loudly(self):
         values = self.values()
@@ -90,16 +93,25 @@ class RenderTests(unittest.TestCase):
 
 
 class CommandTests(unittest.TestCase):
+    def test_ssh_and_rsync_use_the_identity_and_never_the_token(self):
+        identity = Path("/root/.ssh/hetzner-pilot_ed25519")
+        ssh = pilot_host.ssh_options(identity)
+        self.assertIn(str(identity), ssh)
+        self.assertIn("IdentitiesOnly=yes", ssh)
+        rsync_ssh = pilot_host.rsync_ssh(identity)
+        self.assertIn(str(identity), rsync_ssh)
+        self.assertFalse(any("token" in part.lower() for part in ssh + [rsync_ssh]))
+
     def test_create_arguments_never_carry_the_token(self):
         arguments = pilot_host.create_arguments(
             name="pilot-x",
             server_type="ccx33",
             location="hel1",
             image="ubuntu-24.04",
-            ssh_key="pilot",
+            ssh_key="rillcache-pilot",
             user_data=Path("/tmp/u.yaml"),
         )
-        self.assertEqual(arguments[0], "hcloud")
+        self.assertEqual(arguments[:2], ["server", "create"])
         self.assertIn("--label", arguments)
         self.assertIn("pilot-run=pilot-x", arguments)
         self.assertFalse(any("token" in argument.lower() for argument in arguments))
@@ -117,9 +129,11 @@ class LifecycleTests(unittest.TestCase):
             server_type="ccx33",
             location="hel1",
             image="ubuntu-24.04",
-            ssh_key="pilot",
+            ssh_key="rillcache-pilot",
             ssh_user="root",
+            ssh_identity=Path("/root/.ssh/hetzner-pilot_ed25519"),
             commit="deadbeef",
+            ref="pilot/qualification",
             repo="https://example.invalid/repo",
             profile="matrix",
             max_lifetime=30,

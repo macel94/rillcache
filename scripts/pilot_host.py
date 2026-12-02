@@ -6,7 +6,7 @@ creates one labelled server, waits for its sentinel, pulls the evidence and
 destroys it. Everything runs from a laptop or a pipeline with the same command:
 
     python3 scripts/pilot_host.py run --token-file ~/hetzner.token \\
-        --ssh-key pilot --commit <sha> --profile matrix
+        --ssh-key rillcache-pilot --commit <sha> --profile matrix
 
 The token is read from `HCLOUD_TOKEN` or `--token-file` and is passed to
 `hcloud` through the child environment only, never on a command line. Destruction
@@ -37,6 +37,7 @@ PLACEHOLDER = re.compile(r"@@([A-Z0-9_]+)@@")
 DEFAULT_REPO = "https://github.com/macel94/rillcache"
 DEFAULT_SSH_USER = "root"
 EVIDENCE_DIR = Path("/var/lib/pilot/evidence")
+DEFAULT_IDENTITY = Path("/root/.ssh/hetzner-pilot_ed25519")
 SENTINEL = Path("/var/lib/pilot/DONE")
 
 
@@ -73,7 +74,6 @@ def create_arguments(
     *, name: str, server_type: str, location: str, image: str, ssh_key: str, user_data: Path
 ) -> list[str]:
     return [
-        "hcloud",
         "server",
         "create",
         "--name",
@@ -121,12 +121,8 @@ def hcloud(
     )
 
 
-def wait_for_sentinel(
-    *, ip: str, user: str, deadline: float, interval: float = 15.0
-) -> bool:
-    """Poll for the run sentinel; cheap ssh rather than cloud API calls."""
-    ssh = [
-        "ssh",
+def ssh_options(identity: Path | None) -> list[str]:
+    options = [
         "-o",
         "BatchMode=yes",
         "-o",
@@ -135,6 +131,24 @@ def wait_for_sentinel(
         "UserKnownHostsFile=/dev/null",
         "-o",
         "ConnectTimeout=10",
+    ]
+    if identity is not None:
+        options.extend(["-i", str(identity), "-o", "IdentitiesOnly=yes"])
+    return options
+
+
+def wait_for_sentinel(
+    *,
+    ip: str,
+    user: str,
+    deadline: float,
+    identity: Path | None = None,
+    interval: float = 15.0,
+) -> bool:
+    """Poll for the run sentinel; cheap ssh rather than cloud API calls."""
+    ssh = [
+        "ssh",
+        *ssh_options(identity),
         f"{user}@{ip}",
         f"test -e {SENTINEL}",
     ]
@@ -145,15 +159,16 @@ def wait_for_sentinel(
     return False
 
 
-def collect(*, ip: str, user: str, destination: Path) -> None:
+def rsync_ssh(identity: Path | None) -> str:
+    return "ssh " + " ".join(ssh_options(identity))
+
+
+def collect(
+    *, ip: str, user: str, destination: Path, identity: Path | None = None
+) -> None:
     destination.mkdir(parents=True, exist_ok=True)
     source = f"{user}@{ip}:{EVIDENCE_DIR}/"
-    options = [
-        "-az",
-        "--timeout=60",
-        "-e",
-        "ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null",
-    ]
+    options = ["-az", "--timeout=60", "-e", rsync_ssh(identity)]
     result = subprocess.run(
         ["rsync", *options, source, str(destination) + "/"], capture_output=True, text=True
     )
@@ -178,7 +193,9 @@ class RunSettings:
     image: str
     ssh_key: str
     ssh_user: str
+    ssh_identity: Path | None
     commit: str
+    ref: str
     repo: str
     profile: str
     max_lifetime: int
@@ -191,6 +208,7 @@ def run(settings: RunSettings, token: str) -> int:
     values = {
         "REPO": settings.repo,
         "COMMIT": settings.commit,
+        "REF": settings.ref,
         "PROFILE": settings.profile,
         "RUN_ID": name,
         "MAX_LIFETIME_MIN": str(settings.max_lifetime),
@@ -221,10 +239,20 @@ def run(settings: RunSettings, token: str) -> int:
             return 1
         ip, server_name = parse_server(created.stdout)
         print(f"server {server_name} is up at {ip}; waiting for the recipe")
-        if not wait_for_sentinel(ip=ip, user=settings.ssh_user, deadline=deadline):
+        if not wait_for_sentinel(
+            ip=ip,
+            user=settings.ssh_user,
+            deadline=deadline,
+            identity=settings.ssh_identity,
+        ):
             print("error: the recipe did not finish before --max-lifetime", file=sys.stderr)
             return 1
-        collect(ip=ip, user=settings.ssh_user, destination=settings.evidence)
+        collect(
+            ip=ip,
+            user=settings.ssh_user,
+            destination=settings.evidence,
+            identity=settings.ssh_identity,
+        )
         succeeded = True
         print(f"evidence collected in {settings.evidence}")
         return 0
@@ -247,11 +275,28 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--server-type", default="ccx33", help="Hetzner type (default: ccx33)")
     parser.add_argument("--location", default="hel1")
     parser.add_argument("--image", default="ubuntu-24.04")
-    parser.add_argument("--ssh-key", default="pilot")
+    parser.add_argument("--ssh-key", default="rillcache-pilot")
     parser.add_argument("--ssh-user", default=DEFAULT_SSH_USER)
+    parser.add_argument(
+        "--ssh-identity",
+        type=Path,
+        default=DEFAULT_IDENTITY,
+        help=f"private key used for ssh/rsync (default: {DEFAULT_IDENTITY})",
+    )
     parser.add_argument("--repo", default=DEFAULT_REPO)
-    parser.add_argument("--commit", default="origin/main")
-    parser.add_argument("--profile", choices=("matrix", "gate", "both"), default="matrix")
+    parser.add_argument(
+        "--ref",
+        default="main",
+        help="branch to clone on the host (default: main); a commit must be an ancestor of it",
+    )
+    parser.add_argument(
+        "--commit",
+        default="",
+        help="optional commit to check out after cloning the ref (default: the ref tip)",
+    )
+    parser.add_argument(
+        "--profile", choices=("smoke", "matrix", "gate", "both"), default="matrix"
+    )
     parser.add_argument(
         "--max-lifetime",
         type=int,
@@ -270,8 +315,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.max_lifetime < 10:
         parser.error("--max-lifetime must be at least 10 minutes")
-    if ":" in (args.commit or "") or " " in (args.commit or ""):
-        parser.error("--commit must be a single ref or SHA")
+    if any(character in args.ref for character in (" ", ":", "\t")):
+        parser.error("--ref must be a simple branch or tag name")
+    if args.commit and any(character in args.commit for character in (" ", ":", "\t")):
+        parser.error("--commit must be a single SHA")
 
     token = ""
     if not args.dry_run:
@@ -290,13 +337,21 @@ def main(argv: list[str] | None = None) -> int:
         print(f"deleted servers labelled {args.label}")
         return 0
 
+    identity = args.ssh_identity if args.ssh_identity and args.ssh_identity.is_file() else None
+    if identity is None and not args.dry_run:
+        print(
+            f"warning: {args.ssh_identity} not found; falling back to the ssh agent and ~/.ssh/config",
+            file=sys.stderr,
+        )
     settings = RunSettings(
         server_type=args.server_type,
         location=args.location,
         image=args.image,
         ssh_key=args.ssh_key,
         ssh_user=args.ssh_user,
+        ssh_identity=identity,
         commit=args.commit,
+        ref=args.ref,
         repo=args.repo,
         profile=args.profile,
         max_lifetime=args.max_lifetime,
@@ -309,6 +364,8 @@ def main(argv: list[str] | None = None) -> int:
             {
                 "REPO": settings.repo,
                 "COMMIT": settings.commit,
+                "REF": settings.ref,
+        "REF": settings.ref,
                 "PROFILE": settings.profile,
                 "RUN_ID": "dry-run",
                 "MAX_LIFETIME_MIN": str(settings.max_lifetime),
