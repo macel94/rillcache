@@ -4,7 +4,7 @@ okf_version: "0.2"
 
 # Files
 
-- [Quickstart](quickstart.md) - A navigation map for coding agents moving from repository orientation to Rillcache’s runtime, protocol, storage, operations, boundaries and delivery evidence. It records the early-stage and single-node limits without making a production-readiness or broad compatibility claim.
+- [Quickstart](quickstart.md) - A compact route map for coding agents moving from repository orientation through startup, runtime, protocol, storage, operations, boundaries and delivery evidence. It records Rillcache’s early-stage, standalone and single-node limits without implying broad compatibility or production readiness.
 
 # Directories
 

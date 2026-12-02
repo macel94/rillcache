@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:68dc7ecd2cecfc20baa4a2747b7f54bc0ed418c26e53eef2d2a1636f569d81f8",
+  "pageVersion": "sha256:a34877ebb6e9241c2de6db036a5e51c9e785bc08260c73025691cce9c65b9b55",
   "claims": [
     {
       "id": "claim_9750a9bdf3634aa7a3c993d8ffb91330",
@@ -799,10 +799,42 @@
           "version": "repo-lines-v1:sha256:aaf70f4589fae4a5f275ba0cbba9c58a666328fd81b527f491222b7ae78253ba:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjY2Q2NmRiYjNhZTY4NDcxZjQ0OTYxYzM0MTMzODE4MjVkY2Q0MzI5MTMzOGY3ZTM0ZDUxMTU0OGQzZDRmNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0OTEyNjhiMGM2OGY1Mjc3OWUyMzEwZjIyMWYxNDkzMTlmNDJkOWZiZTUzNDcyM2NjNjI0ZDRmZWZiZTgwNmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzMTFkYWQxOWM0ZmIwOTcyMzBkYWQzMTI0NDI3NzRjNzA2MzQ3M2U2NDFiYWQwZjIxMDcxNjkzNTA4ZWQxN2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2NjZhMDQ2YzE4ZTU5MmUwYzNhOTI2OTFmNjdmNWJjNjdjYWUzY2NjZTk5NGYxODMwOGUzNzEyYWU1MjNjMWEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_a4a1197e03934dd78395158ca6de22e3",
+      "statement": "`CONFIG SET` validates a complete candidate batch before publishing it; the supported mutable surface includes selected payload, eviction, notification, client-limit, authentication, logging/latency, command-statistics and `appendfsync` settings, while startup-only settings such as `appendonly`, `appendfilename`, listeners, TLS material, frame limits and ACL-file paths are rejected. A journal-policy update that fails is rejected before the candidate is published.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/collection_config.rs#L350-L540",
+          "version": "repo-lines-v1:sha256:0b70bb6ce172164d64ab7cfe1ced774a8e25016ddea1572e6ab3f3b3415db1fb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTkxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjZTljMWNjNWQ5ZjYyMjdmMDhkYWMxNmM2MDM5ZGRiYTg4ZWY4YTM5ZWY5YWMxNjliMWUyNjE5NzMwYmQzNGFjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlNmIwNDQ5MTQ2OTcyMmU4MzYzYTk0ZTQwNDQ1MzhlMDEzYTJhMjE3ZTM2YjFlNTY4YmE2MGFjYjdiNGM4ZjJlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5OTliZGVmZWVhY2E2MzQwZTAyOTBkYzg2ZTg4OWM4OWQ1ZTE4OWFhNWJhNDRiNTg1YjNiNzA3MzRmNGE2MmQ4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3MjllYThmN2UxMDA2YmQ5MDhiMmNiM2E0ODQ0OWFlYjU5ZjJkODE1MzczNjk1OGUxYmRlNDMyOTIyMGQzODUxIn0"
+        },
+        {
+          "resource": "repo://tests/runtime_config.rs#L105-L183",
+          "version": "repo-lines-v1:sha256:63db486120a818c3fe18c981f11004afc42bfddf231413266d47709c1d63af46:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmM2ZlZWE0MmExYTZkZmVhZjUyYWFhNTNmNmQxZDU5ZTlhYzY4ZjEwNGIwMTUzOWY3MjU3OWRjZjJhZTIxMTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViMmY5YmNjYWZjOTg0ZTJkZTA2NjdlY2I1ZjEwOWQ5NjYwOTFmNTVlYzRmMzY5YzQxODBjNThlNDExODM3NzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_483ec187a889441db7689ed033c3e482",
+      "statement": "The packaged deployment artifacts intentionally differ from standalone defaults: the container entrypoint appends `--bind 0.0.0.0:6379`, Docker Compose publishes host loopback and uses a hardened read-only container with optional operator-supplied journal storage, and the Kubernetes example uses one Recreate-managed non-root pod with exec startup and readiness healthchecks.",
+      "evidence": [
+        {
+          "resource": "repo://Dockerfile#L20-L31",
+          "version": "repo-lines-v1:sha256:ee55658d6f69f1c0e2034d831cdd1b644acd67c710de309fda4f5ccbd947b500:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5NzNjMGY5MDMwOGYzMjdlMGRmY2UzMDcyMzA3ZjllY2MyMmM5ODU4YmIwYjg4NzY4NWE3MDY2ZWFkN2E0OWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhNGVkY2JmMGIxNDJlYmUxMzBhNmI0MDliZmU2NzU1MmNhMWJjZDc3Mjk0NDI2YzQyYzY5MTE4YWYyMTk3NjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE4NjkwNThmMzY0MGYzNzVlODVlOTBmY2QxZmE1YzA5OTAxZDA0MzVjNTBmMTdlMDAzMGE1ZTdiNmZkOTAwNDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://compose.yaml#L2-L20",
+          "version": "repo-lines-v1:sha256:294d42e5af7be7a42fc31f6c0400b43e5626369faa6ed63be49e65e3f21efd52:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwYTU4YTBhMjA4NTBkNThiM2ZhZWUwMTM0ZjY0ODE4NTVlMTBkZjhkMzhkOWY2NGZiZGE4YWY0YWQxOWU1NmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiNzhmOTk3MjJkMjcwMGM5YzQxMjBkY2E4MTQwYTkzZjg0NjkwN2U4ZjljODY0Y2FkMjE3NDQ3ZGQ5NmNmMzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoxLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhNzNmY2NkYzk5ZWE4MzU5NjdjN2RlZTdlZmJlZDFmM2NhODcyNjBkOTI5MzE4NTBmZGQ2NmRhOGNiMTJmMWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://deploy/kubernetes.yaml#L2-L61",
+          "version": "repo-lines-v1:sha256:f7b61e8e89f3ff4c8458c5a661e1ddc0174e586b4f214ca806ed781979639519:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwODU2OTQ3OWM1OGY4YTI3ZTMzY2ZjZTQyNjdlNDVlNzBmZDdlMjYyZTljZGI2MmUxOTgxMDdjMjlhZGIyNDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhNmNkZjMxNzNiOTRmMmI5Nzk5ZjM2YTk3ZGE5NGMwYmJiODdkNmM2Y2MxNjE2ZGY2MDVhYzRlNzNiMGNjNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoxLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg4YmE2MWJhM2Y1OTRjNmE3Njg3MTVjY2YyOTBlMmI5OGEzNTIxNjU4MWVlMjliZmJmY2Q0OWQ3ZjJjNDM4NDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2OWI0NjZkN2MyYmQxYTU4ZTdiMjk0ZjNhYTFjOThmMDE4Zjc2Yjk2ZWNjODA0YjRmZGE4ZjU0YTRhYzZhMGYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T06:28:50.086Z"
+    "at": "2026-12-02T07:42:51.447Z"
   }
 }

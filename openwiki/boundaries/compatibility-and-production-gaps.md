@@ -5,7 +5,7 @@ description: Evidence-backed limits of Rillcache’s tested Redis and Valkey com
 tags: [compatibility, unsupported, production-readiness, redis, boundaries]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T06:28:50.086Z
+    at: 2026-12-02T07:42:51.447Z
 sources:
   - id: openwiki-source-14cac9eba6718a2e04e05589
     resource: repo://ci/daily-pins.json
@@ -49,8 +49,6 @@ sources:
     resource: repo://docs/upstream-ci.md
   - id: openwiki-source-fe3b2704e0fc84c0566a1b10
     resource: repo://scripts/check_acceptance.py
-  - id: openwiki-source-0aeec8340bbf1272cfe00cec
-    resource: repo://scripts/check_slo_baseline.py
   - id: openwiki-source-6a04ba8233a9f7d53ce168fa
     resource: repo://scripts/production_readiness.py
   - id: openwiki-source-48c84a451bc541a1bb256a33
@@ -87,7 +85,7 @@ sources:
     resource: repo://tests/stream_consumer_activity.rs
   - id: openwiki-source-752ca826b2e5c2d392344065
     resource: repo://tests/unsupported_surface.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T06:28:50.086Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T07:42:51.447Z" }
 ---
 
 # Compatibility and production gaps
@@ -277,14 +275,14 @@ and fixed workers provide no CPU fairness or latency deadline
 The stated SLO v1 is a declared standalone envelope, not a general capacity promise:
 800 mixed-workload operations/second median, p50 at most 5 ms, p99 at most 150 ms,
 zero protocol errors, clean restart within 2 seconds and RSS at most 268,435,456 B.
-The current 2026-12-01 cohort ran on a shared k3s node with a 24.34 one-minute load
-average and a 2.54 maximum/minimum throughput spread, so it is explicitly **not an
-SLO validation**: throughput and p99 failed that run, while p50, errors, restart and
-RSS passed. The objectives remain unvalidated until the procedure is rerun on
-isolated hardware; the checker and contract test mechanically require each objective
-and the unvalidated status to remain documented (`ci/slo-v1.json#L1-L23`,
-`docs/slo-and-capacity.md#L1-L59`,
-`docs/benchmark-reports/slo-baseline-2026-12-01.md#L1-L78`,
+The current 2026-12-01 cohort ran on a shared k3s node with a 24.3 one-minute load
+average and a 2.5× spread between minimum and maximum throughput, so it is explicitly
+**not an SLO validation**. Its measured throughput and p99 missed their targets;
+the other recorded values are observations, not passes, because the host was
+contended. The objectives remain unvalidated until the procedure is rerun on
+isolated hardware; the checker and contract test require the unvalidated status,
+controlled-run procedure and durability floors to remain documented
+(`ci/slo-v1.json#L1-L23`, `docs/slo-and-capacity.md#L1-L59`,
 `scripts/check_slo_baseline.py#L1-L114`, `tests/slo_contract.rs#L7-L60`).
 
 This evidence does not establish TLS or persistence performance, multi-host capacity,

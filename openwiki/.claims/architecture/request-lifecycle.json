@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ffa29d018d6b4a02a03912c259725f1d76cf83f94501f12d94dcc86403861a15",
+  "pageVersion": "sha256:186908151bb7b6059aefa70e6cd58662b4e391e452735d239b5b185d0a8080eb",
   "claims": [
     {
       "id": "claim_781d8e19dfb64a53a737bd52b8852132",
@@ -741,10 +741,34 @@
           "version": "repo-lines-v1:sha256:4a7e4a77cc75984d6d1b6281ae246ee4065e5de26e220897654c32ed6c4ae3ae:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1Y2NiOTIzMzAxMmRkYjBmMGIwZmE4M2NiMGE5NjlkYWI2MDIzMDcxZTQ5MmZlODM1MWE4NzdmMTE4NWMzYTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzMzk5MjViMmYyYTliNDg5MDA1MmNmZmFjZWE0N2RhODVmNTA1N2I0ZGM0YjIzZjM3MGJjYjI4YjRjMTI3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhZmY1YWYwY2I0ZjVlNDIzMWE1Yjc2N2NmZDcxYmIzZGJiNzAyYmMwNjRmY2Q2N2RlMWIxNDkyOGY2ZGVkYTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwYWE5ZTg0NTA0NDY1ZGM4ZWUwOGQxOGU1MTk0ZTAyM2I4MWNjMjRmNmUyMmE5NWJkM2EyOGRhMTk0MTM4MTYifQ"
         }
       ]
+    },
+    {
+      "id": "claim_2f9329585fad4a5d8409c1dfd9608a1d",
+      "statement": "The Tokio frontend uses distinct bounds from the Mio paths: reads are capped at 16 KiB, each command pass at 64 commands, and output flushing at 64 KiB; cold, paused and blocked work uses a single-permit executor that copies request or session/output state before dispatch rather than an unbounded Tokio blocking queue.",
+      "evidence": [
+        {
+          "resource": "repo://src/server/tokio_io.rs#L126-L223",
+          "version": "repo-lines-v1:sha256:8d392d94d164e92dcaa087882bd4a9e2c694fc700ebcfe419ff44c5fd0cff09a:eyJzZWxlY3RlZExpbmVDb3VudCI6OTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0MjM0ZjNhNjU0NmU2OTQzNWZmYmExNzRjNGUxMWUzNjliOTFkZmJlMWQxOWNlZGJlOWIyNWJmOTZmNWQ5MzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzNzEwZDAwOGE5N2Y1OTU2YmIxYjExYWQyNmM5YjdhMWE0ZmQ3NjE2NWFhMmFlYWNkOWI5NTFlYjBlMzM5MTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5MjE3YjMwMzZjY2U0ZjdhNDAyYzBlMjk5YWY4MjdkNTE4MmZiMGNjY2U5YTlmNDJjMTA5MzZiZTFjNmUxOWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyMzAwNDQ2NjNjZDE1ZjkyZTc0ODJhNTI3ZTUzNjdhYmQyMzM3M2RmYWEzMzg2OWY5NTUyYmUzZTA3ZjA2NDAifQ"
+        },
+        {
+          "resource": "repo://src/server/tokio_io.rs#L14-L22",
+          "version": "repo-lines-v1:sha256:433f94debdb421d3ff64b82c19e06dcf0244890f39ba0405962d1638804bc571:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDI1MGFkNzAwYzE4OWZjMTAzNjg4OWIxY2Y2OTRmN2ExOTQ0NGRlNzYyYTVhNTI2OWQ4YWMwNzFjYjQyYjE1NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGVjZWUxYmI2ZDJlZGExZmViNzc4NGJkZmM4N2NlMTBmNDUzMzQ2YTgxZDczNmM4Yzg4NjRhNmRkZWU2YTA4ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2I2YTAzMzMzYzU3ODc5ZmVjNWEwZDU1N2FmOGFlN2EzN2E3Yjk4ODhhODY5YWVjNDhkZDMwNDc0NGM0OWMwNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_cf0fcd1dbe714c16bf7de850941c00ef",
+      "statement": "The frame-assembly integration tests run across Mio, Tokio and worker configurations and verify that trickled or silent incomplete frames expire without a reply, admission is released, paused buffered commands survive the assembly deadline, and complete requests remain valid after the deadline.",
+      "evidence": [
+        {
+          "resource": "repo://tests/frame_assembly_deadline.rs#L20-L203",
+          "version": "repo-lines-v1:sha256:1676f37422168a006a8fe95f6c3d3c9ddd0e3e6209ac2c75e93910a9e5212fa6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTg0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0Yjg0NTQwNmU3OTg3Y2RjMzAzNWRhYTQ4ZTExODZkMGU0NjE2MjczM2QyMjZlZTMzZWE2ZDdiMmNlMTUxNDI3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5MTA5MGU1ZDI3NWZkNTZmNTIwODYyNzRjNzgyYzJhZjEwZmE2ZDhjMjYyMGM3Y2I4NGZlNzE5ZTdhOWRmNDdiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T06:28:50.086Z"
+    "at": "2026-12-02T07:42:51.447Z"
   }
 }
