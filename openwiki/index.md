@@ -4,7 +4,7 @@ okf_version: "0.2"
 
 # Files
 
-- [Quickstart](quickstart.md) - A concise route map for coding agents and maintainers changing Rillcache’s frontend, runtime, configuration, security, observability, protocol, persistence, compatibility and delivery boundaries. It records the safe-change workflow without implying replication, failover, broad Redis interchange or production readiness.
+- [Quickstart](quickstart.md) - A concise route map for coding agents and maintainers changing Rillcache’s runtime, protocol, operations, compatibility and delivery boundaries. It points to the owning evidence pages and preserves the early-stage, single-node status caveats.
 
 # Directories
 
