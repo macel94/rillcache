@@ -272,9 +272,9 @@ mod unix {
             .write_all(b"*2\r\n$9\r\nSUBSCRIBE\r\n$4\r\nnews\r\n")
             .unwrap();
         let expected = b"*3\r\n$9\r\nsubscribe\r\n$4\r\nnews\r\n:1\r\n";
-        let mut reply = [0; 31];
-        subscriber.read_exact(&mut reply[..expected.len()]).unwrap();
-        assert_eq!(&reply[..expected.len()], expected);
+        let mut reply = [0; 33];
+        subscriber.read_exact(&mut reply).unwrap();
+        assert_eq!(&reply, expected);
         assert_eq!(
             subscriber.read(&mut [0]).unwrap(),
             0,
