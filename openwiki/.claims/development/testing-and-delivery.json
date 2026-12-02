@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8b54b78c004bb6875556ab71d0866062d31b188abf0122b5628cba4ac61b76d0",
+  "pageVersion": "sha256:744f76988bbc87f2d507ab3f70279b49198fe3852a1822eecf199f120422601b",
   "claims": [
     {
       "id": "claim_f4997e2c3629419888edcb6e68be02d2",
@@ -130,45 +130,53 @@
     },
     {
       "id": "claim_6b2977b0248d400ebc28ac2aa4d19bf2",
-      "statement": "`scripts/pilot_host.py` keeps the cloud token out of command arguments and rendered cloud-init, waits only until a bounded deadline, collects evidence and destroys the labelled host by default on success or failure; `--keep-on-failure` is an explicit billable exception and `cleanup` removes labelled leftovers.",
+      "statement": "`scripts/pilot_host.py` reads the cloud token from `HCLOUD_TOKEN` or a token file and passes it only through the `hcloud` child environment, while the rendered cloud-init and command arguments carry no token. The client waits to a deadline one minute before `--max-lifetime`, collects evidence after `DONE`, and destroys a created host by default after success, timeout or collection failure; `--keep-on-failure` is the explicit billing-risk exception, and labelled cleanup removes leftovers.",
       "evidence": [
         {
           "resource": "repo://scripts/pilot_host.py#L100-L169",
-          "version": "repo-lines-v1:sha256:99edc1046a48db41a868b8c52a8e21ce90d042bb9da3bdb155505f9d983c5e7d:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5ZmM2Zjc2NjQzN2NlYTVkYTI2NTQ5ODdjM2QzYWVkOGRlYTgzYmQ2NGVmZmMxNjY3NjAxN2Q5ZGZhMzc5ZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0NmM1MzdhM2Y4N2I2MDQwMzkxNzQxNjc3NGVlYWEwNTkwZmNkMzc2OGZmM2Q5NzNjOWY2ZmEyODVjOTc3YTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjNGQxMTdkYjlkMDcwYzU5MDM4ZGFjZjcxOTVlMzZkYTNmZGUxOTg2YTM5ZDM4NGJhMzdmN2U4MzA0NTNlYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0ODIwNzBkZWVlMTIzZWIwNGNhYTE1ZDBhMGQ1MDNlZWViMGE1YTM3M2Y2NjgxYWQ5NjRjZDMyZGJmNmFjZDcifQ"
+          "version": "repo-lines-v1:sha256:7a6c5103f43791b72079c9fdf85259e7d08c2b18389d0c63420e240345f5aa90:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlNWZlYjg1N2ViY2IzY2I5MzNiZjEwYjIzMTc5M2IyYTA2ZGEzZjhmOWZhMTIxMGVlYmNjMmY2YzI3ZTAxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhMjI3NTA3NTRlNGVkZWE5NTkxN2UzMTkwNTVkYjVhZjEzMzNmM2NhYTkzODRkNzI0MTU5YmUyMjdlZDYyZjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMyYjQyOGM4YTE1NzM0NzlhN2M5NDRmN2RlMGUyNTRiN2IwYjI3NGZlY2NjNWVlNzA1YzA0Mzg0MTgyODU3N2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlZTBlZDVkNjZlMTVmN2JlZjBlODU4ZjhjYjBmZTBiMzJlNjdiYmIyODQ0NWQ2ZjI1NzBjZjI0ZGI4OTE1OWMifQ"
         },
         {
           "resource": "repo://scripts/pilot_host.py#L207-L338",
-          "version": "repo-lines-v1:sha256:0f5cf09bd9e4bbd48a47abcf5473b707d905e19a4815f2aa337f93397b658c9a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzNTUyOGE2NGI2NzkwYmQwNWU4Y2M4NTBkNWM0ODRlY2YwZTlkZGY3ZDVjOGVkNDkwMjZhNzU3OWE5NmQzNDMwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNDg2ZmY1Y2Y5MzYzYjQ0MjkzMzY4MDNiMmM5NjBlNzNkYThjNDdmYTBjNmY2NzY1OGQxNGIzMjNjZDIyZDM0IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhZjg1NmIzMjJmMmNhNjQzM2JjNjk4YTI3MWZmMTcyN2NkYzFjMDlhOTExY2U2MmM5NTg5MTBhZWE3OGZkYTQzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmYjY0ZTkyMDAwYTE5Y2EzODU5M2E0ZTZhMGJhYzc3MDk2ZDFlOTg2OTQ5YTNiNjI4MjZiN2NlYTRmNzNkOWU5In0"
+          "version": "repo-lines-v1:sha256:73fe7d8bf3aebcfb7367a3319e2f0c5843cc019b20037ea65f06385945004a79:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTkxOWM0NmYwYzhmZDYzZjU5YmNkMGIwMGFlMmE5MTMzYmU4ZmFjMzg0MTIwMTBjNTJjMTk2ZWJiNDQ3MmJmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlNTcyZmM2Zjk3NWZmMzJmYzk2Y2JkOWQ5MGQxZDhmZmU4MDk2ZGU0MzlhZTY4OWU5NTM2ZTk5OWVhMzg4YzY2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwYzFkNDUzOGMzMTdlMTgwNDg5YTY5NTJkYzFhMWM0NTBkYmNkYWZlYWU3MTVlZGExNDNlMzMwMmVhOWZhODUyIn0"
         },
         {
           "resource": "repo://scripts/pilot_host.py#L21-L66",
           "version": "repo-lines-v1:sha256:5e1704696492575baa3fd9cfec532336caf5b66d6e3265d1c5efbd89f2b4a4fc:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1M2U1YTUyODYxNzJmYjBhNDc3Mjg0M2JhM2VkNjIzMzE2ODdiY2I5OTM5ZWM5YzQ5ZTkwNjZkNGVlNDI3MmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4Zjk3NGE0NzBkOWVlMWJiYTNhOTQ1MDBkZjE2NzEzMWFjNzUyYWY1Y2RjZjQ3YjdkMzdlMzE2MDI0MjI4ZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1YjZlODcwNmI0MzA0N2YyYTZkYjY3ZjEzMjYzODU5NTYwNGU2N2YzNjk2Njg3NmNlMDE1OGYwMDUzZTZiZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjZmMzY2U1MDhmZGU0MzYxNGQ4N2VlNmU0ZDE4ZTExMjcyNzBmNjBhNTdjMjc1MTUzZTM1OTBmODQwY2Y0ODkifQ"
         },
         {
-          "resource": "repo://scripts/test_pilot_host.py#L1-L12",
-          "version": "repo-lines-v1:sha256:762bd2c362e18662a51de6cc86e0269861dcf2f6b917832d51af7a4882c84fbd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ODJjYmRiNGM4YjA3NTE4YmY0ODZjNTg5OTBmYzM5MTc4M2FhMjBhOTE2YmZiMjdhZDIxMWViMWQ1YzM2NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2MWE5MTEyYTI5MThlMmFiYTAzZTE5YTJmMjIxYTAyN2FiNGI2ZjllOTQ2YTZjMzk4MTRmNTRlMThlMDdkZmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyMjRkMzNmZTljMWZjMTY1NmUyZDFlMTU0YjZkZGRlNTIyZGJmZmQwYmI3MjhjYmI0MjAzYWUzMWQ3M2U2ZGQifQ"
+          "resource": "repo://scripts/test_pilot_host.py#L124-L217",
+          "version": "repo-lines-v1:sha256:f93e02bca9553431cdf8aeedd699e84ce4433becea6df4608d0f903c7f1dbda5:eyJzZWxlY3RlZExpbmVDb3VudCI6OTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5YzE0MjE5MzY5MjU3NDg3NmVmZjM1OGEwOGU0ZTkzMzA4ZmM4OTUyYTEzNTZhYjEwMTcxZGQ4ODFiODkzMzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4ZGJhYTAwM2QxM2U4MTVmMjVkZTIxMGExMzBiMjIxYzgxYmQ2ZGMxNjcwNjIwODc4YzEyZDc3NWY1NjZiN2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwZmNiZWYzMWM3NDY2MzQyNzJiYjMxMzJjMzRjOTYyNTc3ODVmYmZjNzY4ZjI4YTgyMzk1ZTEwNDYwMzZlZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFiNzEyOWIyZjE5NjQ5NGJlYjRiMDc2YjY0NmRiYjQzM2YxZjAwZGUxNTQ1NDA1ZDgwMDg2NGQ1ZTEzMTNmNTAifQ"
         },
         {
-          "resource": "repo://scripts/test_pilot_host.py#L124-L216",
-          "version": "repo-lines-v1:sha256:a9f87e5031434867c727ecdbfa2e4277cf9d86a5abc3602c1c6f70f7a250b886:eyJzZWxlY3RlZExpbmVDb3VudCI6OTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmNmVkMzlmNzZhMjQzNGYyMTQ4MmU0ZTkwZjAzM2NhYWMzNjhhMWM5MWQ4Y2RmMDdiOTI0NjhjZmU1OTg5NzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlOTNkODkzOTA2ZWVhZjJjYWRjYzY1NTg1OTdiZDkzMzBlMmViNjlkZmI2MGE5YzgxNzUyMTg1MjdlNzI2ODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIwY2VlNGY1YzZjZTg1NDU5ZDg4NmY1YTY2ODM3ZDRhNjMwOTZlZWJmNWZhNGIxNDFlMjEwOTVmMDUxMjJlYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://scripts/test_pilot_host.py#L49-L86",
+          "version": "repo-lines-v1:sha256:57ccbe9e7856b46df591dac323d3e4328c5efd925bdf4eaac77d4d1594e5fccc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxN2ZlZjU2YjdmM2ZlNzNiMDE2MGY3YzFkNzA3MzRhZTRjOWQzMDE4NTBjYzQwOWJhM2I2ZmEwNzgyZDQwMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiZWI4MGU4MTY5ODcwYmQ4MmNlNGJkMmMzOGYyYzA2OGY5ZGNiNzYyMTc0YWMzMDUyMjVhN2QyNzZmMzY2NjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkMDg5MGZmZTJiMGJhN2VmYjJlZTk1N2Q3MWIxNDQxZDcxM2RjMGExOTQ0NzFlMTI0ODdmOGJhOGQxYjc4ZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5OTAwYTViZjg5NWY4NjU4YWVlYjQxMDEzYmQ4ZDBjY2IxZDhkZTI4ODhiZDNiODJhMjVkNmViN2RlYzBlMDMifQ"
         }
       ]
     },
     {
       "id": "claim_29f7f03be2fb4722a571b2e193d09a01",
-      "statement": "The pilot cloud-init recipe records host and binary provenance, verifies the checked-out .NET SDK hash, writes exit and completion sentinels through an exit trap, and schedules host shutdown independently so a lost client cannot leave the host running indefinitely.",
+      "statement": "The complete pilot cloud-init recipe records host and binary provenance, checks out the requested commit, verifies the checked-out `dotnet_sdk` archive against its SHA-512 pin, and writes the exit status to `EXIT` and completion to `DONE` in its exit trap. A separate `runcmd` shutdown timer is scheduled independently at the configured maximum lifetime, including when the recipe does not start.",
       "evidence": [
         {
-          "resource": "repo://ci/pilot-host-cloud-init.yaml#L1-L43",
-          "version": "repo-lines-v1:sha256:b2a071eea7264a00622a58df29a88d25f06483e3c282218feac3d97c267af53f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4Yzk1OTU1YjAyNDQwMmFhOTU3MmI2NjNmN2VlYjEzNGYwMTM0M2JiOTJhZjI3YjUwZTk3ZTcyYjIyYzU2NWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzZjg3ZGZiYTA4OTA0M2MzNGUzNzllZGIyMmE3NGZmMDMzMGI0NjBiYzE1OTEwMmE3ODFkZGQ5MDA5MmJhZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkwZWE0M2EzNmNhY2U0MTNjMTExYzFiMzdjY2MzYTE3NWIyOWExZmI2ZmVlYWU0ZDk4YTg1MWU3NzFkNjljNWEifQ"
+          "resource": "repo://ci/pilot-host-cloud-init.yaml#L113-L129",
+          "version": "repo-lines-v1:sha256:e5d9bf573779945d6fb32729da02995758d63a4f85ebed671a87ea6265d83d22:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzMjY4ODdkNWQ0Y2JmMWFhMmVmZTYyNDBiOGVlNmRmMjU5ZWQxMWY1MTc5MmYxZGU5OGUyZThlMjUxMTExZGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5YjliZWQ5N2RkODhlZjRiM2Y0MDc4ZjZkNDBmYTNhMTViNmQxNWNiMmExYTNmNDBmMTg2Nzc3MGQ2NDBmZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2NTA3MjY4N2U3OGFiMzM3MzU2OTE0Yjg3Mzg5NjY2MTRkOGJlMjRiMzJhOGFiNTJjY2NkZTE5YTcxMmViMGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmMDBiZTYwMTRmYTMxNWEwZjcxYzUwYWI5MmNiM2Y0M2QxNmNmNTljMmQ5YmM5Y2M0MGJmN2QxMDI3ZGUxNjUifQ"
         },
         {
-          "resource": "repo://ci/pilot-host-cloud-init.yaml#L113-L129",
-          "version": "repo-lines-v1:sha256:0593aaa602d994917a5cddd305966a99d245f00dda7b2c03cb6fd4a7e02cf37d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZTc5MTNkODE5NjI2YmIxZDkxNGM2MWMwMzJjOWM0NDQ0NjA5NDhkMWE0NzhjYmYxYTRiOTI4ZmNjOWU4NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiMTUwNTZmZWJhOGU4ZjMxNDgzNjkwNDBlZmY1NzQwZTI1OTk2ODllZGY4NmFkZTVkNmE2ZDkxYTZkOGMwNGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0MGM3YmMxMDA0ZTlhYjU0NTg2M2JkM2E1YTI5YzVjODZmNGVmMjA2ZDFkZTE4NGU1ODMwODViMDkyNmQyYzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://ci/pilot-host-cloud-init.yaml#L21-L43",
+          "version": "repo-lines-v1:sha256:ee3ea4526c60296ffae0336c2fb4803218e6851bea2a5f2315fc18d18b516914:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjZWYyYzJiNTg4Yjk2MzJmMGFlYmZhZTZhZGE5YjI2MzU1NWNjY2YzOTk5NTJkZmUwMjI4NWE3Yzg3MTcwYTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkN2U5ODQ5ZjIyZDRmYTI4ZDA2ODNjMTE0YTE5OWQ4NDQwYWU4ZGM4NDY1ODhhZjIzYTBiNDM0YmYxNTA0OTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwYTc4ZTRkM2QxZWZhNDRiNWI3ODM2ZTI5ZThmZGRlZThjNjFhMTgyZGM4ZTJlMTVkZWZkZjhiYzI4MTU1OGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3ODllZDk1MmYxZDc1NGRmOTY2ZjgwMDVlZDM3YjJlZTY3OTQ1M2EwODI2YTIwMWU1Zjk0OTMxMGRmMDUyY2QifQ"
         },
         {
           "resource": "repo://ci/pilot-host-cloud-init.yaml#L49-L85",
-          "version": "repo-lines-v1:sha256:e099a4cc82030009cd026b152069c7de83f769c42e8ba273867d113cb716daf0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0MmRiNDA3ZWNjYzFkNmE4MzJkNDQzZWEyMjYyNzczOGYwOGI0YzM0ZGUyMGRiYWQzMDQ5YjFiZTk0Zjc3MmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0OGVhZGM3YWM5NmJkOGRlNTAzZjBiZDAxZGEwNDczODBkZTIxY2MxZmE2OTkzMGFmZjA4MzljZGUyMGU5NWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFiMTI5MzVmYTE3MWU0NDlkNmJlNzMwYWFlMDBmODc1YjFkMTk1MGYzYjJhZGI0MDdkMWRjNDQ4NGI2ZTU0NWYifQ"
+          "version": "repo-lines-v1:sha256:bf2ff552044617a1227df925343646ae9016fed9c78b9e5b28a61410eba40572:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwMjc0NTU1YjEyZTE3YjVhOTlmYWNjZTRjZjI5NmZmNGRiNWQ0ZjExNGJlNzkzM2M1Yzc4ZmZmZWM5NGUyOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlNjBiNmI1N2VjNGE5MzBiMzNiMGU5ZjA1Yjc5Y2JiZWY3OGRhMGRjMjM4OTMyMzkxOWI4MGQ2ZWE4MDg4NDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE3MjFkMGM3YzZlM2QxODZlODQ1M2Q3NDRmZmE2OTY2YmViZTQyNDgzZTc3NmQ1MGQ5ODkxZWJmYWJkNGY0ZjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkMjU1MTEwOTkzZTg0NWMzM2U1OWE3NzdiOWI0ZmE5MzRkOGE0MzljZDc3ZGRlNzZkYzIzZGYyOWQwYzJmMjUifQ"
+        },
+        {
+          "resource": "repo://ci/pilot-host-cloud-init.yaml#L87-L113",
+          "version": "repo-lines-v1:sha256:9b24cbb49bc30136cfedecef3fe4864b38ad4ea334f0e5f228aa58441bc69c69:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjMmYyZjI0ZTgwNzM4MzlkYTU4NTBlMmUyMjNlZWRlMmQ4MzFmMzY0ZmI5ZmIzOWQ5OWY2MGNlNWI4OGJlODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzMjY4ODdkNWQ0Y2JmMWFhMmVmZTYyNDBiOGVlNmRmMjU5ZWQxMWY1MTc5MmYxZGU5OGUyZThlMjUxMTExZGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkNjI2Yzc3Yjg5MDg2Y2YwODBkMGE4MDRhYTYxNjk2MTVlOTBjMTRmMmZiZmYzYTgzMzUwNmM1ZTE1ODdiOWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0MGM3YmMxMDA0ZTlhYjU0NTg2M2JkM2E1YTI5YzVjODZmNGVmMjA2ZDFkZTE4NGU1ODMwODViMDkyNmQyYzAifQ"
+        },
+        {
+          "resource": "repo://scripts/test_pilot_host.py#L49-L86",
+          "version": "repo-lines-v1:sha256:57ccbe9e7856b46df591dac323d3e4328c5efd925bdf4eaac77d4d1594e5fccc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxN2ZlZjU2YjdmM2ZlNzNiMDE2MGY3YzFkNzA3MzRhZTRjOWQzMDE4NTBjYzQwOWJhM2I2ZmEwNzgyZDQwMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiZWI4MGU4MTY5ODcwYmQ4MmNlNGJkMmMzOGYyYzA2OGY5ZGNiNzYyMTc0YWMzMDUyMjVhN2QyNzZmMzY2NjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkMDg5MGZmZTJiMGJhN2VmYjJlZTk1N2Q3MWIxNDQxZDcxM2RjMGExOTQ0NzFlMTI0ODdmOGJhOGQxYjc4ZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5OTAwYTViZjg5NWY4NjU4YWVlYjQxMDEzYmQ4ZDBjY2IxZDhkZTI4ODhiZDNiODJhMjVkNmViN2RlYzBlMDMifQ"
         }
       ]
     },
@@ -177,7 +185,7 @@
       "statement": "Pilot measurements are candidate-specific hosted-VM evidence rather than portable performance or production proof; the recipe's profiles run the protected gate tooling, controlled cohort or pinned daily matrix, and retain partial evidence for diagnosis.",
       "evidence": [
         {
-          "resource": "repo://ci/pilot-host-cloud-init.yaml#L86-L112",
+          "resource": "repo://ci/pilot-host-cloud-init.yaml#L90-L116",
           "version": "repo-lines-v1:sha256:30a571c2542c34d64804118621cf9651c551176f73c3922ad25076f6fabd9fca:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNDllMDg1ZWRkNDVkNjkxNDdiN2UxZGE0YzAzZWM0OGQ4ODRjM2M0NWViYmYyY2QwN2I3OGM5ZTc1OGQyMWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzNDE4ZjUzZDRhYTE4YTMwMWIxNmIzYzg2OGZkODAyZjNlZmE5MWVlZDc3Mjg2M2NhMDQyNDc5OTM2MTQ0ZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhZTNhYjRlODE1ZDE1OTdhYzA2MjFmZmI2OTNlZWQ0OTYyOGQ5ZDVmNzcxYzIwZGQ0ZDY1ZWNlOWE2ZjEzNTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0Mzc0YTdiMDIxODUzZmRhOGE4MjM5NTMzNTY0M2NiNTlmZmEwYTRiZmEyYjE3NWI5YzYwMzUyNjVhNjM2YjkifQ"
         },
         {
@@ -203,10 +211,28 @@
           "version": "repo-lines-v1:sha256:fb06ebbe4fb997fb47d3e9b66759611e60fb549ed6133832ea16ec271117c25c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiZThjZGYxZDZmMTE0NzJiZTk2YThlMjFhMmNmNmE2ZTcxZWJjODcwNjhjMTBiYzE5ZjhlMjBmODM4ZmJkMzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZTQyMDhjZDZmZmI4YzRhMzU0N2IyZjU0YWRhMTk5NzhjM2YzNjVlNzhmOTUwMmVmNTE0NWNkZDJhYTg1NDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFkZjVkNGUwZGZmOTFmM2ZmMDk1ZjRmMTM3MDk0NmJmOWNmZmM1NDA1YzZlMjUzZDRmYzQ3YTg4N2NlY2FjZWIifQ"
         }
       ]
+    },
+    {
+      "id": "claim_4448868181b8456fbddee52ab28f7436",
+      "statement": "The hosted pilot is a manual, non-gating workflow: `.github/workflows/pilot-benchmark.yml` is triggered only by `workflow_dispatch`, invokes `scripts/pilot_host.py`, and uploads its evidence as an artefact; the tracked PR policy inventory lists it as having no PR jobs and identifies it as never a merge gate.",
+      "evidence": [
+        {
+          "resource": "repo://.github/pr-workflow-gates.json#L131-L139",
+          "version": "repo-lines-v1:sha256:db967919514a5dc85f7f7faae5f87ff87d4ef3867a995e17a7b9b040aa30edd9:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYwY2RiOTcyYTdiZmI3ZWQyNDZmOWZmNjcyMzg1ZTU1ZjQ5NjhmYzExMDQzZGM1YjY4NGQ1MWRmYTMxZGJjYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmQ4YWI5ZDVkYzU0YjYxM2E1ODNlM2I3MGQ2NDFjYTZlMjA5NjY0YTE1YmVlYmM5NGU1MzFhMjM1NTNiZmM5MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTJlMDU0MzEzYzdiNjFmZmUyYzRjZjc1MGZkODM5Zjc3NTQ0NTk0MDc1MjJiNWQ3NGVkYjkwZWU3NWYwZDk2YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjQzYjVlMjlhYmQ3YTUzYTNmMzg5MDQxMGNhNjViOGM2M2MzMzU2OWM5ZGYzMWZlMWI4YTVmMjVjOTUxOWFhOSJ9"
+        },
+        {
+          "resource": "repo://.github/workflows/pilot-benchmark.yml#L1-L12",
+          "version": "repo-lines-v1:sha256:1d1f9a9443efa3bee5afe99845c28f67b5a62878bc9cd45838981b293ccfc98b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczYmNhODczOGE5NTlkNTFjZDI1NWZmMWM2Zjc2ODEzNTYwZjFhMWE4OGFlNjlmMWUwODVjMDlhOGQ0ZDFlZjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwM2Q4ZDI3ODg1YTJhMDFmYTFjYzY4Y2NkY2FmNWJlZjM0NjQ1NDAyNDIzYjFkNjg0M2M0YmVhMTliNTcyZWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2NmFlNzBkZjhkYWVhMjJlNDA0OTlhN2I1YTllZTQ0NzEzMDgwY2I2YzQxYzc1YzA3OGRiNGY2MDA5MGQyNWYifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/pilot-benchmark.yml#L35-L99",
+          "version": "repo-lines-v1:sha256:d6d607339cd06aebdc57cf04076681da29188ad280ffc7445cdc4eaa85d4182b:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiNDk0MDYyNDFjNWUxYWQyZTE1ZjI2OTE4MzUwMjk0ZmJmMWMwYzFhYjM3NDJiN2U3OWU3YzM4ZWMxNDEyNjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkNmE1ZDQ4OGI3Y2YyZDVmMTA0N2U3YjY3MjNjMTJiNjcyYzRjZjFlNmZiYjlhYjU0Y2RiZjU3YmRiMmMyYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T01:01:21.733Z"
+    "at": "2026-12-02T03:14:40.287Z"
   }
 }
