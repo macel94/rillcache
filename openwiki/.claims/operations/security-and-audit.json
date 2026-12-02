@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:cd24226d642fe77942a66dda4e80b2111eaed279bc7bb0941898632986515757",
+  "pageVersion": "sha256:1e8faa3b23d189426248e16611b37f12e309d9723ac75757a99d8cbd983a6100",
   "claims": [
     {
       "id": "claim_c4f4b2bdaf5e4265b73469851519a393",
@@ -657,10 +657,34 @@
           "version": "repo-lines-v1:sha256:3d926bb774ad4b5b8b7f76c431eaae1555e48207417cca513ef7442514a04bf7:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhMzdiMDMwN2RlM2Y0Y2YyYWI5NDk4NWZmNDJiOTk3MjkxZDE3OWZmMjY5OWRhM2IzYzgxM2VlY2FhZWI5MjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI1MGYxNTc1YmU5ZTVmNGMyNjIwZGNmNzI0MTUxY2NmYjVkNjI1MTZlODdjMDc5NzQwZjAxZjg1ZjAyNjk2NzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhMmNiZjg2ZTNjYzYzNTU5ZmUxNTcxNzJjYzg1MjUyNDJkNjZjZGEzMzRkZTRkZjY3ZDBkYWYyZTU4NDc1NjUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_1ae7f8906aae463ba31ebec5ac94ff49",
+      "statement": "The standalone server keeps scripting execution, replication/failover, cluster routing, and module loading behind an explicit security gate: these entry points return errors without mutating data, and the repository treats enabling them as requiring an authentication/authorisation path and negative tests.",
+      "evidence": [
+        {
+          "resource": "repo://tests/security_gate.rs#L1-L150",
+          "version": "repo-lines-v1:sha256:4fd8088f753a8e1e6e3a1adae68c0a96ab18beded7c15c49226a64b925726416:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMWQ3ODQzMjYzYmI0YjYxNTAyYjdhZTlkOTJhYzdiMTIxYjhkNzBlNGYxNDIxYWZkNzE5YmZmYzVlODk4ZjU1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_6f8c5cb587914e2aa2de84dfafdf85e8",
+      "statement": "For a normal command, session dispatch checks authentication and then ACL authorization before store execution; denied requests return NOAUTH or NOPERM and invoke denial recording, while audit sink failures do not become command failures.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/acl_log.rs#L24-L59",
+          "version": "repo-lines-v1:sha256:d8e08d1e23dc054d5b8c12748dcd4070c3056ea5b2a751f6944627bf5750920c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlYWY5Nzc0YWI3YzNjYzAzMTRjNWNiMTQ5NzU1Y2U2YzVlYjc2ODExMjIyOWVmOWU0MzU0ZTgyNmY3OThhZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4NjE2MzkyMTAzMDNmZDE1NmEwN2Y0ODQ0ODc1NWJlNTc2YTk0Nzk3OGMzYzNlZTQ2YjBiY2I4MmNlNTRmNDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1YzA4MWRjMGY1ODc1ZTAzYzE1MDYwOTU2ZjQ0NTllYzRhZTAyMDQ4NGNlOWYxYWVjZDk3ZWFhOGVhYjQ4ODQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA2Y2NkYzE5NDIwYjNiMjk5MTM2YTk2M2ZjM2I4ODYzZTEyYjE0N2NlNjZiYzBiZDYxMGEyMzU1NjdjMDVmMDgifQ"
+        },
+        {
+          "resource": "repo://src/session/dispatch.rs#L141-L210",
+          "version": "repo-lines-v1:sha256:ac854452586d11d08790b94904cc2ac196e147337c3dbe59147a030635cdb9b6:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjNjUxZTFjNjQwY2FmMTFhZWY2OTYxMzliN2Q4NWI4NTcyZmMzZGE3YjZhNTg3YzQ4Nzk3N2JkZmMzOGQyMmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3YTVmZmEzZTA5NWRmMDViNmIzMzMzODcxYWJhMWMxYjNlMjVhYjNkYmYxZDQ5MmYxNTRjMmNjMmIxMjJmNTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlNDYwNzRlM2EzMjJiZjMzMjQyZTA3MDE1NGJkNmE3MDExYzkxYWFlMDg5MjEyOGM2ZjYzZTU2NWU3MjY0ZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmMzg0NGU4NDIxNjMxZjk3YWJlMzI4ZTc1ODY5YmI4MGZjYTVjZTAzNDY5ZjNkMTI2ZjJhY2ZiYzQ5NmExNGMifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-01T20:41:26.228Z"
+    "at": "2026-12-02T05:27:02.334Z"
   }
 }

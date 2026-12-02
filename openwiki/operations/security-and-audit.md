@@ -5,7 +5,7 @@ description: Authentication, ACL and certificate identity enforcement, secret-fi
 tags: [security, acl, tls, audit, authentication, authorisation]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T20:41:26.228Z
+    at: 2026-12-02T05:27:02.334Z
 sources:
   - id: openwiki-source-f0f3eb987050f57075387e68
     resource: repo://docs/acceptance/findings.tsv
@@ -59,6 +59,8 @@ sources:
     resource: repo://src/server/tls.rs
   - id: openwiki-source-4b50bebca60a7d5b99fbfd7d
     resource: repo://src/session/auth.rs
+  - id: openwiki-source-24a66ac673c5f61cbcd03906
+    resource: repo://src/session/dispatch.rs
   - id: openwiki-source-7961d265231bc3dc15731437
     resource: repo://src/session/transaction.rs
   - id: openwiki-source-1bca93a276db643453a5cd9c
@@ -79,7 +81,9 @@ sources:
     resource: repo://tests/native_tls.rs
   - id: openwiki-source-1da14808bee51dea7172d5c5
     resource: repo://tests/secret_sources.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T20:41:26.228Z" }
+  - id: openwiki-source-dd0f2e18f85f0b69b20826c3
+    resource: repo://tests/security_gate.rs
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T05:27:02.334Z" }
 ---
 
 # Security and audit
@@ -345,6 +349,23 @@ published. Established sessions retain their handshake-time identity and
 policy; new handshakes use the active generation. Rotation is process-local,
 not a distributed rollout or readiness guarantee ([reload path](../../src/server/tls.rs#L275-L318), [operational rotation](../../docs/tls.md#L144-L210)).
 
+## Security exclusions and fail-closed boundaries
+
+The standalone server deliberately does not expose scripting execution,
+replication or failover, cluster routing, or module loading. The security gate
+expects those entry points to return explicit errors and to leave data
+untouched; adding one is treated as a security change requiring an
+authentication/authorisation path and negative tests. This is an exclusion
+boundary, not evidence that the missing features are safe to add
+([security gate](../../tests/security_gate.rs#L1-L150)).
+
+The implemented controls also have deliberately narrow scope: authentication
+and ACLs do not provide tenant isolation, memory/CPU/per-command quotas, plugin
+sandboxing, distributed lockout, or protection from a compromised process. TLS
+is only the native listener; plaintext listeners and external TLS terminators
+remain deployment boundaries. Audit records cover ACL denials rather than every
+successful command, and UDP shipping is neither authenticated nor encrypted.
+
 ## Evidence, limitations and review boundary
 
 Focused tests cover ACL command/key decisions and transaction revocation
@@ -354,6 +375,9 @@ restart/migration and tamper rejection (`tests/aof_auth.rs`), signed records
 (`tests/audit_hmac.rs`), UDP best-effort shipping (`tests/audit_syslog.rs`),
 TLS 1.3, mTLS, SNI, OCSP, CRL and reload behaviour (`tests/native_tls.rs`),
 and bounded OCSP fetching and stale-cache recovery (`tests/ocsp_fetch.rs`).
+The dispatch path checks authentication and ACL authorization before command
+execution and routes denials to the best-effort audit sinks
+([dispatch gate](../../src/session/dispatch.rs#L141-L210), [denial recording](../../src/engine/acl_log.rs#L24-L59)).
 Tests are repository evidence, not an independent security review.
 
 Important residual boundaries are absent process/network tenant isolation,

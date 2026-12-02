@@ -5,8 +5,10 @@ description: How Rillcache accepts plaintext RESP, optional native TLS RESP and 
 tags: [networking, resp, tls, openmetrics, ocsp, backpressure]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T20:41:26.228Z
+    at: 2026-12-02T05:27:02.334Z
 sources:
+  - id: openwiki-source-b138603b71267515f1605cc6
+    resource: repo://src/protocol.rs
   - id: openwiki-source-dfa02c19f5d8e4215d36f9c0
     resource: repo://src/server.rs
   - id: openwiki-source-c3dea3a700b281662bc6753a
@@ -41,7 +43,7 @@ sources:
     resource: repo://tests/tls_write_stall.rs
   - id: openwiki-source-5ba236a56b1d53c865b1b6c1
     resource: repo://tests/transport_topology.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T20:33:36.589Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T05:27:02.334Z" }
 ---
 
 # Network frontends
@@ -262,9 +264,10 @@ timeouts, and returns at most 64 KiB before closing.
 
 Only a plain `GET` request line with an `HTTP/1.x` version is accepted. `GET
 /metrics` returns `application/openmetrics-text; version=1.0.0; charset=utf-8`;
-other paths return 404 and non-GET or malformed requests return 400. This tiny
-HTTP/1.1 wire parser is an operational scrape adapter, not a general HTTP
-server and does not enter the RESP session runtime.
+other paths return 404 and non-GET or malformed request lines return 400. A
+request that exceeds the 8 KiB bound is rejected by the bounded reader and the
+connection is closed. This tiny HTTP/1.1 wire parser is an operational scrape
+adapter, not a general HTTP server and does not enter the RESP session runtime.
 
 The body is rendered from one internal `INFO all` snapshot and a bounded latency
 histogram, ends with `# EOF`, and uses fixed metric names with no labels for
@@ -290,8 +293,13 @@ sequenceDiagram
 
 ## Bounded I/O and failure behaviour
 
-All RESP frontends bound input, output and inactivity. If an incomplete RESP
-frame exceeds `max_frame_bytes`, the connection receives
+All RESP frontends bound input, output and inactivity. The default configuration
+uses a 2 MiB `max_frame_bytes` limit (with a 1 MiB `max_bulk_bytes` limit), a
+30-second `idle_timeout`, a 60-second `frame_assembly_timeout` and a
+30-second `write_stall_timeout`; each timeout can be disabled or tuned within
+configuration validation bounds where the option permits it. The frame limit is
+also capped at 512 MiB, and `max_bulk_bytes` cannot exceed it. If an incomplete
+RESP frame exceeds `max_frame_bytes`, the connection receives
 `-ERR Protocol error: request frame limit exceeded` and closes. An incomplete
 frame uses `frame_assembly_timeout`; idle connections use `idle_timeout`; a
 pending reply uses `write_stall_timeout`, capped by `idle_timeout` where both

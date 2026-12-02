@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e82390c5b6eabf282aba164299ddb3c7b3ba0e141b265f697945038a31ed5a17",
+  "pageVersion": "sha256:505fc0c9da1b1ae6ac3c212dbd8485bd86a4b8479edb0d1641094333adc55d54",
   "claims": [
     {
       "id": "claim_fc3b4cad3713425e8e480b0353bea427",
@@ -707,10 +707,50 @@
           "version": "repo-lines-v1:sha256:fafcc62c05fc4c99af71bd247a0fe00d436b964f03c658d2f31fd27d46ec582d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTkwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NDc5NGZmYzQyYzgxMzVjMWVjNmVmYjZjNzA4MjVlNDI1MTA2ZjYyMjZjYTUzMDQwOGU3YWYyYmI1YzQxMWNiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4ZWIwNTg3NzQwMDY5OTkzMDVjMjQwZjUwMzlmZjViMTY3YTliYjJmZmU4YTQzNzhjNTNiMjIxMDg5M2NhMDg0IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwYmQyMmQ0NjE0MGQ0M2JkNjNmMDVkN2I2YWIxZGY2MjJlYTFhZmJhOGM0YTU5MjM3NTJiYzNkOThkM2Q2NzQxIn0"
         }
       ]
+    },
+    {
+      "id": "claim_b8d08bf7ed464007b738a5db63006858",
+      "statement": "Storage ownership is opt-in and independent of socket execution settings: the default configuration uses one owner, `storage_owners` accepts 1 through 64, and the Unix server enters the multi-owner frontend only when the configured count is greater than one; socket worker count and I/O mode do not create data owners.",
+      "evidence": [
+        {
+          "resource": "repo://src/main.rs#L274-L291",
+          "version": "repo-lines-v1:sha256:9e2aea68a66adca5241d12defc60d7f6fd046f6120c24d1619e2420546cbd889:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3YTVmZmEzZTA5NWRmMDViNmIzMzMzODcxYWJhMWMxYjNlMjVhYjNkYmYxZDQ5MmYxNTRjMmNjMmIxMjJmNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzNDczNzhlN2M3ZGEyODE5ZWNiZDk5ZWJkYTNlYjI0M2M4ZmQ0ZWZhNTljMTRhNWE5MDZlMTI0MjE5NTdmMjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkwNzcyNWRjOWZkMGJhMmM2ZTIyNzczNzcyMzJiMWIxZDgyMTM4NDE1MjZkMWExZThhNmM2ODY5ODNjYTkwZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVmODMwOTdhNWM4ZWQ5MzlkZTFkYjI4Y2RjODg2NWYxNWU2MDQ1NDYxNTdmNTM0ZWZlOTlkODllMDIzZDRjODIifQ"
+        },
+        {
+          "resource": "repo://src/server.rs#L1190-L1208",
+          "version": "repo-lines-v1:sha256:69caf2f746f770d4a59e292dbb3129f8b013ec5b9b2c3f723cffd0cc96242079:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NTc2OWQ1MDFmYTZhMmJkMzc4ZWZmMTk3MDRmYWE2MTBkZmJjMmZmNGE5OTMzNDYzZWY1ZDBkZDAyOTcwMWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4MWY4OTA5MGNlNGJmYzljMTlhOGVkZTA0NDM1YWVjNTU3MTE2MTk4ZmJlOTIyY2ZiMTNiNjk0YWYwZGUzMDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkNzI0NzA5NDQ3NTM5YmRjZjZiY2VjM2Y4OTcyN2M2OWE4YWJkYjA1N2NjMTNmZTc5ZjFlMjk1YmFlM2FmOWQifQ"
+        },
+        {
+          "resource": "repo://src/server.rs#L421-L424",
+          "version": "repo-lines-v1:sha256:b221fa612a2eabbc94a6b409535b1a4667b7f2932965b83a985c47ed2d07f9e4:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzE0YWNiNmQ0NGE4NzcyZGZlMTFiZGQxNTUyOTg2YzFlNDAzMGMxZTk3YTRkMDVlODMzZDg1N2U1MjcyMjQzMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjMyZWUwZDNhNzQ5YzViY2NkY2Y3ZDM1M2Q2YWQ1ZWUzYjhiN2IwOTJjMmMyNjI0OWQyMjI3MDIwNTY4NTBjZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWRmZDBlNWVlOGJhY2U0MjkxNmVkNTdiMWIxYzMxOWMxMGVmNGJkOWZkNDQ3YmU3OGEwMWYxN2EwYjY4YmFjNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2RiYWZlNTQ0M2Q1YjQ0YTkwNTBkYjZmMTFmMzBjZjZlMjcwMTVlM2UzMjY0NmU5NTFkMTQ1YjE3N2NmN2FmZiJ9"
+        },
+        {
+          "resource": "repo://src/server.rs#L573-L583",
+          "version": "repo-lines-v1:sha256:36b1d0af3be9b85df4ae159fd159bcf9622a53424793a3aaf3d6f9a09059efa8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0NmQ1Zjk1OGRiODEyZDdmNDE1NWQxZGUyOGM4MDY3NDQwNzcyNjdmMmNlYmM5MDc2N2ExM2RjZTRiYWYzYmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwMTdkZjEyZGEzZGQ2MmIwYmFlMjIzYjYwODgxYjlmOGI1MzM3NWY3YTNhOTgxZTA0ZmNkMWUzMzE5MDU4NzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwYTJlODMzODg1ZDFlNTE1Y2U4NjFkNjU0YzlhZjFhZDBhZjRmMjBhYmRjNmFmNWFmMjg1ZjA3OGY1NGM2NmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4MzhjZGRkNzEwZTJjNDBmZWExZDNkYmI2ZmMzYWM5ZGIzZGVmYzIyZDc1OTliOTE2YzhlZGNkMmExOGM3NzYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4a2543c4e30245128492eda8f7ab5bc1",
+      "statement": "Multi-owner retained-work bounds are derived from `max_frame_bytes` and `max_clients`: request bytes are clamped from four frame sizes to 1 MiB–256 MiB, ordinary replies from sixteen frame sizes to 1 MiB–512 MiB, deferred replies from one frame per clamped client count to 1 MiB–512 MiB, deferred batches are capped at 64 commands, and multi-owner scratch state is capped at 32 MiB.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/router.rs#L274-L286",
+          "version": "repo-lines-v1:sha256:197f64bcbfb2a7f34e34293dddaae98872c9a42a2ed5ea5cc027d05c97ac7ceb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkOGYzMDYxMWYzOGU2YTFiNTM1NTAwOTFmNmExMGYzZWI2ZGM3YzZmNzEwYTNlNzEwNDdmNDhlOTA5MDBiYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxZDAxOTAyZGU2NmY1N2JhNmY5NDk4YmY1N2ZlZmNmNjkwZWQwM2FiMTczYjU4ODBmZmI2OTJjNTBkMWViYmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzYTY5NzM3ZDIyNmVjZjNmOTcwZTJkNWFkZWVhMTZhNDNjNmI0ZmYwZmVhM2FmYWMxYTEzZTc4OTE0Y2IzOTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2MDQwODlmOWRlNTdhYjNmOTBkNWZiNTNiYWU2ZTk1ZmVmNDJjODE2OTY2ODdjMGM0MWIyNDgzOTM1Y2I1NGIifQ"
+        },
+        {
+          "resource": "repo://src/engine/router.rs#L39-L84",
+          "version": "repo-lines-v1:sha256:0cfb334c4ca2ec4a2be6146b3fa5dd5770ba1343d545762e211102376a98789f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiNjEyOWM3ZGU3OTBkOGIyNDg1YjhlZDk0MGE4ZjQ0NTBhYTQ0NTkyZTFjMWJjM2FjMzA2MDc1NTMwY2ZmYjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1ZGZiNTg1NzNlY2Q3N2NjOGZhNjgzYzI4ODdhNjZhNzY4YWMwYmQ0YmNjZjNmMjRjY2ExMjZlZDA1NDI4ZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlOTY4Y2FkMTE4OTg3NWM2MGIwNTE2NTIwODVlNTAyNWRmYmVhMzUwY2ZmOGEzZmU3OWM0ZWY4YmI5MzdhZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyNjg4NzNiMDY1ZWQ4NDM5MWM0ZDkwZDNmYWMzNjA2Y2VlMzEzMmYwYjI0MDA0YmFjMjg2MjAyNDEwMzM0NmQifQ"
+        },
+        {
+          "resource": "repo://src/engine/router.rs#L539-L566",
+          "version": "repo-lines-v1:sha256:5ae6489f2125070e72123c5e82cf689bdaff17297c7950285d73f4f13b54057e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5OTZmOThhNWNmMmQzY2RkNTc0NDgzOGQ2MzNmNDM2OTUxNDMzMzVhOWQzYmQ4ZWM2NmMwZjVkOWUzZGJlNGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4ZjI5OWU0MGEwN2Y0YmI0M2JjOWU5NGYyYmFhNDQwNWJjMDBjZDhmMjBiMzZhYjZkMmU5ZTA1Y2E5MDA4OTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxYjFmZmE2Y2U3Y2M1NjU4OThmYTBhMzRjYmE2YTdmMzc1YmQzZDg3MTJmYzlhMDc3NWQ5NWY1ZDFjNjVkNzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5YjA4NTA5ZTBhNjZjNmI3NGQxNWE3NmQyZjdkZDMzMjg3NDkyYmI0YWQ3ZGViYTdmNmFmOTJhNzU4MmE4ZGEifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-01T20:41:26.228Z"
+    "at": "2026-12-02T05:27:02.334Z"
   }
 }

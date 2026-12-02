@@ -5,7 +5,7 @@ description: How Rillcache assigns mutable data to thread-confined owners, route
 tags: [ownership, sharding, mailboxes, concurrency, atomicity, blocking]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-01T20:41:26.228Z
+    at: 2026-12-02T05:27:02.334Z
 sources:
   - id: openwiki-source-305ffd806180900c66f1a2a1
     resource: repo://docs/availability.md
@@ -27,6 +27,8 @@ sources:
     resource: repo://src/engine/router.rs
   - id: openwiki-source-813e413ea8b50bfccc2f9bf9
     resource: repo://src/engine/shard.rs
+  - id: openwiki-source-b55a21a31ede1b56cd31a6a6
+    resource: repo://src/main.rs
   - id: openwiki-source-dfa02c19f5d8e4215d36f9c0
     resource: repo://src/server.rs
   - id: openwiki-source-bd088c1f1283657851f0b773
@@ -41,7 +43,7 @@ sources:
     resource: repo://tests/journal_ownership.rs
   - id: openwiki-source-231e0f89c89fa04fc6819752
     resource: repo://tests/sharded_pubsub.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-01T20:41:26.228Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T05:27:02.334Z" }
 ---
 
 # Ownership and sharding
@@ -114,6 +116,13 @@ then routes each recovered key to its new owner before serving clients. A key
 has exactly one owner in a layout, but a command with keys on several owners
 must use the multi-owner path.
 
+Multi-owner storage is opt-in: the default `Config` has `storage_owners: None`,
+and `Some(1)` still selects the single-owner layout. On Unix, `--storage-owners
+N` (or the corresponding `Config.storage_owners = Some(N)`) enables the reactor
+only for `N > 1`; `N` is validated in the inclusive range 1 through 64. This
+setting is independent of `worker_threads`, `socket_workers`, and the I/O mode:
+more socket workers do not create more data owners ([configuration parsing](../../src/main.rs#L274-L291), [startup selection](../../src/server.rs#L1190-L1208)).
+
 ```mermaid
 flowchart LR
     Key["binary key"] --> Hash["seeded XXH3 and SplitMix64"]
@@ -138,6 +147,16 @@ Admission reserves both retained input bytes and one message slot atomically,
 then constructs the command. Input credit is released when retained work is
 consumed or discarded; reply and deferred-reply bytes use separate budgets
 ([mailbox admission](../../src/engine/mailbox.rs#L90-L210)).
+
+These are retained-memory safety bounds, not throughput promises. With
+`max_frame_bytes = F` and `max_clients = C`, router sizing clamps the process
+request budget to `F * 4` within 1 MiB–256 MiB, the ordinary reply budget to
+`F * 16` within 1 MiB–512 MiB, and the deferred-reply budget to `F * clamp(C,
+16, 4096)` within 1 MiB–512 MiB. A deferred batch is capped at 64 commands and
+at the deferred budget divided by one per-request reply reservation. A single
+multi-owner scratch copy is separately capped at 32 MiB. These budgets bound
+retained command and reply storage; owner-local payload accounting is a
+separate process-wide limit ([router sizing](../../src/engine/router.rs#L39-L84)).
 
 Readiness submission is non-blocking: a full lane returns `None`, the caller
 retains the original command vector, and the batch is retried without partial
@@ -192,11 +211,12 @@ operation there when needed, and scatters touched keys back to their owners.
 The scratch limit is 32 MiB, independent of process payload credits
 ([reservation order](../../src/engine/router.rs#L668-L724), [scratch execution](../../src/engine/router.rs#L881-L982)).
 
-`MSET`, `MGET`, `RENAME`, `COPY`, watched `MULTI`/`EXEC`, global commands and
-cross-owner blocking operations use this coordination. The fence gives one
-atomic operation coherent visibility across participants; it does not change
-transaction semantics, so a runtime error in `EXEC` does not roll back commands
-already executed.
+`MSET`, `MGET`, `RENAME`, `COPY` and watched `MULTI`/`EXEC` use this
+coordination when their discovered keys span owners; global commands reserve
+every owner, and cross-owner blocking operations use the same fence. The fence
+gives one atomic operation coherent visibility across participants; it does not
+change transaction semantics, so a runtime error in `EXEC` does not roll back
+commands already executed.
 
 ```mermaid
 stateDiagram-v2

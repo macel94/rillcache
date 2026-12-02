@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:37c4c452653e68ecec87413dec445841e57ce37ca871bc3f8337c6261a9a8fec",
+  "pageVersion": "sha256:dcc5d88f612597539fcb6572363201e8cb02d15cc63f4671229faae3cc0b700d",
   "claims": [
     {
       "id": "claim_4066a8021d384f1e9c2debbb56f1b3fd",
@@ -586,7 +586,7 @@
     },
     {
       "id": "claim_908c252520104c2abf10ad61051a91ae",
-      "statement": "The metrics frontend accepts only a bounded plain GET request, serves only /metrics as OpenMetrics content, rejects malformed or non-GET and unknown paths without rendering metrics, and bounds request, response and per-client I/O time.",
+      "statement": "The metrics frontend accepts only a bounded plain GET request, serves only /metrics as OpenMetrics content, rejects malformed or non-GET and unknown paths without rendering metrics, closes connections whose request exceeds the 8 KiB bound, and bounds request, response and per-client I/O time.",
       "evidence": [
         {
           "resource": "repo://src/server/metrics.rs#L16-L24",
@@ -701,10 +701,28 @@
           "version": "repo-lines-v1:sha256:6a1b93184d1d54532e7595f24dea16d4f1b5a701ec6610eeedb2d0fbf3e89763:eyJzZWxlY3RlZExpbmVDb3VudCI6OTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxY2E0M2VjZGVhNTZjNWUyN2RhOWFjODdhZjg4MGMwNjdkYmI4MmM2NzE4Zjc2NjQ3M2EyOTMxNDlmNDVjODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlZjhiZDJiOGU0NDNlZjg4ODRmMTUzZTU0YzFkY2E3NDVkZWU2YjgyMTQzOTUwYTcxNDEzNjFhNzk4OGQ4OWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVhNjg1MDY0ODUyZjg4N2JmZTE1ZDNmYjQ5MWU0YTkzOGZlNzc1YjFkN2I2MWUwYTEyNDk4NmJiN2U1YjZlMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4YjVhYmIwZjJhMTFhMzc4ZTk5OTI1Njc3MzdkYjNkZmRiMWQ1NmNjMzdlNDU1NjZjN2VjMTRmOTYyZjNmMzEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_1b7a3d1b1cd84f1c9a7f0d5863fb7fa9",
+      "statement": "The default RESP transport limits are a 2 MiB maximum frame, a 1 MiB maximum bulk string, a 30-second idle timeout, a 60-second frame-assembly timeout and a 30-second write-stall timeout; configuration validation caps frames at 512 MiB and requires the bulk limit not to exceed the frame limit.",
+      "evidence": [
+        {
+          "resource": "repo://src/protocol.rs#L27-L38",
+          "version": "repo-lines-v1:sha256:36f8e8f0eeef7e30deee577415c080ca12d88d65a50c8b4a1bb0e8f6cd4242c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmOWM4ZmQ5ZWViYmMwODI3ODBmY2UyOWU4YmU3ZmVjYTdiOThlY2U0NjcwN2IyNGM3YmMyM2NiYzcwYmU5ZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxMWU3ZjQ1MDc5NTViYmY4YmY1ZWRkNjVhZTIyOTg4ZGZlYzczYmZmZjMyYTcwNmM5YjYzMDBiNmNiNTc3MDgifQ"
+        },
+        {
+          "resource": "repo://src/server.rs#L423-L438",
+          "version": "repo-lines-v1:sha256:b5ff4bbdf07e6e5c908dfba4f078d809e6675358ef5e94b1ef6ad6aca96f3302:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1MTAxMWM4NTUwZWJiOTYyYzc1YTg4ZDM3NzFkNGFiMTY3MTE1MTcyOGRkNWJlMTRiMzQ4ODYxZTdjOWIzMjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyOWNiNmI5MzZiNzJiMTA2Yjk5Y2QwZTRkYzc2ODc3NGE5ZjJjYTY5ZmE1ZGVmZGZkYTk2Y2FkMDZmYzYxNGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIyMzZiYjgxMjgzYzBkYTYwYTk5NDNhZjJlOTNiNGQ3ZTM2ZjIwM2ZmZTAyMjcwZTEzZjhhMmI0NWI4MTU5MDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY2YmVlOGJkYmVjOWNmYTEwNGM4NTMxZDEyMDJjNmU4NDY1ODlkMDM2YmUzZjM2NGIxNTc3MGJhZDdlOWU3NjMifQ"
+        },
+        {
+          "resource": "repo://src/server.rs#L519-L540",
+          "version": "repo-lines-v1:sha256:d6635de0ad6e47edfb483f92c9be707859621ecae9aeb14d00e6b3182f94a38d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5M2NmZjBmZGZiYmI4ZTBjNzIxZjk1Y2Y1ZjM5N2E5ZDM2YzAwYmY5NmFiYWNmZTQ3MzEzNGFlYmIwM2Y2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhZjg3NzA0MzZkZDUwMTE1MTMzYmQ4OWRjNzA0ZDllMGI4MjRjYjI3ZGJlYTRmYzJmMDg4OTQ3OWFmOTk4YTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdhZTBlNTcyOWNlNzdhZjA0NjgxZWM0OTZmYzNkOTBkODk4OGZhYWRjMWIxNzZiYmM1MzY0YWM0NmFmYTBmMTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgyZWJhMzk3NGY1NGY3MjRjMjY3MDA4MTM0NWExNzg2MGViMmViNjE2YjMwNWE5ZTZmZDQxN2E2MzhkM2Y3ZjQifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-01T20:41:26.228Z"
+    "at": "2026-12-02T05:27:02.334Z"
   }
 }
