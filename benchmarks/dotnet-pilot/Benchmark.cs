@@ -5,12 +5,12 @@
 // per connection, TLS with persistence disabled, a five-minute warm-up and three
 // fifteen-minute measured runs per configuration.
 //
-// Every connection is its own ConnectionMultiplexer (so "32 connections" is
-// literally 32 physical connections) driving a
+// Each configured connection is a ConnectionMultiplexer; the library can open
+// both an interactive and a subscription socket. Each multiplexer drives a
 // Microsoft.Extensions.Caching.StackExchangeRedis adapter, the same library the
 // conformance harness exercises. Latency is sampled per operation into fixed
 // microsecond buckets; the run reports throughput, p50/p95/p99/p999, hit rate,
-// errors, process RSS and cgroup memory.
+// errors, server RSS and cgroup memory when given a Linux server PID.
 
 using System.Diagnostics;
 using System.Text.Json;
@@ -34,7 +34,8 @@ internal sealed record BenchmarkOptions(
     TimeSpan Run,
     int Runs,
     string? TlsFingerprint,
-    string? Output);
+    string? Output,
+    int? ServerPid);
 
 internal sealed class LatencyHistogram
 {
@@ -104,8 +105,8 @@ internal sealed record RunResult(
     long P95Micros,
     long P99Micros,
     long P999Micros,
-    long RssBytes,
-    long CgroupBytes);
+    long? ServerRssBytes,
+    long? ServerCgroupBytes);
 
 internal static class Benchmark
 {
@@ -150,13 +151,15 @@ internal static class Benchmark
         }
 
         List<RunResult> results = new();
+        long warmupErrors;
         try
         {
             Console.Error.WriteLine(
                 $"warm-up {options.Warmup.TotalSeconds:F0}s, then {options.Runs} runs of "
                 + $"{options.Run.TotalSeconds:F0}s ({options.Label}, {options.Connections} connections, "
                 + $"inflight {options.Inflight}, {options.ValueBytes} B values)");
-            await Drive(options, caches, keys, payload, options.Warmup, new LatencyHistogram());
+            (_, _, warmupErrors, _) = await Drive(
+                options, caches, keys, payload, options.Warmup, new LatencyHistogram());
             for (int run = 1; run <= options.Runs; run++)
             {
                 LatencyHistogram histogram = new();
@@ -173,8 +176,8 @@ internal static class Benchmark
                     histogram.PercentileMicros(95),
                     histogram.PercentileMicros(99),
                     histogram.PercentileMicros(99.9),
-                    ReadRss(),
-                    ReadCgroup());
+                    ReadRss(options.ServerPid),
+                    ReadCgroup(options.ServerPid));
                 results.Add(result);
                 Console.Error.WriteLine(
                     $"run {run}: {result.OperationsPerSecond:F0} ops/s, p99 {result.P99Micros} us, "
@@ -189,7 +192,7 @@ internal static class Benchmark
             }
         }
 
-        bool clean = results.All(result => result.Errors == 0);
+        bool clean = warmupErrors == 0 && results.All(result => result.Errors == 0);
         string json = JsonSerializer.Serialize(
             new
             {
@@ -204,6 +207,8 @@ internal static class Benchmark
                 ttl_seconds = options.Ttl.TotalSeconds,
                 warmup_seconds = options.Warmup.TotalSeconds,
                 run_seconds = options.Run.TotalSeconds,
+                server_pid = options.ServerPid,
+                warmup_errors = warmupErrors,
                 clean,
                 runs = results.Select(result => new
                 {
@@ -217,8 +222,8 @@ internal static class Benchmark
                     p95_us = result.P95Micros,
                     p99_us = result.P99Micros,
                     p999_us = result.P999Micros,
-                    rss_bytes = result.RssBytes,
-                    cgroup_bytes = result.CgroupBytes,
+                    server_rss_bytes = result.ServerRssBytes,
+                    server_cgroup_bytes = result.ServerCgroupBytes,
                 }),
             },
             new JsonSerializerOptions { WriteIndented = true });
@@ -328,11 +333,15 @@ internal static class Benchmark
         return (hits, misses, errors, elapsed.Elapsed.TotalSeconds);
     }
 
-    private static long ReadRss()
+    private static long? ReadRss(int? pid)
     {
+        if (pid is null)
+        {
+            return null;
+        }
         try
         {
-            foreach (string line in File.ReadLines("/proc/self/status"))
+            foreach (string line in File.ReadLines($"/proc/{pid}/status"))
             {
                 if (line.StartsWith("VmRSS:", StringComparison.Ordinal))
                 {
@@ -344,25 +353,30 @@ internal static class Benchmark
         catch (IOException)
         {
         }
-        return 0;
+        return null;
     }
 
-    private static long ReadCgroup()
+    private static long? ReadCgroup(int? pid)
     {
-        foreach (string path in new[]
-                 {
-                     "/sys/fs/cgroup/memory.current",
-                     "/sys/fs/cgroup/memory/memory.usage_in_bytes",
-                 })
+        if (pid is null)
         {
-            try
+            return null;
+        }
+        try
+        {
+            // cgroup v2: report the server's actual group (which may also
+            // contain the client and other processes), never the mount root
+            // unless the server actually belongs to that group.
+            string? group = File.ReadLines($"/proc/{pid}/cgroup")
+                .FirstOrDefault(line => line.StartsWith("0::/", StringComparison.Ordinal));
+            if (group is not null)
             {
-                return long.Parse(File.ReadAllText(path).Trim());
-            }
-            catch (Exception error) when (error is IOException or FormatException)
-            {
+                return long.Parse(File.ReadAllText($"/sys/fs/cgroup{group[3..]}/memory.current").Trim());
             }
         }
-        return 0;
+        catch (Exception error) when (error is IOException or FormatException or UnauthorizedAccessException)
+        {
+        }
+        return null;
     }
 }

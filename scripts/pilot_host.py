@@ -48,6 +48,9 @@ PROFILE_BUSY_MINUTES = {
     "hour": 55,
 }
 DEFAULT_MINIMUM_BUSY_MINUTES = 50
+# Twelve 50-minute cells, plus separately budgeted build, seeding, and
+# collection time; "both" adds the existing gate and SLO cohort.
+MATRIX_MIN_LIFETIME = {"matrix": 630, "both": 670}
 SENTINEL = Path("/var/lib/pilot/DONE")
 
 
@@ -381,6 +384,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.max_lifetime < 10:
         parser.error("--max-lifetime must be at least 10 minutes")
+    if args.command == "run" and args.max_lifetime < MATRIX_MIN_LIFETIME.get(args.profile, 0):
+        parser.error(f"--profile {args.profile} requires --max-lifetime >= {MATRIX_MIN_LIFETIME[args.profile]} minutes")
     if ":" in (args.commit or "") or " " in (args.commit or ""):
         parser.error("--commit must be a single ref or SHA")
 

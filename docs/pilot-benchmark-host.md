@@ -13,7 +13,7 @@ and destroys. Nothing in a pipeline needs to know how the benchmark works.
 python3 scripts/pilot_host.py run \
     --token-file ~/hetzner.token \
     --ssh-key pilot --commit <sha> --profile matrix \
-    --server-type ccx33 --location hel1 --max-lifetime 240 \
+    --server-type ccx33 --location hel1 --max-lifetime 630 \
     --evidence ./pilot-evidence
 ```
 
@@ -25,18 +25,24 @@ way to keep a failed host, and it prints the `hcloud server delete` command.
 `--dry-run` renders the cloud-init and prints the exact `hcloud`, `ssh` and
 `rsync` steps without contacting Hetzner (it also does not read the token).
 
-`--profile` selects the work: `matrix` (the .NET-inclusive five-server daily
-smoke, including Garnet on its pinned private .NET runtime), `gate` (the
-protected three-server performance comparison plus the controlled SLO cohort) or
-`both`.
+`--profile` selects the work: `matrix` (the full TLS .NET cache-adapter cohort
+on Rillcache, Redis and Valkey), `gate` (the original Valkey comparison plus
+the controlled SLO cohort), `both` or `hour`. The adapter matrix needs 600
+minutes of timed workload on one host. The CLI refuses lifetimes shorter than
+630 minutes for `matrix` or 670 minutes for `both`, before renting anything.
+Plan for eleven to twelve billed hours plus any applicable IP charge.
 
 ## Run it from a pipeline
 
-The whole workflow step is one line:
+GitHub-hosted jobs are limited to [six hours](https://docs.github.com/en/actions/reference/limits),
+so the manual workflow offers `hour` and `gate` only. Run `matrix` or `both`
+from a long-lived operator machine with an explicit lifetime and budget.
+Hosted `hour` and `gate` rentals are capped at 330 minutes so the job can
+collect evidence and delete the host before the runner deadline.
 
 ```sh
 python3 scripts/pilot_host.py run --token-file "$TOKEN_FILE" --ssh-key "$KEY" \
-    --commit "$GITHUB_SHA" --profile matrix --evidence target/pilot-evidence
+    --commit "$GITHUB_SHA" --profile hour --evidence target/pilot-evidence
 ```
 
 Keep the token in the CI secret store and materialise it as a file, or export
@@ -86,9 +92,6 @@ reference builds. The workflow dispatches `hour` by default.
 
 ## Billing and safety
 
-- Hetzner Cloud bills hourly with a monthly cap, so a two-hour run costs two
-  hourly rates (roughly EUR 0.10 for `ccx33`, EUR 0.05 for `ccx23`) and deleting
-  the server stops the meter.
 - Two independent lifetime limits: the host runs `shutdown -h +<max_lifetime>` in
   cloud-init (so a lost client cannot keep billing), and the client stops waiting
   one minute before the same deadline.
@@ -115,9 +118,16 @@ hcloud server list -l pilot-run          # or list them by label prefix
    `binary.sha256`, then runs the selected profile:
    - `gate`: `scripts/pr-performance-gate.py` and
      `scripts/controlled_run.py`;
-   - `matrix`: `scripts/upstream/daily_prepare.py` followed by
-     `scripts/upstream/daily.py --smoke`, the pinned five-server matrix that
-     includes .NET-based Garnet.
+   - `matrix`: `scripts/dotnet_benchmark.py --managed` runs all 12 TLS cells
+     sequentially, starting a clean, owned, reply-validated and joined server
+     for each cell. It records the .NET client and binary identities, per-run
+     server RSS and Linux cgroup v2 memory (when available; may include other
+     processes), and the complete/partial outcome in `dotnet/status.json`.
+     Rillcache uses a 256 MiB logical payload budget to fit the 16 KiB data set;
+     this is not an RSS cap. The 32 configured StackExchange.Redis multiplexers
+     may each open an interactive and a subscription socket. Non-managed endpoints do not provide server memory
+     readings. `--smoke` explicitly shrinks the run for harness verification and
+     never counts as qualification evidence.
 5. Writes `/var/lib/pilot/DONE` and powers the host off.
 
 The evidence directory is the only thing that leaves the host, so a failed run
