@@ -251,7 +251,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--ssh-user", default=DEFAULT_SSH_USER)
     parser.add_argument("--repo", default=DEFAULT_REPO)
     parser.add_argument("--commit", default="origin/main")
-    parser.add_argument("--profile", choices=("matrix", "gate", "both"), default="matrix")
+    parser.add_argument(
+        "--profile", choices=("matrix", "gate", "both", "diagnose"), default="matrix"
+    )
     parser.add_argument(
         "--max-lifetime",
         type=int,
