@@ -166,6 +166,13 @@
       ],
       "jobs": {},
       "non_pr_reason": "Opt-in advisory comparison of collection, mixed-traffic and deployment workloads on one dedicated runner. It is never a PR check or release acceptance; the harness refuses partial or invalid rows, and results are uploaded only as an artifact."
+    },
+    "pilot-benchmark.yml": {
+      "events": [
+        "workflow_dispatch"
+      ],
+      "jobs": {},
+      "non_pr_reason": "Manual controlled-hardware pilot benchmark on a disposable rented host. It runs the checked-in recipe through scripts/pilot_host.py, uploads the evidence as an artifact and is never a merge gate."
     }
   }
 }
