@@ -163,14 +163,14 @@ write_files:
         # but on this dedicated host with server and client on separate CPUs.
         sha=$(git rev-parse HEAD)
         valkey_version=$(sed -n 's/^VALKEY_VERSION := //p' benchmarks/targets.mk)
-        mkdir -p "$EVIDENCE/gate"
+        # The harness refuses an existing output directory, so it creates its own.
         python3 scripts/pr-performance-gate.py \
           --candidate target/release/rillcache \
           --valkey "target/competitors/valkey-$valkey_version/src/valkey-server" \
           --client target/release/rillcache-bench \
           --base-source "$sha" --candidate-source "$sha" --head-source "$sha" \
           --valkey-version "$valkey_version" \
-          --out "$EVIDENCE/gate" > "$EVIDENCE/gate/stdout.txt" 2>&1
+          --out "$EVIDENCE/gate" > "$EVIDENCE/gate-stdout.txt" 2>&1
       fi
       python3 scripts/pilot_servers.py --work "$STATE/tls" --stop > "$EVIDENCE/env/stopped.txt" 2>&1 || true
 
