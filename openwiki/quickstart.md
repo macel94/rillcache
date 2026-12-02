@@ -5,7 +5,7 @@ description: A compact route map for coding agents moving from repository orient
 tags: [quickstart, navigation, architecture, operations, compatibility, delivery]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T13:51:26.449Z
+    at: 2026-12-02T21:01:29.744Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -55,7 +55,7 @@ sources:
     resource: repo://tests/protocol_fuzz.rs
   - id: openwiki-source-dd0f2e18f85f0b69b20826c3
     resource: repo://tests/security_gate.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:51:26.449Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T21:01:29.744Z" }
 ---
 
 # Rillcache coding-agent quickstart
@@ -63,21 +63,22 @@ generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:51:26.449Z" }
 Rillcache is early-stage software for development and evaluation. This is a
 maintainer-facing task-routing map, not an end-user guide or a production
 approval. Start with [compatibility and production gaps](boundaries/compatibility-and-production-gaps.md)
-and the repository’s [`docs/production-readiness-gaps.md`](../docs/production-readiness-gaps.md);
+and the repository’s [`docs/production-readiness-gaps.md`](../docs/production-readiness-gaps.md#L1-L27);
 do not infer broad Redis/Valkey compatibility, cluster availability or production
 readiness from a command name, benchmark or passing focused test.
 
 ## Orient yourself
 
-Read the [repository README](../README.md), [wiki instructions](INSTRUCTIONS.md),
-[contribution rules](../CONTRIBUTING.md) and [agent instructions](../AGENTS.md).
+Read the [repository README](../README.md#L41-L52), [wiki instructions](INSTRUCTIONS.md),
+[contribution rules](../CONTRIBUTING.md#L1-L54) and [agent instructions](../AGENTS.md#L1-L22).
 The README’s local smoke path uses `redis-cli -2` against loopback; the repository
 is a Rust 2024 package with application `unsafe_code` forbidden and pinned,
-offline-friendly dependencies in [`Cargo.toml`](../Cargo.toml). The documented
+offline-friendly dependencies in [`Cargo.toml`](../Cargo.toml#L1-L21). The documented
 starting profile is loopback `127.0.0.1:6379`, 128 clients, a 64 MiB logical
 payload budget, 1 MiB request arguments, 2 MiB request frames, RESP2, no
 authentication and no append-only journal. These are bounded defaults, not
-process-memory, capacity or deployment guarantees.
+process-memory, capacity or deployment guarantees; the option help in
+[`src/main.rs`](../src/main.rs#L28-L35) is the source of truth when defaults change.
 
 ## Trace the runtime before editing
 
@@ -123,6 +124,26 @@ sequenceDiagram
 
 _Caption: routing overview only; the owning pages define framing, state, hand-off,
 ordering and failure semantics._
+
+### Use a safe change sequence
+
+1. **Declare the boundary.** Check the compatibility and production-gaps page and
+   the canonical readiness inventory before treating a requested behavior as
+   supported. Record whether the change is protocol, runtime, storage, operations
+   or proof work.
+2. **Find the owner.** Trace the entrypoint and callers to the state owner: session
+   state belongs to `Session`, data and accounting to the engine/store, listeners
+   and lifecycle to `Server`, and acceptance evidence to the focused test lane.
+3. **Change one invariant at a time.** Read the owning domain page, then its source
+   and representative callers/callees. Preserve bounded reads and writes, ordered
+   replies, owner isolation, expiry/accounting rules and joined shutdown rather
+   than papering over a failing test.
+4. **Prove the boundary.** Run the narrowest relevant unit or wire test first;
+   retain failures, seeds, logs and exit status. Widen through `make test`,
+   `make check` and `make ci` only after the logical change is coherent.
+
+This sequence is an engineering workflow, not a claim that the resulting behavior
+is production-ready or broadly compatible.
 
 ### Choose the execution path deliberately
 

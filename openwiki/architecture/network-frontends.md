@@ -1,11 +1,11 @@
 ---
 type: Concept
-title: Network frontends and connection workers
-description: Describes Rillcache's plaintext RESP, native TLS RESP, and loopback OpenMetrics listeners, including admission, readiness, handoff, bounded framing, deadlines, backpressure, and shutdown behaviour.
-tags: [networking, resp, tls, connection-workers, timeouts]
+title: Network frontends
+description: Describes plaintext RESP, native TLS RESP, and loopback OpenMetrics listeners, including admission, socket ownership, bounded framing, deadlines, backpressure, and shutdown behaviour.
+tags: [networking, resp, tls, metrics, connection-workers]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T13:51:26.449Z
+    at: 2026-12-02T21:01:29.744Z
 sources:
   - id: openwiki-source-0f462242e3ff3eed32ba938e
     resource: repo://src/frame_deadline.rs
@@ -49,10 +49,10 @@ sources:
     resource: repo://tests/tls_write_stall.rs
   - id: openwiki-source-5ba236a56b1d53c865b1b6c1
     resource: repo://tests/transport_topology.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:51:26.449Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T21:01:29.744Z" }
 ---
 
-# Network frontends and connection workers
+# Network frontends
 
 Rillcache deliberately separates its TCP surfaces:
 
@@ -64,7 +64,7 @@ Plaintext and TLS sessions eventually use the common RESP session machinery. The
 
 ## Accept to close
 
-The transport contract is: accept a socket, read into bounded storage, parse one complete request, execute it once, buffer a bounded reply, and write while progress is possible. Complete pipelined requests may remain in the input buffer; a partial frame is never dispatched.
+The transport contract is: accept a socket, read into bounded storage, parse one complete request, execute it once, accumulate reply bytes, and write while progress is possible. Complete pipelined requests may remain in the input buffer; a partial frame is never dispatched. Readiness clients perform at most one bounded socket read per pass and write in chunks of at most 64 KiB; Tokio uses a 16 KiB read buffer and 64 KiB output quantum. These are per-turn I/O bounds, not connection-capacity or memory guarantees ([client I/O](../../src/server/pool.rs#L80-L145), [Tokio bounds](../../src/server/tokio_io.rs#L12-L25)).
 
 ```mermaid
 sequenceDiagram
@@ -172,7 +172,7 @@ flowchart TD
 
 `--metrics-bind` is optional, and configuration rejects non-loopback addresses. When enabled, a separate `rillcache-metrics` thread accepts one connection, handles it synchronously, and closes it. It reads at most 8 KiB with two-second read and write timeouts and emits at most 64 KiB ([metrics implementation](../../src/server/metrics.rs#L16-L110)).
 
-Only a plain `GET` request line with an `HTTP/1.x` version is accepted. `GET /metrics` returns `application/openmetrics-text; version=1.0.0; charset=utf-8`; another path is 404, while non-GET or malformed request lines are 400. An over-8 KiB request is rejected and the connection closes. Query text is stripped from path matching. This is a tiny HTTP/1.1 scrape adapter, not a general HTTP server, authenticated client surface, or RESP endpoint.
+Only a plain `GET` request line with an `HTTP/1.x` version is accepted. `GET /metrics` returns `application/openmetrics-text; version=1.0.0; charset=utf-8`; another path is 404, while non-GET or malformed request lines are 400. An over-8 KiB request is rejected and the connection closes. Query text is stripped from path matching. The body is a fixed metric set rendered from one internal `INFO all` snapshot, with no labels for keys, users, or command names, and is bounded to 64 KiB. This is a tiny HTTP/1.1 scrape adapter, not a general HTTP server, authenticated client surface, or RESP endpoint ([metrics bounds and rendering](../../src/server/metrics.rs#L16-L110)).
 
 ## Shutdown and boundary tests
 

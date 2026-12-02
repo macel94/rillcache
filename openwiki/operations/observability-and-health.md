@@ -5,7 +5,7 @@ description: Reference for the bounded INFO, command and latency accounting, slo
 tags: [observability, metrics, introspection, healthcheck, operations]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T13:51:26.449Z
+    at: 2026-12-02T21:01:29.744Z
 sources:
   - id: openwiki-source-4fa3524567a5716d4731b072
     resource: repo://ci/slo-v1.json
@@ -81,7 +81,7 @@ sources:
     resource: repo://tests/slo_contract.rs
   - id: openwiki-source-b07bbc792e3e438bc741cc0a
     resource: repo://tests/slowlog.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:51:26.449Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T21:01:29.744Z" }
 ---
 
 # Observability and health
@@ -232,7 +232,9 @@ registry size, `maxclients`, blocked clients, auth limits and
 32 bytes and 64 distinct codes). Framing errors have no command reply and are
 not counted. `CONFIG RESETSTAT` clears the ordinary counters and error table;
 process-local queue-drop accounting is intentionally not presented as a durable
-log.
+log. The end-to-end counter, reset and rejected-connection contract is covered
+by [`tests/observability.rs`](../../tests/observability.rs#L83-L153), while the
+section and field shapes are exercised by [`tests/observability_contract.rs`](../../tests/observability_contract.rs#L1-L40).
 
 ### Command statistics and latency statistics
 
@@ -272,7 +274,9 @@ seconds, duration, up to 32 bounded/redacted arguments, client address and clien
 name. Each retained argument is capped at 128 bytes. Unlike commandstats, a
 blocking command's slowlog duration includes the complete wait. `MULTI`
 constituents are not logged separately; `EXEC` is one batch entry. The log is
-not persisted or included in INFO.
+not persisted or included in INFO. `tests/slowlog.rs` verifies defaults,
+threshold disabling, ordering, truncation and bounded retention across default,
+one-worker and fixed-worker modes ([`tests/slowlog.rs`](../../tests/slowlog.rs#L151-L220)).
 
 `MONITOR` sends a best-effort simple-string command stream from other clients.
 Arguments are escaped, capped at 128 bytes each and the line at 4 KiB. Its
@@ -291,7 +295,9 @@ excluding blocking wait) and `expire-cycle` (bounded expiry reclamation).
 `LATENCY GRAPH` is explicitly unsupported. `LATENCY HISTOGRAM` is supported
 through commandstats as described above; it is not the event-history histogram
 implied by older documentation. Fork, AOF fsync, eviction-cycle, defragmentation
-and replication latency are not fabricated.
+and replication latency are not fabricated. Thresholding, bounded history,
+reset and unsupported-graph behaviour are exercised by the focused latency
+contract in [`tests/latency.rs`](../../tests/latency.rs#L1-L190).
 
 ## OBJECT, MEMORY and TIME
 
@@ -299,7 +305,10 @@ and replication latency are not fabricated.
 `OBJECT ENCODING` reports actual storage encodings such as `raw`, `listpack`,
 `quicklist`, `intset`, `hashtable`, `skiplist` and `stream`; `OBJECT REFCOUNT`
 returns one for uniquely owned values. `OBJECT IDLETIME` and `OBJECT FREQ` return
-explicit capability errors rather than invented metrics.
+explicit capability errors rather than invented metrics. The encoding, refcount,
+missing-key and unsupported-capability contract is exercised in
+[`src/engine/introspection.rs`](../../src/engine/introspection.rs#L128-L187) and
+[`tests/introspection.rs`](../../tests/introspection.rs#L1-L190).
 
 `MEMORY USAGE` is a deterministic logical entry-size estimate (fixed header plus
 key and payload lengths). `MEMORY STATS` and `MEMORY DOCTOR` use the same bounded

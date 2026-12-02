@@ -5,7 +5,7 @@ description: Authentication, ACL evaluation, secret handling, TLS/mTLS/OCSP, rat
 tags: [security, acl, tls, audit, authentication, authorisation]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T13:51:26.449Z
+    at: 2026-12-02T21:01:29.744Z
 sources:
   - id: openwiki-source-e4e448fbf8cfe93883826d18
     resource: repo://docs/production-profile.md
@@ -79,7 +79,7 @@ sources:
     resource: repo://tests/secret_sources.rs
   - id: openwiki-source-dd0f2e18f85f0b69b20826c3
     resource: repo://tests/security_gate.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:51:26.449Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T21:01:29.744Z" }
 ---
 
 # Security and audit
@@ -166,7 +166,7 @@ With `--audit-hmac-key-file`, the server appends a lowercase HMAC-SHA256 over th
 
 `--tls-bind` is a separate rustls listener. It negotiates TLS 1.3 only and carries RESP directly; plaintext on `--bind` remains a separate deployment boundary. Exact-name SNI mappings have no wildcard matching. With mappings, an unknown name fails the handshake; without mappings, the default identity serves every SNI name. Handshake, idle, frame-assembly, and write-stall deadlines bound slow peers, although they do not provide tenant or global resource isolation ([TLS configuration](../../docs/tls.md#L1-L95)).
 
-With `--tls-client-ca-file`, every client must present a certificate chaining to that CA. An optional DER CRL requires the client CA and fails closed for revoked, unknown, or expired client status; CRL distribution points are not fetched. A certificate is not automatically an ACL identity: configured SHA-256 leaf fingerprints, inline or in the bounded mapping file, must map to an enabled ACL user or the handshake is rejected before RESP. The mapped identity then follows ordinary ACL rules; `AUTH` may switch users and `RESET` returns to the certificate identity ([mTLS identity](../../docs/tls.md#L96-L146), [TLS implementation](../../src/server/tls.rs#L600-L637)).
+With `--tls-client-ca-file`, every client must present a certificate chaining to that CA. An optional DER CRL requires the client CA and fails closed for revoked, unknown, or expired client status; CRL distribution points are not fetched. A certificate is not automatically an ACL identity: configured SHA-256 leaf fingerprints, inline or in the bounded mapping file, must map to an enabled ACL user or the handshake is rejected before RESP. The mapping file is capped at 1 MiB and 4,096 entries, rejects duplicate fingerprints, and is revalidated against the current enabled ACL users when a TLS generation is built. The mapped identity then follows ordinary ACL rules; `AUTH` may switch users and `RESET` returns to the certificate identity ([mTLS identity](../../docs/tls.md#L96-L146), [TLS implementation](../../src/server/tls.rs#L513-L637)).
 
 ```mermaid
 sequenceDiagram

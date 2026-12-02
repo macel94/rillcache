@@ -1,11 +1,11 @@
 ---
 type: storage
-title: Data model, expiry, memory, and eviction
+title: Data model and expiry
 description: Owner-local entries share one keyspace and account for key and logical payload bytes. Covers collection representations, absolute key and field TTLs, bounded expiry maintenance, payload admission, memory-bound derivation, eviction, lifecycle notifications, and WATCH or journal invariants.
 tags: [storage, expiry, ttl, accounting, eviction, watch]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T13:51:26.449Z
+    at: 2026-12-02T21:01:29.744Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -61,7 +61,7 @@ sources:
     resource: repo://tests/memory_stats.rs
   - id: openwiki-source-c2771999110ca1c32a1e6b67
     resource: repo://tests/subkey_stats.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:51:26.449Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T21:01:29.744Z" }
 ---
 
 # Data model and expiry
@@ -69,8 +69,9 @@ generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:51:26.449Z" }
 Rillcache stores each key in the owner responsible for it; within that owner,
 strings, collections and streams share one `Data::entries` map. Ownership and
 routing are described in [ownership and sharding](../architecture/ownership-and-sharding.md).
-An entry is removed from command-visible state as soon as its deadline is due,
-even if bounded physical reclamation has not yet caught up. In multi-owner mode,
+An entry is removed from command-visible state after its absolute deadline has
+passed (`now > deadline`), even if bounded physical reclamation has not yet caught
+up; at the deadline tick itself it is still alive and may report zero TTL. In multi-owner mode,
 admission still uses one shared committed-payload budget: an owner may spend only
 its current payload plus the uncommitted remainder, never another owner's already
 committed bytes. This keeps the accounting decision local to the owner lock while

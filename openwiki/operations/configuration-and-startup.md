@@ -5,7 +5,7 @@ description: Rillcache parses a bounded startup schema, applies deterministic ar
 tags: [configuration, startup, cli, persistence, healthcheck, tls]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T13:51:26.449Z
+    at: 2026-12-02T21:01:29.744Z
 sources:
   - id: openwiki-source-5f5b95b3d6a215fa02ceb945
     resource: repo://.env.example
@@ -61,7 +61,7 @@ sources:
     resource: repo://tests/runtime_config.rs
   - id: openwiki-source-1da14808bee51dea7172d5c5
     resource: repo://tests/secret_sources.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:51:26.449Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T21:01:29.744Z" }
 ---
 
 # Configuration and startup
@@ -151,6 +151,8 @@ The defaults below describe the standalone binary and library. Container packagi
 | `--tls-ocsp-fetch-timeout-ms` / attempts | `2000` / `3` | Fetch bounds are 100–10,000 ms and 1–5 attempts |
 | `--tls-ocsp-refresh-margin-seconds` | `300` | At most 86,400 seconds |
 | `--memory-bound-bytes` / headroom | unset / unset | Must be supplied together when used |
+
+`--io-mode tokio` is an opt-in transport choice, not a promise that every server configuration uses Tokio end to end. The plain Tokio transport is selected only on Unix when worker-thread count is left at its platform default and append-only storage, ACL-file loading, audit logging and audit syslog are all disabled; otherwise the server retains its readiness-based compatibility path. This is a local scheduling/transport decision, not replication or failover. [`src/server.rs`](../../src/server.rs#L851-L869) [`tests/readiness.rs`](../../tests/readiness.rs#L9-L25)
 
 ## Validation dependencies and fail-closed rules
 

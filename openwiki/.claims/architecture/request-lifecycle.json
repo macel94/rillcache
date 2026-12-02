@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8dd62166df260ae858ca3a357155210d57d04cca3add186f3137844e903e5ca2",
+  "pageVersion": "sha256:28ac2454d3b23854ad664b3fd94d4f34bc33a92fa2afaf66dc3011ad996164e0",
   "claims": [
     {
       "id": "claim_781d8e19dfb64a53a737bd52b8852132",
@@ -905,10 +905,52 @@
           "version": "repo-lines-v1:sha256:78a3ee80b72fc20e8a7ec557499a0a8878dc33c5f7563744d079e2e7549dcdd2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0ZmQ0N2RmZGRiNjkyYzVmZDE1YTYwYmU2ZmEyNWJlOTBiOWM2ZDhkYzM0MzdjM2I3YWExM2E1MTkwNjY1MzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiN2FiMTRlNmY0MTM4ZjQzNmJmZDI1NDgyYzc0NzE3NWJiMGJhNTUwMGU3OTk1MzQ2NDI0YmJhNjNkMDdmZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2OTAwYjkzYTNmNGUwNTY1NTMzOTY1MzE3OTE3N2NhNDVhYjRmYzQ3Nzc4MGQ5M2M2MjZjMWZiYzYyOGNkZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjMGFiNjJiZmU5ZTk1NGZiOTEwYmVlMDdjZTczOGMzZmNiMGNlYmI2YzQ3ZjhmMTBiYjJlNGQxZjE4NDg3OGQifQ"
         }
       ]
+    },
+    {
+      "id": "claim_5c98ac37e798439f8d0db6bc0173e961",
+      "statement": "The fixed-worker server contract is cooperative progress rather than a real-time guarantee: workers answer after an idle period, another client progresses while one client is busy, and more clients than workers are still served within bounded test time.",
+      "evidence": [
+        {
+          "resource": "repo://tests/fixed_worker_latency.rs#L2-L106",
+          "version": "repo-lines-v1:sha256:d38ceaf654651cdf1043718a7788d425bf16a11d5bb0aa22aa1a59dfb71b2ed5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MSwicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzMWQ3ODQzMjYzYmI0YjYxNTAyYjdhZTlkOTJhYzdiMTIxYjhkNzBlNGYxNDIxYWZkNzE5YmZmYzVlODk4ZjU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_11f9c3148d9c468aa8cf7089c78944ad",
+      "statement": "Request framing support is distinct from full command or protocol compatibility: the bounded parser accepts RESP arrays of non-null bulk strings and Redis inline commands, while command behavior is selected later by engine dispatch and session policy.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/dispatch/mod.rs#L1-L67",
+          "version": "repo-lines-v1:sha256:b2fdecf15563d2c4019ba2dd406886989ba410742c7cc2bb36c3b7eeed804bbb:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3ZTI1ZGFhOTY0YTk1YTk5YWEwYjY4NDlkM2M5ODQ4ZjU4OWNiMWQzMmFkNDUyMTM1Y2I2ZDJjMTZmYjA0NTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/protocol.rs#L76-L132",
+          "version": "repo-lines-v1:sha256:00d7dd69e4862a1d2ebc08373cb1aa2f4b68f672f8533ccad49071cfaa50b18c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjOWNkNTRlNjgzN2E0ODVmYTU4MDM4MjhjZWMzNzc5YzBlOTk3ODRmNmJhNWI3ZmNmMGRkNjg5NTBjNzEzYWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2OTgyNTE3OTI0ZmU4ZDNlMTU2NjcxMTViMWY1YTIwMThlMGQ1NWNlNWEwMDFiMWUyZDVlMzFiOGIyNDEyMmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4M2IzZmNmYThjZWRmYmUxMjg5NzllYWM2MDExZTc0YjYwMzMwOTU2N2UzZjQxZDRlNDA3M2VhZDI0MWU5ZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5MDNhNjI5NTgyMGFmMmU2OWY0YjI3MmRmNzdkODI5ZGIyZGZmZGY5ZTI4ZmE1MDQwZGQ1NDIxZGE3YzM2ZjQifQ"
+        },
+        {
+          "resource": "repo://src/session/dispatch.rs#L139-L229",
+          "version": "repo-lines-v1:sha256:96fd951d5c9fd762f0f1d7452a87216ebe787edbcc7249226efdbfb0f31dbaac:eyJzZWxlY3RlZExpbmVDb3VudCI6OTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyNmRkZjk5OGVhNDU4NDY5NGZiZDk2MmIzN2QzNzc0OWE5NzQyMjgyZWZlZTU0Y2M1NGVlNGM0YmUwZWJkNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmNTc1MzRlNWQwZjkzYTM4MzBiNTAwMDgzNTNjMjc1ZTAxYmJiMjc0MDU5NmQ2ZTg4NTJiNzQwYTJmYTJiMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEzNzZkMjQ4ZDdlNmZlZmZjNTEwNzEyYzMyNTVmMjc3ODUxODAwMjEwNDVhZjRiMDU3OTc0OGQwNjBjZjM0NjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM0MGU4OTUzZDIxZjU5MTU4MDM4NGI0NDgyNzY1ZWY4YmJlNTMzZjEzM2Y3ZGE0ZWYxZmU0MmQ1MmIwODZjNDUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ac9735e48fc7452ab175ce9e91ce3500",
+      "statement": "Deferred replies preserve pipeline order by retaining original request positions and emitting only the contiguous completed prefix, so a later synchronous reply cannot overtake an earlier incomplete deferred slot.",
+      "evidence": [
+        {
+          "resource": "repo://src/server/multi.rs#L40-L151",
+          "version": "repo-lines-v1:sha256:7108dbb0edd58204e66ff70102bb269fa077c1a99fbf5331714e50ddd6a30259:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzZDcyYjhhNDc2OTA2ZDE4OGM2ZTRmY2M2ZTgxOTFlYzVlMjc1YjViMzA4MDU1NmZiYWI2ZjZjZTE2NzY0YTFiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxN2UyMjcyNmJjNzdjN2ZiN2VlNWY2MDliNmIyOTM5OWI2ZWMzYzgzMDhiMmI2ZmZjYTRjYjc4MTc1NGIwZWY2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2M2ZjODE1YTk2NjQwOWI1YzBmNzQwMTY2OTU4Y2QyMTBhMDFhYzhlOTI1MjEwYjkxY2VjOTViOGI3MWY1YjE3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1ODAzOWIzMmRiOGVlZTI1OTMzODJjZWViOGU0NmRiOTU5ZWVhNjRiZmZhNjg5NTIyN2U2YmEwODAxMTI3OGNmIn0"
+        },
+        {
+          "resource": "repo://src/server/multi.rs#L481-L610",
+          "version": "repo-lines-v1:sha256:e95f61e6caa0654f10c4531dfbf34dc777f341c142e7229c5fa84de0a8cdb8a0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0OWRmZGM2YTE5OTE0OWE4M2ZhMTBiNDdlZTJhOGJkYTE3NWI5OTUwMzNmYTEzMmFiMjliNzljMjc3MjAxYWU2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwYzg3NTQ5ZWE5MWRlZWZmM2UzYWQ5NmQxNzlhODFiNTA5ZDMwYWUzNWRjZTIzMzY5MGQxMjkyZDRmMmU3MjEyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0OGU4NDc5MzQ1MTU1ZWZlODBhZmU2MjdkZjk1MGEwN2MzN2Y4M2M2ZWQyODA5MTAxMTNlNzUyZmEzNWI1NmM3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmYjQ2ZWMzMTFhNWJmNzFkZGIzODJhMDRmNDVjMTFmNjAwYjc3MGVjMzhlNTViZTc1YWU5YzUyYmUyZGNiMmQzIn0"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T13:51:26.449Z"
+    "at": "2026-12-02T21:01:29.744Z"
   }
 }

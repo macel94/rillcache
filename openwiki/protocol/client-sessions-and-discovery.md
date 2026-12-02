@@ -5,7 +5,7 @@ description: RESP2 and bounded RESP3 negotiation, binary-safe request framing an
 tags: [protocol, resp, sessions, client, discovery, compatibility]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T13:51:26.449Z
+    at: 2026-12-02T21:01:29.744Z
 sources:
   - id: openwiki-source-b043a13fb5b305282e0ccf86
     resource: repo://docs/client-sessions.md
@@ -65,7 +65,7 @@ sources:
     resource: repo://tests/resp3_client_subset.rs
   - id: openwiki-source-fdf89b772c3fe634921300db
     resource: repo://tests/sessions.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:51:26.449Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T21:01:29.744Z" }
 ---
 
 # Client sessions and discovery
@@ -86,9 +86,12 @@ returns `Ok(None)` and does not execute. A complete frame consumes exactly one
 request, leaving pipelined bytes for the next parse. Malformed arrays, lengths,
 terminators, inline syntax, excessive arguments, bulks, or frames return a
 protocol error; an empty parsed command reaches dispatch and returns
-`-ERR empty command` without invoking a data operation. The canonical `*1\r\n$4\r\nPING\r\n` frame has a
+`-ERR empty command` without invoking a data operation. Inline commands have no
+separate line-size setting: their LF/CRLF-terminated line is bounded by the
+same 2 MiB frame limit, each decoded token by the 1 MiB bulk limit, and the
+command by the same argument cap. The canonical `*1\r\n$4\r\nPING\r\n` frame has a
 fast path; it has the same limits and dispatch semantics as the general parser
-([`protocol.rs`](../../src/protocol.rs#L74-L135)).
+([`protocol.rs`](../../src/protocol.rs#L74-L135), [`protocol.rs`](../../src/protocol.rs#L126-L221)).
 
 Default request limits are exact:
 

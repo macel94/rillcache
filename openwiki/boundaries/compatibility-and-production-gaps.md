@@ -5,7 +5,7 @@ description: Evidence-backed limits of Rillcache’s tested Redis and Valkey com
 tags: [compatibility, unsupported, production-readiness, redis, boundaries]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T13:51:26.449Z
+    at: 2026-12-02T21:01:29.744Z
 sources:
   - id: openwiki-source-14cac9eba6718a2e04e05589
     resource: repo://ci/daily-pins.json
@@ -87,6 +87,8 @@ sources:
     resource: repo://tests/replication_boundary.rs
   - id: openwiki-source-e7df2c90b7ec740840811e6f
     resource: repo://tests/resp3_client_subset.rs
+  - id: openwiki-source-dd0f2e18f85f0b69b20826c3
+    resource: repo://tests/security_gate.rs
   - id: openwiki-source-fdf89b772c3fe634921300db
     resource: repo://tests/sessions.rs
   - id: openwiki-source-b6ada455759c2274aaf2834c
@@ -95,7 +97,7 @@ sources:
     resource: repo://tests/stream_consumer_activity.rs
   - id: openwiki-source-752ca826b2e5c2d392344065
     resource: repo://tests/unsupported_surface.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:51:26.449Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T21:01:29.744Z" }
 ---
 
 # Compatibility boundaries and production gaps
@@ -153,6 +155,14 @@ routing, caching/tracking, and all client versions are not established
 ([compatibility.md](../../docs/compatibility.md#L29-L39),
 [compatibility-matrix.md](../../docs/compatibility-matrix.md#L30-L44),
 [requirements/compatibility.md](../../docs/requirements/compatibility.md#L92-L100)).
+
+The reference comparison suite is complementary rather than a default gate:
+`tests/reference.rs` is ignored unless a disposable RESP2 reference address and
+reference kind are supplied, and its cases cover a focused wire corpus (including
+binary values, expiry, counters, and error replies). Running or passing that
+optional comparison cannot widen the published profile or establish a support
+window ([reference.rs](../../tests/reference.rs#L1-L20),
+[reference.rs](../../tests/reference.rs#L53-L83)).
 
 The pinned load model is equally narrow: RESP2 loopback, 16 clients at pipeline 1
 and 16, five simple workloads, 30,000 warm-up requests, 300,000 measured requests
@@ -223,6 +233,16 @@ Redis/Valkey formats. `PFDEBUG` and `PFSELFTEST` are private diagnostics, not
 interchange evidence. Clients depending on scripts, modules, cluster topology,
 replication, multiple logical databases, RDB, or `DUMP`/`RESTORE`/`MIGRATE` must
 change their design or use another server.
+
+These exclusions are also security gates, not merely missing compatibility rows.
+The security acceptance test probes scripting, replication, failover, cluster
+routing, and module loading in the default, one-worker, and four-worker modes;
+each entry point must fail explicitly and leave a sentinel key and key count
+unchanged. A future implementation would therefore need an explicit threat
+model, authentication/authorisation path, resource bounds, and negative tests
+before exposure; a successful probe is treated as a gate failure rather than as
+new compatibility evidence ([security_gate.rs](../../tests/security_gate.rs#L1-L14),
+[security_gate.rs](../../tests/security_gate.rs#L75-L149)).
 
 ## Migration and messaging boundaries
 

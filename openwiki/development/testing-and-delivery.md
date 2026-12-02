@@ -5,7 +5,7 @@ description: Maps focused tests, local validation, protected CI gates, compatibi
 tags: [testing, continuous-integration, compatibility, security, durability, benchmarks, delivery]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T13:51:26.449Z
+    at: 2026-12-02T21:01:29.744Z
 sources:
   - id: openwiki-source-d9332865c23c8b4a4c8af05d
     resource: repo://.github/pr-workflow-gates.json
@@ -35,6 +35,8 @@ sources:
     resource: repo://docs/compatibility-matrix.md
   - id: openwiki-source-bd13155505f4cd65c449e3bf
     resource: repo://docs/parallel-work-lanes.md
+  - id: openwiki-source-6332341db3038964b440c122
+    resource: repo://docs/platforms.md
   - id: openwiki-source-e600869a83d04cf90374b713
     resource: repo://docs/pr-quality-gate.md
   - id: openwiki-source-c23acd0ff2503357d054416d
@@ -53,6 +55,8 @@ sources:
     resource: repo://scripts/pilot_host.py
   - id: openwiki-source-09a820a7145b3cd5f8ae5126
     resource: repo://scripts/pr_gate_policy.py
+  - id: openwiki-source-6a04ba8233a9f7d53ce168fa
+    resource: repo://scripts/production_readiness.py
   - id: openwiki-source-a940a1d796e3291af6f12314
     resource: repo://scripts/test_check_acceptance.py
   - id: openwiki-source-ef8292ab5964f6c76fc323b6
@@ -63,13 +67,17 @@ sources:
     resource: repo://tests/durability_crash.rs
   - id: openwiki-source-c9210d71e41208cc0892f414
     resource: repo://tests/model_suite.rs
+  - id: openwiki-source-62c560bed8d7003365782d31
+    resource: repo://tests/observability_contract.rs
   - id: openwiki-source-4a19ec6c6a60611aca93dc56
     resource: repo://tests/platform_matrix.rs
   - id: openwiki-source-0bc71f0932833b3c08525798
     resource: repo://tests/protocol_fuzz.rs
+  - id: openwiki-source-a353bdd30a04fa6967165033
+    resource: repo://tests/reference_baseline.rs
   - id: openwiki-source-dd0f2e18f85f0b69b20826c3
     resource: repo://tests/security_gate.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:51:26.449Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T21:01:29.744Z" }
 ---
 
 # Testing and delivery
@@ -84,7 +92,8 @@ approval.
 
 For supported clients and known production gaps, see [compatibility and production
 gaps](../boundaries/compatibility-and-production-gaps.md). For persistence limits,
-see [persistence and recovery](../storage/persistence-and-recovery.md).
+see [persistence and recovery](../storage/persistence-and-recovery.md); for the
+health and metrics boundary, see [observability and health](../operations/observability-and-health.md).
 
 ## Evidence lanes
 
@@ -134,11 +143,24 @@ make ci
 
 `make dev-check` runs formatting, all-target/all-feature Clippy and one offline
 library pass. `make test` runs the full Cargo graph with `RILLCACHE_TEST_THREADS`
-set to `0`, `1` and `4`. `make check` adds the readiness-loop, constrained
-single-CPU and opt-in Tokio paths. `make ci` adds release smoke, reply-validated
-standalone checks and the harness-free core benchmark. `make command-matrix`
-checks the documented command matrix against a fresh binary. `make test-storage-faults`
-is a privileged/opt-in real tmpfs fault drill, not part of ordinary `make test`.
+set to `0`, `1` and `4`; this is the ordinary worker-mode matrix, not a claim that
+all transport engines or platforms are covered. `make check` adds the readiness-loop,
+constrained single-CPU and opt-in Tokio paths. `make ci` adds release smoke,
+reply-validated standalone checks and the harness-free core benchmark. `make
+command-matrix` checks the documented command matrix against a fresh binary.
+`make test-storage-faults` is a privileged/opt-in real tmpfs fault drill, not part
+of ordinary `make test`; `make restore-drill` is likewise a separately invoked
+backup/restore exercise.
+
+The transport/worker split matters: the default matrix exercises the proven
+per-client reactor in 0, 1 and 4-worker configurations, while `make test-async`
+explicitly selects `RILLCACHE_TEST_THREADS=tokio` for server/network suites and,
+when Linux `taskset` is available, repeats a constrained one-CPU server run. A
+missing `taskset`, privilege or external tool makes that lane unavailable rather
+than silently equivalent to a passing full matrix. The platform contract therefore
+recognizes Linux x86_64/glibc as supported and tested; arm64 and musl build paths
+are useful build evidence but remain behaviourally untested and excluded from the
+support claim (`tests/platform_matrix.rs`).
 
 The local lane classifier is deliberately advisory. It applies ordered feature-lane
 patterns and reports `surface` and `unowned` paths; `--strict` fails on those
@@ -180,6 +202,38 @@ python3 scripts/lane_check.py --allow-shared
   50,000 iterations and reports a local median. Its output is engineering
   feedback, not the protected Valkey comparison; do not document generated
   benchmark output.
+- `tests/reference_baseline.rs` is the broad deterministic RESP2 baseline corpus:
+  it exercises supported strings, collections, streams, transactions, errors and
+  session behavior in the per-client, one-worker and four-worker modes. Its
+  native Redis/Valkey comparison test is `#[ignore]` and requires a disposable
+  `RILLCACHE_REFERENCE_ADDR` plus `RILLCACHE_REFERENCE_KIND`; the local corpus
+  passing is not differential compatibility proof. The actual upstream matrix and
+  client lanes are separate hosted evidence.
+- `tests/observability_contract.rs` is a Linux contract test for the health probe:
+  it requires failure on admission saturation, missing AOF state or impossible
+  payload headroom and checks recovery after capacity returns. It supports the
+  documented probe boundary; it is not proof of an external collector, audit
+  custody, RSS accounting or an operational SLO.
+
+### Documentation and readiness evidence
+
+`tests/documentation.rs` is a contract aggregator, not a prose-only link check. It
+runs offline onboarding, advisory-comparison, pilot qualification and availability
+checks; a loopback PING/SET/GET example; readiness inventory and evidence-path
+validation; release lifecycle and release-notes checks; acceptance-registry and
+gate-scope checks; compatibility-corpus, package-visibility, reproducibility and
+SLO-link checks. The test proves that repository documentation and its checkers are
+internally consistent at that commit. It does not create human sign-offs, prove
+production readiness, or turn a draft compatibility profile into a support claim.
+
+`scripts/production_readiness.py --check --check-evidence` validates the canonical
+checklist's structure, status, contiguous gap IDs, entry-point links and referenced
+file paths. Its normal report lists open P0/P1 items; `--check` is an integrity
+check, not release authorization. The checklist can declare a readiness status
+while the profile and platform pages retain narrower scope and exclusions, so
+review must reconcile all three rather than cite the status line alone. Keep
+closed-item evidence paths real and specific; a renamed or missing path must fail
+freshness/documentation review.
 
 Preserve failing seeds, logs, raw outputs and exit status. A failure is evidence
 to diagnose, not a reason to omit a case or rerun until it becomes green.

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d3eb1c3a02ac50031270ee7b7232998637e155e0bbee8bd836974d1396040ccf",
+  "pageVersion": "sha256:9534eb4b61a5cccd870c14d1a3e0620c93458b086fcf5294b96bc1120302b131",
   "claims": [
     {
       "id": "claim_f4997e2c3629419888edcb6e68be02d2",
@@ -523,10 +523,80 @@
           "version": "repo-lines-v1:sha256:313c815e6a70645eaad963c2cc9678a78d7436915747bc40cafa82ba1f36a815:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkYjY3OTRkMThiZDg4N2JhZjNlNjQ5MjdkMzY5YWRkNmI0MTNlMjEyNmE4ZGNlMTQ4MmY1ZWM0YjBhODZjNWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiYTAxNjNmN2U5NDNmYzNjMjg0OTM4Zjc1ZDhjZTIxOTViNGVjNjBiOTBjYjQyMWNkNTg5NjZiM2EwNzczYzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ0MWQ0ZjAzNzQxODhlYTZhYjc4MTZiYjRhYzRhMTI2YWZiZjY4ZGY3N2I1NTFmZDA0ZTkwMGVmMGFjNDQwYzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjOGEzNDkwMDFkNWY4ZWY4NjcwNWE2YTkxZGY5ZDljNWNkZDY2NGY2NmZhNDA1NGEyMDk5ZWRiYjM0MWViMWUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_c7ec81e1ab57452a91e51ca80dfc9b33",
+      "statement": "The local validation matrix separates the default per-client worker modes from the opt-in Tokio transport: `make test` runs the full Cargo graph with `RILLCACHE_TEST_THREADS` set to 0, 1, and 4, while `make test-async` selects Tokio suites and conditionally runs a Linux single-CPU test when `taskset` is available; these lanes are not interchangeable evidence.",
+      "evidence": [
+        {
+          "resource": "repo://Makefile#L24-L33",
+          "version": "repo-lines-v1:sha256:6531c5b7ac2bc6672f5bfb547bdf689fc62fb574092e144bb3718ff18ee24aef:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlNGNmZGMyZjAyYTc2NDE4NTU4NjM2MzZhZjlhNDFmY2E5MGJkODJmMjc5OGNmZjliZjRjOTlmYWU3YjlkNzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmYzdlMGZlYmU0NmUwMTE2YTk4OGJmNTI2MTRmY2I0MmIzZDA0YmQ1MTBmYjdjMTEyYmY0ZGZmOGJkNTg1Y2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0MTY5NjlhYzMyOGI5NDQwZGQyOTY0MmRlMmEwZDU1ZTI2NDIwZjMyN2E0M2NlZDIxYTQwMTg1NmI3YTc5NDAifQ"
+        },
+        {
+          "resource": "repo://Makefile#L35-L73",
+          "version": "repo-lines-v1:sha256:bf35d949342078fb5c9adf4b737dca62a7ad87674c6b4467fa7d9006d94399d6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkMTM5ZjQ3NWM0MTkzMmRlZDU1Zjg1MzZhNTQ0NmZhOTdkNTZkMTA2OTEwZjI3MTk1OWE4Y2JmNDlmOWY2ZmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlMjNmZjY5NDY5YzNhMTUzNmU2OTk0OWE1NTE4Mjk5MmI4MWRkYmU3NjZmMTI2MWFmZjE1MzZiZDVjZTk3YjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmOGQ2MmQ4Yzc5YmQ5OTYwZTIxM2E2ZGUyNTYwNzhjNzY5Nzg3NDg0ZjY4MTRhYWZhNGY2ODJiNDU1MTY3ODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY4NGMyY2RlZDE2YmEyM2ZlZmQ2OTZiMDcyOTUwYzc2YTc4ZmRkZGRjYmM2ZjE1YjVhYmI1NzIxNjZhOTEwZTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2dd9b806d5914e8593de4824a83fed4d",
+      "statement": "The supported-platform claim is deliberately narrower than the build matrix: Linux x86_64 with glibc is supported and tested, while arm64 and musl build paths remain behaviourally untested and excluded from support; the platform contract also excludes network/shared filesystems and treats tmpfs as test/dev only.",
+      "evidence": [
+        {
+          "resource": "repo://docs/platforms.md#L7-L39",
+          "version": "repo-lines-v1:sha256:7c82e5c524390d177808df41c8433ab7b9477c085fb8a7eeabd2b290b1b7ff1f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiMzEwYWI0ZDEwYjlhMDRiMTkwN2IyZjU2MzgwNDAxODA0NzEyMTE5YjY0ZjBkZjY3OWI1Y2QyYjY2MTFiZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlNDc3MGY5ZjU0YTUyMjZkMTQ4MThlOTIwY2ZjNzJjMzlmNDVhNWIzOGE1MjQyZWVmY2UxMWQ1YzlhNDBhYTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNmM2NjA2NGM4MGI2OWU1ODBjZTA1MzJkNjRjYTZhNWM2ZjRlNWQ3NmIwYzExNjg5YWUyYmM3NTMyYzFiYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4YjJlNmQ1ZGMwODkyM2M4M2QwZGFhYWI0YmExY2Q2ZDJmYjA5YWJiYmI5MjkxYjdhMTFjODQ3ZTYwOWEyMzQifQ"
+        },
+        {
+          "resource": "repo://tests/platform_matrix.rs#L11-L81",
+          "version": "repo-lines-v1:sha256:3e7f67ef33534f8557f539494f1d169e86ac8d1b2806932800edf3f3f668893b:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlY2VmZWI3YTJkZDQ5OGM2ODc1MzFiNWJlZjJlZmNlYjhhMmYyN2VmOWQ0NmRhMzg5NGRiMGY1YjM2YjljNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4f8e64ba653246459e4f289384d0e1d8",
+      "statement": "`tests/reference_baseline.rs` provides a deterministic RESP2 corpus across per-client, one-worker, and four-worker modes, but its native Redis/Valkey comparison is an ignored test requiring disposable reference address and kind environment variables; a passing local corpus is therefore not differential compatibility proof.",
+      "evidence": [
+        {
+          "resource": "repo://tests/reference_baseline.rs#L2058-L2106",
+          "version": "repo-lines-v1:sha256:4d92fc5ed6e10114d8a2bbe2818b8c89e2ad63c6368cf40c605ad328e2d92b48:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyY2Q0ZGI0OGEzNTBlOGYwYjQ3OTQ0YzQ2ZTNmZmRiYmExMzJkMjI5MGE5MWQ3MDEyYjU2ZWI0NmM4YWI0ZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjYWMxOGI1MDAwMzEzYmExNTg1MmY5NGMwNjliMDJmMTAyYWVlM2FhNWJhYTI3NDc0MTI0ODhiMjJlNTUyMDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxYzRjODQyMWUxODQwOTRlZTQ1YTdhZDEyMGNiYzcyY2FmZTI2ODEzM2QyZGI1Y2FhMWFlMWFmYzA4OGY2MTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMyNjEwOGI4OGJiYTU4Njg3NDBmZDU4MmFiZTkzZmYxMDVlYjdkZjBiMThiMzJiNTZjOTdkODU0MWI0NWI4MWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4daeb4bca6f14894a26c64ed11bce160",
+      "statement": "The Linux observability contract test verifies that the health probe fails closed on connection-admission saturation, absent journal state, and impossible payload headroom, then recovers after capacity is released; it does not establish external collector custody, RSS accounting, or an operational SLO.",
+      "evidence": [
+        {
+          "resource": "repo://tests/observability_contract.rs#L1-L13",
+          "version": "repo-lines-v1:sha256:b74405c4710f50ca167523faa8df0e1f087e8ddbca19362c13597fac207af516:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzN2EzMjA2NDA2MzRhZGIwZDY1MWYzYTM1YzdlZDk2MGNmYzU4OGVkMGRkNWY3MzRlZDUwMGEzYWNlMGNjMWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwMGU1MWM5OWM1YjkyN2JkN2RjYWMxYTEzNzM2OGZjYTQ0YzNhZjNiM2U4MDNlYzBiOWVlYTZjMmU0ODk1MWYifQ"
+        },
+        {
+          "resource": "repo://tests/observability_contract.rs#L83-L161",
+          "version": "repo-lines-v1:sha256:50e65a7949fc587be25a2352eaf02610abe78578e3228a28f3d7934f29240acf:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlNTk2ZGI1YjZlY2NhMDI5MTcwYWU2MGIwMzRkZTA0YmU0MmZhZmQ5MjI0MjRjM2QxM2MzNDA0M2I2YjVmZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI0MTM3MGFmNjFiMTBmMzRjYzk4OTBhYWZkZmZlZDk0Y2ExYTIzM2E4ZmQ2NGU4ZmVkYmZlOWZjMGIzODIyZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fe7a949ab4d244f98b7f3518f966adc6",
+      "statement": "Documentation validation is an executable contract lane: `tests/documentation.rs` checks readiness structure and evidence paths, release and acceptance artifacts, gate scope, compatibility coverage, package visibility, reproducibility, and SLO links, while `scripts/production_readiness.py --check --check-evidence` validates checklist structure and referenced files without authorizing release.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/production_readiness.py#L118-L176",
+          "version": "repo-lines-v1:sha256:b5743e1b69c97e477e1a11c11468d03ee83bfd4fef391df03e7eabea82abd049:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkMDU5MGQxZGY2NjU4NzI3YjFlZDdlZGJhZTIzOTNiMmI5MmQyOWNmY2QzMDZhOGEwZmYzZDg5Y2ZmNGEyMTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0ODZmZjVjZjkzNjNiNDQyOTMzNjgwM2IyYzk2MGU3M2RhOGM0N2ZhMGM2ZjY3NjU4ZDE0YjMyM2NkMjJkMzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2M2M1NDcxNjUwYjE3ZjRlYWJjYjc0YTJiNDc1YzQ2MDVmY2U5NDU1YzY2ZDk5YTM4N2FkNWQ0NzEwODIyMGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk2MzcyNmIwNWQzODllYjA5NzM5NTBhMDk0OWMzZTA4YjA5YWNmZjRiNjg4NzExYzA1YzIyMjMyMDg0YjJjNGUifQ"
+        },
+        {
+          "resource": "repo://tests/documentation.rs#L119-L161",
+          "version": "repo-lines-v1:sha256:158cf36f2d3d1b716a8c186a2ef62c7e15759923089de791fa39bab7ea26d0b0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5ZjRhMDdkNDkwY2UzZDUwOGRlYmM0ZDQ0OTkyZTRhMmJkZGM5ZGE2MWNmNjA4YTE1MTZkMjNiNWZlZGI4YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2NGQwYzc5ODczNDc0NTNkOTkzNGQwN2Y0NjAyZDEyNzEzYjJjOGEzYjA4ZTQ1NjgwM2U1ZmRhNGM1YTk5MzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyNmVlMDg5MDE2ZjcwNjg1NjZmMThmNmNmMjgyYjBiMDc0NmQ3Y2U4Y2ExM2RlNTJjZjYxZjIxYTI1NjMxM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4NzFmMWI2Y2Q4MDk1MTA0ZWQ4NGE2MGVlNzJmMjE3MjFmZDZmZjNiNWVjZTE4MzMyN2ViOWExZDk4NGI0MWYifQ"
+        },
+        {
+          "resource": "repo://tests/documentation.rs#L274-L360",
+          "version": "repo-lines-v1:sha256:95a61ad3981552b004d10efc7574d359ff2707eef8933e3371a12a74c5f10cb9:eyJzZWxlY3RlZExpbmVDb3VudCI6ODcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiMWJjZjE2ZjBkNDAyZTFmMmYzY2FlZmU1NDcwODdkYjY5M2E2NDUzODYwM2U4Yzg3MDUxOGVkYmVjYjliN2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViNDhmMTQ3ZmIzOTYxMWM3YzQxOTI0ZTM1ZDA5MTk1YjRjMmI4YTYzODIwODY1YWVjMWNmZDQ1NjIzODI3ZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyYmM2NzIyZjI4NjkxNzI4MDc1YzRmYTA2YTM0OGVkODE0NzE0NGFlMTQxNzE5MDcwN2M5ZjcyNGVmNTViYTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkMGNlNGY4ODdhMTBiZThjZTI1NmIzNDYyODZlNzNjZTdhMTVhN2M0Mzk3MzU5YmRjN2I5ZDc4MjBmOGVjMDYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T13:51:26.449Z"
+    "at": "2026-12-02T21:01:29.744Z"
   }
 }

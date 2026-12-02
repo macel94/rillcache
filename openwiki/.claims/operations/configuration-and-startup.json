@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a0590efd5039302a41024dbbb3021d9cfe4bc9b520cecaf0b880bf7403f9b518",
+  "pageVersion": "sha256:4423766ef8edaac1a60407aca3877239c0a6baf08ddf415d7bb5c3fe066850ab",
   "claims": [
     {
       "id": "claim_9750a9bdf3634aa7a3c993d8ffb91330",
@@ -937,10 +937,24 @@
           "version": "repo-lines-v1:sha256:112e52370eb795df23c9f8a3da263208467d11e22508f352402578a5ed780e8d:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzMzc2NTIyYjRjNDI0ZTA2OGI1YzQ0OGI5MjhmZjkyNjI3NDM4MjQxMjE1YmIwNjEzMWQ1ZDc0NTM2NmYzNmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmNjU0OTAzOWJkMTBhZmE5NmM5YTNmYjQzMzhmNzJkOTg1MWZlMzZhNDIxMTFiNmMzMzFkZWMwYzY5ZTIzMGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1MjE2MDRiMzVmYzQwYWYwMGNiYTRlZWEyZmQ1ZTJjM2FmMTg2M2IzOTExODVkN2JmNGJiMDllNzJkMGM4YjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiZWFiZDZkNjczMDZkMmJmZjI4NTdjYjkxMTYxM2Y1NmNjZmY5MWExZGQxMDk4NzJlYjE5ODA4NTA2M2Q5NTkifQ"
         }
       ]
+    },
+    {
+      "id": "claim_ef821650d75e40f185a5d39c923d8eb1",
+      "statement": "`--io-mode tokio` is an opt-in transport choice: the plain Tokio transport is enabled only on Unix when worker-thread count is unset and append-only storage, ACL-file loading, audit logging, and audit syslog are all disabled; otherwise the server uses its readiness-based compatibility path.",
+      "evidence": [
+        {
+          "resource": "repo://src/server.rs#L851-L869",
+          "version": "repo-lines-v1:sha256:84be3ce4f4deb455e712a8aa28f571b8f11a07a739fca6a11292aa81787cd444:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2NTczOTIzNmQ3MzdlMmNmNmYyMTQ1YzM1MmM3ZGJjZTIyNDNlMDFlOWI0YzZjYmM3Mjc5ZGRjMTBmZDFjNDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxYWM2OGQzM2UwMjE2ODBhY2NiMmYxNTAwMWVjNDRiMzBkMTM1Njc0ZTIxMzk2NDI4YjgyYjdhMTA3ODk5OTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjMTk2OWZmYWIxNTI5Y2Y2OTE5ODUwNDAyYjg1ZDRkYjUxMjVlOWNkYTUyMDA2NGJhODY3NTBlOTE3ZDQ3YjgifQ"
+        },
+        {
+          "resource": "repo://tests/readiness.rs#L9-L25",
+          "version": "repo-lines-v1:sha256:6d49c72eb39c2128db572d9e8d24f1023c1d09708176234071d1da53e49f4070:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiOTQwMjUyZTc4ZGEyMzUwYzZkYzUxODZiNjA4ZDUwM2NhOWU0NjRiN2UzY2YzZGI5MDEwZjJjMjgzMTcyM2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJlZWM4MmY0NjgxMWExNGZhODYzYTI3ZWI1ZGU4ZWE2MGNlYWNhMzFkOGM0NTY2MzQ4MDlhYzZkMTg1YTIwYWIifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T13:51:26.449Z"
+    "at": "2026-12-02T21:01:29.744Z"
   }
 }

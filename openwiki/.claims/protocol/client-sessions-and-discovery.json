@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:36cbe840a56e6dcd07a65fedf3e7e21dba52bb17c9dc463a05a62d39792a44a3",
+  "pageVersion": "sha256:9036f697c0318767db39ba6514d0bbe6eead8ae1d530691a80ac471a53314db3",
   "claims": [
     {
       "id": "claim_75dd9939d0c74e9f8fa06d6b5d17a635",
@@ -753,10 +753,24 @@
           "version": "repo-lines-v1:sha256:4103c21d7c9be7836ee5b4cf517b431b3fe521327a80638c1757ae01a88306df:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3Zjg2NWY1Nzk1NjE2ZjFmODU1ZDFkYzg3NmQxODEyMWMwZWIzZTlmMjg5ZDM0NDI1ZDAwY2NlZTM0MzBhOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5MjE2ZGViMDUzMDFmOTBkYjE3OGY3MDliNzA0OThkMzExYjFhYWQ5NGQ2OGMyZDViNjg0ZjkzODA2MDNhMGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3ZWZmNjZjYmFlNTdlNzZmM2Q4ZmZjN2M5ODc3NjEwOGE0MTMxZDIyNzU4N2MzZWExOGU5MTJmMWM2NmU1OWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmNDcwYjMwMjYwN2JmYzczYWFkNDJjNTAzZjY3NDYzMzg4MzVkNGJjODQxMTIwMDRhZmZkZmVkNzcxYjIxNGYifQ"
         }
       ]
+    },
+    {
+      "id": "claim_eacde01688ca497e8c31455ae6a99182",
+      "statement": "Inline commands share the parser's request limits: the LF or CRLF-terminated line is bounded by the 2 MiB frame limit, each decoded token by the 1 MiB bulk limit, and the command by the same frame-derived argument cap.",
+      "evidence": [
+        {
+          "resource": "repo://src/protocol.rs#L126-L221",
+          "version": "repo-lines-v1:sha256:157e57671f176f34854061134dbda35dd30088b64a6936fc6a77cc322595eed2:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3OGY1ZTJhODBhOWM5OTk4NDA2MWJmM2ZhYWU3OTY0MDVmZTU3ZDBjMDJiOWI1NDA5ZWM2NWY1Y2RkOTMwZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2ZThhYjgxNDkxMDY2M2JjZDE0ZmNmYmMwNTE2OTYwZWVmZmFiNTY1NWIxNzk4ZjBmOGFiOTA1ZmI2ZGRhODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4NzI5MTQ3OWU0NTQxZmM5OWQ2NjFkZTE5NTY1YjViMmI4YTE5NzFiZDBhNGFlMGNkNzMzOWQ0YzY1ZTY0OWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0MDg0NTFhNDBmY2IzOGRlNzJlN2RjM2U1MTEwMTIxODQ5MzBkM2M0YWRhMTM2NjExOWZiOTlhZDdjOWIxOWMifQ"
+        },
+        {
+          "resource": "repo://src/protocol.rs#L7-L35",
+          "version": "repo-lines-v1:sha256:c2fddde399eeb38aa9bc79fccf2c52c5107647fe35232a1af21d3dd14663bf63:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3ZGMwMDVlNGU5Yjc3YTMzMTIxYTAyMjFmOWJjMTU0YmVkZTY2YjMxNzAzNzk4YzA5YzRmNjBjYzAyNmFiODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlNzVmMTc1ZTAzMGMwNTQxZjM3MWUwMzJkY2Q1ZDcyYjcwZTc1NmVkMzNmNGVkMWVhZjc0ZTk1NzdkZWEyMGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T13:51:26.449Z"
+    "at": "2026-12-02T21:01:29.744Z"
   }
 }

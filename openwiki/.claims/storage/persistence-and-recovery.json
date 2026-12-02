@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2e7899b7b4e21a63c97d9110e3e8fe0885563213638eca06ac0d120dcb89a0d2",
+  "pageVersion": "sha256:767ca8217c8c67c98ea900454591a0c51c6d0e2514a9ff4df25725e6d25f99be",
   "claims": [
     {
       "id": "claim_d25febe34a1045029495c9a922322cc7",
@@ -947,10 +947,42 @@
           "version": "repo-lines-v1:sha256:22a85207ea189dd79ff48fe14a7c932f85629975b37c4abf7f3c30e6044b236d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4YmM1ZjIwMTk0NTQ5ZDFhZmI4M2JhNjE3NmE5NTc3OTUyY2ZhZjI2MmYxNWU4MDI5YmJiODE5YzA2MmYwODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhNzhjNDc3M2NhODFhMWM2YmQ3ODk0NzdlYTA1M2JiZTQwYTBjY2RlOWFjNWNmNTRmNWY5NzY5NjJlMDg5ZjMifQ"
         }
       ]
+    },
+    {
+      "id": "claim_16f17736a9b84b7fbc9a60e181ad611d",
+      "statement": "WAITAOF supports at most one local acknowledgement: with AOF enabled, numlocal=1 synchronously flushes the local journal and returns (1, 0), while replica acknowledgements remain zero; numlocal=1 is rejected when AOF is disabled and a positive replica wait returns zero after its timeout.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/journal.rs#L2259-L2290",
+          "version": "repo-lines-v1:sha256:ab090beedf46d591e8aaaebb2a7dc4c5fd1b6fdff825d97f0ea6905f27fe7ccd:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlMmNhNWJjMGE5Mzg3MTk4Zjk1OTdhMDA2ZGY3MTVjZGJlYjIwNTU1MWRhYmM3YWRiYjRkNWZmNmVhMDY1MDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzNGM3OWRiNGU2MTNhMGJhMGZlM2I0ZWExODM3NWRmNmE0MmM4M2RkMTUzYjJlYmRkZmVjNGNhMDIwZmQyMDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2MjI3OWZiYzYxYzg2NzkyNzQ1ZDY0ZmRhYTZmZTI0Mzk2NmE2MzkyOGUxMTAzMmVhY2I0MjBhNTYxMWVjNWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxZDVhNmYyYWI0NWQyOGZhMzlmMzZhZDNmNjgzMGQzNDE4ZGFlZWRlMGE2YjljNDQ5OWM1MThjOWFkMTgwYTgifQ"
+        },
+        {
+          "resource": "repo://tests/waitaof.rs#L170-L206",
+          "version": "repo-lines-v1:sha256:0008ee65073f16755db5852cd32650341bf2cd95812567bb22a4911b1b275cc9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1MzU5NTlhZDUxODg5OWZjNDdhYzhjMGMwYjhhZjg5ZDNkODM0YmQ3MGU1ODAyMWI2NDQ2ZGEwYzY3N2EyODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9c894797a14b4005b353061014da6243",
+      "statement": "Orderly server shutdown flushes the enabled journal after the serving thread joins; the standalone signal path applies the configured shutdown deadline, whose default is 25 seconds, so idle or incomplete clients and work exceeding the deadline are not guaranteed to drain.",
+      "evidence": [
+        {
+          "resource": "repo://src/main.rs#L779-L849",
+          "version": "repo-lines-v1:sha256:321f5a8c28ed847980b888c8f19d0b93f9ebb9763bbebdea53f67247f333b6e8:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlMmQzNGI1NmM4NWRjY2IwNWNlMTU2YjMwMTFhMjhiMjY4M2U5ZDE2YmQ4MzZlMjI3MGI5YmI4ZjY2Y2VkZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllOTY2NmNiZDRkMTU0ZDNmZTk3ZmU4ZWQ2OWQzNzg0YzkwM2Y2MjhjNjY2Y2I1NjhiMTIzMjlmMzZkNGE5ZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkYWJkOTcwYTUwMjA1ZGRlMWMxMWQwZGU3NTFmMDc4ZjJiZDgwZmQ2ZWVkNWQ5NjAxNzIzNjI0NjU5ZGM2NTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzYmJlZDZiNTY3NDQ2YjlhMzUwZWE1N2QwOGE2ZjU3MTkxNDcwNmRmMzkwNzkzZmY3MGNlYjY2MzQ1YjYzZWMifQ"
+        },
+        {
+          "resource": "repo://src/server.rs#L1073-L1081",
+          "version": "repo-lines-v1:sha256:bc06cecc1b896cc6cf899cae733f765915ef681bd64bc7931978dcb2cf832c87:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTAxOWI0ODFlZDFjNWJjMmRlNDc2YmM1N2VmZDZmNjY3NzdhMTVhNmU1ZWYyZGU0YWY4N2NmOWQ5ODhkYWZiNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjYyZWYyN2Y0OTMwYTEyNWZmOGU2YmU1MWRhOTczNjM3ZTM4YzQzNmRjMGQ2MmE5MzhiYjBmOTc0ODRlZDM3NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2QwNWY5NDY2ZWEwZjFiODBkZGI0NjA3NWFkMTkxYzFmMTgyZWI4MDY3ODVjZTlhNDE3MTBhYWFiYmI2MTNmNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGE1ZWQ3YjcxNzFhMGRjYWIxYmZkOWVjMjUxNmYzMjgyZjE5MGE1ZTVhMTQ3MDllMzdjYmUyZWU4OGNkODY0NSJ9"
+        },
+        {
+          "resource": "repo://src/server.rs#L1500-L1530",
+          "version": "repo-lines-v1:sha256:dd4ab3ae58560fda65b3bb5ef62f0623888e9ed5fb0fce93c39da822191b70b8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODgzYjM1M2M3ZTgyMWJkNGIwZjNlYWZkMmI5ZjVmYmM2OTVkMGM0MDkwY2E1NzA1YjY0N2M3ZGYxOGNkZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjOGE0YjgxYWQ2YzlmMGUwOTc4ODY0ZjAyYTk5OWQxOTQ5ZGUxODdiNDJkNjYyZThlZmY4NWQ2MzFkNGMyODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5NDhmNjI2ZDM0NGJjM2ZkMGY1MjQ3ODg5ZDFlNGUyMWQyNjU5MzExMWYwM2E2ZjAxNzI1Yjc3YmFkMWYwZDAifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T13:51:26.449Z"
+    "at": "2026-12-02T21:01:29.744Z"
   }
 }

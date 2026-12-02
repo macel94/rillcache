@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2782949ba26dba8a2090f09ebb6070bb02988b1ce1ff7b3b1d089608c9291f2d",
+  "pageVersion": "sha256:cf7c70aabfb4643846af80c8c50c35d751a9362f2e625fdb69ddf33ddbcb8ebc",
   "claims": [
     {
       "id": "claim_8336ce8b64a94ca699d56ed7df75796f",
@@ -609,10 +609,62 @@
           "version": "repo-lines-v1:sha256:19ac4ea7731d5fd41cf0040d7d9e58413d0f3f587112f4d52f1d1d0982dac93a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlYzExMTZlMDU4ODg2YzI5YjRhN2JkNTFkZGQ0OGEzYWIyNGJlMmZlMTNmMDQ1Y2Y2NTZlOTUxZWFkNzQ3Zjg3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjNGUwOWI2MmJkZGU1MjA2ODRlZDFhMmVjMzg3NGY4ZDEwZGI3YWMzNjVlOWU1MjU4MDM2MjczMDY3YWJlZWQzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
+    },
+    {
+      "id": "claim_99c45f73a1814057be51c1b3b7baceb3",
+      "statement": "Session dispatch performs authentication and ACL checks, subscriber restrictions, transaction handling, and the PING/GET/SET/ECHO hot path before handing ordinary store commands to execute_store; eligible commands may be deferred to an owner worker, and completed RESP2 replies are converted for RESP3.",
+      "evidence": [
+        {
+          "resource": "repo://src/session/dispatch.rs#L145-L249",
+          "version": "repo-lines-v1:sha256:095d3a511cfd837d3e2fffa3eaad083db04e45afe254d7efd6c49502a769c766:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhMTZhZDE4NTgwYzY5YzM5NjIxZGRhNTEzM2RkNjVkZDk1OGNjNTdlODAwYzBkNThiOGVhZTY1NTAyNmMyNWMyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzNWZiYTQxZjI4ODM0NDMwZGJlOTkzNzhkN2I1MDMzM2NjMTEwZjkyYzcxNzI5NDQ5ZWQzMDI4Zjg5YTQyMzU5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxNjVkYzdmMzBhYjMwMDExNTBhNmYwYzRhYTA4NWQ2N2UxZWE3MDI4NTU3M2NmOTgyN2Y0YmY3NjkyZWY5MDBlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2Mjg1OTg1NWVhYjAxZTk1NWE0YzllYWQyNzBhZTQxZDVhMTVkNGJlNzRkZTQ5ZWE4NTlkY2U2YzM0OTQ3NzQ3In0"
+        },
+        {
+          "resource": "repo://src/session/dispatch.rs#L391-L428",
+          "version": "repo-lines-v1:sha256:bf609839a1124765ae9d66c453fa0b9f23fa55e33dcde1f316f6dd3dd0379548:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0NTA5OTA0MjJiZTNkMzM2NDNjZTBlY2RhMjU3ZjYwNDA0MTZkZTJlOGE2NGI0YjFhMjc0M2Y2ZDY3NWNjOGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyM2VlMDRmNzI3YTNhYjU5MTAxY2JiYzgyZjMxYmJmZmRlZDMzZDBhZjVjMWU1ZGQyZDYzOGZmZTJkODkwMmEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2d81c27792d54314bb35d2218a26c822",
+      "statement": "The engine store dispatcher routes non-hot commands through family handlers in the order strings, keyspace, collections, streams, pubsub, and admin; the collections family gives extended collection handlers precedence, while admin owns configuration, discovery, QUIT, and explicit unsupported replies.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/dispatch/admin.rs#L1-L34",
+          "version": "repo-lines-v1:sha256:a60cfafc5239729be623a25575606cf248f3e4782468734a99caa5f013f50cad:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzYWNlODY5ZDVmOTk5MzkwMzBmYzg0Y2QxYWExOWU3YWUyOWEyM2E0ZGFjMDM4MWU2MWVmOTA0NGY3ZjI4OWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/engine/dispatch/mod.rs#L1-L67",
+          "version": "repo-lines-v1:sha256:b2fdecf15563d2c4019ba2dd406886989ba410742c7cc2bb36c3b7eeed804bbb:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3ZTI1ZGFhOTY0YTk1YTk5YWEwYjY4NDlkM2M5ODQ4ZjU4OWNiMWQzMmFkNDUyMTM1Y2I2ZDJjMTZmYjA0NTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7b56f79229894cc5b999c182fe8d7481",
+      "statement": "The configured Redis or Valkey error dialect changes selected error wording only, including MSETEX pair errors, HGETDEL field/count errors, and missing-shape GEOSEARCH errors; it is not a general command-semantics compatibility mode.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/error_dialect.rs#L1-L78",
+          "version": "repo-lines-v1:sha256:fe25640da7b6449b0c3811d5ad2f0b8516ee53cbb9d538c1e49df42cf2eeeec3:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4MmU5MGE4NzViMTA0ZTUxNThjNGE1Mjg2N2I1ZThiZmI0NDBhZGExOTgyYjRlZDRkNWJiNmZiMmIxYTE0N2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlMGFmM2ZkNGE0YzNhMWQ0N2M3ZjQ3MGVkMGQ4NmQ5MGQ5ZGUyMTBhNWViMTQ1NWZiZDk0NDgyYTQ3NjViNzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiZTk5NjVjZTRhMzJmOTdmOWYzM2M1NTM4Y2VmOWQxNDY3OGIxNDRkODg4NWQ2NjI5OGE2ZGUyYzg4NzU2ZTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c78aff7d65694227ae9b36d82a5a777f",
+      "statement": "Unsupported command families expose bounded, explicit behavior rather than pretending to provide cluster, modules, RDB persistence, replication, multiple databases, or serialization: MODULE LIST is empty, WAIT returns zero without replicas, RDB save commands fail, DUMP/RESTORE/MIGRATE are rejected after arity checks, REPLICAOF NO ONE succeeds as a standalone no-op, and MOVE/SWAPDB report the database-0-only boundary.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/unsupported.rs#L1-L220",
+          "version": "repo-lines-v1:sha256:4deabdb48ad44a2a04eb96986402ceec9706a0c7ce5ada06ad80d69a9edc03f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmMWM5YWViZDhjYzRmM2E2MWI5ZjdmMWZiODY5MGRmNzlkNTZlZGE2YmM2N2FiNzU0ZDdjYWI1YmU3NWZmZjEzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://tests/unsupported_surface.rs#L81-L220",
+          "version": "repo-lines-v1:sha256:19c3c5ccda39de006c7ae339976ed51da531357db3641a8b2c366fe537cfb97a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyMGQ3OTZmZTRiYmU3MmMyMjZkYTA1ZTAwODRlMDJiZDhkNzM1MTg2MTM1NWNlNWFlNzQ4MjllMDQxYThlYjkzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0OTI0MWE1NDRhNTUzYjg3NmQ4YTFiYzRhZjZlY2Q0M2U3NmE1ZDBkMzk3MWU4ZGMyYTVhZjNhYTYwN2FiYmY4IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3NzE3ZmEyNGIyN2QxNjE0OGYyYjk0YzA0MDc2MGVhMjZkOGY3MGU4M2I4ZjYwOTc4ZDk5MWVhMjRjY2VkNjk3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhNzk0Y2UwYTU4OGUxMTA4OWMyNGFiNGZhMTBiN2ExOWQxYTBhOWNjOTcwMWVhYjQyM2FkZmQyN2UwZDVlMDA2In0"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T13:51:26.449Z"
+    "at": "2026-12-02T21:01:29.744Z"
   }
 }

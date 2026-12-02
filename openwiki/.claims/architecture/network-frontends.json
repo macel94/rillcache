@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f0ca57f8581fd938f3e0d5763a2da52ea69a16ab7c85ddf605baa5461c7da677",
+  "pageVersion": "sha256:7aa8b8840e416b8edefc049412797356196791f72569d452ebca5b170296339c",
   "claims": [
     {
       "id": "claim_4066a8021d384f1e9c2debbb56f1b3fd",
@@ -1117,10 +1117,34 @@
           "version": "repo-lines-v1:sha256:9eef27a3a0cfc6f7bbe561abd6b2c1a7cddfb3967178557e81900aa3aadb7329:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3NTA3ZGZjNTZmZTE1YzY5MDUzMGIzMjNhZDI3ZTZiMWIwNWY2NmE0YTY3ZTRjOGExNDVjYTNiZTUyMzYxYmQ3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1OTNmYzk3ODk0MTQwNjIzMDk2Y2E5ZGI3MTU0NDIyZDQwNDRjZGRiZmM5NWFkNDBkYWE3ODVmOWI5MzQyY2ZhIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlYWNiNTY1MTk3MTgxNTA2YTczNTA1OGQwYzhjMjVmNGU5NmQ4MGU0ZTg1ZWFjOTQzNjcxMzcwY2Q4NGE2N2RkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmMDFkNTk4OTE4ZDg2YmJlYzRmNzViZTU1MjcxZDZlZjk0NTBmMTQ1NWM5ODVmNTEwYjBhZGU0Mjk0MGUwYTAwIn0"
         }
       ]
+    },
+    {
+      "id": "claim_669f482cfd184c73a9d54c1597b13142",
+      "statement": "The frontend applies per-turn I/O bounds: readiness clients perform at most one bounded socket read per pass and write in chunks no larger than 64 KiB, while Tokio uses a 16 KiB read buffer and 64 KiB output quantum; these bounds are scheduling and I/O limits rather than connection-capacity or memory guarantees.",
+      "evidence": [
+        {
+          "resource": "repo://src/server/pool.rs#L80-L145",
+          "version": "repo-lines-v1:sha256:d0eff96f2bbd5d864a9d57e95355a9a288edbabdb31f72174c55597c1ee1cfc7:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyODQyOGFmNDFkYWYxY2NhOGZkYzFjMDE0YzgxMjk5NDI3YzMzNzg1MTg0MzA1MGUzZDAwN2VjNGJhNjc1MGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwOTUyMDJlNzg0ZGZmZWM5ZGVkMTY0NjcxZGRiNDVkY2Q0MjMwMjVhODEyODJhNjc1NmM2ZmM0YTllNTJlZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU3ZWJmNDdhNTQ0MTM4ZTZlNDQ3NjNkZjVhM2EyNTdmMWJjMTQ1NTljZjhmOWMzNmU3YzY4ZGM2MmFhMmRkNDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY3MjhmNmMxZWNkOGFhMDI0NTBhY2EwM2UyMzljOTE4OWEyMjI2YjAwZTA3ZDA5ZmJjNTI5OGYwMGExOWY3N2EifQ"
+        },
+        {
+          "resource": "repo://src/server/tokio_io.rs#L12-L25",
+          "version": "repo-lines-v1:sha256:a38667e7b20774ac8811d3ce1f5d2bfab5d35d5b989f7f9e9ca969f3f86c73b2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxMWEyOTM3ZDc0MWFjYzFkNjZmMWM4NGYyNDMzODkxM2JjZjE5Mzg3NzhkN2IxMmIxYmMwMzljMTJhMWVkNDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxNTIzNjk4OWY3M2Q1YjZlMjY0MTVkZjhhMTUxMTRmYzMwZGRiNmY2YzViYjg4NGRlYjAzZDZhYjgzMTJkYjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjNmZiODRlNmJmMGNhZjQ5MzFkNWI0YTkyOTQ4NGEzZGIyNGJkNzYzNDNkODVmZmQxZWI3YTFiYWExYzMzMTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5YWJlNzk4YzgwNTZiYWJlOTVkNGVhODgyODcxODZlYmU3ZmI4MzZhZDVmOWQ3MzlmNmFiMzRiZWYzODcxMzgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_19f9737f6e8c4d06b4a3671ecb305131",
+      "statement": "The loopback metrics endpoint renders a fixed metric set from one internal INFO all snapshot, does not attach labels for keys, users, or command names, and bounds the response body at 64 KiB.",
+      "evidence": [
+        {
+          "resource": "repo://src/server/metrics.rs#L16-L110",
+          "version": "repo-lines-v1:sha256:e1f6045361477352038f4cae2c107428a634d60d7830f24f8db6770428b6bce0:eyJzZWxlY3RlZExpbmVDb3VudCI6OTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhMzFmMzdmYTNiNTRlMGY2ZTdmZTVlOWVlMjQxOGExM2IzYzdmYzFmNmFiOGU4NTYxODVmNDEyMjFhZTQ2YWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5YmI0NDNkMzgyYmVhMDU2NWRlMDM0YTQyMjQ2ZTdlYmViOTE5YTIwYzNkNDI0MGYwZDAyNWJjZjRjY2RhNDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5NjdlMGRlMzJjMzEwYjEyYjMyZTBiNmQ1MWE1ZGE5YzcxODkzOTQ1M2I0NzU3MDcwN2Q4YmYzM2MyMmYwNDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1N2E2MzQyNWU4NGFhYWU3YzRhNjAyMmZiODJmYTM5ZTUwYjE0YzJhOWExMzM2ZTBkNDAyMjQxMWI2MDA3MDAifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T13:51:26.449Z"
+    "at": "2026-12-02T21:01:29.744Z"
   }
 }

@@ -1,11 +1,11 @@
 ---
 type: architecture
-title: Runtime architecture overview
+title: Runtime overview
 description: Explains how the single-process server starts, selects an I/O and ownership topology, schedules bounded work, performs maintenance, and joins a signal- or deadline-driven shutdown. Clarifies that workers, owners, bridges, and mailboxes are in-process mechanisms rather than replicas.
 tags: [architecture, runtime, startup, scheduling, ownership, shutdown]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T13:51:26.449Z
+    at: 2026-12-02T21:01:29.744Z
 sources:
   - id: openwiki-source-ae8a355d88f50b3f18239449
     resource: repo://src/config_file.rs
@@ -45,10 +45,10 @@ sources:
     resource: repo://tests/shutdown.rs
   - id: openwiki-source-c95390410c68bc05a64b4fb1
     resource: repo://tests/socket_workers.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:51:26.449Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T21:01:29.744Z" }
 ---
 
-# Runtime architecture overview
+# Runtime overview
 
 Rillcache is one server process. `Server::bind` validates configuration, restores
 persistent state when enabled, binds listeners, and captures an immutable
@@ -223,7 +223,20 @@ frontend execute bounded passes; multi-owner batches are submitted and replies
 polled without blocking other connections
 ([`src/server/multi.rs`](../../src/server/multi.rs#L230-L344),
 [`src/server/reactor.rs`](../../src/server/reactor.rs#L200-L280),
-[`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L90-L145)).
+[`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L80-L145)).
+
+**Runtime invariants:** admission never intentionally exceeds the configured
+`max_clients`; fixed-worker, readiness, and multi-owner loops yield after bounded
+quanta; Tokio compatibility work has one bounded queue and one cold-operation
+permit. These are admission and scheduling bounds, not CPU reservations or hard
+latency guarantees. A signal-driven drain is bounded separately: clients get at
+most `CLIENT_DRAIN_TIMEOUT` (one second), while the binary gives the joined
+server the configured `shutdown_deadline` (default 25 seconds, maximum 600
+seconds) before forced non-zero termination
+([`src/server.rs`](../../src/server.rs#L41-L58),
+[`src/server.rs`](../../src/server.rs#L1239-L1300),
+[`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L142-L238),
+[`src/main.rs`](../../src/main.rs#L784-L843)).
 
 The serving loop periodically syncs the journal, purges expired data, evicts
 over-budget data, and performs due rewrites. In shared readiness mode only the

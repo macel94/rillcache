@@ -5,7 +5,7 @@ description: Explains which transaction, watch, blocked-command, pause, subscrip
 tags: [transactions, watch, blocking, pubsub, notifications, sessions]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T13:51:26.449Z
+    at: 2026-12-02T21:01:29.744Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -15,6 +15,8 @@ sources:
     resource: repo://docs/transactions.md
   - id: openwiki-source-084743025f42ef1296943886
     resource: repo://src/engine/blocking.rs
+  - id: openwiki-source-81ac41e8a8c922cbaa96ea6a
+    resource: repo://src/engine/clients.rs
   - id: openwiki-source-b156f0c5004fc1ca4c6d7464
     resource: repo://src/engine/data.rs
   - id: openwiki-source-350cb0ce838ab0c30fe785a9
@@ -51,6 +53,8 @@ sources:
     resource: repo://tests/blocked_clients.rs
   - id: openwiki-source-b48410a307972d5de7964aac
     resource: repo://tests/blocking.rs
+  - id: openwiki-source-e47f271fd02564aa694d672a
+    resource: repo://tests/client_pause.rs
   - id: openwiki-source-e3f1dc4a877677708b48ab6d
     resource: repo://tests/client_unblock.rs
   - id: openwiki-source-bdb6200ca6ace0a9eb8c731e
@@ -65,7 +69,7 @@ sources:
     resource: repo://tests/stream_block_group.rs
   - id: openwiki-source-6516f9d4305e1cfdaf1a1967
     resource: repo://tests/stream_pending.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:51:26.449Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T21:01:29.744Z" }
 ---
 
 # Transactions, blocking and Pub/Sub
@@ -186,11 +190,16 @@ and is neither shared nor persisted ([cross-owner path](../../src/engine/router.
 
 ## Pause and connection ordering
 
-`CLIENT PAUSE timeout WRITE` defers at most one write; `ALL` defers reads too.
-`CLIENT PAUSE`, `CLIENT UNPAUSE`, `AUTH`, `HELLO`, and `QUIT` remain management
-or handshake exceptions, so a client can end or replace a pause. The stored
-command is polled until the pause no longer applies and then executed. Pause is
-not a wakeup mechanism for a blocked continuation ([pause implementation](../../src/session/pause.rs#L9-L66), [pause tests](../../tests/client_pause.rs#L80-L192)).
+`CLIENT PAUSE timeout WRITE` installs a process-wide write pause; each affected
+connection can retain at most one deferred command, while reads continue. `ALL`
+also defers reads. A finite timeout releases the command when it expires, and
+`UNPAUSE` releases it sooner; a zero timeout is a no-op. Repeated pauses keep the
+later deadline, and an active `ALL` pause is not weakened by a later `WRITE`
+pause. `CLIENT PAUSE`,
+`CLIENT UNPAUSE`, `AUTH`, `HELLO`, and `QUIT` remain management or handshake
+exceptions, so a client can end or replace a pause. The stored command is polled
+until the pause no longer applies and then executed. Pause is not a wakeup
+mechanism for a blocked continuation ([pause implementation](../../src/session/pause.rs#L9-L66), [pause command](../../src/session/client.rs#L241-L286), [pause tests](../../tests/client_pause.rs#L104-L231)).
 
 ## Pub/Sub and sharded delivery
 

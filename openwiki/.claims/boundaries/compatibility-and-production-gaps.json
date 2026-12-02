@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:65588a1f4a60dd05aaded601b011543393ce1d8d3ea772ba6c374db0524e9930",
+  "pageVersion": "sha256:ceda66278abe4a8de0f222232ffac884ea971dd4133eaca51b4169b4e5b0b648",
   "claims": [
     {
       "id": "claim_b5cd236f2d98497a8b975d385e0dfae8",
@@ -807,10 +807,38 @@
           "version": "repo-lines-v1:sha256:c149d73baf00d023d507470ebc5bc291e7f3e1632d3dd0564764a8d750160c86:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1MWViNjc2ZmRkZjU5ZjgxODE5NjI1MTI1NGNlYWJmZWFkY2QwNDE5MmQwYzgxNDE0NjVkODM3OWM1ZTY1YmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3ZGI4ZTc0YmFmNjFkOWIyN2Y4Zjc4NjBhM2M4OWVlNzMzMzYyMDhlYWFhZmU1NjIwZmUzNTk5MDBmN2RjNWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlZGYxZGM2NjI2YzhjZmFjMzdiZmUxNmM0NzFmYWY3ZDYwMDdkMmQyMDU5ZDY5OTIyNmFkZTA4OGJmZDVjZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyZmM3OTAxZmI3OWJkMTVlZDQ1NTNiZGVlZGIxMzRiZDBlNDliNDA3YzY4ZGU2YmQ3NmIyMWJkNzFjOGUzNDAifQ"
         }
       ]
+    },
+    {
+      "id": "claim_52cd59eabe344382af5fffba2b5d9038",
+      "statement": "Scripting, replication, failover, cluster routing, and module loading are enforced as security-gated exclusions: the security acceptance test exercises their entry points in default, one-worker, and four-worker modes, requires explicit refusals, and verifies that sentinel data remains unchanged.",
+      "evidence": [
+        {
+          "resource": "repo://tests/security_gate.rs#L1-L14",
+          "version": "repo-lines-v1:sha256:a271dae56bb709963e746db0a38bbc6b2c51c25c2db3c42beb08664032b7b963:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhMzFmMzdmYTNiNTRlMGY2ZTdmZTVlOWVlMjQxOGExM2IzYzdmYzFmNmFiOGU4NTYxODVmNDEyMjFhZTQ2YWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1YzJhMDFmOGMwNDc3OTE0M2RjMWJjZTkyZmQzZTI5ZjhhOGQyMGY1YmY1YWVlZjg5YjcxZTlhNGZlMzg5OTQifQ"
+        },
+        {
+          "resource": "repo://tests/security_gate.rs#L75-L149",
+          "version": "repo-lines-v1:sha256:663b934f11b98650ec877cd60cf1c28a0c43a3684de7320957471e06ec42685b:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmODQyMGZjMzVmOWJkZTQxOGQxOGVlNzk0ODIzNDVkMmU0YTFiYjBhYzYyMmUwNWE5N2NjZWJmODk5ZTNhYWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_69a687a3194d4b108511d4366d0245a3",
+      "statement": "Reference-server comparisons are optional rather than default compatibility gates: the reference tests are ignored unless a disposable RESP2 reference address and kind are supplied, and the exercised corpus is focused rather than a general support window.",
+      "evidence": [
+        {
+          "resource": "repo://tests/reference.rs#L1-L20",
+          "version": "repo-lines-v1:sha256:4868dfc614d0237472b89c1866583bbd397e0d8c4112fd0c6fd4794dd1066f05:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1MmIwNmZjZGJhYjc5OWIyMGJiZWQ1Y2Y1MzZmZjJhMjFiYmU3ZWZmMzExODc2MmYyM2QyNzhlOTczNjdlYTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3MjVhMDQyNjE3NWYwYWQzOTA3ZTNiYmQyYWY5Yzg5MGNlMzZjNzRiNjA5ZDk1NjYwODY4NTIwNGU0ZDM4ODAifQ"
+        },
+        {
+          "resource": "repo://tests/reference.rs#L53-L83",
+          "version": "repo-lines-v1:sha256:ad419dbde9bbaf60fef3fb496915ca0c00a25955e7012c749851c6a53e2b605a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5NzcwMmI0MWU2YmY5YTdiMmQ0NTA5MTM2OTA5ZDQ0YjcyMDU0NjdiODU2NmMxYjQ5MDI0ZGY4MGJjNTcwMGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyYTUyMjYyNmRiNDZjMDk5YzVkOWZjN2RmOTVlYmEwOWQ0ZjkzMDNhYWViNDQ3NmYxYmJkNWMxZTRlOTYxMTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzMWJmZWYwMzE3MmQxZjJkMjQ2NGI1OTVkZjQzMGM3MjVjZGY5YjRkMmQxNzgyYTYxOGU0Nzg5ZDZiNDMzYTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlYWE3MGNjZTI4NzdkZmMyMGJjOGZkYWFkZDk2MTRmODg0ZDU3NjYyMWU3NWQxOGM1ZjJiYzMxY2UwY2U2OWIifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T13:51:26.449Z"
+    "at": "2026-12-02T21:01:29.744Z"
   }
 }
