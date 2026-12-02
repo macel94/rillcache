@@ -21,7 +21,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p evidence
-          { git rev-parse HEAD; git rev-parse HEAD^; uname -a; lscpu; cat /sys/fs/cgroup/cpu.max; } > evidence/environment.txt
+          { git rev-parse HEAD; git rev-parse HEAD^; uname -a; lscpu; nproc; cat /proc/self/cgroup; } > evidence/environment.txt
           read -r url hash < <(python3 -c 'import json; d=json.load(open("ci/daily-pins.json"))["dotnet_sdk"]; print(d["url"], d["sha512"])')
           curl --proto '=https' --tlsv1.2 -fsSL "$url" -o "$RUNNER_TEMP/sdk.tar.gz"
           printf '%s  %s\n' "$hash" "$RUNNER_TEMP/sdk.tar.gz" | sha512sum -c
