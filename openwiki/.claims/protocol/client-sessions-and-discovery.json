@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ab68360d0b7db05b2223a5dba10a32b3d21bbee39530a53cd78db16cadc4eb9b",
+  "pageVersion": "sha256:da6cdb0b9b84cf1ec78aea260bba5978bfb96b5ab2547d6bf8f8d70d67283e2a",
   "claims": [
     {
       "id": "claim_75dd9939d0c74e9f8fa06d6b5d17a635",
@@ -655,10 +655,30 @@
           "version": "repo-lines-v1:sha256:ee77e131ecdf293ac4b9166a9e5671e764c90afcfcfb72a23bbe23bff91f2daf:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyZGZlMTk1MTYyZTA0ZWM3ZWY1ODY2OTZkZGRkZDRjMWM1YjRlY2Y5Mjk3M2VlMjM0MmE2MGM2Y2EyYWZiY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyY2Q0ZGI0OGEzNTBlOGYwYjQ3OTQ0YzQ2ZTNmZmRiYmExMzJkMjI5MGE5MWQ3MDEyYjU2ZWI0NmM4YWI0ZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmOWFkNDYzYmU3MWM1ZjQyMDk0NmFmYmYwN2QwZmU5ZjVmMTFkYTgyZjFlOTQ5MDNjYzMzOTVkOGMxYTBiMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFkODFlZjE1Zjg5NWYyNzA4YWMwMTAwZDRmZTY1MjY2NWQ1NDcxYzEzMmNhNDYyOTZjMzkyZTkzZTQ1ZTc2ZmQifQ"
         }
       ]
+    },
+    {
+      "id": "claim_e6604ae99e8143138d7c1c8f2c3022b5",
+      "statement": "Ordinary command deferral is bypassed not only for transactions, subscriptions, monitoring, blocking, paused clients, and reply-suppressed sessions, but also when latency or command-stat collection is enabled, preserving observer execution context.",
+      "evidence": [
+        {
+          "resource": "repo://src/session/dispatch.rs#L388-L440",
+          "version": "repo-lines-v1:sha256:36f1290957bf3ef080e97ad095c811f7eed120d79f1a35a08d4a0bb3444feaf3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxODlmODFiZDI1ZTAzN2E3YTBmMzNjY2YwZDA0OWY2Nzc2ZmQ0YjkxNzQ2YWUwNGI2OTY2OGUzYmM1YmU0YzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExYTNjYmZjYmE3ZGRiYjZkMDNlY2EwNmU0ZGM1NTYzZmUwMDFiZDJiYTFiM2UxYzY4YzNiYmM3YjRiYWI0MGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxZDA4OTZhNjMzN2U4ZmFiYTIwMWFlMzdhNzEyZDZlNDk4NzQ0Y2VhNzkyMTJlNzA0NGM0MzY3NDZlOTg0MGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhMDAwNTgyYjE5ZjI4ZjdiZTBhMWQ0NWYwMDlmNDA3NDM4ZmMxMjI5Yzg2YmRhODgzOTRlY2VlZGQ3OTNkZTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d4a2f17ef81443d9981b1083df294fc0",
+      "statement": "The optional redis-cli interoperability test validates RESP2 commands, RESP3 negotiation and data commands, connection-local client metadata, and authentication; it skips when redis-cli is unavailable unless RILLCACHE_REQUIRE_REDIS_CLI=1 is set.",
+      "evidence": [
+        {
+          "resource": "repo://tests/redis_cli_interop.rs#L1-L181",
+          "version": "repo-lines-v1:sha256:a971b7c55ea8e39b886b27c4e71b326e8c89d4c4d9cdce1913c86456241a7da3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMWQ3ODQzMjYzYmI0YjYxNTAyYjdhZTlkOTJhYzdiMTIxYjhkNzBlNGYxNDIxYWZkNzE5YmZmYzVlODk4ZjU1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5N2RiODRjYmY1ZDBhZWZiNmNlOGUyMzVjYWVjMzk2OWU3NmM3MDk3YTIxM2M1NDEwYTBkN2UxNWJlYmQ3YjM4IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlZjQ4OWE5NmFhMTk0ZTBhMTg3NGE0N2Y5ODMyMDZmZTdmODY1NjI2YjQ3ODY5Zjg0OTYzOGQ1NDQ3YTVlNDdlIn0"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T07:42:51.447Z"
+    "at": "2026-12-02T08:38:52.484Z"
   }
 }

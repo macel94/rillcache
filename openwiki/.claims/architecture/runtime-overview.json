@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5eab0fb2310c4155e4a07685526db8e69cf23ae5e32e332e5643ab14f735adc1",
+  "pageVersion": "sha256:72b94abd88b53ab2ab4e51c91c080affe4dda05b68e4dc054308dfea4df86d01",
   "claims": [
     {
       "id": "claim_0434f7d542be40c9829a2ba7060bfa6e",
@@ -723,10 +723,50 @@
           "version": "repo-lines-v1:sha256:f9d450dd2498038cbe1766d9283e21d1d94cc41a91a8131d0eed8b9ce69de72f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmM2IwYzQ2ZjA3NzJlZDFjM2EyZjY1ZjZhZjAwNTVmOWVkYWJiZmJjZWQwZmQzMzdjODRhM2IwYzdmNWFmYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmMjdkNDk2YTE4YTI1Zjc4MzlkZTMyMTlmMDk3ZjY2ZWYwMTczOGUyMGE5NmM2NzJhNTJhZWNjODkyMjViNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwMmVlZWM1ZGViYjU5MzkxNTE0MGZjZjBhNzhjZGRlMzY3YjQwMTg3NGY2OWMwZjE3MWFhODUzYWRjZjQzYzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExMGRjYWNjYmEyMzE1ODNlZDdlMDAzZWUxNWI5YTUzMWRhOTg3NjFiMWU0YmQ2ZmQxNWRhYWM4MGI2YjE0YTkifQ"
         }
       ]
+    },
+    {
+      "id": "claim_82975d70927b4fe6bbb3e26561fb807a",
+      "statement": "Maintenance is bounded by the selected execution topology: shared readiness mode performs process-wide maintenance only in the owner or first reactor, while Tokio submits maintenance to a single-permit cold service rather than an unbounded blocking queue or concurrent cold jobs.",
+      "evidence": [
+        {
+          "resource": "repo://src/server.rs#L1239-L1300",
+          "version": "repo-lines-v1:sha256:7c9f3bb0c6b2bb2c662e13804ead86dc25a6c4bd69261541623b0ddd0b3e1927:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3ODA3NjMwODIzODBjYTYwZDkzMGM4NWViYmUzOWU1MmE4OWFjZTUwYWNiNjI2NmZmOTgzY2FiMjFmNTNiM2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTY2NTVjN2MzODk2MzY3MDVmMGQwMmE4YTQyOTZhMjM0NDU4NmVhMGRiYmM0MWYxMDg3OTE0NjIxNGIwN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViZGQyZDhlMjNlMDJkMThlNzk2MmUwOTE3ZmQ2NzI5ZmMyOWNhNTUxMTJmOTgxOTU5MWIxNDUwNDUwMWE0MTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhNWEzNjk4NmNiN2ExZTk4MDhkOTZlYzQ4ZGM4MzM5OWI4MzkxMWFiNWUxNzcxNzlkMmY4NWU3NDhlZmNjMjIifQ"
+        },
+        {
+          "resource": "repo://src/server/reactor.rs#L521-L555",
+          "version": "repo-lines-v1:sha256:b730cd8dd38a812b7766ffc44e0a17d52ad14c7fc5c928a0a69b531363a5209c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiNGM1M2ZjNzViMDIyOWQ4OTNiNDdkNDhlYjA0MTljZWI2NzIyNTkzNTIxNWYxYWZiNWUzNjY1YzkwNjBiMzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwNjViZDM3OWVlYTlmY2ZmMGJiZGUwMWI1ZmYyM2U3NGViNWVmNzVlZTJmNTljYzA3ZWFlODE1ODFlMDRlYTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlYzgxZGMyZDg5OGZhYWEyMGVmMzczMGJiMzQ0ZGVkNzc0NDg3NTkzNTUwM2ZhOWM4NjQwMDZhYzY1NDQzNTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJlM2EyMjRmZGE3ZDRkODJhMjM0NzgzOTA5MjEzNWJkNWU1MDVlOWQxODYzN2Y0ZjYzOTNkNzUyMzU0NGE3MGEifQ"
+        },
+        {
+          "resource": "repo://src/server/reactor.rs#L95-L110",
+          "version": "repo-lines-v1:sha256:28ccd25e2857976647de8847be0a6e74ffb57c700261f784e0de92c439e594bc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiMTRlYWEzYWI1ODI2MzAxZDljOGE1NWU3MGJmYzlmODMxOGE5YzRmZjBmZjg0NjVkNDZhODFmNjk2ZDBjZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk4ZThlOTI1YmE3NTgwOTI1YmFhYjRjZDI2NjA5NjZjYTM1YjAyNWFlYjRjYzU0ZWU5MTAyM2UxYWQ4OTcyOGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4ZjhmNTM1MzhmMDViNmUzMTRkOTk3Nzc1NzI5ZDM1NWZhZjQ3M2E0ZGFlZmUyNDI0NmY5YTZkZjAxYjI5ZGIifQ"
+        },
+        {
+          "resource": "repo://src/server/tokio_io.rs#L142-L238",
+          "version": "repo-lines-v1:sha256:ea6e4b201a6d0188bd88e6e8310bf5911374b19f8af0e84f934304ec990177f8:eyJzZWxlY3RlZExpbmVDb3VudCI6OTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliMDc1YmUxZTdjMWZmMzc1M2M3NzRiMTNkZWFiMjUyMWMyMGZjZGQ4MGI0ZGRkNDJiMTllNTAyOTc1MjIwMTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5ZmZiMGZkNWQzMDY2MjYzNjE2YzNkZDEzNzhhZTQwYTk5ZTQ0YzA4ZmVmMThmNTYzM2U1MjBjZmE5NmM4MWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5Y2FhYzBmMGEwZTY1OTIyNTkxMzBiMjNlNTA4OGQ0NGI2NDVhNTlkNjNjNWZkODM5MDIxYTZhMmE3NDgyMDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhM2U3ZDk2ZmEwZmY4OWMzMTFkYzIxODRjMmVlOGExZGE5ZDE2N2MwMjc3NjQ4YWMwMzBmMjljYjkyNTFlN2UifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b28636accaff4c6faa8f7b6960b3381d",
+      "statement": "Storage-owner or bridge submission failure marks the owner failed, requests shared shutdown, and propagates an error after transport workers join; Tokio also joins already-started network lanes and its cold service on startup or accept-loop failure, with no owner replica or automatic failover.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/bridge.rs#L321-L370",
+          "version": "repo-lines-v1:sha256:17e8e6ecec7b7fdef746e379197217538a54503095f04195e3339a8b07daca43:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzZjM3NDkxYTgzNzRkZmQwODMyNjVlMzljZmE0MGQ3YmRlMWEyZmVjNDNiYzNkZmFmNzYxMDFhMjFmZjU5NWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhYzA2ODkwNjA2N2Q3YTJlZmIyNjc3MzBmYTI1OGFhOGIxYTQ5NTEwMTM3MWQ4MzEwNzc1ZjU4YTRkYzFiOGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3NTBhMDI0NjA2OGMxMzI0YmU2YWQyZDg0NDg1YzgzMGY2YTAyMWQzYjUzNjMwZmE1YzdiZjRmOWQ5NWJjM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5MWZkZThhY2M2ZmI0ODY1NDlkMDdhN2YwMWEwYjBkYTVjMzRkNTBiYTMxYzEyNGEzMTEzNjE2ZDhhZTUyYjQifQ"
+        },
+        {
+          "resource": "repo://src/server.rs#L1158-L1167",
+          "version": "repo-lines-v1:sha256:85715b520a306649794c1edafb8e45e73894bff7ab62a64d40e0ccad598350bf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiMGFlZmI0ODM3M2Q4ZTIxNTI0ZjNmNzQzMTg1YmVkMjgzNDQwZTM4OWNhMmQwMDFkYTRkNmI3NWUyZTExNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjNjE5MWVjOWZiYTRiNjFkNGE4N2U3NjZhMjQzZmI0MzI2NmRjYzhkYTk1M2Q0ZjAxMzU1ZDdhNWYxZGQwNGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwYWM0OGNmZjY4YTNjODc4OWFmOTMwMmFjNjEwYjYzYjg3MmEyMWRmODhhZDUwNGQxMDA3ZThjMDJjNzVjMTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2MWRjZDFhMmJlZmUyYjNiYzVmOTU2ZGMwYjA5NmMzNTkyYjk5NjMwMDE1ZmNjOWQwYmIyYjQ4MTZlMTY2OGYifQ"
+        },
+        {
+          "resource": "repo://src/server/tokio_io.rs#L300-L367",
+          "version": "repo-lines-v1:sha256:cb7a28ff6688bb62ab843a6484fb9357d510bc2f2173672ef63d0f3353e0a718:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4ODZmMjFjZTJlMDM5ZWE3ZGVkMDE1MmY5YTgwZmVhNTJjYTcxMjVkYmQ5MDNhZDJkNDJkY2M0YjExMGIyYjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3MDA2MWE3YzVhYzlkYmMwOTE0NWRmYmQ2M2EzNTUxNDBlOWRkZGIzOWQ2MDkyMmExY2M5NjkxZTQ4ZTI1NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA4ZjFmNDA3MThmZmJkYzkxYjYzZTUyODg0NGNlYjMzZjM0M2QwNzY4MTNjMjc3NDk1NDlmZmRlOTA1NWVjYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIyODhiZDYyZjUzNzdkZWM0N2FmNDM1NDA5NmJiZmJiNzRiOTZiZWU1YmNlMzIwMmMxNmQyY2QxOWQ2YzZlN2IifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T07:42:51.447Z"
+    "at": "2026-12-02T08:38:52.484Z"
   }
 }

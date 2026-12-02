@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8fd8a43158175466c9fb905a0649c312ee7b8921cfd806d60fb9e57851f030ed",
+  "pageVersion": "sha256:2ef45dde56ba6b31dfa7a805853bf7726d4a99cf3ae307cff66646f129ebbf97",
   "claims": [
     {
       "id": "claim_e37653390082477fbdc6febd834939d7",
@@ -679,10 +679,34 @@
           "version": "repo-lines-v1:sha256:897785d60ab9be6e80c61a15464573671406db9b96b0af16cf29242e6c924b7f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkMjM2ZTRkZTA3MjcyOWQxMmQ2YWYxMTk5MTdkOGExMWRkMWEwYzkzMTI1M2M3OWU2MWMxYTMyZTFkZGY3OTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0ZTk4YmNhOTc1NzE0NGZlNGEzMmIyODcwNDZiNWU5ZDZhOTI1NDIyYzU3NWY1ZjVlMDQ4YjY3MzgwNDVjZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_e71b61c72458405385582347509c3484",
+      "statement": "The session preserves observability on its specialized bare-PING path, while ordinary commands use a common observation and error-accounting epilogue; deferred blocking commands are finalized and slow-logged when their owner reply is produced rather than when the initial block begins.",
+      "evidence": [
+        {
+          "resource": "repo://src/session/mod.rs#L181-L307",
+          "version": "repo-lines-v1:sha256:6ab2b676a545df84fdaa7e64c8d97cf65e5964670ae169d416ce5e9a44d4373c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwOWNjNjJkZGJlNmFlNWEzMDZhMWIyZDEwNjg1ZTY4YThiMjIzZThjY2QxNzRlZjM4MmEwYjgxYWZlZmI5ZGM2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiODY5ZTc3YTlkMGQzNDQ3N2Y2M2ZjMzIxZWMwMTYwZGIzZDY1YTc4ZTEwYTQ5ZTIwMzk0OWI4MjVkMmEzZTY5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyMDdkYWFjNTBiYWQ1NDEzZDcyY2RjMGQ0MjU5NWE5MjA5YTVhOWM0ZjIzYTdiMzhjM2JhYjQ5MWMwYTYyMTAyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4ZDYwZjRlZDViNDlkYTc5Yzg2ZjdmZjFjYzQ0YzliY2VjOGM1OGMxZjM2OGM5YzFjZWUwYTgzZjRhZmJmM2I4In0"
+        },
+        {
+          "resource": "repo://src/session/observability_tests.rs#L1-L141",
+          "version": "repo-lines-v1:sha256:0c37a832f1a14a4722ef791b452cf51c6e5f9daab739fb5c9e4be76b8b7fb2a9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4MTQxZmZjMjliNzFjMDc1OWJjZTkyYzIxOTIzNDY4ZmQ0YWE1MGY1YjI4MjVkNGMyZDU4YmI3NWJiODMwMGQxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_6011582ef2114f23b39a2191db643b50",
+      "statement": "Direct embedded Store::execute calls bypass the network-session accounting epilogue, so the OpenMetrics renderer can obtain an internal INFO snapshot without incrementing the network counters it reports.",
+      "evidence": [
+        {
+          "resource": "repo://src/server/metrics.rs#L119-L137",
+          "version": "repo-lines-v1:sha256:35ae901d4992cab15461670ca07dbb4f6b54edb4b0dd1bd8c338a6c5fb37f19a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkZmM1MGZmYzczYzY5ZmNhYmNkY2U1NTMzYWU3N2RhNjA3NWI2ZWNjYzgxNjM2ZTVlM2ZhZmRmZDcwMzQwMjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiNWFjMWVkYzYyZDdkNmQ1NTEyNGEwNTc1ZWEwYWY2NDM3M2Y0ZWQwZjU0NjcwYzYwMTJlYzQzZjcwYzE2NjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJmM2QyMWFmZjE2YmMzN2FlMWM5NGFiZDI2MzE0NDc3NTE0NmZiNzJiMWJjYzIzZGU2NDBjNDk2MTkwZTRmZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyNDY0ZjVlYjhiMGU1NzgzMGU5ODNjYWZlZWNkMzBiOTllYmZiZjIxZWZhYjNhMDA3NzJhZTZlMDM3YTUxZDAifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T07:42:51.447Z"
+    "at": "2026-12-02T08:38:52.484Z"
   }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c64a161818c48541a7d065ffa81eb1db8d6b299d17bf0660b18e4e98cae0a0ff",
+  "pageVersion": "sha256:2ba3f037679b863a1c3d27c12d4ea94872b40e47b8722843a554ba84b5fb52c4",
   "claims": [
     {
       "id": "claim_b5cd236f2d98497a8b975d385e0dfae8",
@@ -639,10 +639,28 @@
           "version": "repo-file-v1:sha256:04e9fba71d52ec73cfb87e7cb634ea6bd0cf3eec093a2096066d9505a0a35d87"
         }
       ]
+    },
+    {
+      "id": "claim_42c635b0832343948e8d251f8899f655",
+      "statement": "The explicit boundary tests exercise persistence, replication and database restrictions, cluster/hash-tag behaviour, module and WAIT surfaces, and serialization/admin exclusions in the default, one-worker and four-worker modes; the unsupported dispatcher validates command arity before returning capability errors.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/unsupported.rs#L20-L220",
+          "version": "repo-lines-v1:sha256:d7ad919edad44ea6b69d9bbd3a6471aebf2f68bb2cf0ffe34f753b4c80c75b76:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzOTlmYTBkN2U4YzkzMDc1MGUxNzIyM2EzOWE4ZjBkY2ZkMjYzMDk5M2U5Y2QxMDhiOTM2OTU1ZmZhNzRlN2E4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://tests/boundaries.rs#L88-L239",
+          "version": "repo-lines-v1:sha256:b807c3bc00967293f9a950592351ba006f924838db774c5356fcbd019cdeb635:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3NjA1NjI5NGNiNTM4YWZjNjYzZjQ5ZjM5YjMzN2NlOWQ2ZDE2MzI4MDRjM2EzZjkxMWNiZDk5NWYxYWI1MDIwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiM2FhNThmOWRmMzlmOTU2YjQwMzAyNTdiZmY5ZDA2MDUxNmUyMTk5NjM4N2E5MmEwOTkyOTllOTBlZGFmNWUwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://tests/unsupported_surface.rs#L91-L260",
+          "version": "repo-lines-v1:sha256:e38daf986465b573fe2f98849d8f3afd728791b9c87b860e851766105b8e6519:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiYmFmMDk3MDQyMGE4MDEwN2NlNTIzN2FmOWNmNjZhYTIzNzQwMjlmZjdkMWNiNWNlNzAyN2IxNTM1NGZiYmNkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2NjZjNTk0YzdlYmYyNjZjMTA5YjIxMzg2NGU3MDYzZGMyZjJlYmQ2ZGE3NGI4YzcyNzhmYzhlYzcyYmJlYjM5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIn0"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T07:42:51.447Z"
+    "at": "2026-12-02T08:38:52.484Z"
   }
 }

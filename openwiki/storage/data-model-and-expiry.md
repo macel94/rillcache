@@ -5,7 +5,7 @@ description: Owner-local entries share one keyspace and account for key and payl
 tags: [storage, expiry, ttl, accounting, eviction, watch]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T07:42:51.447Z
+    at: 2026-12-02T08:38:52.484Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -59,7 +59,7 @@ sources:
     resource: repo://tests/memory_stats.rs
   - id: openwiki-source-c2771999110ca1c32a1e6b67
     resource: repo://tests/subkey_stats.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T07:42:51.447Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T08:38:52.484Z" }
 ---
 
 # Data model and expiry
@@ -209,7 +209,9 @@ lifecycle event for an uncommitted write ([`ShardExecutor::execute`](../../src/e
 [`Data::drain_lifecycle`](../../src/engine/data.rs#L470-L489)). Key expiry and
 eviction increment their respective counters; field expiry increments
 `expired_subkeys`. Notification classes control delivery, and queues are bounded
-rather than an unbounded audit log. `K` and `E` select keyspace and key-event channels; data-type classes include
+rather than an unbounded audit log: each lifecycle queue retains at most 1,024
+pending keys or compound events and drops its oldest item on overflow. `K` and `E`
+select keyspace and key-event channels; data-type classes include
 `g`, `$`, `l`, `s`, `h`, `z` and `t`; `x` and `e` select expired and evicted
 keys, while `m` and `n` select key misses and newly created keys. `A` enables the
 ordinary data and lifecycle classes but deliberately excludes `m` and `n`.

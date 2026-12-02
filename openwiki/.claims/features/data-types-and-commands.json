@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a49e2d77fec0c30fdcd785f1732b96a5acef6d79a328344f5d0f612e6a55dc0c",
+  "pageVersion": "sha256:866020b882cff9e7baf333765c4699177ed76d093b45005f5572fda1a55d1419",
   "claims": [
     {
       "id": "claim_8336ce8b64a94ca699d56ed7df75796f",
@@ -64,15 +64,19 @@
     },
     {
       "id": "claim_65bed8fea52449f888fadf39b373b92b",
-      "statement": "Geospatial values are sorted sets scored with the 52-bit interleaved WGS-84 geohash, and searches sort bounded sorted-set references before scanning the payload linearly without a native neighbouring-cell index, giving O(N log N) worst-case work and O(N) temporary references; COUNT ANY can stop early.",
+      "statement": "Geospatial values are sorted sets scored with the 52-bit interleaved WGS-84 geohash. Searches derive a bounded centre cell and neighbouring geohash cells, scan candidate score ranges ordered by score/member, verify coordinates with haversine or box/polygon geometry, and optionally sort and truncate results; COUNT ANY can stop after enough matching candidates. This is a bounded geohash-cell candidate search over the ordinary sorted-set payload, not a native spatial-index complexity guarantee.",
       "evidence": [
         {
           "resource": "repo://src/engine/geo.rs#L1-L8",
           "version": "repo-lines-v1:sha256:64ce3f4c6740dc49385cf16a2d8349675ac02ac521a205be3e49ab8182fd002e:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDA4Y2ZhZDY2Nzc4YmE0YjFlNTU5YTdkMmQ1OTZiMTc5ZjAzYWQzYzBhZDExMTY0ZjBjYzA5NzRjNmE0NGU0YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTAxZDliMGVlMzUyYTU0NGVjNGVjNDJhMzU0ZjdhNGMxNTcwMTE5MDIxZTYyMjc3ZTFhMjI4NGM2ZGI0ODY3MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmZlNmMzMDE1MjhiNDM4OGNjZmFjN2FiZGU3ODNjOTFkNjhhY2MxMzIzMTNiNWUxZTE1ZjcxZmYwNDI1NTJjZSJ9"
         },
         {
-          "resource": "repo://src/engine/geo.rs#L533-L584",
-          "version": "repo-lines-v1:sha256:746669dfac2e2fdb2fa1f56e890038d79a647faba2078fc6506980e7979536a3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiMWU4YTVlZDczMmM5NTdiMjFkNWNlMDU3ZDkxZWYyZTcwMjk4MjJlOTNhOTkxMDEzMmUyYjAzODFjYTkyNjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNzNjNzBhYjNhNzBlMWZkODE1NWY0YmU4M2I1ZDg4M2U2MDI5N2ZhMmRiYzlkMTZiMjhiODg4M2UyMDhkYWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE3NDk0NzAwZThhYTlhZTk1NDU1MmIwYjkzZWE0Yzk5ZjBjNjM5NjM4MjYzYWI3OThiNDUzMzIxOWYxNDI3ZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjNWIzZGE5ZmYzNTNjMzEwMmY3ZjBiMTU3MmRlM2VhM2YwYzQ4NzlkMDVkZmNkNmFmYTAxZmI5MmQ5ZTAzM2UifQ"
+          "resource": "repo://src/engine/geo.rs#L401-L584",
+          "version": "repo-lines-v1:sha256:69a837ead3628503d88a50760cc24438b37dad8f938fefbd9b5607641cd82049:eyJzZWxlY3RlZExpbmVDb3VudCI6MTg0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1ZmIyNzhhNGZiNDZlYmQ5ZjQ1NmY0ZTQyZGNjYjg5N2ViNGMxZjY5NTRlZjIyOWFmNTJlMzRjYTlmZDQ1ODBhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJjZTczYzcwYWIzYTcwZTFmZDgxNTVmNGJlODNiNWQ4ODNlNjAyOTdmYTJkYmM5ZDE2YjI4Yjg4ODNlMjA4ZGFlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1NmJmZDFhZjkyOWUzOTQ2YjgxZDQxOWM5MWJlZGQ2YjFlZmIxYTFlMWZlZDQzYTkyMDk2ZDc4OWRhNzFmOTAzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkYzViM2RhOWZmMzUzYzMxMDJmN2YwYjE1NzJkZTNlYTNmMGM0ODc5ZDA1ZGZjZDZhZmEwMWZiOTJkOWUwMzNlIn0"
+        },
+        {
+          "resource": "repo://src/engine/geo.rs#L600-L660",
+          "version": "repo-lines-v1:sha256:4ab3d79f02329e9e8a48306743284be40d6b6a7401f9224d1ad2b60d86427a4c:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllYjYyZjA5MWZjY2U3ZmNmODlmZWM4YWZjYTI4ZjU5NWZjMDU5MGY2OGM1NTNiY2U4YzI2NTFlZTZhOWY2ZTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiMGYzMTEzZmJjM2FiMTNiODlkMDZiZDJkMjcxMGI3Mjg2MzJhMTZlMTI5NTI2NDRhZDI4MDFmOTdlNDdkZmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZmNzgyZTI2NzdlYmQxOTA2M2Q5MTJiY2U1MDdjYWVhZDhhYTM2OTBlNmRmNWMzOTRkN2U1NjA4ZjFlNDI5YjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNhOTU0ODEzZGM0NWJkYmQ4Y2ZlMzY4NjIxNTZmYmRmYmZkMmJlNDVlNjdkMjliZGQyYTAzNjZkNDcwNWQ1OTgifQ"
         },
         {
           "resource": "repo://tests/geo.rs#L100-L180",
@@ -82,7 +86,7 @@
     },
     {
       "id": "claim_11e0f2b357664c8e8dcae40c30ab1e72",
-      "statement": "HyperLogLog uses a private versioned HYLL string payload with an exact 4,096-hash set that promotes to a 2^14-register dense sketch, and it is not Redis sparse/dense payload compatible; only the implemented PFDEBUG ENCODING and GETREG diagnostics plus PFSELFTEST are supported.",
+      "statement": "HyperLogLog uses a private versioned HYLL string payload with an exact 4,096-hash set that promotes to a 2^14-register dense sketch, and it is not Redis sparse/dense payload compatible; PFDEBUG ENCODING, PFDEBUG GETREG and PFSELFTEST are implemented, while PFDEBUG DECODE and other unsupported diagnostics return explicit errors.",
       "evidence": [
         {
           "resource": "repo://src/engine/hll.rs#L2-L31",
@@ -99,6 +103,10 @@
         {
           "resource": "repo://src/engine/hll.rs#L640-L652",
           "version": "repo-lines-v1:sha256:4c3204e863dbcadc197a4be7f5432aac0dc0c50eaeb7db91d8e525f5e8858289:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YzdhMmFkMmE4ODRkYjNhNzBhMjRjMjE4ZDM1ZWU0YTlhMjEzYjVjYTk4YjZiYWZmNWMzOGY1N2RjZDM5NzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhZTdkMTRjY2MwZmUzODg5MmMyYTIzMjZjYjFkYjg5MWI1Yjc3ZDc4OWIxMWYwNzViNTQ3ZjA0NmYwZjUwYjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiMzdmNDI3ZTRkYmRiM2Y0ZmJkMzFiNzJmZDhlMjJjN2M3MDYwNDQxNWJiZjU5OTExNTU4ZWZhOWJiNjQ0NjMifQ"
+        },
+        {
+          "resource": "repo://src/engine/hll.rs#L780-L796",
+          "version": "repo-lines-v1:sha256:b388f342102e7d479047fe7d0d9bc16cd251b88d71818c83a70f5148df54c253:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzMjZiMTgwY2MxNmQ0MGIzODllYWJlNzBlMjA2YmFiZWE2MTljZTRmYWQ0OWYwYjRiOWNjZjI1NjMzMzQ3YTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4MTI4NjMzMzlmNGQ0OTgxMTA2OTY4MDcyYTMxYTEzYzhiYWVlMTFmMDZkZGE2MmJmZDkzYjE1MTIxYjk0MjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3MmMzMmQ1YzVlNTMyYmMxZmQwM2ZmMmU2NmIyMTBjMzMzOGU1ZGU1MTI3MzFkNTAxOWE5ZGY4OTVjM2E5YzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEwMGRiMDQwZjI5MDliZjk3OGZmMGE5NTZhNTVlODNjNjUzNDE4ZGU2YmI2OGY4MDQxZGE5NzZmOGQzZDIyNzAifQ"
         }
       ]
     },
@@ -535,6 +543,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T07:42:51.447Z"
+    "at": "2026-12-02T08:38:52.484Z"
   }
 }

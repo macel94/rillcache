@@ -5,7 +5,7 @@ description: How Rillcache models strings, collections, streams, geospatial valu
 tags: [data-types, collections, streams, geo, hyperloglog, commands]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T07:42:51.447Z
+    at: 2026-12-02T08:38:52.484Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -85,7 +85,7 @@ sources:
     resource: repo://tests/streams.rs
   - id: openwiki-source-752ca826b2e5c2d392344065
     resource: repo://tests/unsupported_surface.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T07:42:51.447Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T08:38:52.484Z" }
 ---
 
 # Data types and commands
@@ -129,8 +129,9 @@ as a sorted exact set of 64-bit hashes and promotes after 4,096 distinct hashes 
 or ordinary strings are rejected by HLL commands. This is not Redis's
 sparse/dense encoding: payload interchange is unsupported. The implemented
 private diagnostics are `PFDEBUG ENCODING`, `PFDEBUG GETREG` and `PFSELFTEST`;
-other diagnostics return explicit errors. HLL promotion and merge are staged
-before admission, so an admission failure cannot publish a partial value.
+`PFDEBUG DECODE` and other diagnostics return explicit errors. HLL promotion and
+merge are staged before admission, so an admission failure cannot publish a
+partial value.
 
 `MGET` returns null for a non-string key, whereas `MSET` may replace existing
 values. Numeric and floating-point operations reject invalid, overflowing or
@@ -219,12 +220,15 @@ every triple before writing. `GEOPOS`, `GEODIST`, `GEOHASH`, `GEOSEARCH`,
 `GEORADIUS*` and `GEOSEARCHSTORE` share the coordinate checks and haversine
 calculations.
 
-Searches sort bounded sorted-set references by score/member and scan the sorted-set
-payload linearly; they do not walk native neighbouring geohash cells. The simpler
-index-free implementation therefore has O(N log N) worst-case work from sorting and
-O(N) temporary references. `COUNT ... ANY` can stop early during the scan.
-`GEOSEARCHSTORE` replaces its destination atomically and clears its TTL; an empty
-result deletes the destination.
+Searches order sorted-set references by score/member, derive a bounded centre cell
+and neighbouring geohash cells, then verify candidate coordinates with haversine
+(radius), box or polygon geometry. This is a geohash-cell candidate search over the
+ordinary sorted-set payload, not a native tree index; candidate ordering and the
+final distance sort are explicit. `COUNT ... ANY` can stop after enough matching
+candidates. `GEOSEARCHSTORE` replaces its destination atomically and clears its
+TTL; an empty result deletes the destination. The implementation is bounded by the
+candidate cell scan rather than promising Redis's native spatial-index complexity
+([`src/engine/geo.rs`](../../src/engine/geo.rs#L401-L660)).
 
 ## Scans and administration
 

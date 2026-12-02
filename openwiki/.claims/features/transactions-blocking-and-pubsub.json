@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:169c6c85d1c9c90b99cbe85d49c2a6003caf0504315f603c0bb1b7fd0898def8",
+  "pageVersion": "sha256:f3dafabb963e85a6ee41308b0e05554177c888213e012bfd968819e571c429e6",
   "claims": [
     {
       "id": "claim_d70107cc891a4fceb6d508f0245eb2d3",
@@ -827,10 +827,28 @@
           "version": "repo-lines-v1:sha256:cf6f9ce2b2802a7eac6155b1cfe7d809d6146e2e6d567c852d38f95cdf6859b7:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzYTI0YjMyODUyZjhlMmJkZDliMzQ4ODE4M2FkOWUyM2Q5ODBjYTllNTkyNTNmNWVkYjljZDU2NjAwZmNlZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5YzEzNTkwNjY1NjMyM2QxYzVlYTQxNjU0ZWU2NmFmYjU4NWFjZGNmYWVhY2ExMjFkNWUzMGJmMTkzZWVkZDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5YmE4NTM5MmIyNjVkNzQ2ZDI5ODJmODc4MjI4MGNlY2NiMDcyYmI5MTZhNmU3MGYwYTRmM2NiMmQ2Njk4MzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExN2JiNmVjNzE4ODI4N2Y1Mjk0NjQyMDQ2YmFiMzliNDBiMGZkZjNiYjk2N2Y5MGZhODNhMDZhNWZlYzFjZTgifQ"
         }
       ]
+    },
+    {
+      "id": "claim_b030bf9f39e4434ba379fd8b64e5fc22",
+      "statement": "Ordinary owner-command deferral is disabled for connection-sensitive session states and observability modes: the session must not be in MULTI, subscribed, monitoring, blocked, paused, or reply-suppressed, latency and commandstats must be off, and connection commands are excluded before the store may hand work to a worker.",
+      "evidence": [
+        {
+          "resource": "repo://src/session/dispatch.rs#L399-L424",
+          "version": "repo-lines-v1:sha256:6dad05875d1d58f63f89f77595f2e1cfa8704ac664df3af78e2a3e8d13d8087e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhYzJiYzc1YjdhMWI4N2QwZjFlMjJjMGMyNDVmYmM5MzZiNmVkYzAyYzI2NjQ4OWMxMzliYWMxNjJhMjIwNzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhMzQ4MzU5ODJjYTE4N2Q1ZTJhY2QzZmEwYTZkNDRmM2M5NzE5MGM3M2IyZmIxZGQ2OTU1ZDY1ODA2OTRhNzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwMDExZTQ0OGNmZDQ3N2VkOGIwYzcyOWRhMDU4OGNlNmY3MjVkMjFmZTU0ODNkZWJmMmJhOTk4MDNkN2U3ZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZkODQ2YjA4MWM1M2FkYjdhNzI4ODQ3MDc4Y2UyMTY5NzAyY2ZlMDk1NTllODA5YjNmODNlYmE3ZjJlNDBlYTAifQ"
+        },
+        {
+          "resource": "repo://src/session/dispatch.rs#L81-L109",
+          "version": "repo-lines-v1:sha256:3cb4d035230865d6b2e4fae64026449934b3e7969b070889af28e3f85d33482a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlZWViMmYzODc2ZmU1ODBjNjNjMjgzYzI1OTEzODk2NWFmZWU5NjIyOTE4OTkxYWRkYzVmNWJjOTIyNTg5NzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4YmRlZTY1NjI1M2E0YWExOTIzYmM5ZmFlYjU0ZDM5ZjUwN2RlZjU5MWUzNWYxYTJkM2JlM2E0NzFmYzEyYWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5MTgyNDYwMDFlM2FjNGQ5Nzg5ODMzODk1MTA3YzNiN2RhOTk5NmViZjRmYTQzZDE5MTE2MTNkNDc2NmRmNjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExODk5Y2ZiMTlmZGM3ODlmNDgzYjVjMjVkNGRkYzQ2ZGQ0YTJhNmM2ZmI4ZDE5MmE1ZmRiZDJiN2ZiZjg3MmMifQ"
+        },
+        {
+          "resource": "repo://src/session/mod.rs#L46-L79",
+          "version": "repo-lines-v1:sha256:cd94638c548faad2065588df826f432b1a27a60d5e745f69fc2dd91b3dcc8af1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0ZDE1ZWNmMjJkZTVhNTM2ZGM0NGEwNzE3Mzk1MDQxYjAzZTU3MjUyYTlkNjRmZDI0MTBjZmYyNzY2OTVmNWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjYTc4ZTBmZjJlOGIzNGIwMjc5NTc1YmIyOTBkZjg5ZGM5N2U3NzE5NTUyYTE3YWZjYjBhZDJmZTBjODk2MWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwOTM5NzQyMmI5YjZjMTBlYmNjZWYyNzcxZjhmNTZkMmQwZjg5M2NjMzc5MjY5MzJiY2EwNmI5NTBiY2ViYWEifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T07:42:51.447Z"
+    "at": "2026-12-02T08:38:52.484Z"
   }
 }

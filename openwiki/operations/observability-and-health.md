@@ -5,7 +5,7 @@ description: Reference for the bounded INFO, command and latency accounting, slo
 tags: [observability, metrics, introspection, healthcheck, operations]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T07:42:51.447Z
+    at: 2026-12-02T08:38:52.484Z
 sources:
   - id: openwiki-source-4fa3524567a5716d4731b072
     resource: repo://ci/slo-v1.json
@@ -75,7 +75,7 @@ sources:
     resource: repo://tests/slo_contract.rs
   - id: openwiki-source-b07bbc792e3e438bc741cc0a
     resource: repo://tests/slowlog.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T07:42:51.447Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T08:38:52.484Z" }
 ---
 
 # Observability and health
@@ -90,11 +90,21 @@ scrape surface, not an external monitoring contract. The INFO section
 selection and field rendering are implemented at the discovery boundary
 ([`src/engine/discovery/mod.rs`](../../src/engine/discovery/mod.rs#L1120-L1318));
 network-session accounting and observer timing are applied around dispatch
-([`src/session/mod.rs`](../../src/session/mod.rs#L181-L308)). In multi-owner mode,
-keyspace and lifecycle snapshots are aggregated across owners by a barrier; the
-owner bridge also exposes a terminal owner-failed status to the server shutdown
-result, rather than inventing a health field in INFO. This is an ownership/lifecycle
-signal for the server and supervisor, not a production-readiness guarantee.
+([`src/session/mod.rs`](../../src/session/mod.rs#L181-L308)). The session has a
+specialized bare-`PING` path, but it preserves command accounting, MONITOR and
+enabled timing collectors; ordinary commands use the common observation and
+error-accounting epilogue. Deferred blocking commands are not finalized until
+their owner reply is produced, so their eventual slowlog record is ordered with
+the reply rather than with the initial blocking attempt
+([`src/session/mod.rs`](../../src/session/mod.rs#L181-L307)). Direct embedded
+`Store::execute` calls bypass this network-session epilogue, which is why the
+metrics renderer can take an internal snapshot without incrementing the
+reported network counters ([`src/server/metrics.rs`](../../src/server/metrics.rs#L119-L137)).
+In multi-owner mode, keyspace and lifecycle snapshots are aggregated across
+owners by a barrier; the owner bridge also exposes a terminal owner-failed
+status to the server shutdown result, rather than inventing a health field in
+INFO. This is an ownership/lifecycle signal for the server and supervisor, not
+a production-readiness guarantee.
 
 ## INFO and accounting
 

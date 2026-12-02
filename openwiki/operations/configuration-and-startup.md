@@ -5,7 +5,7 @@ description: Rillcache parses a bounded startup schema, applies deterministic ar
 tags: [configuration, startup, cli, persistence, healthcheck, tls]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T07:42:51.447Z
+    at: 2026-12-02T08:38:52.484Z
 sources:
   - id: openwiki-source-5f5b95b3d6a215fa02ceb945
     resource: repo://.env.example
@@ -61,7 +61,7 @@ sources:
     resource: repo://tests/runtime_config.rs
   - id: openwiki-source-1da14808bee51dea7172d5c5
     resource: repo://tests/secret_sources.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T07:42:51.447Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T08:38:52.484Z" }
 ---
 
 # Configuration and startup
@@ -131,7 +131,7 @@ The defaults below describe the standalone binary and library. Container packagi
 | `--max-data-bytes` | `67108864` (64 MiB) | Logical payload budget, not RSS or disk capacity |
 | `--max-bulk-bytes` / `--max-frame-bytes` | `1048576` / `2097152` | Bulk must fit the frame; frame maximum is 512 MiB |
 | `--idle-timeout-ms` | `30000` | Must be positive |
-| `--maintenance-interval-ms` | `100` | Must be 10 ms–600 s |
+| `--maintenance-interval-ms` | `100` | Owner tick for expiry, eviction and journal synchronisation; must be 10 ms–600 s |
 | `--frame-assembly-timeout-ms` | `60000` | `0` disables the incomplete-frame deadline |
 | `--write-stall-timeout-ms` | `30000` | `0` disables the pending-write deadline |
 | `--shutdown-deadline-ms` | `25000` | Must be 1 ms–600 s; expiry forces non-zero termination |
