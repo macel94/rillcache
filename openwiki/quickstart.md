@@ -5,10 +5,12 @@ description: A concise route map for coding agents and maintainers changing Rill
 tags: [quickstart, navigation, architecture, operations, compatibility, delivery]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T01:01:21.733Z
+    at: 2026-12-02T03:14:40.287Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
+  - id: openwiki-source-3e3faf27548c150a6f704268
+    resource: repo://ci/pilot-host-cloud-init.yaml
   - id: openwiki-source-f317ee207e1653d2033c81a4
     resource: repo://CONTRIBUTING.md
   - id: openwiki-source-b5cb75f58b84021d06bb81f9
@@ -37,6 +39,8 @@ sources:
     resource: repo://scripts/lane_check.py
   - id: openwiki-source-7f85b81d10a090802da0489a
     resource: repo://scripts/pilot_host.py
+  - id: openwiki-source-ef8292ab5964f6c76fc323b6
+    resource: repo://scripts/test_pilot_host.py
   - id: openwiki-source-ccfe8cc4504f25c304787a46
     resource: repo://src/engine.rs
   - id: openwiki-source-b55a21a31ede1b56cd31a6a6
@@ -49,7 +53,7 @@ sources:
     resource: repo://src/session/mod.rs
   - id: openwiki-source-6379d286f608c9f7e3ff7e87
     resource: repo://tests/documentation.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T01:01:21.733Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T03:14:40.287Z" }
 ---
 
 # Quickstart
@@ -117,6 +121,8 @@ sequenceDiagram
     Frontend-->>Client: RESP reply
 ```
 
+Caption: the high-level route from bounded frontend input through session policy and owner execution to an ordered reply.
+
 This is the high-level route: the frontend bounds input and writes, the
 connection-local session owns authentication and state, and eligible data work
 runs in the local owner or is deferred to an owner before the reply is encoded.
@@ -133,6 +139,20 @@ acceptance and the optional disposable pilot. `scripts/lane_check.py` is an
 advisory local classifier; it is not a merge gate. `python3 scripts/pilot_host.py`
 produces candidate-specific hosted measurements and destroys the host by default;
 its output is not portable performance or production proof.
+
+The pilot driver passes `HCLOUD_TOKEN` to `hcloud` through the child environment,
+never through command-line arguments or rendered cloud-init. After creation it
+waits until a bounded client deadline for `/var/lib/pilot/DONE`; if the host powers
+off first, the wait fails. It then collects `/var/lib/pilot/evidence` with `rsync`.
+A collection failure is still a failed run and follows the default destruction
+path. Successful runs and failed runs both destroy the host by default, while
+`--keep-on-failure` is the explicit exception that retains a failed host and
+prints a cleanup command. A failed create has no host to destroy. The host also
+has an independent cloud-init shutdown timer, and the recipe records an exit
+status and sentinel on exit. See [testing and delivery](development/testing-and-delivery.md)
+for the evidence boundary and focused driver tests; these measurements do not
+establish portability, durable recovery, broad Redis compatibility or production
+readiness.
 
 The compatibility matrix is exact-scope evidence: it pins Redis `8.10.2`, Valkey
 `9.1.2`, redis-py `5.2.1`, node-redis `6.4.0` and go-redis `v9.14.0`. Daily
