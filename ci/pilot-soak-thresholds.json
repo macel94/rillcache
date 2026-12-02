@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "profile": "rillcache-standalone-0.1-draft",
+  "issue": 872,
+  "declared_at": "2026-12-01",
+  "why": [
+    "Thresholds are declared before the run, so the 24-hour soak cannot be graded after the fact.",
+    "Runtime growth is bounded to the declared payload budget: the default --max-data-bytes is 64 MiB, and a pilot must not grow RSS by more than that over the run.",
+    "Any error reply, a non-graceful stop, or lost acknowledged keys fails the run outright: a pilot cache cannot trade correctness for throughput.",
+    "Recovery is bounded to five seconds, far above the 54 ms measured restart in docs/availability.md, so the bound is a ceiling rather than a measured value.",
+    "Journal amplification above 4096 bytes per operation would exhaust local storage during a long pilot; the soak keeps collection churn low by default because of the tracked amplification work."
+  ],
+  "workload": {
+    "duration_seconds": 86400,
+    "clients": 4,
+    "sleep_ms": 8,
+    "interval_seconds": 5,
+    "rewrite_every": 12,
+    "collection_every": 8
+  },
+  "thresholds": {
+    "min_duration_seconds": 86400,
+    "max_error_count": 0,
+    "max_rss_growth_bytes": 67108864,
+    "max_rss_peak_bytes": 268435456,
+    "max_journal_bytes_per_operation": 4096,
+    "max_recovery_seconds": 5.0,
+    "min_recovered_keys": 1,
+    "require_graceful_stop": true
+  }
+}

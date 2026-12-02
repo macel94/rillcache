@@ -35,6 +35,7 @@ Each capability now lives in its own area file so a feature PR edits one gate:
 | Authentication and authorization | [authentication-and-authorization.md](production-readiness/authentication-and-authorization.md) |
 | Transport encryption | [transport-encryption.md](production-readiness/transport-encryption.md) |
 | Durability | [durability.md](production-readiness/durability.md) |
+| Pilot qualification package | [pilot-qualification.md](production-readiness/pilot-qualification.md) |
 | Data types and command surface | [collections](production-readiness/data-types-collections.md), [streams](production-readiness/data-types-streams.md), [observability/operations](production-readiness/data-types-observability.md) |
 | Transactions and programmability | [transactions-and-programmability.md](production-readiness/transactions-and-programmability.md) |
 | Availability and topology | [availability-and-topology.md](production-readiness/availability-and-topology.md) |
