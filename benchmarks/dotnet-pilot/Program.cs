@@ -29,6 +29,7 @@ internal static class Program
         }
         string server = "127.0.0.1:6379";
         string label = "rillcache";
+        string? fingerprint = null;
         for (int index = 0; index < args.Length; index++)
         {
             switch (args[index])
@@ -38,6 +39,9 @@ internal static class Program
                     break;
                 case "--label":
                     label = args[++index];
+                    break;
+                case "--tls-cert-fingerprint":
+                    fingerprint = args[++index];
                     break;
                 default:
                     Console.Error.WriteLine($"unknown argument {args[index]}");
@@ -52,6 +56,7 @@ internal static class Program
             SyncTimeout = 5000,
             AbortOnConnectFail = true,
         };
+        TlsPin.Apply(options, fingerprint);
         using ConnectionMultiplexer client = await ConnectionMultiplexer.ConnectAsync(options);
         IDatabase db = client.GetDatabase();
 

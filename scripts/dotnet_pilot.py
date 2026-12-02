@@ -79,9 +79,23 @@ def build(dotnet: Path, restore: bool) -> None:
         )
 
 
-def execute(dotnet: Path, label: str, server: str) -> dict:
+def certificate_fingerprint(path: Path) -> str:
+    output = subprocess.run(
+        ["openssl", "x509", "-in", str(path), "-noout", "-fingerprint", "-sha256"],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=True,
+    ).stdout.strip()
+    return output.split("=", 1)[1].replace(":", "").lower()
+
+
+def execute(dotnet: Path, label: str, server: str, fingerprint: str | None) -> dict:
+    command = [str(dotnet), str(ASSEMBLY), "--server", server, "--label", label]
+    if fingerprint is not None:
+        command.extend(["--tls-cert-fingerprint", fingerprint])
     result = run(
-        [str(dotnet), str(ASSEMBLY), "--server", server, "--label", label],
+        command,
         capture=True,
         check=False,
     )
@@ -153,6 +167,12 @@ def main(argv: list[str] | None = None) -> int:
         help="server under test; the first one is the candidate",
     )
     parser.add_argument("--no-restore", action="store_true", help="skip the NuGet restore step")
+    parser.add_argument(
+        "--server-cert",
+        type=Path,
+        default=None,
+        help="served certificate to pin by SHA-256 when the servers expose TLS",
+    )
     parser.add_argument("--require-parity", action="store_true")
     parser.add_argument("--json", type=Path, default=None)
     args = parser.parse_args(argv)
@@ -170,7 +190,12 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     try:
         build(dotnet, restore=not args.no_restore)
-        reports = [execute(dotnet, label, address) for label, address in targets]
+        fingerprint = (
+            certificate_fingerprint(args.server_cert) if args.server_cert is not None else None
+        )
+        reports = [
+            execute(dotnet, label, address, fingerprint) for label, address in targets
+        ]
     except (RuntimeError, subprocess.SubprocessError) as error:
         print(f"FAIL: {error}", file=sys.stderr)
         return 1

@@ -13,8 +13,6 @@
 // errors, process RSS and cgroup memory.
 
 using System.Diagnostics;
-using System.Security.Cryptography;
-using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Caching.StackExchangeRedis;
@@ -121,22 +119,7 @@ internal static class Benchmark
             SyncTimeout = 5000,
             ConnectRetry = 3,
         };
-        if (options.TlsFingerprint is not null)
-        {
-            configuration.Ssl = true;
-            configuration.SslHost = "localhost";
-            string expected = options.TlsFingerprint.Replace(":", "").ToLowerInvariant();
-            configuration.CertificateValidation += (_, certificate, _, _) =>
-            {
-                if (certificate is null)
-                {
-                    return false;
-                }
-                string actual = Convert.ToHexString(certificate.GetCertHash(HashAlgorithmName.SHA256))
-                    .ToLowerInvariant();
-                return actual == expected;
-            };
-        }
+        TlsPin.Apply(configuration, options.TlsFingerprint);
 
         IConnectionMultiplexer[] clients = new IConnectionMultiplexer[options.Connections];
         IDatabase[] databases = new IDatabase[options.Connections];
