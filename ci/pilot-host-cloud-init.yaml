@@ -41,13 +41,13 @@ write_files:
       STATE=/var/lib/pilot
       EVIDENCE="$STATE/evidence"
       mkdir -p "$EVIDENCE/env" /root/.cache/pilot-dotnet
-      exec > >(tee -a "$STATE/run.log") 2>&1
+      exec > >(tee -a "$STATE/run.log" -a "$EVIDENCE/run.log") 2>&1
       echo "pilot run @@RUN_ID@@ profile=$PROFILE commit=$COMMIT"
       # If anything fails the sentinel still records the failure and the host
       # powers off, so the client never waits past its own deadline.
       # The independent runcmd timer owns shutdown. Leave the host up long
       # enough for the client to see the sentinel and collect the evidence.
-      trap 'status=$?; printf "%s\n" "$status" > "$STATE/EXIT"; touch "$STATE/DONE"' EXIT
+      trap 'status=$?; printf "%s\n" "$status" > "$STATE/EXIT"; printf "%s\n" "$status" > "$EVIDENCE/env/exit.txt"; cp "$STATE/run.log" "$EVIDENCE/run.log" 2>/dev/null || true; touch "$STATE/DONE"' EXIT
 
       # --- clock, topology and isolation evidence -----------------------------
       date -u > "$EVIDENCE/env/started.txt"

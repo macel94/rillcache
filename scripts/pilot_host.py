@@ -190,6 +190,19 @@ def destroy(*, token: str, name: str) -> None:
         )
 
 
+def read_exit_status(path: Path) -> int | None:
+    """Read the recipe's published status; missing or malformed means failure."""
+    try:
+        text = path.read_text(encoding="utf-8").strip()
+    except OSError:
+        return None
+    try:
+        status = int(text)
+    except ValueError:
+        return None
+    return status if 0 <= status <= 255 else None
+
+
 @dataclass
 class RunSettings:
     server_type: str
@@ -249,6 +262,19 @@ def run(settings: RunSettings, token: str) -> int:
             print("error: the recipe did not finish before --max-lifetime", file=sys.stderr)
             return 1
         collect(ip=ip, user=settings.ssh_user, destination=settings.evidence)
+        status = read_exit_status(settings.evidence / "env/exit.txt")
+        if status is None:
+            print(
+                "error: the pilot recipe did not publish env/exit.txt; treating the run as failed",
+                file=sys.stderr,
+            )
+            return 1
+        if status != 0:
+            print(
+                f"error: the pilot recipe exited with status {status}; evidence is in {settings.evidence}",
+                file=sys.stderr,
+            )
+            return 1
         succeeded = True
         print(f"evidence collected in {settings.evidence}")
         return 0
