@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e199ab22235626f82d39ddbabb31e353f260b9ac94af6aa9dd443fdd342e1272",
+  "pageVersion": "sha256:ffa29d018d6b4a02a03912c259725f1d76cf83f94501f12d94dcc86403861a15",
   "claims": [
     {
       "id": "claim_781d8e19dfb64a53a737bd52b8852132",
@@ -691,10 +691,60 @@
           "version": "repo-lines-v1:sha256:b9095df5c8545854c0ab858dfbf51afc4b5c3b0c8b992f21b3f31185f2cb69e3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzMDFlNGQxNTg5NTI3ZGMxNmJkMDdkNDY1OWNmZjJmYjYyNTRjMmJkYzRmMjMzZDY4N2E2ZWU0NDNjNzcwMWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2YmMyZDE5MjFkZmIxMWIxNDBjODBjNzNhZGJiMzU0NzNhYWU0MTVmYWUyZmEzNTUxOTA1NWY0YmZmOTc2YmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5ZDlhNmE5MDM0OWM5NDNiYTBhYmEzNzVlMzAyYTU1ZjM3OTY3MDIxMjZjMDVjYTRmOTA5MDQwYTEzMzgxOWIifQ"
         }
       ]
+    },
+    {
+      "id": "claim_562c72fce4e34b80afb091bf1a583f1b",
+      "statement": "Deferred execution is excluded whenever session-owned state or observer behavior could be changed by moving the command: transactions, subscriptions, monitoring, blocking, pause state, latency, and commandstats remain on the synchronous path; connection-local/control commands are also excluded and multi-owner routing requires a single-owner key classification.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/router.rs#L488-L509",
+          "version": "repo-lines-v1:sha256:2eb93dbc6e5a12b09c1c1fbfba85d01bc76f584bd8c9a3a2893fe29ef56db218:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzMjliZTE3OGM5ZDA0YTM1MGNiMWYyZTE5YmRhMDQ1ODM4NjI2ODM0ZjY4OTkyODcxMzMwZTdlOWUzZDI5MjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5YjE5ODJlOGRkNzQ4MTE4MTQ2YjM5YTJkMDA2MmY0MDgxZTM0Nzc5Yjg2NzVjMjM0YzRmYjEyNGRjMzkzOTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1ZGQ5OTM2NzQ5OWQ4N2IxOGVkNThkZjIwOWJiNTA1Mjc2ODZjZDY4OWE5ZDNjMjdkZjUxNTAxYjU1M2UzYzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlMTZiYTQ1NzU4NWE5Y2NiN2E3ZTE0MmQ3OTAzNzg4YTA3ZTBjODgyMzBjMGZkZGI0MGE4ZDcxYzM5YWM2MWEifQ"
+        },
+        {
+          "resource": "repo://src/session/dispatch.rs#L63-L131",
+          "version": "repo-lines-v1:sha256:730a65a9fd0fc8d5fa1522e592e97b76662025ca44f1705d9eb6d03f9e7c42d8:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzMDFlNGQxNTg5NTI3ZGMxNmJkMDdkNDY1OWNmZjJmYjYyNTRjMmJkYzRmMjMzZDY4N2E2ZWU0NDNjNzcwMWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwZjMwYmM4YWU2YmM1ZGQ3YjkxMTRjMjAwZTFhMjQ1ZTcwYTViODZkNjMwNzAxYzgwZjQwMzVjZDQ0N2QyNTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2YmMyZDE5MjFkZmIxMWIxNDBjODBjNzNhZGJiMzU0NzNhYWU0MTVmYWUyZmEzNTUxOTA1NWY0YmZmOTc2YmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzNzQyYWExNDE3NDliOWVhZTQ1MTU3ZTBiNzlkZWNjNWU1OTY1MGM4M2UxMjVmOWI3YmQxMTY3YmZmMzUwYTAifQ"
+        },
+        {
+          "resource": "repo://src/session/mod.rs#L151-L183",
+          "version": "repo-lines-v1:sha256:d7a72e4bd44edf899c0d14e2862a612505b8beb95ad38d7c1992f19286fb0de9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwMWQ1ZjlkOTllNmQxMzk0MDQyZDA1MTQ4ZjY4MjZlZGY1ZTEzNDNiNmMxNDllNjgyYWE4MjA1ZDFkYzY2NzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkNzRmZmRhZTk1ZmMxNjM0NmRiODU2MDRjZWQ2ODEzZDdmNTQ3OTIwMDgwMzA1NmJiOTRhMjgxNmUzZGEyNjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1YTQyNWNiZWIwYjRmMDViYjhmNzViYzFhZjY2MmNhYzhhZWFmY2Q2M2Y1ZWE1M2ZlYjkzYWU5MWQxNzA5NTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyM2QwMTFjMTI4NTg2ZDIxOTJjMzU5YjY2NzAyYTc5MmZkNzVlOGI1ZjgxOGU2NGUxNTdkZGUwMTQ2ZjUwMmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2b41b4888ce346c088fc184a6e32ec72",
+      "statement": "The connection-local worker path is intentionally limited to eligible PING, ECHO, and QUIT and additionally requires no security restrictions and no enabled observer paths, because the session epilogue owns authorization, accounting, timing, and reply behavior.",
+      "evidence": [
+        {
+          "resource": "repo://src/session/mod.rs#L151-L183",
+          "version": "repo-lines-v1:sha256:d7a72e4bd44edf899c0d14e2862a612505b8beb95ad38d7c1992f19286fb0de9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwMWQ1ZjlkOTllNmQxMzk0MDQyZDA1MTQ4ZjY4MjZlZGY1ZTEzNDNiNmMxNDllNjgyYWE4MjA1ZDFkYzY2NzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkNzRmZmRhZTk1ZmMxNjM0NmRiODU2MDRjZWQ2ODEzZDdmNTQ3OTIwMDgwMzA1NmJiOTRhMjgxNmUzZGEyNjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1YTQyNWNiZWIwYjRmMDViYjhmNzViYzFhZjY2MmNhYzhhZWFmY2Q2M2Y1ZWE1M2ZlYjkzYWU5MWQxNzA5NTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyM2QwMTFjMTI4NTg2ZDIxOTJjMzU5YjY2NzAyYTc5MmZkNzVlOGI1ZjgxOGU2NGUxNTdkZGUwMTQ2ZjUwMmUifQ"
+        },
+        {
+          "resource": "repo://src/session/mod.rs#L251-L326",
+          "version": "repo-lines-v1:sha256:25de70ee5ad73640fa7e1ff6675a45108eef0b707355ec3a28d4a92f878ea62d:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyOTgwMDM0NTEwZTI4ZjA4MzZlMjdlYTc4YzFiZjIyYTFlMGY4OWY2OTZhYjFiNGZhMTZmNzYwZGZjNTYxYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5OWY4MDY2MTZjMDMxNWM0NTU4YTI1NzIwNjE5ODFkNjExMWE4MzZiZTkyODZkYjMxNTRkYjNjNzk1NjU0ZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmMTI4MWIwYTkwNDE2NzBiY2NkOGZmMjFhZDZiNjA0OGY0ZDM3M2Q1ODZlNGRlODhhMmQxNzQ1NjU3MGQ5Y2UifQ"
+        },
+        {
+          "resource": "repo://src/session/observability_tests.rs#L32-L140",
+          "version": "repo-lines-v1:sha256:05e4affb54b6375e14284d7b5b52ded4614ec8eef052166429bdd845ba5b0587:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlY2FkMjIwNDM2MTAwZDI0NWE1MGY2ZGVhZDExMzljNzljODNhNTQzNGY0Mjk1YWUzZGRkNzViYjY1YjBiYTljIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlOTI0YjQyMDkxZTRiZGIxNmVmNDMzNjhlNzdmODNhZjJhNzk0ZmM2YmVkZTFiNDM1YTc3YTBhNjZhNjY0ZjA3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_93b103221ef74442a9a3d4a1dd06c913",
+      "statement": "For a journaled mutation, the owner captures changes and lifecycle data, appends journal records, and publishes lifecycle and keyspace notifications only after the append succeeds; data-borrow or append failures replace the command reply with an error and suppress publication.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/journal.rs#L1681-L1842",
+          "version": "repo-lines-v1:sha256:ffd6066f93468bdb58b77fe2b1018dac150ca803f938d81db43ecb2d0cc55ce4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5MDg0NDAwYzFiM2JkZWQ3ODA3Nzc5YzJmODJhZjkyNWJkODk1MjU2MDEyNzczODIxOTEzYjQ0MWRjYjM2ZDBhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhYmVhZGRlNWNkZDk3ZDM2Y2Q3ZTRkZjA4NTQzNjlhODk1Y2MwYWM2YjJlZTc0OWU1NjZiY2MxMTM2MTBjNzRjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzOWY2Nzg5ZjFkMzczNjZjYmQ0ODAwNTM0NTRhN2NlYzQ5Njc4ODNhYjNiNWY2ZDZmMmZkM2FkYzNjMjg0ZTBjIn0"
+        },
+        {
+          "resource": "repo://src/engine/journal.rs#L1894-L1970",
+          "version": "repo-lines-v1:sha256:4a7e4a77cc75984d6d1b6281ae246ee4065e5de26e220897654c32ed6c4ae3ae:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1Y2NiOTIzMzAxMmRkYjBmMGIwZmE4M2NiMGE5NjlkYWI2MDIzMDcxZTQ5MmZlODM1MWE4NzdmMTE4NWMzYTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzMzk5MjViMmYyYTliNDg5MDA1MmNmZmFjZWE0N2RhODVmNTA1N2I0ZGM0YjIzZjM3MGJjYjI4YjRjMTI3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhZmY1YWYwY2I0ZjVlNDIzMWE1Yjc2N2NmZDcxYmIzZGJiNzAyYmMwNjRmY2Q2N2RlMWIxNDkyOGY2ZGVkYTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwYWE5ZTg0NTA0NDY1ZGM4ZWUwOGQxOGU1MTk0ZTAyM2I4MWNjMjRmNmUyMmE5NWJkM2EyOGRhMTk0MTM4MTYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T05:27:02.334Z"
+    "at": "2026-12-02T06:28:50.086Z"
   }
 }

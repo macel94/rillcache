@@ -5,7 +5,7 @@ description: Session-local transactions, optimistic watches, blocked commands, p
 tags: [transactions, watch, blocking, pubsub, notifications, sessions]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T05:27:02.334Z
+    at: 2026-12-02T06:28:50.086Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -61,7 +61,7 @@ sources:
     resource: repo://tests/sharded_pubsub.rs
   - id: openwiki-source-f973395715fc1b666fbe1c33
     resource: repo://tests/stream_block_group.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T05:27:02.334Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T06:28:50.086Z" }
 ---
 
 # Transactions, blocking and Pub/Sub
@@ -177,10 +177,13 @@ continuation and polling machinery, but streams provide durable entries rather
 than one-shot list delivery. A consumer group also records consumer progress
 and pending ownership in the stream data model; use it when readers need
 consumer identity, pending-entry recovery or explicit acknowledgement (`XACK`).
-A plain blocked list pop has none of those replay or acknowledgement semantics:
-a successful pop removes the value before the reply. Blocking stream reads
-therefore offer the stream/group coordination model, not a wake-up channel for
-other blocked commands.
+That pending-entry model is where redelivery belongs: a group can make an
+existing pending entry visible again through its claim or recovery paths, and
+`XACK` completes that ownership lifecycle. It is not a Pub/Sub delivery
+guarantee. A plain blocked list pop has none of those replay or acknowledgement
+semantics: a successful pop removes the value before the reply. Blocking stream
+reads therefore offer the stream/group coordination model, not a wake-up
+channel for other blocked commands.
 
 ## Pub/Sub subscriptions and delivery
 

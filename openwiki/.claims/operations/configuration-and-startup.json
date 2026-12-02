@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:adb3b2a47759a6976a24e81a2e9c01c95a71e0862bb3e0746aba249b14bfed5f",
+  "pageVersion": "sha256:68dc7ecd2cecfc20baa4a2747b7f54bc0ed418c26e53eef2d2a1636f569d81f8",
   "claims": [
     {
       "id": "claim_9750a9bdf3634aa7a3c993d8ffb91330",
@@ -781,10 +781,28 @@
           "version": "repo-lines-v1:sha256:5b143f74edde7e3be62a8877bc3b6b5345508a46e543d6fd9e9ea82f71426bbd:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2NzM1MGFmMjhiZTI5YjRiMTQ2YTc5NWE1MTc0OGVjMDk2NGRjNzYyYjQ5ODhlMzY4OTlhYTQwOGFiZjQzMmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5ZDEwMWQ3ZDAwZTgwMjAxYjQ1YWJkOGM0OGI5NjFkN2E4YjQzYTk0NTQ5NmI2OWRjNzY1N2QxNTliNjhkMDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjMTc5NmU1MGFmYTk0NzlmYWY0MDUyNzAzYjgxYWYwMGEzMmI5MDlhOTY1ZjdjMTcyNDA1MTNlOTdlMjU1N2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5Y2RiOWE0MTZiZmQ5ZDc5ZDU4ZDM5YWI0NWJkYmQwOWIyMDEzMjI1MDBiMjc2NWFkYzE5ZDZlN2I5YTM0OWIifQ"
         }
       ]
+    },
+    {
+      "id": "claim_3972c51bc18745799b374a32ec6a6313",
+      "statement": "Startup configuration files are intentionally a bounded subset of the CLI schema: the parser accepts only directives in its explicit supported list, rejects a file containing only `config-version 1`, and rejects mode/control options such as `config`, `help`, `version` and `healthcheck` instead of silently ignoring them.",
+      "evidence": [
+        {
+          "resource": "repo://src/config_file.rs#L19-L70",
+          "version": "repo-lines-v1:sha256:8362505ce3de1feb837c79862bcabf0d7bb05e1bd382c7efe901277356878669:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxYTY5MjAyZGEzYTQ3ODRiNDliNzcyYWNjMmNkMmVkOTA4YjQ0ODEzN2NiNDY4YTJkOGQzOTdiYWNlMDk1MjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNjMmMzNDU4NTczNzdhZWFmNjgyMjFhN2VhOTY0YTBmZjkwZGYxY2FhYzEwZDYxZmY4NDVlYjRhZDc3NWYwZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0OGI0YjllYjA4ODEyNDhjODkwZmRjZmJmNDBiMDZjYjM5NzQzNDM5NzRmMWM1ZWNkMjcwNmZiNzM3ZWFiZjAifQ"
+        },
+        {
+          "resource": "repo://src/config_file.rs#L75-L104",
+          "version": "repo-lines-v1:sha256:39ab778e97883d1cc9ed36e0afec9071093f66893a647a11b709fdb5a86252f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3ODY0YzBjOWVjZWYxOWExZGVmNTE4ODk2MjliODNmNGY2OWY3OTY3OTViYjc0ZjFlMzQ3OTQwYTQ4MWFkNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyZmNiMTY3YmM2OGFmNjRkZjk4ODBjMTNhMGM5OWJkMmM0MGQ0MmY5NzA1MzQyODgwYTdmNGJkYWRkNjc0MmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlZTRjNDNiOWE2ZjFjNmRlZTI3Zjg0Y2EyZDk4MTkyMmM3N2I1Y2JhY2MwYTEzMjA2YjYzYjZiMzI3NzExODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmOWJkNWExNGRhMTAyOTE4ZTNlZmIxYjc3MTRlOTFjY2E4Mzc5MDczMWM0MzIxZjk4YzIzYTMwOWI2M2EzZTUifQ"
+        },
+        {
+          "resource": "repo://src/main.rs#L197-L240",
+          "version": "repo-lines-v1:sha256:aaf70f4589fae4a5f275ba0cbba9c58a666328fd81b527f491222b7ae78253ba:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjY2Q2NmRiYjNhZTY4NDcxZjQ0OTYxYzM0MTMzODE4MjVkY2Q0MzI5MTMzOGY3ZTM0ZDUxMTU0OGQzZDRmNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0OTEyNjhiMGM2OGY1Mjc3OWUyMzEwZjIyMWYxNDkzMTlmNDJkOWZiZTUzNDcyM2NjNjI0ZDRmZWZiZTgwNmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzMTFkYWQxOWM0ZmIwOTcyMzBkYWQzMTI0NDI3NzRjNzA2MzQ3M2U2NDFiYWQwZjIxMDcxNjkzNTA4ZWQxN2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2NjZhMDQ2YzE4ZTU5MmUwYzNhOTI2OTFmNjdmNWJjNjdjYWUzY2NjZTk5NGYxODMwOGUzNzEyYWU1MjNjMWEifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T05:27:02.334Z"
+    "at": "2026-12-02T06:28:50.086Z"
   }
 }

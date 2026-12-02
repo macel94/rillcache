@@ -5,7 +5,7 @@ description: How Rillcache’s append-only journal records and authenticates mut
 tags: [persistence, journal, aof, recovery, fsync, rewrite, checksum, hmac, backup]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T05:27:02.334Z
+    at: 2026-12-02T06:28:50.086Z
 sources:
   - id: openwiki-source-00dcc6b01295d2c14ac718cc
     resource: repo://ci/upgrade-pins.json
@@ -61,7 +61,7 @@ sources:
     resource: repo://tests/waitaof.rs
   - id: openwiki-source-ffeb9f2d8f9cde98f744eef4
     resource: repo://tests/xadd_journal_delta.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T05:27:02.334Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T06:28:50.086Z" }
 ---
 
 # Persistence and recovery
@@ -184,6 +184,17 @@ beyond it is normal. The server never rewrites the anchor, so a rewrite requires
 an explicit new anchor. Keep it outside the data volume: replacing both journal
 and anchor defeats rollback detection. HMAC and anchors provide no
 confidentiality, live keyring or online key rotation.
+
+```mermaid
+flowchart LR
+    Key[HMAC key] --> Chain[Authenticated journal chain]
+    Chain --> Boundary[Verified byte boundary and chain tag]
+    Boundary --> Anchor[External MACed rollback anchor]
+    Anchor --> Check[Startup rejects rollback or tag mismatch]
+    Boundary --> Growth[Journal may grow beyond anchor]
+    Growth --> Chain
+```
+Caption: The anchor pins one authenticated prefix while allowing the journal to grow; replacing or shortening that prefix fails closed.
 
 ## Acknowledgement and shutdown
 

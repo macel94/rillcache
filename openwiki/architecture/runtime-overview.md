@@ -5,7 +5,7 @@ description: Explains the single-process runtime’s startup, listener and owner
 tags: [architecture, runtime, startup, scheduling, ownership, shutdown]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T05:27:02.334Z
+    at: 2026-12-02T06:28:50.086Z
 sources:
   - id: openwiki-source-305ffd806180900c66f1a2a1
     resource: repo://docs/availability.md
@@ -49,7 +49,7 @@ sources:
     resource: repo://tests/shutdown.rs
   - id: openwiki-source-c95390410c68bc05a64b4fb1
     resource: repo://tests/socket_workers.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T05:27:02.334Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T06:28:50.086Z" }
 ---
 
 # Runtime overview
@@ -142,10 +142,11 @@ journal coordination, while mutable data remains confined to its executor.
 
 The default Unix plain path installs a local owner on the accepting reactor when
 the configuration permits it. ACL and audit paths cannot use that local owner
-and use the bridge instead. TLS and Tokio compatibility paths explicitly create
-an external owner before serving, so `Data` is not copied between threads. The
-bridge is a thread-safe execution boundary, not a second data copy or a
-failover mechanism ([`src/engine/bridge.rs`](../../src/engine/bridge.rs#L302-L340),
+and use the bridge instead. TLS and multi-runtime Tokio paths explicitly create
+an external owner before serving, so `Data` is not copied between threads;
+plain single-runtime Tokio can keep the local owner. The bridge is a thread-safe
+execution boundary, not a second data copy or a failover mechanism
+([`src/engine/bridge.rs`](../../src/engine/bridge.rs#L302-L340),
 [`src/server.rs`](../../src/server.rs#L1138-L1158),
 [`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L270-L330)).
 
