@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a6f9870003f5c037790620d4406ff52ba5815b425ecfbd33f16884d1ceff24e7",
+  "pageVersion": "sha256:3efdde4da6c9f6d61ad1c7e864627e8308be2475ce94dc09fbfb58dd1e577376",
   "claims": [
     {
       "id": "claim_a2d7454873b84dc9b067441f0d5bcc23",
@@ -157,10 +157,76 @@
           "version": "repo-lines-v1:sha256:824fd68a7b7ab4a56b63f248983b1141a614223253a43b25ea1e8331137577c3:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiZjJmNzMxOTViNmZhNjU5MDcxNzRiNzQ4NDNhMjE2NGI3YjgxM2IyYTZmOTdjNjE0N2NjMTUwNmMxOGJlNzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODhjN2VmMDNiNTExNTAwODRlMzgzYWIwZTczZjFmMGVkMmI5NGVmOTVmZTY4ZGZkOTQxZGY3ZDhhYThmNGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdhNjcyN2U4N2U4YjQ3ODE5NGMyZDI2MjM2YjFiZWRjNGNmOGQzYTc1MTFlYjY4Y2YwMDZhMTE2N2NhMjBkN2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1OTM3Njc5MWU2OTQ3NmY3YTA3MTg5NmRjMjViOTEzN2VmODQyM2UzZTk2MzQwY2NmYWMzMzIzZDQyY2E1MWUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_9bd386f3da5641d2857875b116bd7d49",
+      "statement": "Rillcache is presented as early-stage software for development and evaluation; its repository status text explicitly says that full Redis drop-in compatibility and production readiness remain in progress.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L41-L52",
+          "version": "repo-lines-v1:sha256:3386b3de0a3d6c6b0a35c79e84850f8644c3b552ffaa49d1d5792f6015e5081d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5YThmODg1ZDI2OGI5Zjk3YTgwNzNmZjY1NmU3ZjVkM2QxZTY3ZjIyOGRiYTJkZDM4NWQ0NTAzNDMzZGU1MTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkZWUzYzg3ZTVjM2MxOGY4N2QwNGFjZTIzMmRhYzI2YjRjOGM5MmY5NGY4MDcwNzMzMjYxNGQ5MTBmNWY2NjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIxNTBkOWUyZDZhNjIzN2Q0NzY5YjhiNThlYWQ1MzI5N2EwMjczYmIwODhkNzMxZGE2Zjk2MzkzNjdkZWZkZTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3ZWQ5NWI3NDcyYmM3ODRiMzNhZjNiOWQ2MjZkNGQxNzc2ZDQyZGE0MjU1YzVhYzBlZTJiOTE0OThlMTBkN2UifQ"
+        },
+        {
+          "resource": "repo://docs/compatibility.md#L1-L6",
+          "version": "repo-lines-v1:sha256:f0cf73f25b8e13566d005f502a5c7ffb9f6b2d79148d93afdd622bcadbaeeefe:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjhhM2JiZTRjZWJiODA4NjNmMjE3NzRiNzYwZmFjYWEwZDBiNDIxZmRjZjM3ZjVlMTQwY2QzN2QxZmQ1ZmUyMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDk0ZjMxYjAxZmEwMTUwNDI5ZTdlNTcxZGRkZDBkNjllZWEwMGViZmY4OWRmZjk3OGE4NjllNjEzNmI3N2NhNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGRiYWJmZjQzMWRiZDEzMzg5ZDY0M2M1NzRhOWRiMTc4ZDdiZjdiN2FlYzAxOWFkY2YzMjUzMWI1NzEwMGEwMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b5a54bae30ed46499e8dd19d8ef221e1",
+      "statement": "The compatibility evidence is limited to pinned versions: Redis 8.10.2 and Valkey 9.1.2 are exercised upstream references, redis-py 5.2.1, node-redis 6.4.0 and go-redis v9.14.0 are the listed language clients, while Dragonfly, Garnet and .NET entries are daily-comparison or pilot inputs rather than compatibility gates.",
+      "evidence": [
+        {
+          "resource": "repo://docs/compatibility-matrix.md#L9-L43",
+          "version": "repo-lines-v1:sha256:f40b5f2ebaf5ad39fa8ca9872f08d809fe2d27eff609123b39ffc9f4e90184f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0Zjg1NWMzNmJjYWU1MjRlNWY2YmUxN2IzMDBmYjY5YmNiZjk3YTk5MTk5N2E0YTg4YjM1MWZiNjM3ZDgwYjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1YzA4NmIwODgwOTg1NzI1ZDM0Njg3ZjIzMzkxMmY2ZTczNTQ0N2YzZWM1MjE5NDUyYWQxNjRhZmU2ODViMWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmNjMyYjIzOGNiMGRjMTI2NDI0YmM1Zjk0YmQ4M2NlOGQ2OTBjZTc5NGRlZmFmNDdjODkyNDhmYjRiYTVkOGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyOGFhMjI4OTdjMjg2NzAwNDZlNGVmYTQ4ZDk5Y2Y2NjQyMDhiMDhiYjdmNzUwMWIyMGZkMmNkODQ0MDRhNjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_134d57f455eb4962a18547e09bf0bd55",
+      "statement": "The acceptance registry contains both signed maintainer rows and unassigned historical scopes, so acceptance evidence must be evaluated for the exact candidate rather than inferred from the presence of a sign-off record.",
+      "evidence": [
+        {
+          "resource": "repo://docs/acceptance/signoffs.tsv#L1-L11",
+          "version": "repo-lines-v1:sha256:e594b11e575dfe6851acf91cbc9e6af8c6dc2c22cbf41b28b1f45176b8aa25d6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjZTVmMGE2MzA3NzM1ODYzODc1NjI3MWYyMDc4YzJmNTQ1MDljNjliNWJhNmNkZTEyYmQxZmZiOTA5MWM3NTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxNjU3OTIyNzQyZWU5YWVkM2NlZGY2ODMxMGIxMWRiMjI3MGVmZTk1NThiNzMyZDYxNmY2ZGVlYTFlZTlmNTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://scripts/check_acceptance.py#L1-L20",
+          "version": "repo-lines-v1:sha256:f2aea17cca2bb4914c163c6a72f70af054b54dce31e0bdd6483da7d88aa41504:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ODJjYmRiNGM4YjA3NTE4YmY0ODZjNTg5OTBmYzM5MTc4M2FhMjBhOTE2YmZiMjdhZDIxMWViMWQ1YzM2NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3MjdhZGZmNTI0ZTA2MTYwMjJlYWRkOGY0YWYyMWEwNzc4YjI5ZmM0Yzc3YmRmZWZkMWFmY2UyY2JmNWU0YjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlMjdmYzI4N2FkZTUyZTNjOTlmZjU3NTZhYTFjNGMwMGM3OGQ3YzA0ZmI2ZjE1MDkwZmU2ZmMwMmZlMDRlMDYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a664dd926d84484f8eebdfef480c589a",
+      "statement": "The lane checker is an advisory local classifier, and strict mode reports shared or unowned edits rather than replacing protected review and test gates.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/lane_check.py#L1-L15",
+          "version": "repo-lines-v1:sha256:6505c4c0f692cbb80596c5021d2a0de554a0cd56c51febd853b6a67821ccc8d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ODJjYmRiNGM4YjA3NTE4YmY0ODZjNTg5OTBmYzM5MTc4M2FhMjBhOTE2YmZiMjdhZDIxMWViMWQ1YzM2NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzYTBiZWUwMjIyNTlkNTE4YTFmNjQ4ZDEwZWE5MzRiYmExZGQ1ZjI1MzAyYzBjZTNmZGM5ZmI1MzkxNGViYmUifQ"
+        },
+        {
+          "resource": "repo://scripts/lane_check.py#L315-L381",
+          "version": "repo-lines-v1:sha256:3d8e68d230d65152a64b03ecaf55c2dfc07bd26ab51d58ff5260fa742359d1f8:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3NjM2NTk4NmQyYThlNjVjZWIzZTFiZWY0NmVkZjI0OWQ5YzBkNDJlNjdmYWQ0ZmI0MDZmNzdmYjZiN2EzZjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiNjRlOTIwMDBhMTljYTM4NTkzYTRlNmEwYmFjNzcwOTZkMWU5ODY5NDlhM2I2MjgyNmI3Y2VhNGY3M2Q5ZTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1YTlhYWZhZjk4NTgwNTY1N2I1OTJhMjljYmUxYzE5OTQ3YjJiYjU5ODc0NGQwOGI1MGI3NGM1Zjk4NjBlY2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_66cef550a7d84982af516d0518ee4b94",
+      "statement": "The disposable pilot driver passes the cloud token through the child environment, waits for a bounded completion deadline, collects retained evidence, and destroys the host by default; keeping a failed host requires the explicit keep-on-failure option.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/pilot_host.py#L1-L16",
+          "version": "repo-lines-v1:sha256:1ba2e3c52515c516dfa7f5685a1c91b34057fc2dbffc16c94e99327cebd00e58:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ODJjYmRiNGM4YjA3NTE4YmY0ODZjNTg5OTBmYzM5MTc4M2FhMjBhOTE2YmZiMjdhZDIxMWViMWQ1YzM2NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzNjc4YmEyNTI2NmMxMTI3Y2U5ZGZhMThjZWFlMDIyZDJlNzFhMGRlYzIxNzRhODMwYzlkNWRkY2Y5MWQ2YTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhYWY3NjM3Y2I2ZTdlNWRiODVkNjM0Mjc0NjAxNGRmMDQxY2NkNTU4YTkyMGIyOWViNmFjNzE5ZDdiYWY1YzIifQ"
+        },
+        {
+          "resource": "repo://scripts/pilot_host.py#L189-L245",
+          "version": "repo-lines-v1:sha256:01120d8c60d3ce200b2478c5933d15beb5e25e6687353541b5b4ad68eb587634:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjZDVjODA4YWZiZjE2NzhkN2ZmNjg2MWI5OWNmNThmYTY0MTg3OTViNGY1MmVkMzhjMTFlNWZhZGE3ZDhiYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwMzYxODFiOGFlMWE1NWFlMWI5NjkyOGRkMjA4MjMyYzBiNTRmMTQ3OGZiYTNkZThjN2NmZjI3OWIyZTJkYmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlZWVmNWZiZGE5MDVjY2RmMjNlMjI5ZTMwNTlkYmZjZGE2ODhhNTJkYmQ2ZDg5ZmUxYmVhMzE2ZDFmOTkwZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4N2IyZjdkOWZiMWVjNGQ5NWExMzkzZjEyNjgwOGNiYThkYWM2MjA2NGI0OWQ2ZmJiNWIyOWEwOGE5MTQwZWYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-01T20:41:26.228Z"
+    "at": "2026-12-02T01:01:21.733Z"
   }
 }
