@@ -126,6 +126,23 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(pilot_host.parse_server(payload), ("203.0.113.7", "pilot-x"))
 
 
+class RecipeStatusTests(unittest.TestCase):
+    def test_status_is_read_from_the_collected_evidence(self):
+        root = Path(tempfile.mkdtemp())
+        (root / "env").mkdir()
+        (root / "env" / "exit.txt").write_text("0\n", encoding="utf-8")
+        self.assertEqual(pilot_host.recipe_status(root), 0)
+        (root / "env" / "exit.txt").write_text("3\n", encoding="utf-8")
+        self.assertEqual(pilot_host.recipe_status(root), 3)
+
+    def test_missing_or_invalid_status_is_none(self):
+        root = Path(tempfile.mkdtemp())
+        self.assertIsNone(pilot_host.recipe_status(root))
+        (root / "env").mkdir()
+        (root / "env" / "exit.txt").write_text("boom", encoding="utf-8")
+        self.assertIsNone(pilot_host.recipe_status(root))
+
+
 class LifecycleTests(unittest.TestCase):
     def settings(self, keep: bool) -> "pilot_host.RunSettings":
         return pilot_host.RunSettings(

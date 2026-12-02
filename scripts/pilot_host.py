@@ -164,6 +164,15 @@ def wait_for_sentinel(
     return False
 
 
+def recipe_status(evidence: Path) -> int | None:
+    """Read the exit status the recipe writes into the collected evidence."""
+    path = evidence / "env" / "exit.txt"
+    try:
+        return int(path.read_text(encoding="utf-8").strip())
+    except (OSError, ValueError):
+        return None
+
+
 def collect(*, ip: str, user: str, destination: Path) -> None:
     destination.mkdir(parents=True, exist_ok=True)
     source = f"{user}@{ip}:{EVIDENCE_DIR}/"
@@ -249,6 +258,14 @@ def run(settings: RunSettings, token: str) -> int:
             print("error: the recipe did not finish before --max-lifetime", file=sys.stderr)
             return 1
         collect(ip=ip, user=settings.ssh_user, destination=settings.evidence)
+        status = recipe_status(settings.evidence)
+        if status not in (0, None):
+            print(f"error: the recipe exited with status {status}", file=sys.stderr)
+            log = settings.evidence / "env" / "pilot-run.log"
+            if log.is_file():
+                tail = "\n".join(log.read_text(errors="replace").splitlines()[-40:])
+                print(tail, file=sys.stderr)
+            return 1
         succeeded = True
         print(f"evidence collected in {settings.evidence}")
         return 0

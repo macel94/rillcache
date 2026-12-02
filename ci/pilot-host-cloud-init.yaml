@@ -47,7 +47,18 @@ write_files:
       # powers off, so the client never waits past its own deadline.
       # The independent runcmd timer owns shutdown. Leave the host up long
       # enough for the client to see the sentinel and collect the evidence.
-      trap 'status=$?; printf "%s\n" "$status" > "$STATE/EXIT"; touch "$STATE/DONE"' EXIT
+      on_exit() {
+        local status=$?
+        # Keep the reason with the evidence: the client reports this status and
+        # ships the log, so a failed measurement cannot look like a green run.
+        printf '%s\n' "$status" > "$EVIDENCE/env/exit.txt"
+        printf '%s\n' "$status" > "$STATE/EXIT"
+        cp -f /var/log/pilot-run.log "$EVIDENCE/env/pilot-run.log" 2>/dev/null
+        cp -f /var/log/cloud-init-output.log "$EVIDENCE/env/cloud-init-output.log" 2>/dev/null
+        date -u > "$EVIDENCE/env/finished.txt"
+        touch "$STATE/DONE"
+      }
+      trap on_exit EXIT
 
       # --- clock, topology and isolation evidence -----------------------------
       date -u > "$EVIDENCE/env/started.txt"
