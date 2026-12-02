@@ -39,13 +39,12 @@ def info(control):
     return {name: int(value) for name, value in re.findall(r'^(\w+):(\d+)\r?$', data, re.M)}
 
 
-def measure(dotnet, label, n, idle_ms):
+def measure(dotnet, label, n, binary):
     prefix = OUT / f'{label}-{n}'
     log = prefix.with_suffix('.server.log')
     mixed = not label.endswith('plain-only')
     tls = label.endswith('-tls')
-    args = ['target/release/rillcache', '--bind', '127.0.0.1:0', '--appendonly', 'no', '--max-clients', '512',
-            '--idle-timeout-ms', str(idle_ms)]
+    args = [str(OUT / 'binaries' / binary), '--bind', '127.0.0.1:0', '--appendonly', 'no', '--max-clients', '512']
     if mixed:
         args += ['--tls-bind', '127.0.0.1:0', '--tls-cert-file', str(CERT), '--tls-key-file', str(KEY)]
     with log.open('wb') as stream, subprocess.Popen(args, stdout=stream, stderr=stream) as server:
@@ -95,20 +94,25 @@ def measure(dotnet, label, n, idle_ms):
                 except subprocess.TimeoutExpired:
                     server.kill()
                     server.wait()
-                    raise
+                    prefix.with_suffix('.exit').write_text('forced kill after SIGTERM deadline\n')
+                    if binary != 'base':
+                        raise
+                else:
+                    prefix.with_suffix('.exit').write_text(f'{server.returncode}\n')
+                    if binary != 'base' and server.returncode:
+                        raise RuntimeError(f'candidate shutdown exit {server.returncode}')
 
 
 def main():
     failures = []
-    rows = [('tls', 8, 30000), ('tls', 8, 120000), ('tls', 32, 120000),
-            ('tls', 32, 30000), ('mixed-plain', 32, 30000), ('mixed-plain', 32, 120000),
-            ('tls', 32, 30000), ('tls', 32, 120000)]
-    for index, (label, n, idle_ms) in enumerate(rows, start=1):
+    rows = [(8, 'base'), (8, 'candidate'), (16, 'candidate'), (16, 'base'),
+            (32, 'base'), (32, 'candidate'), (32, 'candidate'), (32, 'base')]
+    for index, (n, binary) in enumerate(rows, start=1):
         try:
-            measure(sys.argv[1], f'r{index}-idle{idle_ms}-{label}', n, idle_ms)
+            measure(sys.argv[1], f'r{index}-{binary}-tls', n, binary)
         except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
-            print(label, n, repr(error), file=sys.stderr, flush=True)
-            failures.append((index, label, n, idle_ms))
+            print(binary, n, repr(error), file=sys.stderr, flush=True)
+            failures.append((index, n, binary))
     if failures:
         raise SystemExit(f'failed rows: {failures}')
 

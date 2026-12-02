@@ -16,12 +16,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 0
       - name: Record hardware and build pinned release clients and server
         run: |
           set -euo pipefail
           mkdir -p evidence
-          { git rev-parse HEAD; git rev-parse HEAD^; uname -a; lscpu; nproc; cat /proc/self/cgroup; } > evidence/environment.txt
+          { git rev-parse HEAD; uname -a; lscpu; nproc; cat /proc/self/cgroup; } > evidence/environment.txt
           read -r url hash < <(python3 -c 'import json; d=json.load(open("ci/daily-pins.json"))["dotnet_sdk"]; print(d["url"], d["sha512"])')
           curl --proto '=https' --tlsv1.2 -fsSL "$url" -o "$RUNNER_TEMP/sdk.tar.gz"
           printf '%s  %s\n' "$hash" "$RUNNER_TEMP/sdk.tar.gz" | sha512sum -c
@@ -31,13 +31,26 @@ jobs:
           "$sdk" --version >> evidence/environment.txt
           "$sdk" restore benchmarks/dotnet-pilot --locked-mode
           "$sdk" build benchmarks/dotnet-pilot -c Release --no-restore
-          cargo build --locked --offline --release --bin rillcache
-          sha256sum target/release/rillcache benchmarks/dotnet-pilot/bin/Release/net10.0/PilotChecks.dll >> evidence/environment.txt
+          mkdir -p "$RUNNER_TEMP/tls-build" evidence/binaries
+          base=4bd03ab6f7f0c45220f6258f56b91f903197c157
+          candidate=30d44788
+          git fetch origin refs/heads/fix/tls-idle-poll-loop-897
+          for label in base candidate; do
+            sha=$(git rev-parse "${!label}^{commit}")
+            printf '%s %s\n' "$label" "$sha" >> evidence/environment.txt
+            git archive "$sha" | tar -x -C "$RUNNER_TEMP/tls-build"
+            (cd "$RUNNER_TEMP/tls-build" && cargo clean --release -p rillcache && cargo build --locked --offline --release --bin rillcache)
+            cp "$RUNNER_TEMP/tls-build/target/release/rillcache" "evidence/binaries/$label"
+          done
+          ! cmp -s evidence/binaries/{base,candidate}
+          sha256sum evidence/binaries/{base,candidate} benchmarks/dotnet-pilot/bin/Release/net10.0/PilotChecks.dll >> evidence/environment.txt
       - name: Matched plaintext and TLS controls
         run: python3 scripts/tls-897-probe.py "$RUNNER_TEMP/pilot-sdk/dotnet"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: tls-897-probe
-          path: evidence/
+          path: |
+            evidence/
+            !evidence/binaries/
           retention-days: 30
