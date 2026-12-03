@@ -12,6 +12,8 @@ mixed workload for `--duration` seconds:
 
 At the end it stops the server, restarts it on the same directory, verifies that
 the acknowledged keys survived, and writes a JSON report plus a markdown summary.
+Passing `--checkpoint PATH` additionally appends every sample to a JSONL file, so
+a long run that is killed or loses its disk still leaves the evidence it took.
 The soak fails on liveness or correctness problems (server death, unexpected
 error replies, a lost acknowledged key); it does **not** fail on throughput or
 memory thresholds, which are the owner-accepted budgets this harness exists to
@@ -36,6 +38,43 @@ import time
 from pathlib import Path
 
 OPERATIONS = ("set", "get", "incr", "expire", "lpush", "lrange", "hset", "hget")
+
+
+def require_binary(path: Path) -> Path:
+    """Return an executable server path, or exit with an actionable message."""
+    if not path.is_file():
+        raise SystemExit(f"FAIL: missing server binary at {path}; build it first")
+    if not os.access(path, os.X_OK):
+        raise SystemExit(f"FAIL: server binary at {path} is not executable; chmod +x it")
+    return path
+
+
+class Checkpoint:
+    """Append-only JSONL evidence for long runs.
+
+    A killed or out-of-space soak still leaves every sample taken so far, instead
+    of producing nothing until the final report is written.
+    """
+
+    def __init__(self, path: Path | None, header: dict) -> None:
+        self.path = path
+        if path is not None:
+            self._append({"event": "start", **header})
+
+    def _append(self, record: dict) -> None:
+        if self.path is None:
+            return
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self.path.open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps(record, sort_keys=True) + "\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+
+    def sample(self, sample: dict) -> None:
+        self._append({"event": "sample", **sample})
+
+    def finish(self, record: dict) -> None:
+        self._append({"event": "result", **record})
 
 
 class OpCounter:
@@ -216,6 +255,16 @@ def measure(binary: Path, options: argparse.Namespace) -> dict:
     with tempfile.TemporaryDirectory(prefix="rillcache-soak-") as tmp:
         directory = Path(tmp)
         process, addr = start_server(binary, directory)
+        checkpoint = Checkpoint(
+            options.checkpoint,
+            {
+                "binary": str(binary),
+                "duration_seconds": options.duration,
+                "clients": options.clients,
+                "server_pid": process.pid,
+                "started_unix": round(time.time(), 3),
+            },
+        )
         errors: list[str] = []
         freed = []
         deadline = time.monotonic() + options.duration
@@ -255,7 +304,7 @@ def measure(binary: Path, options: argparse.Namespace) -> dict:
             journal_files = [path for path in directory.iterdir() if path.is_file()]
             journal_bytes = sum(path.stat().st_size for path in journal_files)
             free_disk = shutil.disk_usage(directory).free
-            samples.append({
+            sample = {
                 "at_seconds": round(options.duration - (deadline - time.monotonic()), 1),
                 "rss_kib": rss,
                 "cpu_seconds": cpu,
@@ -266,7 +315,9 @@ def measure(binary: Path, options: argparse.Namespace) -> dict:
                 "journal_files": sorted(path.name for path in journal_files),
                 "free_disk_bytes": free_disk,
                 "operations": ops.value,
-            })
+            }
+            samples.append(sample)
+            checkpoint.sample(sample)
             if options.rewrite_every and len(samples) % options.rewrite_every == 0:
                 client = Client(addr)
                 try:
@@ -311,7 +362,7 @@ def measure(binary: Path, options: argparse.Namespace) -> dict:
             restarted.send_signal(signal.SIGTERM)
             restarted.wait(timeout=30)
 
-        return {
+        report = {
             "duration_seconds": options.duration,
             "clients": options.clients,
             "samples": samples,
@@ -322,6 +373,8 @@ def measure(binary: Path, options: argparse.Namespace) -> dict:
             "operations": ops.value,
             "graceful_stop": graceful_stop,
         }
+        checkpoint.finish(report)
+        return report
 
 
 def summarize(report: dict) -> str:
@@ -389,6 +442,13 @@ def main(argv: list[str] | None = None) -> int:
         "the runner disk stay within budget during a long soak",
     )
     parser.add_argument("--json", default=None)
+    parser.add_argument(
+        "--checkpoint",
+        type=Path,
+        default=None,
+        help="Append-only JSONL evidence; long or interrupted runs keep every "
+        "sample taken so far instead of only the final report",
+    )
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
     if args.dry_run:
@@ -397,9 +457,10 @@ def main(argv: list[str] | None = None) -> int:
               f"sleep_ms={args.sleep_ms} collection_every={args.collection_every}")
         print(f"binary: {args.binary}")
         return 0
-    binary = Path(args.binary)
-    if not binary.is_file():
-        print(f"FAIL: missing server binary at {binary}; build it first", file=sys.stderr)
+    try:
+        binary = require_binary(Path(args.binary))
+    except SystemExit as error:
+        print(error, file=sys.stderr)
         return 2
     report = measure(binary, args)
     print(summarize(report), end="")
