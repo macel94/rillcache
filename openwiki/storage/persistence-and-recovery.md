@@ -5,7 +5,7 @@ description: How Rillcache’s append-only journal records and authenticates mut
 tags: [persistence, journal, aof, recovery, fsync, rewrite, checksum, hmac, backup]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T13:02:59.063Z
+    at: 2026-12-02T21:01:29.744Z
 sources:
   - id: openwiki-source-00dcc6b01295d2c14ac718cc
     resource: repo://ci/upgrade-pins.json
@@ -41,6 +41,10 @@ sources:
     resource: repo://src/engine/discovery/mod.rs
   - id: openwiki-source-350cb0ce838ab0c30fe785a9
     resource: repo://src/engine/journal.rs
+  - id: openwiki-source-b55a21a31ede1b56cd31a6a6
+    resource: repo://src/main.rs
+  - id: openwiki-source-dfa02c19f5d8e4215d36f9c0
+    resource: repo://src/server.rs
   - id: openwiki-source-b1be8acd2f4b97e423f508b8
     resource: repo://tests/aof_anchor.rs
   - id: openwiki-source-6be4dd06ef77ae421ad852ae
@@ -63,7 +67,7 @@ sources:
     resource: repo://tests/waitaof.rs
   - id: openwiki-source-ffeb9f2d8f9cde98f744eef4
     resource: repo://tests/xadd_journal_delta.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:02:59.063Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T21:01:29.744Z" }
 ---
 
 # Persistence and recovery
@@ -214,11 +218,16 @@ Caption: The anchor pins one authenticated prefix while allowing the journal to 
 
 An append or fsync failure changes the reply to an append-only error and latches
 the journal failed. `SHUTDOWN` and orderly process shutdown flush the journal.
-Signal handling stops listener admission, joins workers and flushes under a
-25-second deadline, but does not guarantee draining idle or incomplete clients,
-blocked commands, or replies exceeding that deadline. Forced termination can
-lose the unsynced tail. `WAITAOF` supports one local acknowledgement and reports
-zero replicas; requesting a local acknowledgement with AOF disabled is an error.
+Signal handling stops listener admission, joins workers and flushes under the
+configured 25-second default deadline (bounded by the startup option), but does
+not guarantee draining idle or incomplete clients, blocked commands, or replies
+exceeding that deadline. Forced termination can lose the unsynced tail.
+`WAITAOF numlocal numreplicas timeout` accepts at most one local acknowledgement:
+with AOF enabled, `numlocal=1` synchronously flushes and returns `(1, 0)`; replica
+acknowledgements are always zero because this standalone server has no replicas.
+A positive replica wait therefore returns zero after its timeout, while requesting
+a local acknowledgement with AOF disabled is an error. `tests/waitaof.rs` covers
+these results in the local, one-worker and four-worker modes.
 
 ## Startup replay and torn tails
 
@@ -290,15 +299,18 @@ rillcache-backup anchor --dir /data --filename appendonly.aof \
 
 This is a quiescent offline copy. `create` takes the normal ownership lock,
 validates and replays the source, forces a journal sync, and refuses a live
-writer. The versioned archive stores the AOF as one RESP byte stream with an outer
-length and CRC32; the implementation copies it in 1 MiB buffers, enforces a
-16 GiB limit, and uses a mode-0600 temporary file. `verify` and
-`restore` validate the archive and replay a staged journal; they reject a torn
-archive that would be shortened by recovery. `restore` publishes only when the
-destination journal and lock do not already exist, never overwrites an existing
-output, and uses an atomic same-filesystem publication. Authenticated journals
-require the matching key for HMAC validation. This is not online backup,
-retention automation, replication-based snapshotting or point-in-time recovery.
+writer. Unlike normal server startup, the backup-source open path does not repair
+a torn source tail: a partial final integrity group fails the backup rather than
+silently producing a shorter archive. The versioned archive stores the AOF as one
+RESP byte stream with an outer length and CRC32; the implementation copies it in
+1 MiB buffers, enforces a 16 GiB limit, and uses a mode-0600 temporary file.
+`verify` and `restore` validate the archive and replay a staged journal; they
+reject a torn archive that would be shortened by recovery. `restore` publishes
+only when the destination journal and lock do not already exist, never overwrites
+an existing output, and uses an atomic same-filesystem publication.
+Authenticated journals require the matching key for HMAC validation. This is not
+online backup, retention automation, replication-based snapshotting or
+point-in-time recovery.
 
 ## Upgrade, rollback and restore-drill boundaries
 

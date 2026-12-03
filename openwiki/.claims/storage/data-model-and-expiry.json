@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:3e173d548f1bb9239455bd1b05e833d876e7bf0aac6d6d310de771b1c8f017d4",
+  "pageVersion": "sha256:e56fed48fd2ee7f81eb9bf566bb4be499aeea28c60fde099df03ac2a5840201f",
   "claims": [
     {
       "id": "claim_9e947814835841fabe312fb961485738",
@@ -709,10 +709,38 @@
           "version": "repo-file-v1:sha256:1a4fa1e8ed8aff57aff7e08de5d2263eb5924643b647d20d7ebe8582adc21cff"
         }
       ]
+    },
+    {
+      "id": "claim_c0b03f63cb05437e96c3db103817616a",
+      "statement": "Each storage owner executes a command turn synchronously on its owner thread; reserved control fences block data work while allowing control operations, and multi-owner turns publish the owner's current payload contribution after the operation.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine.rs#L1617-L1639",
+          "version": "repo-lines-v1:sha256:77da4d346988c92a370aeb3e2c2b42688dc414ad224a040ac578e88716fce26c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyY2I3MTE2NTUzZTYyNTM5ODcxNjk0OWE2MDkyNjdhOWM3MTNiOWQxZjE5YjBjNzRjNzdjODE0YjgxY2Q5ZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmM2Y5YmY3YjU1NGIzNWY0NGQxZjM0NjQ4NjA5MzZhMzFjZjU2MGZkZmMxNTI1YzUwZjczY2ZiNjczMTg4NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmODJmZThjMmY4NGE3OWY2NjA3ZTViNTU0NjU2MzcyZDgzYzNkMTQ2OWE1YjZkMzdmNDJhMjJmNDMyMDMzMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwODc5NWQ5OWI2ZjY3YTU3MDczNmVkM2I0YTNmYWM0MzA4ZDFlYzFjN2EzM2UwYjQ5ZjQxZGIyMDA5M2E5ZjAifQ"
+        },
+        {
+          "resource": "repo://src/engine/owner_actor.rs#L270-L298",
+          "version": "repo-lines-v1:sha256:68620196e8305f4d33c2c12be0879dc881aa83e71c470063582863ddf09dee82:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmNzFiYTY3NThkZTUxNjUzMzYyNGNhMjQwNGVkYzk2ODhkMWMzYzcwNjcyMDgyNmZmNTgwMTBkNmE3NDFjZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmMTc0N2YzYmQyOGQwMTY2ZTQ3NjNhNDA2ZjcwMTE3NWE2YWFhODZiN2EyYzkwZGI5MmJkMDQ3ZjBkYzI5Y2UifQ"
+        },
+        {
+          "resource": "repo://src/engine/owner_actor.rs#L384-L414",
+          "version": "repo-lines-v1:sha256:b90538c856912873e620e889e2a59ef2868ef7a372b94be26820f7d5d449b3c7:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1ZDM4YjIyY2EyZDRmZmE5N2NlZTY5NTUwMGNlNWVjZDJmYjk3OWY1NjkxZDA0ZmU1OWVmODdkMWQ3N2JkMDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxMDk2M2UxMjFiZDI4YTQ5ODcxY2U4OTQ5YTFhYmQ3ZGExMGQ2MjU5MmQ3N2EwMjI5NDAwNjYyMWJkOWM3N2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIzYTRjNjAwMDIyY2NmNDNiNTFiZWY3NmRjY2JkZjQ1YmM2NTBlODk0YWM4MDNhY2UyNjRmMDY2MGRmZWUzMDgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_de273dd790864b8abf33be88adaf6449",
+      "statement": "A write pause does not stop reads from observing expiry: a read after the deadline returns a miss, a paused write cannot replay the expired value, and blocked list operations retain their position while eviction continues to enforce the logical payload budget.",
+      "evidence": [
+        {
+          "resource": "repo://tests/expiry_eviction_pause.rs#L135-L241",
+          "version": "repo-lines-v1:sha256:83e1a878f618a8f1bae5159c49d8e28bb7063f2b477a2dacdbcd8a15cc2c5664:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1MDQxNGM1YjhlMjRkY2YwM2EyZWMwMzFkZmNlNzVkMzUzMGU3ZWVjNzgwYWE3ZGVlOWU3MWFlMzdhM2RlOTY1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODI4NThmMTU5ZjJmMTI5MGEyYzc4MjI1ZjdjODY2Y2ExMDY3MmU4YTVlNDAyMGE3MTU4ZWYzNGUwYzkxNGViIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiYWY2ZDIwNzRmODIyZjA3Y2VkMGE2YzI1ZDFmNmFjN2Q5MGRlOTNiZmQxNGIzNjNkYWMwMWMzYjZiYWMwNmU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2NTEwNTdmM2I1NzE0NTFkODNhMGU5YzY5NjE2NmUxMGU4ZTc0ZjFlNGJkNmQ5MWQyZjFiNzc4YzAwOWYyODY1In0"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T13:02:59.063Z"
+    "at": "2026-12-02T21:01:29.744Z"
   }
 }

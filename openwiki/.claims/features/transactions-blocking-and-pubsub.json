@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a0f4f8fa242fbd7c1eb19c355119a428ae947efc27aa3c9a752de5808217ef73",
+  "pageVersion": "sha256:a90091c3ab2a9cd6752dfbcb27de76977fbc7f035d29f7922bf9ddccc36e93b6",
   "claims": [
     {
       "id": "claim_d70107cc891a4fceb6d508f0245eb2d3",
@@ -881,10 +881,42 @@
           "version": "repo-lines-v1:sha256:d22131c9deec2d64fe4a0eb9dee8e93ed322548bfcc64cc1b7f2665fc0af56f9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMWQ3ODQzMjYzYmI0YjYxNTAyYjdhZTlkOTJhYzdiMTIxYjhkNzBlNGYxNDIxYWZkNzE5YmZmYzVlODk4ZjU1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NGU0MjA4Y2Q2ZmZiOGM0YTM1NDdiMmY1NGFkYTE5OTc4YzNmMzY1ZTc4Zjk1MDJlZjUxNDVjZGQyYWE4NTQzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1NDA1MTdjMTAwOTVlNzRjYmZlNTQ3NGMzN2MwNDgwNGJlYjJmYzE1ZWQ1ZTBmZmMzYTJjYjc0NWY3NGEyZTBkIn0"
         }
       ]
+    },
+    {
+      "id": "claim_f8bcc78512a7451a937aae8020be7d57",
+      "statement": "Journal-backed command publication orders the journal append before lifecycle and command notifications; if the journal lock or append fails, the command reply is replaced with an internal journal error and notifications are not published.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/journal.rs#L1799-L1888",
+          "version": "repo-lines-v1:sha256:3d26e3ee7119bfb3194f5131c3283c82a99068075ceb40b8932379717b453b3c:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4ZjMwODEwZjg3NTdiZGU0MTkyYmFhNmQ3OGVkYjkzNWZhYTNlMGYwZTk3NDU0MDFjNzUyNjUwMGJmYmI4MmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzMjhmYjljYTNjZTdiYzAwZjk0MjVhMDZiZjVmNzU5NzRlNGI0NzlhZGI1NDQyODg0YzBmNTM0MmFlOGM5ODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhYTUzYTU1NmFhN2QyZTE3OWM4OTFhNjRmNDRjOWVlZTBhMDMxMTA0ZDY4MWFlNmJlMGJhMTEyNTE2ODM2ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5M2QyZDIxNjcyODFmZWYwZWZjNzc2ZDNiMTcxMGVjY2VmOGE1NjA5YTc3YzkxMWEwMmJiMDcwYWUzYmYwODgifQ"
+        },
+        {
+          "resource": "repo://src/engine/journal.rs#L1881-L1895",
+          "version": "repo-lines-v1:sha256:f306cc481b091913eb7c1d429e1a77c0397d97d4902b99a5ae6a0c70c5c7c8e8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzYzI5NzU2ZWU0N2EzMGE4ZGM2YmY4ZTFlMWM0MjJmYzFmYTc3NTVhNzVjMGY3YzYxZGFlNjM2NzcxZDVmNzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmOWVlMWVkNzNkMDNiNTllMzU0MWZiMDQ1NDc0ZGM4MjdkM2FmZTgyNTllYWJjNGFkMjE2MzY5NDYwNDU0NDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyM2JlZDMyYzc1MzZjZGZmZDg5NzY2MDRhOTkxN2U4YmNjMmEzMDVlMzRmYmI2ODczYzIyNjhlYTY5Mjc3MWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhN2MzNGUxZDAyZWNhYTk0NzY4MjMxYzBlMzdlN2NkYTE4YjliZmFiMDlhY2UzZWIwYTNiZTk2NzRlY2ExNDYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b28ae8fcc5dd4578bb27f40feebb38b6",
+      "statement": "CLIENT PAUSE is a process-wide atomic deadline and mode: a later pause extends the active deadline, an ALL pause is not downgraded by WRITE, and a zero-duration pause is inactive; UNPAUSE clears the pause for all clients.",
+      "evidence": [
+        {
+          "resource": "repo://src/engine/clients.rs#L57-L108",
+          "version": "repo-lines-v1:sha256:91e7600e65ae7a70fa804dd40534f93c4ce239a9fb3777e7593efb767a88a08d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjYmEzODVkOGVkOWVkNjFmY2ZlYzE1MzFkM2NmNjQxYTVmYzVhZmRjNWMxZDcyNzMzMGJmZjI5YTIwZDVhY2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA2ODMwNWUyOTYxNWI0NGNkNDFmY2Y3NjRmMjY3NWI1ZGI0MzUxOWEwYzY4NDdjMzA0MTFmYjg5YmUwOWVjOTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjOTFmNDA5ZmE5OGU2MGUyZTNkYmE5ZDcwYzVhN2YzYjUyZjU2NjI0OWIxMjFlMGY3NWJmYzk2NmFiZGIwZTIifQ"
+        },
+        {
+          "resource": "repo://src/session/client.rs#L247-L279",
+          "version": "repo-lines-v1:sha256:80f848837de9a70d38a9da62a36a510ef8fc6e111b07a17761095dde0ebb40d6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2Y2Q2M2ViNWQ5ZjBlOTNiYzZkZmYxODBiZjhlZTI4YzYzNzRjYjI0NTBjM2RjYTI3OGI1MDY3YTk4NjViNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxNDhiMTYyZWUzZmRhYWQ1OWRmNDI4YzkxZjlkYTRlYTA3OTk4NTQzOTM2Yjc1MWU4Y2RiZjkwMDdiMjZhNTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlYjBkYjJkZTU0MTFhMjk1YzQ2NGRhNTNjMGM3MGI5YzIwOGNlN2E2ODdhN2NhZGJjODYyYmJiZjYwMTU2ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiMjJmYjBmYjIwZmIwMjY1NjBhOGZiMzI4ZjBlMjM5MzkzOTY4MjNlYTBiZjM2N2E0YjU4NzkxMzM3NjhiMDAifQ"
+        },
+        {
+          "resource": "repo://tests/client_pause.rs#L104-L151",
+          "version": "repo-lines-v1:sha256:d732ee73408b17609a33b630e7f320b3dd4986b43145a5bf463c38979941787e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2YWJjZDAzYjg0OTk2OTVhOGJlMWFkMGQ3OWNkZmU5Zjk5OGUyZWQzODNjMmZiNWEyZGNlYzBkNzE5ZjRlNzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxMjQyODg2YzE3OTEwNThkM2EzZWE4MGNjMGU2YzMxMzAxY2JmZTM5ZTFkNzc5NzhiNjJhY2ZmN2RmN2M3YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxOWI1MGM1NmIwMDBkY2QxYzU4MDAwMWFmZDk2MjBkMDAxNTBlZDMwNjUwYWEyOTYyNzYxYTQyOTVmODE4MzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4YjJmNmNmZGMyMzEwNjhkZDcyY2MzYmUwZjljOTNmY2FiN2I1MWU3YzcyMDJlOGYxMGY5NjRkM2MxYzUwNDAifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T13:02:59.063Z"
+    "at": "2026-12-02T21:01:29.744Z"
   }
 }

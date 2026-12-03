@@ -182,6 +182,7 @@ LANE_PATTERNS: dict[str, tuple[str, ...]] = {
         "tests/support/signal_cancellation.rs",
         "tests/protocol*.rs",
         "tests/native_tls.rs",
+        "tests/memory_bound.rs",
         "tests/inactive_pause.rs",
         "tests/blocked_clients.rs",
     ),

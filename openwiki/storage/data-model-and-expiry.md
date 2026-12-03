@@ -1,11 +1,11 @@
 ---
 type: storage
-title: Data model, expiry, memory, and eviction
+title: Data model and expiry
 description: Owner-local entries share one keyspace and account for key and logical payload bytes. Covers collection representations, absolute key and field TTLs, bounded expiry maintenance, payload admission, memory-bound derivation, eviction, lifecycle notifications, and WATCH or journal invariants.
 tags: [storage, expiry, ttl, accounting, eviction, watch]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T13:02:59.063Z
+    at: 2026-12-02T21:01:29.744Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -49,6 +49,8 @@ sources:
     resource: repo://src/server/reactor.rs
   - id: openwiki-source-a0714dfdfeb616719c1a0319
     resource: repo://src/server/tokio_io.rs
+  - id: openwiki-source-50b66817086ee4a3e2826bb0
+    resource: repo://tests/expiry_eviction_pause.rs
   - id: openwiki-source-534548ac2339e948948c2b7c
     resource: repo://tests/hash_combined_atomicity.rs
   - id: openwiki-source-4f636ae1f06000923f0e6f89
@@ -59,7 +61,7 @@ sources:
     resource: repo://tests/memory_stats.rs
   - id: openwiki-source-c2771999110ca1c32a1e6b67
     resource: repo://tests/subkey_stats.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:02:59.063Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T21:01:29.744Z" }
 ---
 
 # Data model and expiry
@@ -67,8 +69,9 @@ generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:02:59.063Z" }
 Rillcache stores each key in the owner responsible for it; within that owner,
 strings, collections and streams share one `Data::entries` map. Ownership and
 routing are described in [ownership and sharding](../architecture/ownership-and-sharding.md).
-An entry is removed from command-visible state as soon as its deadline is due,
-even if bounded physical reclamation has not yet caught up. In multi-owner mode,
+An entry is removed from command-visible state after its absolute deadline has
+passed (`now > deadline`), even if bounded physical reclamation has not yet caught
+up; at the deadline tick itself it is still alive and may report zero TTL. In multi-owner mode,
 admission still uses one shared committed-payload budget: an owner may spend only
 its current payload plus the uncommitted remainder, never another owner's already
 committed bytes. This keeps the accounting decision local to the owner lock while
@@ -108,6 +111,15 @@ nodes and representation capacity are not. A committed mutation records the
 payload high-water mark and mutation sequence, even when the logical value is
 unchanged; conditional no-ops are not committed mutations and do not invalidate
 `WATCH`.
+
+Each owner runs its command turn synchronously on the owner thread; the actor
+only awaits between turns, and a reserved control fence disables data work while
+still allowing control work. After a turn, the owner publishes its current payload
+contribution in multi-owner mode. This is the execution boundary behind the
+owner-local accounting below, not a second copy of the keyspace
+([`OwnerActor::run`](../../src/engine/owner_actor.rs#L384-L414),
+[`OwnerCore::apply_scoped`](../../src/engine/owner_actor.rs#L270-L298),
+[`ShardExecutor::sync_payload_credit`](../../src/engine.rs#L1617-L1639)).
 
 The payload budget and process-memory observation are intentionally separate:
 `max-data-bytes` (and its `maxmemory` compatibility setting) limits the counted
@@ -203,7 +215,12 @@ logically dead entries while traversing rather than necessarily reclaiming the
 whole backlog. A backlog can therefore still occupy payload memory until a
 command or maintenance pass removes it. Observed expiry removes the index entry,
 so a later wall-clock rollback cannot resurrect that key; the injected-clock tests
-explicitly verify this.
+explicitly verify this. `CLIENT PAUSE ... WRITE` does not suspend reads: a read
+that arrives after a key's deadline observes a miss, while a write held by the
+pause is replied to only after the pause and cannot replay the expired value. The
+expiry/eviction pause integration test also checks that blocked list operations
+keep their position and that eviction maintains the payload budget while a
+client is blocked ([`tests/expiry_eviction_pause.rs`](../../tests/expiry_eviction_pause.rs#L135-L241)).
 
 Expiry and eviction enqueue bounded lifecycle state and publish it after the
 command that observed the removal. The owner turn drains that state only after

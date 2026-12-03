@@ -332,15 +332,33 @@ mod process {
     use std::process::{Child, Command, Stdio};
     use std::time::Instant;
 
-    fn temp_dir(label: &str) -> PathBuf {
-        let path = std::env::temp_dir().join(format!(
-            "rillcache-memory-bound-{label}-{}-{:?}",
-            std::process::id(),
-            std::thread::current().id()
-        ));
-        let _ = std::fs::remove_dir_all(&path);
-        std::fs::create_dir_all(&path).unwrap();
-        path
+    /// Removes the case directory on drop, including early returns and panics.
+    struct TempDir(PathBuf);
+
+    impl TempDir {
+        fn new(label: &str) -> Self {
+            let path = std::env::temp_dir().join(format!(
+                "rillcache-memory-bound-{label}-{}-{:?}",
+                std::process::id(),
+                std::thread::current().id()
+            ));
+            let _ = std::fs::remove_dir_all(&path);
+            std::fs::create_dir_all(&path).unwrap();
+            Self(path)
+        }
+    }
+
+    impl std::ops::Deref for TempDir {
+        type Target = Path;
+        fn deref(&self) -> &Path {
+            &self.0
+        }
+    }
+
+    impl Drop for TempDir {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
     }
 
     fn free_addr() -> String {
@@ -440,7 +458,7 @@ mod process {
 
     #[test]
     fn a_forced_port_collision_is_reported_for_the_retry_loop() {
-        let dir = temp_dir("collision");
+        let dir = TempDir::new("collision");
         let occupied = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let addr = occupied.local_addr().unwrap().to_string();
         let line = match spawn_at(&dir, &addr, Some(1024 * 1024), None) {
@@ -452,7 +470,6 @@ mod process {
             "expected a retryable port error, got: {line}"
         );
         drop(occupied);
-        let _ = std::fs::remove_dir_all(&dir);
     }
 
     /// Restart the same journal while distinguishing a port collision from the
@@ -521,9 +538,41 @@ mod process {
     }
 
     #[test]
+    fn repeated_case_directories_leave_no_temp_residue() {
+        let mut paths = Vec::new();
+        for _ in 0..3 {
+            let directory = TempDir::new("residue");
+            std::fs::write(directory.join("journal"), vec![0u8; 1024 * 1024]).unwrap();
+            paths.push(directory.0.clone());
+        }
+        for path in paths {
+            assert!(
+                !path.exists(),
+                "temporary case directory was not removed: {path:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_panicking_case_still_removes_its_directory() {
+        let expected = std::env::temp_dir().join(format!(
+            "rillcache-memory-bound-panic-residue-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let result = std::panic::catch_unwind(|| {
+            let directory = TempDir::new("panic-residue");
+            std::fs::write(directory.join("journal"), vec![0u8; 1024]).unwrap();
+            panic!("simulated case failure");
+        });
+        assert!(result.is_err(), "the simulated case did not panic");
+        assert!(!expected.exists(), "panicking case left {expected:?}");
+    }
+
+    #[test]
     fn an_unbounded_process_reports_allocation_failure_without_silent_loss() {
         let _isolated = isolate_rss_fixture();
-        let dir = temp_dir("unbounded");
+        let dir = TempDir::new("unbounded");
         let mut server = spawn(&dir, Some(384 * 1024), None);
         let mut stream = connect(&server.addr).expect("connect");
         let value = vec![b'v'; 4 * 1024 * 1024];
@@ -575,13 +624,12 @@ mod process {
         }
         let _ = child.kill();
         let _ = child.wait();
-        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
     fn a_bounded_process_refuses_writes_and_survives_the_address_space_limit() {
         let _isolated = isolate_rss_fixture();
-        let dir = temp_dir("bounded");
+        let dir = TempDir::new("bounded");
         // A small derived budget keeps the drill short while still proving
         // that the refusal comes from the declared bound.
         let bound = 128 * 1024 * 1024;
@@ -616,6 +664,5 @@ mod process {
         drop(stream);
         let _ = server.child.kill();
         let _ = server.child.wait();
-        let _ = std::fs::remove_dir_all(&dir);
     }
 }

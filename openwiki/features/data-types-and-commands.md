@@ -1,11 +1,11 @@
 ---
 type: feature
-title: Data types, commands, and atomicity
-description: Maps Rillcache’s binary-safe data representations to command-family dispatch, key discovery, limits, atomicity boundaries, and tested compatibility constraints.
+title: Data types and commands
+description: Documents Rillcache’s binary-safe data representations, command-family dispatch, key discovery, arity and error dialects, mutation limits, and explicitly unsupported surfaces.
 tags: [data-types, collections, streams, geo, hyperloglog, commands]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-02T13:02:59.063Z
+    at: 2026-12-02T21:01:29.744Z
 sources:
   - id: openwiki-source-25016b93f9cf5f97ffcc38b0
     resource: repo://docs/collections.md
@@ -63,6 +63,8 @@ sources:
     resource: repo://src/engine/unsupported.rs
   - id: openwiki-source-b138603b71267515f1605cc6
     resource: repo://src/protocol.rs
+  - id: openwiki-source-24a66ac673c5f61cbcd03906
+    resource: repo://src/session/dispatch.rs
   - id: openwiki-source-bf6cda76234f60dd7eecaa7f
     resource: repo://src/session/mod.rs
   - id: openwiki-source-8297867b23c0b9c87e0af3b6
@@ -89,7 +91,7 @@ sources:
     resource: repo://tests/streams.rs
   - id: openwiki-source-752ca826b2e5c2d392344065
     resource: repo://tests/unsupported_surface.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-02T13:02:59.063Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-02T21:01:29.744Z" }
 ---
 
 # Data types and commands
@@ -140,8 +142,16 @@ merge are staged before admission, so an admission failure cannot publish a
 partial value.
 
 `MGET` returns null for a non-string key, whereas `MSET` may replace existing
-values. Numeric and floating-point operations reject invalid, overflowing or
-non-finite results without writing.
+values. Multi-key writes deduplicate repeated keys before admission, with the
+last value winning; `MSETNX` checks every distinct target and publishes either
+all of them or none. `MSETEX` applies the same counted key/value validation and
+supports the bounded expiry/condition options, while rejecting `GET` and
+value-comparison conditions. These commands calculate the final payload before
+publication, so an OOM or failed condition cannot leave a partial pair. `MGET`
+also rejects a reply whose encoded size would exceed 2 MiB before emitting any
+array elements. Numeric and floating-point operations reject invalid, overflowing
+or non-finite results without writing. This is the tested multi-key contract, not
+a general claim about every Redis multi-key option ([`src/engine/multikey.rs`](../../src/engine/multikey.rs#L14-L217), [`tests/multikey.rs`](../../tests/multikey.rs#L36-L156)).
 
 ## Collections
 
@@ -276,9 +286,14 @@ the router uses the same extraction to decide which owners to fence
 ([`src/engine/discovery/mod.rs`](../../src/engine/discovery/mod.rs#L154-L300), [`src/engine/router.rs`](../../src/engine/router.rs#L856-L930)).
 `COMMAND` exposes the table's arity, flags and key-spec fields, while command
 execution performs its own arity and option validation and returns RESP2 status,
-integer, bulk, array or error replies. Selected wording can use the configured
-Redis or Valkey error dialect; this is a narrow error-text switch, not a general
-compatibility mode ([`src/engine/error_dialect.rs`](../../src/engine/error_dialect.rs#L1-L78)).
+integer, bulk, array or error replies. The shared arity helper emits
+`-ERR wrong number of arguments for '<command>' command`; handlers may instead
+return command-specific syntax, integer-range, `WRONGTYPE`, `OOM` or unsupported
+text. Selected wording can use the configured `redis` or `valkey` error dialect;
+this is a narrow error-text switch, not a general compatibility mode. For
+example, `MSETEX` pair errors and `HGETDEL` field/count errors vary by dialect,
+as does the missing-shape error for `GEOSEARCH` ([`src/session/command.rs`](../../src/session/command.rs#L1-L20),
+[`src/engine/error_dialect.rs`](../../src/engine/error_dialect.rs#L1-L78)).
 
 Every accepted network command increments the sharded processed-command counter.
 When commandstats is enabled, the session records calls, elapsed microseconds,
@@ -293,15 +308,20 @@ command statistics ([`src/session/mod.rs`](../../src/session/mod.rs#L241-L320),
 
 ## Routing and command surface
 
-`ShardExecutor::execute_command` handles `PING` directly. `GET`, `SET` and `ECHO`
-use the hot string path; other store commands pass through disjoint family
-handlers in this order: strings, keyspace, collections, streams, pubsub, then
-admin. The collections handler puts the extended collection handler before the
-compact handler for shared `ZADD`/`ZRANGE` arms. The admin handler then handles
-configuration, discovery and explicit unsupported replies. Each family owns its
-command-name matching, so adding a command normally changes one family rather
-than a central match ([`src/engine/dispatch/mod.rs`](../../src/engine/dispatch/mod.rs#L1-L67),
-[`src/engine/dispatch/collections.rs`](../../src/engine/dispatch/collections.rs#L1-L24),
+`Session::execute_inner` performs connection checks, authentication and ACL
+checks, subscriber restrictions, transaction handling, and the `PING`/`GET`/`SET`/
+`ECHO` hot path before handing ordinary store commands to `execute_store`.
+`execute_store` may defer eligible commands to an owner worker; otherwise it calls
+the engine dispatcher and converts the RESP2 reply for RESP3. The engine dispatcher
+then tries disjoint family handlers in this order: strings, keyspace, collections,
+streams, pubsub, and admin. The collections family delegates extended list/hash/
+set/sorted-set operations before its compact collection commands; admin handles
+configuration, discovery, `QUIT`, and explicit unsupported replies. Each family
+owns its command-name matching, so adding a command normally changes one family
+rather than a central match ([`src/session/dispatch.rs`](../../src/session/dispatch.rs#L145-L249),
+[`src/session/dispatch.rs`](../../src/session/dispatch.rs#L391-L428),
+[`src/engine/dispatch/mod.rs`](../../src/engine/dispatch/mod.rs#L1-L67),
+[`src/engine/dispatch/collections.rs`](../../src/engine/dispatch/collections.rs#L1-L34),
 [`src/engine/dispatch/admin.rs`](../../src/engine/dispatch/admin.rs#L1-L34)).
 
 ```mermaid
@@ -376,17 +396,22 @@ focused tests and explicit exclusions, not as broad Redis compatibility
 - Key lifecycle commands apply uniformly to strings, collections, streams and geo sorted sets because all are `Entry` values.
 - No module, Lua script, function or command extension can add a new type.
 
-Cluster routing, module loading, RDB persistence, replication and serialisation
-commands do not pretend to work: `unsupported.rs` returns bounded capability
-errors or documented fallbacks. `WAIT` reports no replicas, RDB save commands
-return the RDB-disabled error, and `DUMP`, `RESTORE` and `MIGRATE` are rejected.
-The command matrix checks the advertised names and exact wire replies in default,
-one-worker and four-worker modes (`tests/command_matrix.rs`). Focused tests cover
-collection behaviour (`tests/collections.rs`), streams (`tests/streams.rs` and
-the stream lifecycle suites), geospatial commands, private HLL semantics and
-explicit unsupported replies (`tests/unsupported_surface.rs`). This page
-documents implemented, bounded and deliberately unsupported behaviour rather than
-broad Redis compatibility.
+Cluster routing, module loading, RDB persistence, replication, multiple databases
+and serialisation commands do not pretend to work: `unsupported.rs` returns
+bounded capability errors or documented fallbacks. `CLUSTER HELP` and `MODULE
+HELP` return explanatory one-item replies; `MODULE LIST` is empty, while module
+load/unload is rejected. `WAIT` returns zero because there are no replicas,
+`SAVE`/`BGSAVE` return the RDB-disabled error, `LASTSAVE` is zero, and
+`DUMP`/`RESTORE`/`MIGRATE` return the explicit serialization error after their
+own minimum-arity checks. `REPLICAOF NO ONE` is a no-op success, but other
+replication controls are rejected; `MOVE` and `SWAPDB` report the database-0-only
+boundary. The command matrix checks advertised names and exact wire replies in
+default, one-worker and four-worker modes (`tests/command_matrix.rs`). Focused
+tests cover collection behaviour (`tests/collections.rs`), streams
+(`tests/streams.rs` and the stream lifecycle suites), geospatial commands,
+private HLL semantics and explicit unsupported replies
+(`tests/unsupported_surface.rs`). This page documents implemented, bounded and
+deliberately unsupported behaviour rather than broad Redis compatibility.
 
 See [compatibility and production gaps](../boundaries/compatibility-and-production-gaps.md)
 for the wider boundary, [transactions, blocking and pubsub](./transactions-blocking-and-pubsub.md)

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a9a923a19a1fc43b0466e5f2fc8a381c4aa31800f8e09d9a14b21e2dc5efeffe",
+  "pageVersion": "sha256:ceda66278abe4a8de0f222232ffac884ea971dd4133eaca51b4169b4e5b0b648",
   "claims": [
     {
       "id": "claim_b5cd236f2d98497a8b975d385e0dfae8",
@@ -742,11 +742,19 @@
     },
     {
       "id": "claim_685b4d67332d433985638a0e16552706",
-      "statement": "The supported migration path is an offline bounded DB 0 SET import followed by private-journal creation, verified backup, and controlled startup; unsupported records are rejected and an existing journal is not overwritten.",
+      "statement": "The supported migration path is an offline bounded RESP command-stream import for supported writes in database 0 into Rillcache's private journal, followed by verified backup and controlled startup; unsupported records are rejected, an existing journal is not overwritten, and resume requires a verified input prefix. Transaction wrappers are flattened rather than replayed atomically, and native RDB/private-journal interchange and live cutover remain unsupported.",
       "evidence": [
         {
-          "resource": "repo://tests/migration_path.rs#L1-L18",
-          "version": "repo-lines-v1:sha256:26b5de29811415863761ffccedd47af76a3fe81d63fdb145cee792d569582ecc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmZjk5ZDc2ZGRkYzg2ZmE3MjNlNmIwYzYyNzYzZTljNDU2MWFlZTUwYmE1MjQxOTkwM2JkYmRmZmJmMDkzZDIifQ"
+          "resource": "repo://docs/migration.md#L1-L18",
+          "version": "repo-lines-v1:sha256:0e1a7074bc6d048548f64bcf391165b34df97cf8060b2ed114354cf9ae985c88:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlZWQxODQ3NmVjM2IxMjYwNzEzYTI2NDczMTQzNmU3NzNjOWZmYTc0MTY4YTgwYmMxNTNjMDFlYjJhZDRlYTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ZGQ4ZDlhMTExMWMyMDNjNGU3MDcyMDZkNTQzM2UzM2VjYjhjYjYxYzcwMWZmODFmNmIyMjk0YzczOGE4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkZjcyOTJmNzMwYzdiM2U1ZTI5MzI5M2I0MTU5MGE3ZDViOGViZTg4MWE0ZjJhNDUzZWU4YTE4YjkyOTVhNjUifQ"
+        },
+        {
+          "resource": "repo://docs/migration.md#L24-L58",
+          "version": "repo-lines-v1:sha256:aa5d651d34f31d5921a4af3795da88cbf23ca4bc4e5529a23930736c93af287d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3ZWRmYjcxY2JmNzAwNDU1ODFjYmFmOGYxNjZjYTdmYThjYzVkMzYxZDBiMTBmMThkMGJjOGI4OTJhNzE4NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0MTc5NGM1MTI5M2IxNDIxMjM1YjExZjRlOWM2NWNhYzJlYzRlOWVjOTU0ZjE3YWM4OTg0ZmYyZTRmMTAyZDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxY2Y0YjdiOGQ5NmNjMDIyODgyMzZhZDZiMmU0MTg0YmI0YzdhOTM1ZWM5YzdiOGI0N2VkZTY3NTk1YTdiODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhZGJhZDAyOTE1NTVkY2M4MDcxYjRmNDE5MmVjN2Y2ODc0NTk5ZjUwYmFlM2YxZTlmM2IwMTI2MmQxMzBhN2EifQ"
+        },
+        {
+          "resource": "repo://docs/migration.md#L76-L103",
+          "version": "repo-lines-v1:sha256:177e79e34d1b3af86b58cb0c0ee9ddd215885239e0f06bdc0a8b98b7d94a37f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkZmFhNGE4MjViNWIzNTUwMTcwNTg3MTU0ZGM4OGVkYzNkMzBkMDU5NDFhOTBjMTJjZjY4NmMyNTRhNmQzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzZmU2Y2ZjOTBjNDRkZjZiZDNkYTk2MjM1NDNmNGNhY2Q3ZmFhNGQ4NDIwNDM1NjQ4MzExNWUyYjIwY2NmMmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmYjc1MmIzYmExYTU1M2ZhZTcwZjMyMWY4YzQ5ZDcxZjliYTgwOTM1MTA1MjkyOGE4OTNlOWUxYjA0ZWY1MTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://tests/migration_path.rs#L86-L203",
@@ -799,10 +807,38 @@
           "version": "repo-lines-v1:sha256:c149d73baf00d023d507470ebc5bc291e7f3e1632d3dd0564764a8d750160c86:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1MWViNjc2ZmRkZjU5ZjgxODE5NjI1MTI1NGNlYWJmZWFkY2QwNDE5MmQwYzgxNDE0NjVkODM3OWM1ZTY1YmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3ZGI4ZTc0YmFmNjFkOWIyN2Y4Zjc4NjBhM2M4OWVlNzMzMzYyMDhlYWFhZmU1NjIwZmUzNTk5MDBmN2RjNWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlZGYxZGM2NjI2YzhjZmFjMzdiZmUxNmM0NzFmYWY3ZDYwMDdkMmQyMDU5ZDY5OTIyNmFkZTA4OGJmZDVjZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyZmM3OTAxZmI3OWJkMTVlZDQ1NTNiZGVlZGIxMzRiZDBlNDliNDA3YzY4ZGU2YmQ3NmIyMWJkNzFjOGUzNDAifQ"
         }
       ]
+    },
+    {
+      "id": "claim_52cd59eabe344382af5fffba2b5d9038",
+      "statement": "Scripting, replication, failover, cluster routing, and module loading are enforced as security-gated exclusions: the security acceptance test exercises their entry points in default, one-worker, and four-worker modes, requires explicit refusals, and verifies that sentinel data remains unchanged.",
+      "evidence": [
+        {
+          "resource": "repo://tests/security_gate.rs#L1-L14",
+          "version": "repo-lines-v1:sha256:a271dae56bb709963e746db0a38bbc6b2c51c25c2db3c42beb08664032b7b963:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhMzFmMzdmYTNiNTRlMGY2ZTdmZTVlOWVlMjQxOGExM2IzYzdmYzFmNmFiOGU4NTYxODVmNDEyMjFhZTQ2YWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1YzJhMDFmOGMwNDc3OTE0M2RjMWJjZTkyZmQzZTI5ZjhhOGQyMGY1YmY1YWVlZjg5YjcxZTlhNGZlMzg5OTQifQ"
+        },
+        {
+          "resource": "repo://tests/security_gate.rs#L75-L149",
+          "version": "repo-lines-v1:sha256:663b934f11b98650ec877cd60cf1c28a0c43a3684de7320957471e06ec42685b:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmODQyMGZjMzVmOWJkZTQxOGQxOGVlNzk0ODIzNDVkMmU0YTFiYjBhYzYyMmUwNWE5N2NjZWJmODk5ZTNhYWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_69a687a3194d4b108511d4366d0245a3",
+      "statement": "Reference-server comparisons are optional rather than default compatibility gates: the reference tests are ignored unless a disposable RESP2 reference address and kind are supplied, and the exercised corpus is focused rather than a general support window.",
+      "evidence": [
+        {
+          "resource": "repo://tests/reference.rs#L1-L20",
+          "version": "repo-lines-v1:sha256:4868dfc614d0237472b89c1866583bbd397e0d8c4112fd0c6fd4794dd1066f05:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZDc4NDMyNjNiYjRiNjE1MDJiN2FlOWQ5MmFjN2IxMjFiOGQ3MGU0ZjE0MjFhZmQ3MTliZmZjNWU4OThmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1MmIwNmZjZGJhYjc5OWIyMGJiZWQ1Y2Y1MzZmZjJhMjFiYmU3ZWZmMzExODc2MmYyM2QyNzhlOTczNjdlYTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3MjVhMDQyNjE3NWYwYWQzOTA3ZTNiYmQyYWY5Yzg5MGNlMzZjNzRiNjA5ZDk1NjYwODY4NTIwNGU0ZDM4ODAifQ"
+        },
+        {
+          "resource": "repo://tests/reference.rs#L53-L83",
+          "version": "repo-lines-v1:sha256:ad419dbde9bbaf60fef3fb496915ca0c00a25955e7012c749851c6a53e2b605a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5NzcwMmI0MWU2YmY5YTdiMmQ0NTA5MTM2OTA5ZDQ0YjcyMDU0NjdiODU2NmMxYjQ5MDI0ZGY4MGJjNTcwMGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyYTUyMjYyNmRiNDZjMDk5YzVkOWZjN2RmOTVlYmEwOWQ0ZjkzMDNhYWViNDQ3NmYxYmJkNWMxZTRlOTYxMTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzMWJmZWYwMzE3MmQxZjJkMjQ2NGI1OTVkZjQzMGM3MjVjZGY5YjRkMmQxNzgyYTYxOGU0Nzg5ZDZiNDMzYTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlYWE3MGNjZTI4NzdkZmMyMGJjOGZkYWFkZDk2MTRmODg0ZDU3NjYyMWU3NWQxOGM1ZjJiYzMxY2UwY2U2OWIifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-02T13:02:59.063Z"
+    "at": "2026-12-02T21:01:29.744Z"
   }
 }
