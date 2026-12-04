@@ -46,6 +46,7 @@ fn pilot_qualification_scripts_pass_their_offline_checks() {
     let scripts = [
         "scripts/test_check_soak_thresholds.py",
         "scripts/test_pilot_report.py",
+        "scripts/test_pilot_matrix_report.py",
     ];
     for script in scripts {
         let output = Command::new("python3")

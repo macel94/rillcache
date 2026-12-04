@@ -122,7 +122,9 @@ def tls_ping(port: int) -> None:
 
 
 @contextmanager
-def managed_server(label: str, candidate: Path, work: Path):
+def managed_server(
+    label: str, candidate: Path, work: Path, expected_candidate_sha256: str | None = None
+):
     """One clean, joined server per matrix row, with its identity and logs."""
     work.mkdir(parents=True, exist_ok=False)
     chain = work / "chain.pem"
@@ -130,6 +132,9 @@ def managed_server(label: str, candidate: Path, work: Path):
     if label == "rillcache":
         # The 10k × 16 KiB data set exceeds the normal 64 MiB payload cap.
         binary = candidate.resolve(strict=True)
+        binary_sha256 = common.digest(binary)
+        if expected_candidate_sha256 and binary_sha256 != expected_candidate_sha256:
+            raise RuntimeError("candidate binary changed after matrix identity was recorded")
         port = 0  # Read the kernel-assigned TLS port from our child's log.
         argv = [str(binary), "--bind", "127.0.0.1:0", "--tls-bind", "127.0.0.1:0",
                 "--tls-cert-file", str(chain), "--tls-key-file", str(KEY),

@@ -68,6 +68,7 @@ def configurations(smoke: bool) -> list[dict]:
 def run_configuration(
     dotnet: Path, label: str, server: str, tls_fingerprint: str | None, config: dict,
     output: Path, server_pid: int | None, smoke: bool,
+    candidate_binary_sha256: str | None = None,
 ) -> dict:
     command = [
         str(dotnet),
@@ -110,6 +111,8 @@ def run_configuration(
     record = json.loads(output.read_text(encoding="utf-8"))
     validate_record(record, config, label, server, tls_fingerprint is not None, server_pid)
     record["smoke"] = smoke
+    if label == "rillcache" and candidate_binary_sha256:
+        record["candidate_binary_sha256"] = candidate_binary_sha256
     common.save(output, record)
     return record
 
@@ -192,10 +195,27 @@ def main(argv: list[str] | None = None) -> int:
     certificate = pilot_servers.CHAIN if args.managed else args.server_cert
     output = args.output.resolve()
     records: list[dict] = []
+    candidate_binary_sha256 = None
+    candidate_source_sha = None
+    candidate_source_dirty = None
     try:
+        if args.managed:
+            candidate_path = args.candidate.resolve(strict=True)
+            candidate_binary_sha256 = common.digest(candidate_path)
+            candidate_source_sha = subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, timeout=30
+            ).strip()
+            candidate_source_dirty = bool(subprocess.check_output(
+                ["git", "status", "--porcelain"], cwd=ROOT, text=True, timeout=30
+            ).strip())
         output.mkdir(parents=True, exist_ok=False)
         # Mark status before starting the first cell, including partial smokes.
-        common.save(output / "status.json", {"smoke": args.smoke, "managed": args.managed, "complete": False})
+        common.save(output / "status.json", {
+            "smoke": args.smoke, "managed": args.managed, "complete": False,
+            "candidate_binary_sha256": candidate_binary_sha256,
+            "candidate_source_sha": candidate_source_sha,
+            "candidate_source_dirty": candidate_source_dirty,
+        })
         tls_fingerprint = dotnet_pilot.certificate_fingerprint(certificate) if certificate else None
         sdk = subprocess.check_output([str(dotnet), "--version"], cwd=PROJECT, text=True, timeout=30).strip()
         pins = dotnet_pilot.pins()
@@ -208,10 +228,18 @@ def main(argv: list[str] | None = None) -> int:
                 name = f"{label}-v{config['value_bytes']}-p{config['inflight']}"
                 path = output / f"{name}.json"
                 print(f"running {name}", file=sys.stderr, flush=True)
-                endpoint = (pilot_servers.managed_server(label, args.candidate, output / name / "server")
-                            if args.managed else nullcontext((server, None)))
+                endpoint = (
+                    pilot_servers.managed_server(
+                        label, args.candidate, output / name / "server",
+                        candidate_binary_sha256 if label == "rillcache" else None,
+                    )
+                    if args.managed else nullcontext((server, None))
+                )
                 with endpoint as (address, pid):
-                    records.append(run_configuration(dotnet, label, address, tls_fingerprint, config, path, pid, args.smoke))
+                    records.append(run_configuration(
+                        dotnet, label, address, tls_fingerprint, config, path, pid, args.smoke,
+                        candidate_binary_sha256 if label == "rillcache" else None,
+                    ))
     except (OSError, KeyError, TypeError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
         print(f"FAIL: {error}", file=sys.stderr)
         return 1
@@ -223,13 +251,21 @@ def main(argv: list[str] | None = None) -> int:
         "managed": args.managed,
         "tls_pinned_by_sha256": tls_fingerprint,
         "client_sha256": common.digest(ASSEMBLY),
+        "candidate_binary_sha256": candidate_binary_sha256,
+        "candidate_source_sha": candidate_source_sha,
+        "candidate_source_dirty": candidate_source_dirty,
         "pins": pins,
         "records": records,
     }
     common.save(output / "matrix.json", payload)
     summary = summarize(records, args.smoke)
     (output / "matrix.md").write_text(summary, encoding="utf-8")
-    common.save(output / "status.json", {"smoke": args.smoke, "managed": args.managed, "complete": True})
+    common.save(output / "status.json", {
+        "smoke": args.smoke, "managed": args.managed, "complete": True,
+        "candidate_binary_sha256": candidate_binary_sha256,
+        "candidate_source_sha": candidate_source_sha,
+        "candidate_source_dirty": candidate_source_dirty,
+    })
     print(summary, end="")
     return 0
 
