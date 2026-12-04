@@ -120,9 +120,13 @@ hcloud server list -l pilot-run          # or list them by label prefix
      `scripts/controlled_run.py`;
    - `matrix`: `scripts/dotnet_benchmark.py --managed` runs all 12 TLS cells
      sequentially, starting a clean, owned, reply-validated and joined server
-     for each cell. It records the .NET client and binary identities, per-run
-     server RSS and Linux cgroup v2 memory (when available; may include other
-     processes), and the complete/partial outcome in `dotnet/status.json`.
+     for each cell. The managed matrix records candidate binary SHA-256, checked-
+     out source commit and worktree-dirty flag in `matrix.json` and `status.json`;
+     it repeats the binary hash on each Rillcache cell and checks the candidate
+     has not changed before every launch. Per-server `server.json` also retains
+     the launched executable hash. The matrix records the .NET client identity,
+     per-run server RSS and Linux cgroup v2 memory (when available; may include
+     other processes), and the complete/partial outcome.
      Rillcache uses a 256 MiB logical payload budget to fit the 16 KiB data set;
      this is not an RSS cap. The 32 configured StackExchange.Redis multiplexers
      may each open an interactive and a subscription socket. Non-managed endpoints do not provide server memory

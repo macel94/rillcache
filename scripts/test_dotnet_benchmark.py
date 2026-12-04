@@ -17,6 +17,8 @@ class MatrixTests(unittest.TestCase):
         work = tempfile.TemporaryDirectory()
         self.addCleanup(work.cleanup)
         self.output = Path(work.name) / "dotnet"
+        self.candidate = Path(work.name) / "rillcache"
+        self.candidate.write_bytes(b"candidate fixture")
 
     def record(self, config, label="rillcache", address="127.0.0.1:1234", pid=123):
         return {
@@ -30,6 +32,16 @@ class MatrixTests(unittest.TestCase):
                 for i in range(config["runs"])
             ],
         }
+
+    def test_managed_matrix_rechecks_candidate_binary_before_launch(self):
+        candidate = self.output.parent / "candidate"
+        candidate.write_bytes(b"changed candidate")
+        with mock.patch.object(benchmark.pilot_servers.common, "digest", return_value="actual"):
+            with self.assertRaisesRegex(RuntimeError, "candidate binary changed"):
+                with benchmark.pilot_servers.managed_server(
+                    "rillcache", candidate, self.output, "expected"
+                ):
+                    self.fail("server must not launch after an identity mismatch")
 
     def test_strict_record_does_not_accept_plaintext_bad_timings_or_partial_repeats(self):
         config = benchmark.configurations(False)[0]
@@ -50,7 +62,10 @@ class MatrixTests(unittest.TestCase):
         active, joined = [], []
 
         @contextmanager
-        def start(label, _candidate, _work):
+        def start(label, _candidate, _work, _expected_sha256=None):
+            self.assertEqual(
+                _expected_sha256, "b" * 64 if label == "rillcache" else None
+            )
             self.assertEqual(active, [])
             active.append(label)
             try:
@@ -71,16 +86,25 @@ class MatrixTests(unittest.TestCase):
             Path(arg("--out")).write_text(json.dumps(self.record(settings, active[0])))
             return {"exit_code": int(fail)}
 
+        def check_output(argv, **_kwargs):
+            if argv[0] == "dotnet":
+                return "10.0.404\n"
+            if argv[1:3] == ["rev-parse", "HEAD"]:
+                return "a" * 40 + "\n"
+            return ""
+
         with (mock.patch.object(benchmark.pilot_servers, "managed_server", start),
               mock.patch.object(benchmark.dotnet_pilot, "find_dotnet", return_value=Path("dotnet")),
               mock.patch.object(benchmark.dotnet_pilot, "certificate_fingerprint", return_value="pinned"),
               mock.patch.object(benchmark.dotnet_pilot, "build"),
-              mock.patch.object(benchmark.subprocess, "check_output", return_value="10.0.404\n"),
+              mock.patch.object(benchmark.subprocess, "check_output", side_effect=check_output),
               mock.patch.object(benchmark.common, "checked"),
               mock.patch.object(benchmark.common, "command", side_effect=command),
-              mock.patch.object(benchmark.common, "digest", return_value="hash"),
+              mock.patch.object(benchmark.common, "digest", return_value="b" * 64),
               redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO())):
-            result = benchmark.main(["--managed", "--output", str(self.output)] + (["--smoke"] if smoke else []))
+            result = benchmark.main([
+                "--managed", "--candidate", str(self.candidate), "--output", str(self.output)
+            ] + (["--smoke"] if smoke else []))
         return result, joined
 
     def test_matrix_requires_twelve_isolated_cells_and_three_repetitions(self):
@@ -89,6 +113,11 @@ class MatrixTests(unittest.TestCase):
         self.assertEqual(joined, ["rillcache"] * 4 + ["redis"] * 4 + ["valkey"] * 4)
         matrix = json.loads((self.output / "matrix.json").read_text())
         self.assertEqual(sum(len(cell["runs"]) for cell in matrix["records"]), 36)
+        self.assertEqual(matrix["candidate_binary_sha256"], "b" * 64)
+        self.assertEqual(matrix["candidate_source_sha"], "a" * 40)
+        self.assertFalse(matrix["candidate_source_dirty"])
+        self.assertTrue(all(cell["candidate_binary_sha256"] == "b" * 64
+                            for cell in matrix["records"] if cell["label"] == "rillcache"))
         for cell in matrix["records"]:
             self.assertEqual((cell["keys"], cell["connections"], cell["read_ratio"], cell["ttl_seconds"]),
                              (10_000, 32, 0.8, 300))
@@ -101,8 +130,12 @@ class MatrixTests(unittest.TestCase):
         result, joined = self.run_managed(smoke=True, fail=True)
         self.assertEqual(result, 1)
         self.assertEqual(joined, ["rillcache"])
-        self.assertEqual(json.loads((self.output / "status.json").read_text()),
-                         {"complete": False, "managed": True, "smoke": True})
+        self.assertEqual(json.loads((self.output / "status.json").read_text()), {
+            "complete": False, "managed": True, "smoke": True,
+            "candidate_binary_sha256": "b" * 64,
+            "candidate_source_sha": "a" * 40,
+            "candidate_source_dirty": False,
+        })
         self.assertFalse((self.output / "matrix.json").exists())
 
     def test_non_smoke_external_plaintext_is_refused(self):
