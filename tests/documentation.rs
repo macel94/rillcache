@@ -566,7 +566,7 @@ fn release_binary_reproducibility_is_checked_before_publishing() {
 
     let docs = std::fs::read_to_string(manifest.join("docs/build-reproducibility.md"))
         .expect("build reproducibility documentation");
-    for phrase in ["--remap-path-prefix", "1.100.0", "Container image digests"] {
+    for phrase in ["--remap-path-prefix", "1.100.1", "Container image digests"] {
         assert!(
             docs.contains(phrase),
             "docs/build-reproducibility.md must state {phrase}"

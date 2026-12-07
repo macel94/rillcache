@@ -22,7 +22,7 @@ def record(**overrides):
     data = {
         "schema": 1,
         "commit": "c" * 40,
-        "toolchain": "1.100.0",
+        "toolchain": repro.toolchain_from(REPO_ROOT),
         "flags": "--remap-path-prefix=/src=/build",
         "binary": "rillcache",
         "binary_sha256": DIGEST,
@@ -198,6 +198,14 @@ class CommandLineTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.run_main(["--verify-record", str(stale)], return_value=DIGEST)
 
+    def test_verify_record_rejects_a_record_for_another_toolchain(self):
+        with tempfile.TemporaryDirectory() as workdir:
+            path = Path(workdir, "record.json")
+            path.write_text(record(toolchain="0.0.0"))
+            with mock.patch("builtins.print"):
+                with self.assertRaises(ValueError):
+                    self.run_main(["--verify-record", str(path)])
+
     def test_verify_record_requires_the_recorded_digest(self):
         def rebuild(*_args, **kwargs):
             return repro.compare(DIGEST, DIGEST, kwargs.get("expected"))
@@ -219,7 +227,7 @@ class RepositoryContractTests(unittest.TestCase):
 
     def test_documentation_records_the_method_and_limits(self):
         docs = (REPO_ROOT / "docs" / "build-reproducibility.md").read_text()
-        for phrase in ("--remap-path-prefix", "1.100.0", "does not", "Container"):
+        for phrase in ("--remap-path-prefix", "1.100.1", "does not", "Container"):
             self.assertIn(phrase, docs)
 
     def test_checklist_item_is_flipped(self):
