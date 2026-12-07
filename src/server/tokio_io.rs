@@ -9,7 +9,8 @@ use crate::engine::{ServerServices, ShardExecutor};
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Mutex;
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use std::task::Poll;
+use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 use tokio::net::{TcpListener as TokioListener, TcpStream as TokioStream};
 use tokio::sync::{Semaphore, mpsc, oneshot};
 use tokio::task::JoinSet;
@@ -22,6 +23,11 @@ const POLL_TICK: Duration = Duration::from_millis(10);
 
 type Controls = Arc<Mutex<HashMap<u64, TcpStream>>>;
 type Tasks = JoinSet<io::Result<()>>;
+type AcceptedSocket = (
+    TokioStream,
+    std::net::SocketAddr,
+    Option<Arc<super::tls::TlsAcceptor>>,
+);
 type ColdJob = Box<dyn FnOnce() + Send>;
 
 struct Accepted {
@@ -31,17 +37,47 @@ struct Accepted {
     registration: ClientRegistration,
 }
 
-struct ClientRegistration {
+pub(crate) struct TlsAccepted {
+    stream: TcpStream,
+    acceptor: Arc<super::tls::TlsAcceptor>,
+    session: Session,
+    pubsub: Receiver<Vec<u8>>,
+    control: TcpStream,
+    registration: ClientRegistration,
+}
+
+pub(crate) struct ClientRegistration {
     id: u64,
     store: Arc<ServerServices>,
-    controls: Controls,
+    controls: Option<Controls>,
+}
+
+impl ClientRegistration {
+    pub(crate) fn untracked(id: u64, store: Arc<ServerServices>) -> Self {
+        Self {
+            id,
+            store,
+            controls: None,
+        }
+    }
+
+    fn track(&mut self, controls: Controls, control: TcpStream) -> io::Result<()> {
+        controls
+            .lock()
+            .map_err(|_| io::Error::other("Tokio client registry poisoned"))?
+            .insert(self.id, control);
+        self.controls = Some(controls);
+        Ok(())
+    }
 }
 
 impl Drop for ClientRegistration {
     fn drop(&mut self) {
         self.store.pubsub_remove_client(self.id);
         self.store.unregister_client(self.id);
-        if let Ok(mut controls) = self.controls.lock() {
+        if let Some(controls) = &self.controls
+            && let Ok(mut controls) = controls.lock()
+        {
             controls.remove(&self.id);
         }
     }
@@ -146,14 +182,57 @@ impl Context {
             let _failure = context.failure_guard();
             let _registration = accepted.registration;
             let stream = TokioStream::from_std(accepted.stream)?;
-            serve_connection(
-                stream,
+            let mut stream = stream;
+            let result = serve_connection(
+                &mut stream,
                 accepted.session,
                 accepted.pubsub,
                 &context,
                 executor,
             )
+            .await;
+            result.and(stream.shutdown().await)
+        });
+    }
+
+    fn spawn_tls(
+        self: &Arc<Self>,
+        tasks: &mut Tasks,
+        accepted: TlsAccepted,
+        executor: Option<Rc<ShardExecutor>>,
+    ) {
+        let context = Arc::clone(self);
+        tasks.spawn_local(async move {
+            let TlsAccepted {
+                stream: socket,
+                acceptor,
+                session,
+                pubsub,
+                control,
+                mut registration,
+            } = accepted;
+            registration.track(Arc::clone(&context.controls), control)?;
+            let handshake = tokio::task::spawn_blocking(move || {
+                socket.set_nonblocking(false)?;
+                let (connection, mapped_user) = acceptor.accept(socket)?;
+                let (conn, socket) = connection.into_async_parts()?;
+                Ok::<_, io::Error>((socket, conn, mapped_user))
+            })
             .await
+            .map_err(|error| io::Error::other(format!("TLS handshake task failed: {error}")))?;
+            let (socket, conn, mapped_user) = handshake?;
+            let result = serve_tls_client(
+                socket,
+                conn,
+                mapped_user,
+                session,
+                pubsub,
+                &context,
+                executor,
+            )
+            .await;
+            drop(registration);
+            result
         });
     }
 }
@@ -186,6 +265,7 @@ struct ColdExecutor {
 
 enum ColdOperation<'a> {
     Command(&'a [u8]),
+    ClientCertificate { client_id: u64, username: &'a [u8] },
     Paused,
     Blocked,
     Maintenance,
@@ -211,7 +291,17 @@ impl ColdExecutor {
         }
         let frame = match operation {
             ColdOperation::Command(frame) => Some(frame.to_vec()),
-            ColdOperation::Paused | ColdOperation::Blocked | ColdOperation::Maintenance => None,
+            ColdOperation::ClientCertificate { .. }
+            | ColdOperation::Paused
+            | ColdOperation::Blocked
+            | ColdOperation::Maintenance => None,
+        };
+        let client_certificate = match operation {
+            ColdOperation::ClientCertificate {
+                client_id,
+                username,
+            } => Some((client_id, username.to_vec())),
+            _ => None,
         };
         let blocked = matches!(operation, ColdOperation::Blocked);
         let maintenance = matches!(operation, ColdOperation::Maintenance);
@@ -228,6 +318,14 @@ impl ColdExecutor {
                 })
                 .expect("previously validated cold frame")
                 .map(|(action, _)| action)
+            } else if let Some((client_id, username)) = client_certificate {
+                match store.authenticate_client_certificate_user(client_id, &username) {
+                    Ok(canonical) => {
+                        owned_session.set_tls_client_user(canonical);
+                        Some(Action::Continue)
+                    }
+                    Err(_) => Some(Action::Close),
+                }
             } else if maintenance {
                 store.purge_expired(128);
                 store.evict_over_budget();
@@ -270,11 +368,31 @@ pub(super) fn serve(
     stopping: Arc<AtomicBool>,
     workers: usize,
 ) -> io::Result<()> {
-    serve_with_task_limit(listener, config, store, stopping, workers, None)
+    serve_with_task_limit(listener, None, config, store, stopping, workers, None)
+}
+
+pub(super) fn serve_with_tls(
+    listener: TcpListener,
+    tls_listener: TcpListener,
+    acceptor: Arc<super::tls::TlsAcceptor>,
+    config: Config,
+    store: Arc<Store>,
+    stopping: Arc<AtomicBool>,
+) -> io::Result<()> {
+    serve_with_task_limit(
+        listener,
+        Some((tls_listener, acceptor)),
+        config,
+        store,
+        stopping,
+        1,
+        None,
+    )
 }
 
 fn serve_with_task_limit(
     listener: TcpListener,
+    tls: Option<(TcpListener, Arc<super::tls::TlsAcceptor>)>,
     config: Config,
     store: Arc<Store>,
     stopping: Arc<AtomicBool>,
@@ -286,7 +404,7 @@ fn serve_with_task_limit(
     let controls = Arc::new(Mutex::new(HashMap::new()));
     // Compatibility modes have one published synchronous Store owner. Start it
     // outside any async runtime; all later bridge calls use the cold service.
-    if workers > 1 || config.tls_bind_addr.is_some() {
+    if workers > 1 || (config.tls_bind_addr.is_some() && tls.is_none()) {
         store.ensure_external_owner();
     }
     let (sender, mut receiver) = mpsc::channel::<ColdJob>(1);
@@ -347,7 +465,7 @@ fn serve_with_task_limit(
             .build()?;
         tokio::task::LocalSet::new().block_on(
             &runtime,
-            accept_with_storage(listener, Arc::clone(&context), &lanes),
+            accept_with_storage(listener, tls, Arc::clone(&context), &lanes),
         )
     })();
     context.stop();
@@ -423,12 +541,13 @@ async fn join_tasks_bounded(context: &Context, tasks: &mut Tasks) -> io::Result<
 
 async fn accept_with_storage(
     listener: TcpListener,
+    tls: Option<(TcpListener, Arc<super::tls::TlsAcceptor>)>,
     context: Arc<Context>,
     lanes: &[Lane],
 ) -> io::Result<()> {
-    // Install !Send Data on the actual socket thread. Mixed TLS or multiple
-    // network runtimes use the compatibility owner, never several Data copies.
-    let local = if lanes.is_empty() && context.config.tls_bind_addr.is_none() {
+    // Install !Send Data on runtime zero; integrated TLS sessions share this
+    // executor. Multiple network runtimes retain the compatibility owner.
+    let local = if lanes.is_empty() {
         context.store.install_local()
     } else {
         None
@@ -454,7 +573,7 @@ async fn accept_with_storage(
     } else {
         (None, None)
     };
-    let mut result = accept_loop(listener, Arc::clone(&context), lanes, executor).await;
+    let mut result = accept_loop(listener, tls, Arc::clone(&context), lanes, executor).await;
     if let Some((finished, driver)) = driver {
         // A task panic/cancellation can drop its reply receiver while a cold
         // job still owns session state. Keep the local bridge/Data alive until
@@ -475,16 +594,62 @@ async fn accept_with_storage(
     result
 }
 
+fn poll_accept(
+    listener: &TokioListener,
+    cx: &mut std::task::Context<'_>,
+    acceptor: Option<&Arc<super::tls::TlsAcceptor>>,
+) -> Poll<io::Result<AcceptedSocket>> {
+    match listener.poll_accept(cx) {
+        Poll::Ready(Ok((stream, peer))) => Poll::Ready(Ok((stream, peer, acceptor.cloned()))),
+        Poll::Ready(Err(error)) => Poll::Ready(Err(error)),
+        Poll::Pending => Poll::Pending,
+    }
+}
+
+async fn accept_next(
+    listener: &TokioListener,
+    tls: Option<&(TokioListener, Arc<super::tls::TlsAcceptor>)>,
+    prefer_tls: bool,
+) -> io::Result<AcceptedSocket> {
+    std::future::poll_fn(|cx| match (prefer_tls, tls) {
+        (true, Some((tls_listener, acceptor))) => {
+            let first = poll_accept(tls_listener, cx, Some(acceptor));
+            if first.is_ready() {
+                first
+            } else {
+                poll_accept(listener, cx, None)
+            }
+        }
+        (false, Some((tls_listener, acceptor))) => {
+            let first = poll_accept(listener, cx, None);
+            if first.is_ready() {
+                first
+            } else {
+                poll_accept(tls_listener, cx, Some(acceptor))
+            }
+        }
+        (_, None) => poll_accept(listener, cx, None),
+    })
+    .await
+}
+
 async fn accept_loop(
     listener: TcpListener,
+    tls: Option<(TcpListener, Arc<super::tls::TlsAcceptor>)>,
     context: Arc<Context>,
     lanes: &[Lane],
     executor: Option<Rc<ShardExecutor>>,
 ) -> io::Result<()> {
     let listener = TokioListener::from_std(listener)?;
+    let tls = tls
+        .map(|(listener, acceptor)| {
+            TokioListener::from_std(listener).map(|listener| (listener, acceptor))
+        })
+        .transpose()?;
     let mut tasks = Tasks::new();
     let mut pending = None;
     let mut next_lane = 0;
+    let mut prefer_tls = false;
     let mut turns = 0usize;
     let mut maintenance = Instant::now();
     let result = async {
@@ -551,21 +716,28 @@ async fn accept_loop(
                 }
                 continue;
             }
-            let (mut stream, peer) = match tokio::time::timeout(POLL_TICK, listener.accept()).await
+            let (mut stream, peer, acceptor) = match tokio::time::timeout(
+                POLL_TICK,
+                accept_next(&listener, tls.as_ref(), prefer_tls),
+            )
+            .await
             {
                 Err(_) => continue,
                 Ok(Ok(pair)) => pair,
                 Ok(Err(error)) if error.kind() == io::ErrorKind::Interrupted => continue,
                 Ok(Err(error)) => return Err(error),
             };
+            prefer_tls = !prefer_tls;
             context.store.record_connection();
             if context.store.connected_clients() >= context.store.max_clients() {
                 context.store.record_rejected_connection();
-                let _ = tokio::time::timeout(
-                    POLL_TICK,
-                    stream.write_all(b"-ERR max number of clients reached\r\n"),
-                )
-                .await;
+                if acceptor.is_none() {
+                    let _ = tokio::time::timeout(
+                        POLL_TICK,
+                        stream.write_all(b"-ERR max number of clients reached\r\n"),
+                    )
+                    .await;
+                }
                 continue;
             }
             stream.set_nodelay(true)?;
@@ -577,27 +749,33 @@ async fn accept_loop(
             session.set_peer(peer);
             session.set_pubsub_sender(sender);
             let id = session.id();
-            // Construct the guard before either registry insertion so every
-            // error path unregisters and releases its control descriptor.
-            let registration = ClientRegistration {
-                id,
-                store: context.store.services_handle(),
-                controls: Arc::clone(&context.controls),
-            };
+            let store = context.store.services_handle();
             context
                 .store
                 .register_client(id, peer, local, control.try_clone()?);
-            context
-                .controls
-                .lock()
-                .map_err(|_| io::Error::other("Tokio client registry poisoned"))?
-                .insert(id, control);
-            pending = Some(Accepted {
-                stream,
-                session,
-                pubsub,
-                registration,
-            });
+            if let Some(acceptor) = acceptor {
+                context.spawn_tls(
+                    &mut tasks,
+                    TlsAccepted {
+                        stream,
+                        acceptor,
+                        session,
+                        pubsub,
+                        control,
+                        registration: ClientRegistration::untracked(id, store),
+                    },
+                    executor.clone(),
+                );
+            } else {
+                let mut registration = ClientRegistration::untracked(id, store);
+                registration.track(Arc::clone(&context.controls), control)?;
+                pending = Some(Accepted {
+                    stream,
+                    session,
+                    pubsub,
+                    registration,
+                });
+            }
         }
     }
     .await;
@@ -636,7 +814,11 @@ async fn worker(mut receiver: mpsc::Receiver<Accepted>, context: Arc<Context>) -
     result.and(join_tasks_bounded(&context, &mut tasks).await)
 }
 
-async fn write_reply(stream: &mut TokioStream, reply: &[u8], timeout: Duration) -> io::Result<()> {
+async fn write_reply<S: AsyncWrite + Unpin>(
+    stream: &mut S,
+    reply: &[u8],
+    timeout: Duration,
+) -> io::Result<()> {
     // The deadline is per write-progress step, not per reply: a slow but
     // continuously draining reader must survive arbitrarily long replies, while
     // a peer that stops draining is shed after one full timeout without any
@@ -658,8 +840,8 @@ async fn write_reply(stream: &mut TokioStream, reply: &[u8], timeout: Duration) 
     Ok(())
 }
 
-async fn close_after_reply(
-    stream: &mut TokioStream,
+async fn close_after_reply<S: AsyncRead + AsyncWrite + Unpin>(
+    stream: &mut S,
     reply: &[u8],
     timeout: Duration,
 ) -> io::Result<()> {
@@ -690,8 +872,46 @@ fn cold_command(args: &[&[u8]]) -> bool {
         .is_some_and(|name| name.eq_ignore_ascii_case(b"ACL"))
 }
 
-async fn serve_connection(
-    mut stream: TokioStream,
+async fn serve_tls_client(
+    socket: TcpStream,
+    conn: rustls::ServerConnection,
+    mapped_user: Option<Vec<u8>>,
+    mut session: Session,
+    pubsub: Receiver<Vec<u8>>,
+    context: &Context,
+    executor: Option<Rc<ShardExecutor>>,
+) -> io::Result<()> {
+    let stream = TokioStream::from_std(socket)?;
+    let mut stream = crate::server::tls::AsyncTlsStream::new(stream, conn);
+    if let Some(username) = mapped_user {
+        let mut output = Vec::new();
+        let client_id = session.id();
+        if context
+            .cold
+            .run(
+                &mut session,
+                &mut output,
+                context,
+                ColdOperation::ClientCertificate {
+                    client_id,
+                    username: &username,
+                },
+            )
+            .await?
+            == Some(Action::Close)
+        {
+            return Ok(());
+        }
+    }
+    serve_connection(&mut stream, session, pubsub, context, executor).await?;
+    match tokio::time::timeout(context.reply_timeout(), stream.shutdown()).await {
+        Ok(result) => result,
+        Err(_) => Err(io::Error::new(io::ErrorKind::TimedOut, "TLS close timeout")),
+    }
+}
+
+async fn serve_connection<S: AsyncRead + AsyncWrite + Unpin>(
+    mut stream: &mut S,
     mut session: Session,
     pubsub: Receiver<Vec<u8>>,
     context: &Context,

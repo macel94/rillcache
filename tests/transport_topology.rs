@@ -191,7 +191,7 @@ fn runtime_zero_preserves_launch_mask_before_and_after_traffic() {
 }
 
 #[test]
-fn mixed_tls_compatibility_workers_preserve_launch_cpuset_and_are_counted() {
+fn integrated_tls_avoids_compatibility_threads_and_preserves_launch_cpuset() {
     let expected = process_affinity(std::process::id());
     let budget = thread::available_parallelism()
         .map(usize::from)
@@ -215,9 +215,12 @@ fn mixed_tls_compatibility_workers_preserve_launch_cpuset_and_are_counted() {
         }
         tasks += 1;
     }
-    // N network runtimes + bounded cold service + shared data owner + TLS
-    // accept + one joined signal supervisor.
-    assert_eq!(tasks, budget + 4);
+    // TLS and plaintext share the owner-local network runtime: there is no
+    // separate Store owner, TLS acceptor, or compatibility runtime to count.
+    assert!(
+        tasks < budget + 4,
+        "TLS must not spawn compatibility workers"
+    );
     process.shutdown(&mut stream);
 }
 
