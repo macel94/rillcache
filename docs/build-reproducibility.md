@@ -28,7 +28,7 @@ The rest of the input set is already pinned in the repository:
 
 | Input | Pin |
 | --- | --- |
-| Toolchain | `rust-toolchain.toml`, channel `1.100.0` |
+| Toolchain | `rust-toolchain.toml`, channel `1.100.1` |
 | Crates | vendored under `vendor/`, `--locked --offline` |
 | Source | `git archive <ref>`, so no untracked file can leak into a tree |
 
