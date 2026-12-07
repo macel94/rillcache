@@ -14,7 +14,7 @@ explicit. It is not a production-readiness claim.
 | Topology | One process, one local volume, external health routing; no replication, failover or cluster |
 | Transport | TLS 1.3 with authenticated, least-privilege access |
 | Operational owner | **Unassigned** |
-| Decision | **NOT QUALIFIED** (2026-12-03). The qualifying soak passed, but the dedicated matrix has materially lower throughput than both TLS references in all four cohorts and elevated P16 p99. No tail-latency acceptance threshold or signed go/no-go exists. Exact matrix-to-soak binary identity, independent security review, support ownership, release identity and the dependency-criterion decision are also outstanding. |
+| Decision | **NOT QUALIFIED** (2026-12-07). The qualifying soak passed, and the matrix has since been rerun on the merged TLS transport: the connection-count collapse and the elevated P16 tails no longer reproduce, and Rillcache is now at or ahead of Valkey in two of four cohorts. It is still 5–14% behind Valkey in the two P1 cohorts, no TLS-overhead or tail-latency threshold has been agreed, the soak is not bound to this matrix binary, and independent security review, support ownership, release identity and the dependency-criterion decision remain outstanding. |
 
 ## Dedicated TLS matrix findings
 
@@ -46,6 +46,39 @@ similarity. The managed matrix harness now records and checks candidate binary
 SHA-256, source commit and worktree-dirty status in future runs; this cannot
 retroactively recover the missing hash from this run.
 
+## Post-fix dedicated TLS matrix (2026-12-07)
+
+The matrix was rerun on the merged owner-local TLS transport after #937, on a
+fresh dedicated `ccx33` (8 EPYC-Milan vCPU, `hel1`), exact source
+`90324082ce7792b8e452fb82ad460bacec634ace`, candidate binary SHA-256
+`72c5b52467f28922ca7c1a7ff71d1186c512af92492ed6596bb27915af2c3dfe` with a clean
+worktree. Evidence: [raw JSON](../benchmark-reports/tls-pilot-matrix-90324082.json)
+and [generated report](../benchmark-reports/tls-pilot-matrix-90324082.md), matrix
+SHA-256 `a372db48d08bc4ea7c6da7712ab9c9ee8cf320bfc6a9a4b7fc8bb8378c48907f`. All 12
+cohorts and 36 runs completed with clean exits, zero errors and a 100% hit rate.
+Unlike the historical matrix, this JSON records the launched binary and source
+identity itself.
+
+| Cohort | Rillcache ops/s | Redis ops/s | Valkey ops/s | Rillcache / Valkey | Pre-fix ratio |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 KiB, P1 | 43,402 | 46,183 | 45,462 | 0.95× | 0.40× |
+| 1 KiB, P16 | 134,800 | 49,405 | 48,867 | 2.76× | 0.48× |
+| 16 KiB, P1 | 17,899 | 21,181 | 20,782 | 0.86× | 0.70× |
+| 16 KiB, P16 | 22,392 | 21,840 | 21,550 | 1.04× | 0.79× |
+
+Median p99 is at parity with both references in three cohorts (2.048 ms, 16.384 ms
+and 4.096 ms) and better than Valkey in the fourth (32.768 ms against 65.536 ms),
+so the historical 131.072 ms P16 tail no longer reproduces. Cross-run absolutes are
+not comparable between the two matrices: in this cohort both references also ran
+14–28% below their historical values on identical versions, so only within-run and
+Rillcache-relative-to-Valkey comparisons are used above.
+
+The companion 8/16/32-connection sweep on the same source measured TLS at
+0.843–0.861 of the same configuration's plaintext listener with p99 at 1.0–1.26×,
+and no connection-count collapse. As in the historical sweep, **no acceptable
+overhead was agreed before those measurements**, so they describe the current gap
+rather than establish acceptance.
+
 ## Acceptance criteria and evidence
 
 | Criterion (#872) | Evidence | State |
@@ -57,7 +90,7 @@ retroactively recover the missing hash from this run.
 | Restart/reconnect documents cached-data and in-flight status | [availability contract](../availability.md), executed drills and soak | covered; exact pilot artifact binding remains open |
 | Both required .NET clients work, including hash-backed entries and absolute/sliding expiry | `benchmarks/dotnet-pilot`; parity run against Rillcache, Redis 8.10.2 and Valkey 9.1.2 | covered on dedicated host |
 | Representative workload for 24 hours meets predeclared thresholds | Retained soak evidence described below; thresholds in `ci/pilot-soak-thresholds.json` | **soak passed; exact matrix/soak candidate identity outstanding** |
-| Controlled-hardware .NET adapter matrix | [raw matrix](../benchmark-reports/tls-pilot-matrix-872-8b18f26a.json) and [full report](../benchmark-reports/tls-pilot-matrix-872-8b18f26a.md) | **complete measurement; throughput/tail decision and binary binding outstanding** |
+| Controlled-hardware .NET adapter matrix | [post-fix matrix](../benchmark-reports/tls-pilot-matrix-90324082.json) and [report](../benchmark-reports/tls-pilot-matrix-90324082.md); historical [raw](../benchmark-reports/tls-pilot-matrix-872-8b18f26a.json) and [report](../benchmark-reports/tls-pilot-matrix-872-8b18f26a.md) | **measurement complete on an identified candidate and soak is not bound to it; two of four cohorts remain 5–14% behind Valkey and no throughput/tail threshold is agreed** |
 | Independent review of the exact candidate | [S1 scope and findings](../security/independent-review.md), `docs/security/review-registry.json` | **outstanding**; SO-2 unsigned, F-01/F-02 high findings open |
 | Safe Rust and no third-party project dependencies | Application Rust forbids unsafe code, but the project ships reviewed rustls/Tokio/Mio/core-affinity dependencies | **literal no-dependency criterion not met**; no #872 owner decision accepting or changing this requirement |
 | Deployment, networking, rotation, monitoring, limits, support and recovery documentation | `docs/containers.md`, `docs/tls.md`, `docs/observability.md`, [availability](../availability.md), [recovery runbook](../runbooks/single-node-recovery.md) | documentation present; named support owner/channel outstanding |
@@ -81,10 +114,12 @@ this passing run.
 
 ## Remaining owner and review decisions
 
-1. **Performance acceptance:** set or reject an explicit tail-latency threshold
-   against the already measured matrix. If remediation or a new candidate is
-   required, rerun the matrix and soak on that exact candidate; do not waive the
-   elevated p99 after the fact.
+1. **Performance acceptance:** set or reject an explicit throughput and tail-latency
+   threshold against the post-fix matrix and the 8/16/32 TLS-overhead sweep.
+   Remediation has already been applied and the matrix rerun on that exact
+   candidate; the soak still needs rebinding to it. Do not waive the remaining
+   5–14% P1 gap after the fact, and do not treat the measurements as acceptance
+   without a pre-agreed criterion.
 2. **Security:** obtain an independent SO-2 verdict for the exact candidate.
    F-01 (implicit no-password default/unbounded unauthenticated sessions) and
    F-02 (RSS/payload-budget and kernel OOM behavior) remain high/open in the
