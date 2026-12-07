@@ -217,6 +217,8 @@ LANE_PATTERNS: dict[str, tuple[str, ...]] = {
         "docs/parallel-pr-delivery.md",
         "docs/parallel-work-lanes.md",
         "tests/container_policy.rs",
+        "tests/documentation.rs",
+        "docs/build-reproducibility.md",
     ),
 }
 

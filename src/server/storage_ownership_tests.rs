@@ -53,7 +53,8 @@ fn plain_exit_cannot_destroy_owner_under_an_admitted_tls_request() {
         let handle = server.spawn().unwrap();
         if workers.is_none() {
             assert!(handle.scheduling_policy().readiness_io);
-            assert!(handle.scheduling_policy().tokio_compatibility_owner);
+            assert!(handle.scheduling_policy().tokio_transport);
+            assert!(!handle.scheduling_policy().tokio_compatibility_owner);
         }
         let mut plain = TcpStream::connect(handle.local_addr()).unwrap();
         plain
@@ -123,13 +124,21 @@ fn plain_exit_cannot_destroy_owner_under_an_admitted_tls_request() {
         shutdown.join().unwrap();
         tls_client.join().unwrap();
         assert_eq!(plain.read(&mut [0; 1]).unwrap(), 0);
-        assert!(
-            services.bridge_count() > 0,
-            "mixed TLS must use external execution"
-        );
-        let trace = services.owner_trace();
-        assert_eq!(trace.len(), 2);
-        assert_eq!(trace[0].1, trace[1].1);
+        if workers.is_none() {
+            assert_eq!(
+                services.bridge_count(),
+                0,
+                "local TLS must avoid the Store bridge"
+            );
+        } else {
+            assert!(
+                services.bridge_count() > 0,
+                "worker TLS must use external execution"
+            );
+            let trace = services.owner_trace();
+            assert_eq!(trace.len(), 2);
+            assert_eq!(trace[0].1, trace[1].1);
+        }
     }
 }
 

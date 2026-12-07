@@ -94,6 +94,7 @@ impl TestServer {
         let thread = thread::spawn(move || {
             let result = serve_with_task_limit(
                 listener,
+                None,
                 config,
                 client_store,
                 client_stop,
@@ -357,7 +358,7 @@ fn cold_io_saturation_leaves_runtime_runnable_and_shutdown_joins_the_service() {
             .build()
             .unwrap();
         let result = tokio::task::LocalSet::new()
-            .block_on(&runtime, accept_with_storage(listener, context, &[]));
+            .block_on(&runtime, accept_with_storage(listener, None, context, &[]));
         service.join().unwrap();
         done_sender.send(result).unwrap();
     });
