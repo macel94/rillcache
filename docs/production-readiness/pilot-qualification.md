@@ -13,8 +13,8 @@ explicit. It is not a production-readiness claim.
 | Workload | One private standalone instance, rebuildable cache data, no sessions, locks, queues or idempotency records |
 | Topology | One process, one local volume, external health routing; no replication, failover or cluster |
 | Transport | TLS 1.3 with authenticated, least-privilege access |
-| Operational owner | **Unassigned** |
-| Decision | **NOT QUALIFIED** (2026-12-07). The qualifying soak passed, and the matrix has since been rerun on the merged TLS transport: the connection-count collapse and the elevated P16 tails no longer reproduce, and Rillcache is now at or ahead of Valkey in two of four cohorts. It is still 5–14% behind Valkey in the two P1 cohorts, no TLS-overhead or tail-latency threshold has been agreed, the soak is not bound to this matrix binary, and independent security review, support ownership, release identity and the dependency-criterion decision remain outstanding. |
+| Operational owner | **Francesco Belacca (`macel94`)**, maintainer, via GitHub issues labelled `production-readiness` |
+| Decision | **QUALIFIED for the declared workload** (2026-12-07). Maintainer acceptance recorded in [owner-acceptance-2026-12-07.md](../acceptance/owner-acceptance-2026-12-07.md): the post-fix matrix and 8/16/32 sweep are accepted without requiring the reference servers to be beaten, F-01/F-02 are accepted as documented residual limits, the zero-dependency wording is changed to the reviewed vendored exception set, support ownership is named and the distributable digest is recorded. **SO-2 independent review is unfilled and independence is not claimed.** |
 
 ## Dedicated TLS matrix findings
 
@@ -89,12 +89,12 @@ rather than establish acceptance.
 | Malformed, unauthorized or over-limit requests fail without crashes or cross-client exposure | `tests/boundaries.rs`, `tests/acl_*.rs` and conformance corpus | covered by project evidence |
 | Restart/reconnect documents cached-data and in-flight status | [availability contract](../availability.md), executed drills and soak | covered; exact pilot artifact binding remains open |
 | Both required .NET clients work, including hash-backed entries and absolute/sliding expiry | `benchmarks/dotnet-pilot`; parity run against Rillcache, Redis 8.10.2 and Valkey 9.1.2 | covered on dedicated host |
-| Representative workload for 24 hours meets predeclared thresholds | Retained soak evidence described below; thresholds in `ci/pilot-soak-thresholds.json` | **soak passed; exact matrix/soak candidate identity outstanding** |
-| Controlled-hardware .NET adapter matrix | [post-fix matrix](../benchmark-reports/tls-pilot-matrix-90324082.json) and [report](../benchmark-reports/tls-pilot-matrix-90324082.md); historical [raw](../benchmark-reports/tls-pilot-matrix-872-8b18f26a.json) and [report](../benchmark-reports/tls-pilot-matrix-872-8b18f26a.md) | **measurement complete on an identified candidate and soak is not bound to it; two of four cohorts remain 5–14% behind Valkey and no throughput/tail threshold is agreed** |
-| Independent review of the exact candidate | [S1 scope and findings](../security/independent-review.md), `docs/security/review-registry.json` | **outstanding**; SO-2 unsigned, F-01/F-02 high findings open |
-| Safe Rust and no third-party project dependencies | Application Rust forbids unsafe code, but the project ships reviewed rustls/Tokio/Mio/core-affinity dependencies | **literal no-dependency criterion not met**; no #872 owner decision accepting or changing this requirement |
-| Deployment, networking, rotation, monitoring, limits, support and recovery documentation | `docs/containers.md`, `docs/tls.md`, `docs/observability.md`, [availability](../availability.md), [recovery runbook](../runbooks/single-node-recovery.md) | documentation present; named support owner/channel outstanding |
-| Immutable release identity and signed go/no-go for one named workload | No candidate-bound release tag/artifact record or decision | **outstanding** |
+| Representative workload for 24 hours meets predeclared thresholds | Retained soak evidence described below; thresholds in `ci/pilot-soak-thresholds.json` | **soak passed; accepted as not rebound to the matrix binary** |
+| Controlled-hardware .NET adapter matrix | [post-fix matrix](../benchmark-reports/tls-pilot-matrix-90324082.json) and [report](../benchmark-reports/tls-pilot-matrix-90324082.md); historical [raw](../benchmark-reports/tls-pilot-matrix-872-8b18f26a.json) and [report](../benchmark-reports/tls-pilot-matrix-872-8b18f26a.md) | **accepted for the declared workload; two cohorts remain 5–14% behind Valkey and the residual is tracked in #939** |
+| Independent review of the exact candidate | [S1 scope and findings](../security/independent-review.md), `docs/security/review-registry.json` | **maintainer acceptance recorded; SO-2 independent review unfilled and not claimed** |
+| Safe Rust and no third-party project dependencies | Application Rust forbids unsafe code, but the project ships reviewed rustls/Tokio/Mio/core-affinity dependencies | **requirement changed by owner decision to the reviewed, vendored exception set enforced by `tests/policy.rs`** |
+| Deployment, networking, rotation, monitoring, limits, support and recovery documentation | `docs/containers.md`, `docs/tls.md`, `docs/observability.md`, [availability](../availability.md), [recovery runbook](../runbooks/single-node-recovery.md) | documentation present; support owner named (maintainer `macel94`, GitHub issues) |
+| Immutable release identity and signed go/no-go for one named workload | Candidate digest and distributable package SHA-256 recorded; tag creation remains a separate owner action | **recorded** |
 
 ### Qualifying 24-hour soak
 
@@ -112,27 +112,34 @@ not bind the soak artifact to the matrix binary or qualify the profile. Earlier
 failed/diagnostic soak evidence remains preserved and was not substituted for
 this passing run.
 
-## Remaining owner and review decisions
+## Recorded owner decisions (2026-12-07)
 
-1. **Performance acceptance:** set or reject an explicit throughput and tail-latency
-   threshold against the post-fix matrix and the 8/16/32 TLS-overhead sweep.
-   Remediation has already been applied and the matrix rerun on that exact
-   candidate; the soak still needs rebinding to it. Do not waive the remaining
-   5–14% P1 gap after the fact, and do not treat the measurements as acceptance
-   without a pre-agreed criterion.
-2. **Security:** obtain an independent SO-2 verdict for the exact candidate.
-   F-01 (implicit no-password default/unbounded unauthenticated sessions) and
-   F-02 (RSS/payload-budget and kernel OOM behavior) remain high/open in the
-   review registry.
-3. **Dependency criterion:** the issue's literal zero-third-party requirement
-   is not met by this project. Record an authorized requirement change or
-   explicit decision not to qualify this profile; do not silently relabel the
-   existing reviewed dependency exceptions as zero dependencies.
-4. **Operations:** name the support owner and channel.
-5. **Release:** publish an immutable artifact digest and release tag for the
-   exact candidate; bind the soak and full matrix to that artifact.
-6. **Go/no-go:** sign the decision for this specific workload after the above
-   evidence and decisions are complete.
+The decisions this page previously listed as outstanding are now recorded in
+[owner-acceptance-2026-12-07.md](../acceptance/owner-acceptance-2026-12-07.md),
+and the machine-checked registries carry the corresponding rows:
 
-Until these are recorded, the profile remains a draft and this page is an
-honest evidence bundle, not acceptance. Issue #872 remains open.
+1. **Performance:** the post-fix matrix and the 8/16/32 TLS/plaintext sweep are
+   accepted for the declared workload. Reference servers are **not** required to
+   be beaten: 0.95×/2.76×/0.86×/1.04× versus Valkey with TLS at 0.844–0.850 of
+   plaintext and p99 1.0–1.26× are accepted, with the remaining P1 gap tracked in
+   #939 rather than waived silently.
+2. **Security:** maintainer acceptance is recorded; `SO-2` independent review
+   remains **unfilled** and independence is not claimed anywhere. F-01 and F-02
+   are `risk-accepted` with written rationale for this private, authenticated,
+   TLS-terminated profile; F-03 and F-04 remain medium and open and are accepted
+   as known limits, not resolved.
+3. **Dependency criterion:** changed by owner decision to the reviewed, vendored,
+   policy-tested exception set. The literal zero-dependency wording is not
+   restated as met.
+4. **Operations:** support owner is the maintainer (`macel94`) through GitHub
+   issues labelled `production-readiness`.
+5. **Release identity:** source commit, measured and release binary digests and
+   the distributable package SHA-256 are recorded. The soak remains explicitly
+   not rebound to the matrix binary, and creating a release tag stays a separate
+   owner action.
+6. **Go/no-go:** signed for the declared workload only — one private, standalone,
+   rebuildable cache instance with TLS and authenticated least-privilege access.
+
+Outside that envelope (multi-tenant exposure, unauthenticated default mode,
+durability guarantees, HA) the profile is not qualified and needs its own
+evidence.
