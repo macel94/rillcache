@@ -192,17 +192,19 @@
       "threat": "T1",
       "title": "Implicit no-password default user with unbounded unauthenticated sessions",
       "severity": "high",
-      "status": "open",
+      "status": "risk-accepted",
       "owner": "readiness R5",
       "tracking": "R5 admission limits for unauthenticated sessions",
-      "detail": "Without --requirepass or an ACL file the process serves the implicit no-password user, and no cap isolates unauthenticated session capacity."
+      "detail": "Without --requirepass or an ACL file the process serves the implicit no-password user, and no cap isolates unauthenticated session capacity.",
+      "risk_note": "Owner decision 2026-12-07: accepted as a documented residual for the private TLS+authenticated pilot profile, which fails closed without authentication. Default mode is unchanged and the exposure is out of scope for that profile; see docs/acceptance/owner-acceptance-2026-12-07.md.",
+      "accepted_on": "2026-12-07"
     },
     {
       "id": "F-02",
       "threat": "T6",
       "title": "RSS bound is enforced through the payload budget; allocator accounting and kernel OOM behaviour remain unverified",
       "severity": "high",
-      "status": "open",
+      "status": "risk-accepted",
       "owner": "readiness O1",
       "tracking": "O1 memory accounting and enforcement",
       "detail": "Operators declare an RSS bound with --memory-bound-bytes and --memory-bound-headroom-bytes; startup fails closed when the pair is incomplete, the headroom cannot fit, or the bound exceeds a readable cgroup limit, and the derived payload budget (bound minus headroom minus baseline RSS) is enforced on the admission path, so a crossing write is refused before it is applied. INFO memory reports the bound source, headroom, baseline, cgroup limit and enforcement state. Residual risk: allocator-level accounting is excluded (it needs an allocator swap), enforcement is on the payload budget rather than a hard RSS cap, and kernel OOM-killer behaviour on dedicated hardware is a D-series drill.",
@@ -215,7 +217,9 @@
         "src/memory_bound.rs",
         "tests/memory_bound.rs",
         "docs/production-profile.md"
-      ]
+      ],
+      "risk_note": "Owner decision 2026-12-07: accepted as a documented limit. Allocator-level accounting would require swapping the allocator outside the reviewed dependency set, and kernel OOM behaviour needs dedicated-hardware drills; the payload-budget bound is enforced and reported. See docs/acceptance/owner-acceptance-2026-12-07.md.",
+      "accepted_on": "2026-12-07"
     },
     {
       "id": "F-03",
