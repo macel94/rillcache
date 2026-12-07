@@ -13,7 +13,7 @@ explicit. It is not a production-readiness claim.
 | Workload | One private standalone instance, rebuildable cache data, no sessions, locks, queues or idempotency records |
 | Topology | One process, one local volume, external health routing; no replication, failover or cluster |
 | Transport | TLS 1.3 with authenticated, least-privilege access |
-| Operational owner | **Unassigned** |
+| Operational owner | **Francesco Belacca (`macel94`)**, maintainer, via GitHub issues labelled `production-readiness` |
 | Decision | **QUALIFIED for the declared workload** (2026-12-07). Maintainer acceptance recorded in [owner-acceptance-2026-12-07.md](../acceptance/owner-acceptance-2026-12-07.md): the post-fix matrix and 8/16/32 sweep are accepted without requiring the reference servers to be beaten, F-01/F-02 are accepted as documented residual limits, the zero-dependency wording is changed to the reviewed vendored exception set, support ownership is named and the distributable digest is recorded. **SO-2 independent review is unfilled and independence is not claimed.** |
 
 ## Dedicated TLS matrix findings
