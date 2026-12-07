@@ -58,7 +58,8 @@ pub const FIXED_WORKER_RUN_POLICY_VERSION: u64 = 2;
 pub(super) const CLIENT_DRAIN_TIMEOUT: Duration = Duration::from_secs(1);
 
 /// Plain-TCP engine selected at bind time. The proven readiness reactor is the
-/// default; async Tokio is an explicit opt-in with a documented P1 trade-off.
+/// plain-only default; TLS may select the Tokio-local owner path when its
+/// persistence and authorization configuration permits it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum IoMode {
     /// Mio readiness reactor with the published owner-local executor (default).
@@ -71,14 +72,15 @@ pub enum IoMode {
 /// Immutable bind-time scheduling decisions. Capacity is a hint, not a CPU budget.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SchedulingPolicy {
-    /// Default Unix plain-TCP sockets use a readiness-based engine.
+    /// Default Unix plain-TCP sockets use a readiness-based engine; compatible
+    /// TLS configurations use the async owner-local transport.
     pub readiness_io: bool,
     /// Tokio is the selected readiness engine instead of the Mio reactor.
     pub tokio_transport: bool,
     /// Total network runtimes, including the accept/runtime-zero thread.
     /// One additional bounded cold-I/O service thread is accounted separately.
     pub tokio_worker_threads: usize,
-    /// Tokio sockets use the external storage owner (mixed TLS), not local Data.
+    /// Tokio networking may colocate ordinary and TLS sockets with the local Data owner.
     pub tokio_compatibility_owner: bool,
     /// Plain-TCP connection-owning reactors; 0 means not applicable. One reactor
     /// owns data locally; additional workers migrate connections on first data use.
@@ -854,7 +856,7 @@ impl Config {
 fn tokio_plain_transport_enabled(config: &Config) -> bool {
     cfg!(unix)
         && config.worker_threads.is_none()
-        && config.io_mode == IoMode::Tokio
+        && (config.io_mode == IoMode::Tokio || config.tls_bind_addr.is_some())
         && !config.appendonly
         // ACL SAVE/LOAD hold the auth write lock during filesystem I/O;
         // offloading the syscall alone would still stall runtime authorization.
@@ -1029,16 +1031,11 @@ impl Server {
         }
         if tokio_plain_transport_enabled(&config) {
             policy.tokio_transport = true;
-            // Published storage currently has one data owner. Preserve direct
-            // socket/owner colocation rather than make runtimes wait on the
-            // Store bridge. Mixed TLS uses the external compatibility owner
-            // and async cold-service admission within the network budget.
-            policy.tokio_worker_threads = if config.tls_bind_addr.is_some() {
-                capacity.unwrap_or(1).clamp(1, 64)
-            } else {
-                1
-            };
-            policy.tokio_compatibility_owner = config.tls_bind_addr.is_some();
+            // Keep the published single Data owner on runtime zero. Native TLS
+            // sessions are routed into this same local runtime after handshake;
+            // other runtimes would reintroduce a per-command Store bridge.
+            policy.tokio_worker_threads = 1;
+            policy.tokio_compatibility_owner = false;
             policy.socket_workers = 0;
         }
         Ok(Self {
@@ -1117,8 +1114,8 @@ impl Server {
             listener,
             metrics_listener,
             metrics_addr: _,
-            tls_listener,
-            tls_acceptor,
+            mut tls_listener,
+            mut tls_acceptor,
             config,
             policy,
             store,
@@ -1143,37 +1140,50 @@ impl Server {
             thread: metrics_thread,
         };
 
-        // A local reactor may exit before TLS users finish. Mixed transports
-        // therefore share the joined external owner, never a reactor-owned inbox.
-        if tls_listener.is_some() {
+        #[cfg(unix)]
+        let integrated_tls = policy.tokio_transport
+            && tls_listener.is_some()
+            && config.storage_owners.unwrap_or(1) <= 1;
+        #[cfg(not(unix))]
+        let integrated_tls = false;
+
+        // Legacy blocking TLS and worker/multi-owner modes retain the external
+        // Store owner. The integrated Tokio TLS path installs Data on runtime 0.
+        if tls_listener.is_some() && !integrated_tls {
             store.ensure_external_owner();
         }
 
-        let tls_thread = match (tls_listener, tls_acceptor) {
-            (Some(listener), Some(acceptor)) => {
-                let config = config.clone();
-                let store = Arc::clone(&store);
-                let stop = Arc::clone(&stopping);
-                Some(
-                    thread::Builder::new()
-                        .name("rillcache-tls-accept".into())
-                        .spawn(move || {
-                            serve_tls(listener, acceptor, config, store, stop, policy)
-                        })?,
-                )
+        let tls_thread = if integrated_tls {
+            None
+        } else {
+            match (tls_listener.take(), tls_acceptor.take()) {
+                (Some(listener), Some(acceptor)) => {
+                    let config = config.clone();
+                    let store = Arc::clone(&store);
+                    let stop = Arc::clone(&stopping);
+                    Some(
+                        thread::Builder::new()
+                            .name("rillcache-tls-accept".into())
+                            .spawn(move || {
+                                serve_tls(listener, acceptor, config, store, stop, policy)
+                            })?,
+                    )
+                }
+                _ => None,
             }
-            _ => None,
         };
-        let result = if config.worker_threads.is_some() {
-            pool::serve(
+        #[cfg(unix)]
+        let result = if integrated_tls {
+            tokio_io::serve_with_tls(
                 listener,
+                tls_listener.expect("integrated TLS listener"),
+                tls_acceptor.expect("integrated TLS acceptor"),
                 config,
-                Arc::clone(&stopping),
-                policy,
                 Arc::clone(&store),
+                Arc::clone(&stopping),
             )
         } else {
-            serve_plain(
+            serve_selected_plain(
                 listener,
                 config,
                 Arc::clone(&store),
@@ -1181,12 +1191,34 @@ impl Server {
                 policy,
             )
         };
+        #[cfg(not(unix))]
+        let result = serve_selected_plain(
+            listener,
+            config,
+            Arc::clone(&store),
+            Arc::clone(&stopping),
+            policy,
+        );
         stopping.store(true, Ordering::Release);
         let tls_result = match tls_thread {
             Some(thread) => join_result(thread),
             None => Ok(()),
         };
         result.and(tls_result).and(store.owner_status())
+    }
+}
+
+fn serve_selected_plain(
+    listener: TcpListener,
+    config: Config,
+    store: Arc<Store>,
+    stopping: Arc<AtomicBool>,
+    policy: SchedulingPolicy,
+) -> io::Result<()> {
+    if config.worker_threads.is_some() {
+        pool::serve(listener, config, stopping, policy, store)
+    } else {
+        serve_plain(listener, config, store, stopping, policy)
     }
 }
 

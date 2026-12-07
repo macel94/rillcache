@@ -15,9 +15,12 @@ use std::fs::File;
 use std::io::{self, Read, Write};
 use std::net::{Shutdown, TcpStream};
 use std::path::{Path, PathBuf};
+use std::pin::Pin;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
+use std::task::{Context as TaskContext, Poll};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
 
 #[derive(Debug)]
 struct StapledIdentity {
@@ -708,6 +711,209 @@ pub(crate) enum Connection {
     Tls(Box<StreamOwned<ServerConnection, DeadlineSocket>>),
 }
 
+/// Async TLS record transport used by the Tokio-local owner path. Plaintext is
+/// admitted to rustls in bounded chunks; ciphertext remains bounded to the
+/// current TLS record while the socket applies backpressure asynchronously.
+pub(crate) struct AsyncTlsStream {
+    stream: tokio::net::TcpStream,
+    conn: ServerConnection,
+    encrypted_in: Vec<u8>,
+    encrypted_out: Vec<u8>,
+    encrypted_offset: usize,
+    decrypted: Vec<u8>,
+    decrypted_offset: usize,
+    peer_closed: bool,
+    close_notify_sent: bool,
+}
+
+const TLS_WRITE_CHUNK: usize = 8 * 1024;
+const TLS_READ_CHUNK: usize = 16 * 1024;
+
+impl AsyncTlsStream {
+    pub(crate) fn new(stream: tokio::net::TcpStream, conn: ServerConnection) -> Self {
+        Self {
+            stream,
+            conn,
+            encrypted_in: Vec::with_capacity(TLS_READ_CHUNK),
+            encrypted_out: Vec::with_capacity(TLS_WRITE_CHUNK + 64),
+            encrypted_offset: 0,
+            decrypted: Vec::with_capacity(TLS_READ_CHUNK),
+            decrypted_offset: 0,
+            peer_closed: false,
+            close_notify_sent: false,
+        }
+    }
+
+    fn poll_send_pending(&mut self, cx: &mut TaskContext<'_>) -> Poll<io::Result<()>> {
+        loop {
+            if self.encrypted_offset < self.encrypted_out.len() {
+                let result = Pin::new(&mut self.stream)
+                    .poll_write(cx, &self.encrypted_out[self.encrypted_offset..]);
+                match result {
+                    Poll::Pending => return Poll::Pending,
+                    Poll::Ready(Err(error)) => return Poll::Ready(Err(error)),
+                    Poll::Ready(Ok(0)) => return Poll::Ready(Err(io::ErrorKind::WriteZero.into())),
+                    Poll::Ready(Ok(written)) => {
+                        self.encrypted_offset += written;
+                    }
+                }
+                continue;
+            }
+
+            self.encrypted_out.clear();
+            self.encrypted_offset = 0;
+            if !self.conn.wants_write() {
+                return Poll::Ready(Ok(()));
+            }
+            match self.conn.write_tls(&mut self.encrypted_out) {
+                Ok(0) => return Poll::Ready(Err(io::ErrorKind::WriteZero.into())),
+                Ok(_) => {}
+                Err(error) if error.kind() == io::ErrorKind::WouldBlock => return Poll::Pending,
+                Err(error) => return Poll::Ready(Err(error)),
+            }
+        }
+    }
+}
+
+impl AsyncRead for AsyncTlsStream {
+    fn poll_read(
+        mut self: Pin<&mut Self>,
+        cx: &mut TaskContext<'_>,
+        output: &mut ReadBuf<'_>,
+    ) -> Poll<io::Result<()>> {
+        let this = self.as_mut().get_mut();
+        if output.remaining() == 0 {
+            return Poll::Ready(Ok(()));
+        }
+        loop {
+            if this.decrypted_offset < this.decrypted.len() {
+                let size = (this.decrypted.len() - this.decrypted_offset).min(output.remaining());
+                output.put_slice(
+                    &this.decrypted[this.decrypted_offset..this.decrypted_offset + size],
+                );
+                this.decrypted_offset += size;
+                if this.decrypted_offset == this.decrypted.len() {
+                    this.decrypted.clear();
+                    this.decrypted_offset = 0;
+                }
+                return Poll::Ready(Ok(()));
+            }
+            let mut plaintext = [0u8; TLS_READ_CHUNK];
+            match this.conn.reader().read(&mut plaintext) {
+                Ok(size) => {
+                    if size > 0 {
+                        this.decrypted.extend_from_slice(&plaintext[..size]);
+                        continue;
+                    }
+                    if this.peer_closed {
+                        return Poll::Ready(Ok(()));
+                    }
+                }
+                Err(error) if error.kind() == io::ErrorKind::WouldBlock => {}
+                Err(error) => return Poll::Ready(Err(error)),
+            }
+
+            if !this.encrypted_in.is_empty() {
+                let (read_result, consumed) = {
+                    let mut cursor = io::Cursor::new(&this.encrypted_in);
+                    let result = this.conn.read_tls(&mut cursor);
+                    (result, cursor.position() as usize)
+                };
+                if consumed > 0 {
+                    this.encrypted_in.drain(..consumed);
+                }
+                match read_result {
+                    Ok(0) => this.peer_closed = true,
+                    Ok(_) => {}
+                    Err(error) => return Poll::Ready(Err(error)),
+                }
+                let io_state = match this.conn.process_new_packets() {
+                    Ok(io_state) => io_state,
+                    Err(error) => {
+                        return Poll::Ready(Err(io::Error::new(io::ErrorKind::InvalidData, error)));
+                    }
+                };
+                this.peer_closed |= io_state.peer_has_closed();
+                continue;
+            }
+            if this.conn.wants_write() || this.encrypted_offset < this.encrypted_out.len() {
+                match this.poll_send_pending(cx) {
+                    Poll::Ready(Ok(())) => {}
+                    Poll::Ready(Err(error)) => return Poll::Ready(Err(error)),
+                    Poll::Pending => return Poll::Pending,
+                }
+            }
+            if this.peer_closed {
+                return Poll::Ready(Ok(()));
+            }
+
+            let mut encrypted = [0u8; TLS_READ_CHUNK];
+            let mut wire = ReadBuf::new(&mut encrypted);
+            match Pin::new(&mut this.stream).poll_read(cx, &mut wire) {
+                Poll::Pending => return Poll::Pending,
+                Poll::Ready(Err(error)) => return Poll::Ready(Err(error)),
+                Poll::Ready(Ok(())) if wire.filled().is_empty() => {
+                    this.peer_closed = true;
+                    return Poll::Ready(Ok(()));
+                }
+                Poll::Ready(Ok(())) => {
+                    this.encrypted_in.extend_from_slice(wire.filled());
+                }
+            }
+        }
+    }
+}
+
+impl AsyncWrite for AsyncTlsStream {
+    fn poll_write(
+        mut self: Pin<&mut Self>,
+        cx: &mut TaskContext<'_>,
+        bytes: &[u8],
+    ) -> Poll<io::Result<usize>> {
+        let this = self.as_mut().get_mut();
+        if bytes.is_empty() {
+            return Poll::Ready(Ok(0));
+        }
+        match this.poll_send_pending(cx) {
+            Poll::Ready(Ok(())) => {}
+            Poll::Ready(Err(error)) => return Poll::Ready(Err(error)),
+            Poll::Pending => return Poll::Pending,
+        }
+        let size = bytes.len().min(TLS_WRITE_CHUNK);
+        let written = match this.conn.writer().write(&bytes[..size]) {
+            Ok(0) => return Poll::Ready(Err(io::ErrorKind::WriteZero.into())),
+            Ok(written) => written,
+            Err(error) => return Poll::Ready(Err(error)),
+        };
+        match this.poll_send_pending(cx) {
+            Poll::Ready(Ok(())) | Poll::Pending => Poll::Ready(Ok(written)),
+            Poll::Ready(Err(error)) => Poll::Ready(Err(error)),
+        }
+    }
+
+    fn poll_flush(mut self: Pin<&mut Self>, cx: &mut TaskContext<'_>) -> Poll<io::Result<()>> {
+        let this = self.as_mut().get_mut();
+        match this.poll_send_pending(cx) {
+            Poll::Ready(Ok(())) => Pin::new(&mut this.stream).poll_flush(cx),
+            Poll::Ready(Err(error)) => Poll::Ready(Err(error)),
+            Poll::Pending => Poll::Pending,
+        }
+    }
+
+    fn poll_shutdown(mut self: Pin<&mut Self>, cx: &mut TaskContext<'_>) -> Poll<io::Result<()>> {
+        let this = self.as_mut().get_mut();
+        if !this.close_notify_sent {
+            this.conn.send_close_notify();
+            this.close_notify_sent = true;
+        }
+        match this.poll_send_pending(cx) {
+            Poll::Ready(Ok(())) => Pin::new(&mut this.stream).poll_shutdown(cx),
+            Poll::Ready(Err(error)) => Poll::Ready(Err(error)),
+            Poll::Pending => Poll::Pending,
+        }
+    }
+}
+
 /// Recomputes socket timeouts before every TLS record read/write. rustls may
 /// perform multiple underlying operations inside one call; absolute phase
 /// deadlines therefore need to be enforced here, not only by the outer loop.
@@ -833,6 +1039,22 @@ impl DeadlineSocket {
 }
 
 impl Connection {
+    pub(crate) fn into_async_parts(self) -> io::Result<(ServerConnection, TcpStream)> {
+        match self {
+            Self::Tls(stream) => {
+                let StreamOwned { conn, sock } = *stream;
+                let stream = sock.stream;
+                stream.set_read_timeout(None)?;
+                stream.set_write_timeout(None)?;
+                stream.set_nonblocking(true)?;
+                Ok((conn, stream))
+            }
+            Self::Plain(_) => Err(invalid(
+                "cannot convert a plaintext connection to async TLS",
+            )),
+        }
+    }
+
     pub(crate) fn plain(stream: TcpStream) -> Self {
         Self::Plain(stream)
     }

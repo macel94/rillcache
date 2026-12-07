@@ -392,6 +392,17 @@ fn ocsp_staples_follow_the_selected_default_or_sni_identity_and_absence_is_compa
 fn tls13_resp_works_in_all_execution_modes_and_plaintext_is_unchanged() {
     for workers in [None, Some(1), Some(4)] {
         let server = start(workers, false);
+        let policy = server.scheduling_policy();
+        if workers.is_none() {
+            assert!(
+                policy.tokio_transport,
+                "default TLS must use the owner-local async path"
+            );
+            assert_eq!(policy.tokio_worker_threads, 1);
+            assert!(!policy.tokio_compatibility_owner);
+        } else {
+            assert!(!policy.tokio_transport);
+        }
         let mut stream = connect(&server, false);
         ping(&mut stream);
         assert_eq!(
@@ -415,6 +426,19 @@ fn tls13_resp_works_in_all_execution_modes_and_plaintext_is_unchanged() {
 
         server.shutdown().unwrap();
     }
+}
+
+#[test]
+fn owner_local_tls_completes_close_notify_without_waiting_for_more_records() {
+    let server = start(None, false);
+    let mut stream = connect(&server, false);
+    ping(&mut stream);
+
+    stream.conn.send_close_notify();
+    stream.flush().unwrap();
+    let mut byte = [0u8; 1];
+    assert_eq!(stream.read(&mut byte).unwrap(), 0);
+    server.shutdown().unwrap();
 }
 
 #[test]

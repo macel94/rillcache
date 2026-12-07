@@ -27,6 +27,13 @@ remains `unsafe_code = "forbid"`.
   exposed interface and bind the plaintext listener to loopback/private space, or
   firewall the plaintext port.
 
+On Unix, a single-owner TLS server with the default in-memory configuration uses
+Tokio's async TLS transport and executes sessions on the local data owner. This
+does not change the default plaintext engine. Append-only persistence, ACL files,
+audit sinks, worker pools, and multi-owner storage retain the compatibility TLS
+path. This is a scheduling choice, not a throughput guarantee; benchmark results
+must be established separately.
+
 ## Configuration
 
 | Flag | Meaning |
