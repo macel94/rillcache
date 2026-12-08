@@ -26,23 +26,15 @@
     },
     {
       "id": "claim_55ef8715f45f460ab4866140285c3002",
-      "statement": "`scripts/lane_check.py` compares the merge base with the working tree, classifies paths into named lanes or `surface`/`unowned`, and offers human-readable, JSON and strict reports; strict mode is a local advisory rather than a required merge check.",
+      "statement": "`scripts/lane_check.py` compares the merge base with the working tree, classifies paths into named lanes or `surface`/`unowned`, and offers human-readable, JSON and strict reports; the lane map itself is documented in `docs/parallel-work-lanes.md`.",
       "evidence": [
         {
-          "resource": "repo://docs/parallel-work-lanes.md#L96-L108",
-          "version": "repo-lines-v1:sha256:0800b9b1e71aaadacdb9ee1c74e866270dfd7aa00c59794da9ec2a45d94a0f79:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwMjc4NTkwOTUzZjE3ZTEzYTc4ZWU3NDc3ZWZlNTI1MDY5NzEzYWMwZjc1NmQxM2IzNTQzNDkzYjkwZjE4MTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwMjE1MWQzMWYwNWMxYzg4OGVhZTMxMzcxZDE3ZDM5NzRlOTNlZTlkYWNiMGIyNmJiNTY4ZDZiOTFlYThlOGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhOGZhYzdjY2NiYmRlODQxZWQ3NzY0ODUxOTJmZjhmMmFlZDc0NDAxZGM5NzYyZDQ3ZTMxMzE5NDZiMWU2N2EifQ"
+          "resource": "repo://scripts/lane_check.py#L243-L300",
+          "version": "repo-lines-v1:sha256:e3538ef2fee0095f8833a60c7121ef314f17e2927c007b9c3a7d1e09506eff6f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1ZDgxYzBmNDc4Njc2ZTEyMDNjNTQ5MzkyOGM4NTU0MTkzNjAwY2U4ZWY5MDRhN2JmMjI0ZjU5NDViYjUwZDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjNDc4MDNiMGRkODcyOTAyZjEwMjk1NzlkMDBlNWY0OTNiZjNkY2NhMjA5YmIxMzIyZWQyNzFiYmJmZGZmODYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzNDgzMjc0ODIxZmJiYzhmZTIzZWRjNjU2NzBiZWFhOWVmNTZhNmJmYTdkYzQ1YTg1ZmJiYzMwOGFmMzY3YTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA2Mjg3NmM1NzBhZjhhMjJiZmZkNWI0NDI4NmMwNjMyMWVjODYzMGUzY2RhMGMzM2Q3ZmQzMTgyY2M5YWEwMTgifQ"
         },
         {
-          "resource": "repo://scripts/lane_check.py#L1-L14",
-          "version": "repo-lines-v1:sha256:cb8b897bc531d582533f14aacc0f6dae5dada3c21a3c3e8f189cea407c1b981c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ODJjYmRiNGM4YjA3NTE4YmY0ODZjNTg5OTBmYzM5MTc4M2FhMjBhOTE2YmZiMjdhZDIxMWViMWQ1YzM2NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzODRiZmRiMmRmMzgwYjY1NTdjYzdhNzFkMTY4OTE0MTViY2NhYTg3Njk5NDA2ZTIzNmY3NTJjNjQxNTM4OWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIzMTBhYzM3MzhmMTBjMmQzNzllOTE4NGM4ZGJhZWYzOTZlYWYzMDY3MTQxNGQzYWQwMmUyYTI4NzM5MzNmMjQifQ"
-        },
-        {
-          "resource": "repo://scripts/lane_check.py#L181-L239",
-          "version": "repo-lines-v1:sha256:c8e3ae0a508da48c01548df9c9f496ed04df82436c1e9669c295df80a3d2d4c3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxYmI3ZjRiMmUzYTNhZjlkODQ3YmQ1NGNiNmEyYmRmYTM2NTM0ZDJiYWMxNjllYmNjMGRhMGY2OWIzNWNlMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNzY5YmE2YTRhODkyNjkxYWU2NTE2YTRkMTNhZGU1YTU4YjJhMzUyOGJiNzRiOTUyNzJiMjhiYTU3NGYzMDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0ZDU2N2YzOTQ2NTUwMTY4NDJlYmY5MWExMTIyYzc2NzQ4NzE0NTI3OTNjNmRjODI3NzU4YTZjMDY4MDRmMzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0MTY3ZmE4NWJkN2E4NWYzNjU4MWY4ZmU5NTE5ZWEwNTVkZWQ1ODIxY2UwNDNhYzI1ZmRlZWY3YmY2YmY1YTYifQ"
-        },
-        {
-          "resource": "repo://scripts/lane_check.py#L338-L387",
-          "version": "repo-lines-v1:sha256:da46ed764941bca02532b367088ad19e9a0af7ecad5aa286b6072640994afdde:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0ODM5YjdiMTgzNTRmZTFlM2VlN2ZhYjM1YTAyMmYwOWY2MWFhYzM1YTNiOWU0NTIwYjQyMTRlMjdiNmRjYTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiNjRlOTIwMDBhMTljYTM4NTkzYTRlNmEwYmFjNzcwOTZkMWU5ODY5NDlhM2I2MjgyNmI3Y2VhNGY3M2Q5ZTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4NGRkMmQ2ZGI3NjZhZmM2YmIxNWMxZjBhZGRiZjVkYjdlMzMxMzRlNGZiZmZkODdhNWQ0N2ViNmQzY2NjMmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://scripts/lane_check.py#L347-L387",
+          "version": "repo-lines-v1:sha256:a7fb66e5da77a6d67c7526b3707e4c5c23e5e1ea3f71cb3ac516855eaad5f123:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxYzY4MmM0NDRiZjYzODhkNmNmMGIwNTgzMzVhMjUxNDRhYTQwODZkODcxYTAzMTJkMjNkYzlmZjc5NTdmNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiNjRlOTIwMDBhMTljYTM4NTkzYTRlNmEwYmFjNzcwOTZkMWU5ODY5NDlhM2I2MjgyNmI3Y2VhNGY3M2Q5ZTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },

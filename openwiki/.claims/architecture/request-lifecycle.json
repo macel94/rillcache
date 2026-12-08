@@ -744,15 +744,15 @@
     },
     {
       "id": "claim_2f9329585fad4a5d8409c1dfd9608a1d",
-      "statement": "The Tokio frontend uses distinct bounds from the Mio paths: reads are capped at 16 KiB, each command pass at 64 commands, and output flushing at 64 KiB; cold, paused and blocked work uses a single-permit executor that copies request or session/output state before dispatch rather than an unbounded Tokio blocking queue.",
+      "statement": "The Tokio frontend uses distinct bounds from the Mio paths: reads are capped at 16 KiB, each command pass at 64 commands, and output flushing at 64 KiB; cold, paused and blocked work is executed through the single cold-service permit.",
       "evidence": [
         {
-          "resource": "repo://src/server/tokio_io.rs#L126-L223",
-          "version": "repo-lines-v1:sha256:8d392d94d164e92dcaa087882bd4a9e2c694fc700ebcfe419ff44c5fd0cff09a:eyJzZWxlY3RlZExpbmVDb3VudCI6OTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0MjM0ZjNhNjU0NmU2OTQzNWZmYmExNzRjNGUxMWUzNjliOTFkZmJlMWQxOWNlZGJlOWIyNWJmOTZmNWQ5MzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzNzEwZDAwOGE5N2Y1OTU2YmIxYjExYWQyNmM5YjdhMWE0ZmQ3NjE2NWFhMmFlYWNkOWI5NTFlYjBlMzM5MTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5MjE3YjMwMzZjY2U0ZjdhNDAyYzBlMjk5YWY4MjdkNTE4MmZiMGNjY2U5YTlmNDJjMTA5MzZiZTFjNmUxOWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyMzAwNDQ2NjNjZDE1ZjkyZTc0ODJhNTI3ZTUzNjdhYmQyMzM3M2RmYWEzMzg2OWY5NTUyYmUzZTA3ZjA2NDAifQ"
+          "resource": "repo://src/server/tokio_io.rs#L19-L21",
+          "version": "repo-lines-v1:sha256:769c2ff36ab99f111766aa8745fc089019fdffbdac29a079bd1599c95ecb2a17:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGEwZjJkMTg1NDYwNzkyOTNlMjgzOTM2MThiYzg2MmQyZWRmMmI5YjM5OWRlMTMwMDVkOWEzOWExYjkxYjNiMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTU5NTU5MDFmNmM2MmQ3N2VmNjUwNGE2NWRiNTZlOTAyZmRhMmJjY2FjNTM0ZTcyNDkzYjg2MDVjODkxYzYyZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWY0MDgzY2U5Nzg1OGI2NjY4ODBjYTQ1MjQ3YzA5MWM5OTE5NzBiZmY4MTUwYWMzY2Y0NWQ5NDY1MDI0YmI2MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNmZDFjMjBiYzcwNTk1NmJmMjVlMWUxNzI0N2FjMTI3YmRlZDliZWEzMWU1YTM0YzUyYTRjODgwNmNlMzdlYiJ9"
         },
         {
-          "resource": "repo://src/server/tokio_io.rs#L15-L23",
-          "version": "repo-lines-v1:sha256:433f94debdb421d3ff64b82c19e06dcf0244890f39ba0405962d1638804bc571:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDI1MGFkNzAwYzE4OWZjMTAzNjg4OWIxY2Y2OTRmN2ExOTQ0NGRlNzYyYTVhNTI2OWQ4YWMwNzFjYjQyYjE1NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGVjZWUxYmI2ZDJlZGExZmViNzc4NGJkZmM4N2NlMTBmNDUzMzQ2YTgxZDczNmM4Yzg4NjRhNmRkZWU2YTA4ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2I2YTAzMzMzYzU3ODc5ZmVjNWEwZDU1N2FmOGFlN2EzN2E3Yjk4ODhhODY5YWVjNDhkZDMwNDc0NGM0OWMwNiJ9"
+          "resource": "repo://src/server/tokio_io.rs#L266-L300",
+          "version": "repo-lines-v1:sha256:5641841702933202b71a4603da49976b8b508a51d9b9bd8a02d8e07c790faca9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyMDFjZWYwNjNlMzA1YWVhYTllNmY4YmY2ODdiNGZmOTcxNjM0MTEzYWY2NTAwY2JiOWYzNTk4ZWQyN2QzZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhNzkzODdkNGE0OTRiMTU5YzAwZGI3OWQ0ZGJjMWU3MGVjYjcwN2ExMzE3MTJiNmJhY2U0YTRhY2RjMGRiNzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjMGVhYmQxZjJlMTliN2ViODQ1MGYyMGRlZTE3YTljMmEyOGNiNzgyNWE3MTJiYjFlZWEyNjM0NWVkMjIxZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmZmQxOTZlZjAyZTAwNDdhYWExMzVhYWYxZjhjYWJhOWM1MWU4M2I4MzYyMTA4Mzk5OTQ1NWUzYjlhZDQ1OTQifQ"
         }
       ]
     },

@@ -74,7 +74,7 @@ The default configuration has one storage owner. `storage_owners` accepts
 `1..=64`; only a value greater than one selects the Unix multi-owner frontend.
 `worker_threads`, socket-worker count, and I/O mode affect connection execution,
 not the number of storage owners ([configuration](../../src/server.rs#L191-L225),
-[validation](../../src/server.rs#L573-L583), [selection and seeding](../../src/server.rs#L1190-L1222)).
+[validation](../../src/server.rs#L575-L585), [selection and seeding](../../src/server.rs#L1222-L1254)).
 
 Startup creates one owner thread per configured owner. Each owner builds a
 current-thread Tokio runtime and `LocalSet`, receives the same shared services,

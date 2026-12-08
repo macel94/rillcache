@@ -540,19 +540,15 @@
     },
     {
       "id": "claim_360bd0d41b5c4df19bfae082b17ccf95",
-      "statement": "`max-data-bytes` is a logical key/value payload budget rather than a process RSS limit; an optional paired memory-bound/headroom declaration is resolved from startup observations, caps that payload budget, and fails closed when the bound cannot be verified.",
+      "statement": "`max-data-bytes` is a logical key/value payload budget rather than a process RSS limit; an optional paired memory-bound/headroom declaration is resolved from startup observations, and the derived payload limit caps `max_data_bytes` at bind time.",
       "evidence": [
         {
-          "resource": "repo://src/memory_bound.rs#L1-L113",
-          "version": "repo-lines-v1:sha256:2e291fb99ad2f56c67fcc1b4524a225391aab7df5021b32e6984b591267f1773:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiNDUyNDcwNjBhNGM1MjA5MWJhOTg3NDgzNWE0NDA1M2FlMTAxOWRhOTJkYWNjM2IyOWIxZjIxZmMzOWM2OTJkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3MGRiZmIzY2MxODg4NmRlODEwYmU0OGUyNmY2MWU1NTlhNTljYjU0ZDQ4MmNmMjQ5ZmI2MjMwZGU1OWJkOTBhIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwMjg3ZGUzNDg4ZTFmNTMzMDczMDZjNjI1OGYzNjMwNzE0MDI5Mjg3ZmEzZDM1OGY2ZmZkMTRhODUwZjU3ZTkyIn0"
+          "resource": "repo://src/server.rs#L222-L232",
+          "version": "repo-lines-v1:sha256:824f6deec3d9ff9cca78062fd66876c14561d64fef3af997aa73688041517ff0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5YTM5NDMwOTMzMGRmZDUwN2U5ZmNhZjExYTk3NGVlZDUwMmRmMDQ1OTdlZjI5YzUwNzJhYWIwNDBkMjRhZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1ZjIyNTU4NWVlMzg0ZTliNzdmYWQ4MjU3YTgwNGMwMDM3Y2JjMjNkMWVhZWZjN2ZiN2RjOWJlODJkZTgwZmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc3NWMwODMyNzdiOTUzNGQ3Mjg4MGVhMzIwOTY5NjkyZDc0ZTA0MTYxZDA0NGMzYTUyZDZkYjEwNWJkMDE3MzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmY2ZlMzc3ZjA3ZGQ3ZWE3ZWZiNzkxOTE2OGNhMzgxMDI2YzE5YjYyMGFjM2NhZDUwMjAwZWRmMmM4ZjY3MzUifQ"
         },
         {
-          "resource": "repo://src/server.rs#L489-L580",
-          "version": "repo-lines-v1:sha256:45b011c161074b4c639e1bba216bb676a7cfa575e992b818b26c29c20af78aaf:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjZDI3NDBhYjk5OTIyYTY0MTRkOTk0MTZjNjk5ZmE0ZDQ1MmI0YzJhMWU2ZGJhZmZhMzkxYWU1ODk5ZWQzZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0ODkzODE3Y2ZiZjczNzAwNmUzOTg5ZDMyMTY0ZmNmYzAzNDNmZmQ2N2ViYzlmMDIyNmRkMGJiZTgzMjMwNTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyOWEwZGEwMTNiZWU3N2Y3MDQ3NjU2YWU0NmY5MWIzZGFmNGQwOTliN2IxZjk5ZDhiMjRlZTZiNjk5YWRkODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJlN2RjMDNkZWNkMDZlODgxNTIxYmZlNzdkNzQ4MDI5OWFhZjEyODllNzNmYmFlNGVmYTU4YzUwNjIwYWM1MGIifQ"
-        },
-        {
-          "resource": "repo://src/server.rs#L857-L870",
-          "version": "repo-lines-v1:sha256:3339788a613d41c507f6071e9d69da61576ec0376f98db5cf9f25ed1a0f79263:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkMzY0YzJhYzk1ZWM4ZTFjZmY4ZjYyM2U4YmExNjY1MDcwMzkyYzRlOTRlNWQwYmQ5NDMwOTRiODNlZmFiM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhODA4M2ZlY2I4OTIwNWQ0ZGYzNWM4NDRkOWRhMzUyOThhYmM4ZTk4Mjg4MTBjNmZmNWE4NTU5N2Q2ZWIxOTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkOTlkNWNmMGNmZDczYWUxNjg4NGE3MjAxZmNmN2Q5MDgzZjA0MDc2M2ZjZDM1MDFhMjk0MmFhMzdhYTFlYzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwZWMxYzA0OTFlNDdiZGQwNjI0OWM3NzhlZDI0NWUwM2Y1OGFlMjlhYTQ2ZDY4ZWIyYTQ3NGU5YTA4OWFkOTEifQ"
+          "resource": "repo://src/server.rs#L686-L706",
+          "version": "repo-lines-v1:sha256:72903fb72c639263626fa38229751161bfea17ef80d824fbfca6d63c8f33e0ac:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwNzFjNmU5MjJkNjRlM2MyZDEyZDFiNDAwODRjMzFjYzRlNzgwN2ZiNDJlN2Y3MjI5Y2M4ODYwNWU3ZmM4YjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1OGU3MjlmM2JhZmY0MjUwNjUwYTI5YmM2Yjc1MTZkMDNiNGI4NWIxYmE5MjliNTc3NzRiNzNlY2IwZjFhNDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2ZTkxNzcxZTI3MDFhOTczZDFjMGI5ODkxZDgyYmIyYmM0NzY4ZGNlZTNiNDc2YmZiMDUxMzNhNjkxOTI0NDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwNWU3ZGVhZjZkNWQzNTgxY2VmNDEzMmE1ZWU2MDQ4MWQwYWQ0ZDMwOGJmN2I3ZWMzYzhhOTRmOWNkYjVlODcifQ"
         }
       ]
     },

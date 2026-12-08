@@ -131,7 +131,7 @@ not execute a partial command. The multi-owner reactor runs a bounded quantum an
 maps deferred batches back to original pipeline positions. Tokio reads are capped at
 16 KiB, command passes at 64 commands and output passes at 64 KiB. Cold work obtains a
 bounded permit before copying request and session state rather than entering an
-unbounded blocking queue ([`src/server/multi.rs`](../../src/server/multi.rs#L1-L151), [`src/server/multi.rs`](../../src/server/multi.rs#L302-L455), [`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L14-L22), [`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L157-L223)).
+unbounded blocking queue ([`src/server/multi.rs`](../../src/server/multi.rs#L1-L151), [`src/server/multi.rs`](../../src/server/multi.rs#L302-L455), [`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L15-L23), [`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L157-L223)).
 
 Output is flushed before more work is accepted when output is pending. Blocked, paused,
 subscribed and monitored sessions use their dedicated polling paths. EOF with an
