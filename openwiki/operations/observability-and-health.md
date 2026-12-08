@@ -546,7 +546,7 @@ sockets are first shut down for reading; the transport gives pending replies a
 one-second `CLIENT_DRAIN_TIMEOUT`, then force-closes workers that have not
 finished. `Server::run_until` flushes the journal after the serving loop, so a
 successful signal shutdown reports joined workers and an enabled journal flush
-([`src/main.rs`](../../src/main.rs#L701-L849), [`src/server.rs`](../../src/server.rs#L1071-L1123), [`src/server.rs`](../../src/server.rs#L1433-L1471)).
+([`src/main.rs`](../../src/main.rs#L701-L849), [`src/server.rs`](../../src/server.rs#L1071-L1123), [`src/server.rs`](../../src/server.rs#L1465-L1503)).
 
 ```mermaid
 sequenceDiagram

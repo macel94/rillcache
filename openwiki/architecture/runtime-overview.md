@@ -91,7 +91,7 @@ addresses. `--check-config` ends after parsing and validation: it neither
 replays a journal nor binds sockets. Validation covers worker, owner, frame,
 timeout, authentication, journal-integrity, and TLS settings
 ([`src/main.rs`](../../src/main.rs#L754-L885),
-[`src/server.rs`](../../src/server.rs#L494-L643)).
+[`src/server.rs`](../../src/server.rs#L496-L645)).
 
 `Server::bind` loads authentication and audit material, constructs shared
 services, opens the append-only journal when configured, and replays it before
@@ -158,7 +158,7 @@ seeds them with replayed entries, and routes commands through bounded mailboxes.
 A connection may batch commands by owner, but reply slots are emitted in the
 original request order. An owner failure marks the service failed and causes
 serving to stop; owners are not replicas or automatic failover
-([`src/server.rs`](../../src/server.rs#L1200-L1227),
+([`src/server.rs`](../../src/server.rs#L1232-L1259),
 [`src/server/multi.rs`](../../src/server/multi.rs#L1-L110),
 [`src/engine/router.rs`](../../src/engine/router.rs#L196-L344)).
 
@@ -195,7 +195,7 @@ constitute a production-readiness claim or a promise of latency isolation
   owner. Runtime zero accepts and serves clients; remote runtimes use
   `LocalSet`s. The source describes Tokio as an explicit opt-in with a
   documented P1 trade-off ([`src/server.rs`](../../src/server.rs#L41-L56),
-  [`src/server.rs`](../../src/server.rs#L851-L884),
+  [`src/server.rs`](../../src/server.rs#L853-L886),
   [`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L261-L330)).
 - **Fixed workers.** Setting `worker_threads` selects the bounded pool path.
   Bounded passes use a command quantum and cooperative run budget. These values
@@ -223,7 +223,7 @@ frontend execute bounded passes; multi-owner batches are submitted and replies
 polled without blocking other connections
 ([`src/server/multi.rs`](../../src/server/multi.rs#L230-L344),
 [`src/server/reactor.rs`](../../src/server/reactor.rs#L200-L280),
-[`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L80-L145)).
+[`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L116-L181)).
 
 **Runtime invariants:** admission never intentionally exceeds the configured
 `max_clients`; fixed-worker, readiness, and multi-owner loops yield after bounded
@@ -234,7 +234,7 @@ most `CLIENT_DRAIN_TIMEOUT` (one second), while the binary gives the joined
 server the configured `shutdown_deadline` (default 25 seconds, maximum 600
 seconds) before forced non-zero termination
 ([`src/server.rs`](../../src/server.rs#L41-L58),
-[`src/server.rs`](../../src/server.rs#L1239-L1300),
+[`src/server.rs`](../../src/server.rs#L1271-L1332),
 [`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L142-L238),
 [`src/main.rs`](../../src/main.rs#L784-L843)).
 
@@ -245,7 +245,7 @@ work. Eligible plain Tokio with a local owner purges expired data on that owner;
 Tokio compatibility paths submit purge/eviction maintenance to the single-permit
 cold service. Journal sync and rewrite configurations use the managed fallback
 rather than this eligible Tokio path, so cold work cannot create an unbounded
-blocking queue or run concurrently with another cold job ([`src/server.rs`](../../src/server.rs#L1239-L1300),
+blocking queue or run concurrently with another cold job ([`src/server.rs`](../../src/server.rs#L1271-L1332),
 [`src/server/reactor.rs`](../../src/server.rs#L95-L110),
 [`src/server/reactor.rs`](../../src/server/reactor.rs#L521-L555),
 [`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L142-L238),
@@ -260,7 +260,7 @@ failures follow the same joined path: already-started Tokio lanes and the cold
 service are joined even when accept-loop setup fails
 ([`src/engine/bridge.rs`](../../src/engine/bridge.rs#L321-L370),
 [`src/server.rs`](../../src/server.rs#L1158-L1167),
-[`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L300-L367)).
+[`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L418-L485)).
 
 `run_until` and `ServerHandle::shutdown` join serving workers and flush an
 enabled journal after serving returns. Serving, owner, or flush errors are
@@ -297,7 +297,7 @@ force-close remaining sockets, and join client workers. Readiness reactors join
 worker reactors; `MultiOwner` joins owner threads; Tokio joins client tasks,
 network lanes, and its cold-I/O service. Forced closure does not claim that an
 unacknowledged reply was persisted
-([`src/server.rs`](../../src/server.rs#L1370-L1410),
+([`src/server.rs`](../../src/server.rs#L1402-L1442),
 [`src/server/multi.rs`](../../src/server/multi.rs#L700-L760),
 [`src/server/tokio_io.rs`](../../src/server/tokio_io.rs#L390-L430)).
 

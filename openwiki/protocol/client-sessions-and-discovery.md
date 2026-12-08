@@ -110,7 +110,7 @@ The network loop applies `frame_assembly_timeout` only while a frame is
 incomplete; it is disabled when unset and a configured zero disables it. A
 complete buffered command can wait behind `CLIENT PAUSE` without becoming a
 trickle-frame timeout. Socket idle policy, write-stall policy, and TLS handshake
-timeout are separate controls ([`server.rs`](../../src/server.rs#L1690-L1795)).
+timeout are separate controls ([`server.rs`](../../src/server.rs#L1722-L1827)).
 
 ```mermaid
 flowchart TD
@@ -253,7 +253,7 @@ positive integer at runtime in both worker modes. Lowering the value does not
 close admitted sessions; excess new sockets are rejected with `ERR max number of
 clients reached` and counted as rejected connections, while raising it admits
 new sockets without restart. This is a connection-count limit, not a file
-descriptor, memory, or cross-process capacity guarantee ([`client-sessions.md`](../../docs/client-sessions.md#L42-L60), [`server.rs`](../../src/server.rs#L1690-L1795)).
+descriptor, memory, or cross-process capacity guarantee ([`client-sessions.md`](../../docs/client-sessions.md#L42-L60), [`server.rs`](../../src/server.rs#L1722-L1827)).
 
 `CLIENT LIST` supports type and ID filters and reports one record per registered
 connection with peer/local addresses, name, age, sampled idle time, descriptor

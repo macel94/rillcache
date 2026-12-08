@@ -666,7 +666,7 @@
     },
     {
       "id": "claim_af76c54a79c74706a8a1fefed0bfbf84",
-      "statement": "`rillcache-migrate import` is an offline converter from a bounded standard Redis/Valkey RESP AOF into Rillcache’s private journal: it accepts supported database-0 writes (including binary values, collections, streams and TTL commands), flattens MULTI/EXEC/DISCARD wrappers without transaction atomicity, and rejects RDB/private-journal input, other databases, read-only or administrative commands, scripting and database-wide destructive commands.",
+      "statement": "`rillcache-migrate import` is an offline converter from a bounded standard Redis/Valkey RESP AOF into Rillcache\u2019s private journal: it accepts supported database-0 writes (including binary values, collections, streams and TTL commands), flattens MULTI/EXEC/DISCARD wrappers without transaction atomicity, and rejects RDB/private-journal input, other databases, read-only or administrative commands, scripting and database-wide destructive commands.",
       "evidence": [
         {
           "resource": "repo://docs/migration.md#L1-L57",
@@ -971,11 +971,11 @@
           "version": "repo-lines-v1:sha256:321f5a8c28ed847980b888c8f19d0b93f9ebb9763bbebdea53f67247f333b6e8:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlMmQzNGI1NmM4NWRjY2IwNWNlMTU2YjMwMTFhMjhiMjY4M2U5ZDE2YmQ4MzZlMjI3MGI5YmI4ZjY2Y2VkZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllOTY2NmNiZDRkMTU0ZDNmZTk3ZmU4ZWQ2OWQzNzg0YzkwM2Y2MjhjNjY2Y2I1NjhiMTIzMjlmMzZkNGE5ZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkYWJkOTcwYTUwMjA1ZGRlMWMxMWQwZGU3NTFmMDc4ZjJiZDgwZmQ2ZWVkNWQ5NjAxNzIzNjI0NjU5ZGM2NTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzYmJlZDZiNTY3NDQ2YjlhMzUwZWE1N2QwOGE2ZjU3MTkxNDcwNmRmMzkwNzkzZmY3MGNlYjY2MzQ1YjYzZWMifQ"
         },
         {
-          "resource": "repo://src/server.rs#L1073-L1081",
+          "resource": "repo://src/server.rs#L1070-L1078",
           "version": "repo-lines-v1:sha256:bc06cecc1b896cc6cf899cae733f765915ef681bd64bc7931978dcb2cf832c87:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTAxOWI0ODFlZDFjNWJjMmRlNDc2YmM1N2VmZDZmNjY3NzdhMTVhNmU1ZWYyZGU0YWY4N2NmOWQ5ODhkYWZiNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjYyZWYyN2Y0OTMwYTEyNWZmOGU2YmU1MWRhOTczNjM3ZTM4YzQzNmRjMGQ2MmE5MzhiYjBmOTc0ODRlZDM3NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2QwNWY5NDY2ZWEwZjFiODBkZGI0NjA3NWFkMTkxYzFmMTgyZWI4MDY3ODVjZTlhNDE3MTBhYWFiYmI2MTNmNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGE1ZWQ3YjcxNzFhMGRjYWIxYmZkOWVjMjUxNmYzMjgyZjE5MGE1ZTVhMTQ3MDllMzdjYmUyZWU4OGNkODY0NSJ9"
         },
         {
-          "resource": "repo://src/server.rs#L1500-L1530",
+          "resource": "repo://src/server.rs#L1532-L1562",
           "version": "repo-lines-v1:sha256:dd4ab3ae58560fda65b3bb5ef62f0623888e9ed5fb0fce93c39da822191b70b8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODgzYjM1M2M3ZTgyMWJkNGIwZjNlYWZkMmI5ZjVmYmM2OTVkMGM0MDkwY2E1NzA1YjY0N2M3ZGYxOGNkZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjOGE0YjgxYWQ2YzlmMGUwOTc4ODY0ZjAyYTk5OWQxOTQ5ZGUxODdiNDJkNjYyZThlZmY4NWQ2MzFkNGMyODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5NDhmNjI2ZDM0NGJjM2ZkMGY1MjQ3ODg5ZDFlNGUyMWQyNjU5MzExMWYwM2E2ZjAxNzI1Yjc3YmFkMWYwZDAifQ"
         }
       ]
