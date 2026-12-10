@@ -32,24 +32,23 @@ retain the license text and notices with source and binary distributions.
 | --- | --- | --- | --- |
 | `tokio` | 1.54.1 | MIT | Copyright notice |
 | `mio` | 1.2.4 | MIT | Copyright notice |
-| `bytes` | 1.10.1 | MIT | Copyright notice |
+| `bytes` | 1.12.2 | MIT | Copyright notice |
 | `core_affinity` | 0.8.3 | MIT/Apache-2.0 | Notice + Apache-2.0 terms if elected |
-| `rustls` | 0.23.46 | Apache-2.0 OR ISC OR MIT | Notice; Apache-2.0 NOTICE text |
-| `rustls-pemfile` | 2.2.0 | Apache-2.0 OR ISC OR MIT | Notice; Apache-2.0 NOTICE text |
+| `rustls` | 0.23.47 | Apache-2.0 OR ISC OR MIT | Notice; Apache-2.0 NOTICE text |
 | `rustls-webpki` | 0.103.x | ISC | Copyright notice |
 | `rustls-pki-types` | 1.x | MIT OR Apache-2.0 | Notice |
 | `ring` | 0.17.x | Apache-2.0 AND ISC | Both notices; Apache-2.0 NOTICE text |
 | `untrusted` | 0.9.x | ISC | Copyright notice |
 | `subtle` | 2.x | BSD-3-Clause | Copyright + disclaimer |
 | `libc`, `getrandom`, `cfg-if`, `once_cell`, `pin-project-lite`, `socket2`, `num_cpus`, `hermit-abi`, `cc`, `find-msvc-tools`, `shlex`, `wasi` | vendored | MIT OR Apache-2.0 (or `wasi` with LLVM exception) | Notice; LLVM exception text where applicable |
-| Rust standard library/runtime 1.99.1 | toolchain | MIT OR Apache-2.0 | `container/notices/Rust-MIT.txt` |
+| Rust standard library/runtime 1.100.1 | toolchain | MIT OR Apache-2.0 | `container/notices/Rust-MIT.txt` |
 | musl libc 1.2.5 | 1.2.5 | MIT | `container/notices/musl-COPYRIGHT.txt` |
 | LLVM libunwind | toolchain | Apache-2.0 WITH LLVM-exception | `container/notices/LLVM-LICENSE.txt` |
 | xxHash (XXH3-64 spec) | spec/safe scalar implementation | BSD-2-Clause | `container/notices/xxHash-BSD-2-Clause.txt` |
 
 No vendored component is copyleft, so linking it into the BSD-3-Clause binary
 creates no additional source-disclosure obligation. The Apache-2.0 components
-(`ring`, `rustls`, `rustls-pemfile`) require their notice text to travel with
+(`ring`, `rustls`, `rustls-pki-types`) require their notice text to travel with
 binary distributions; the files above satisfy that.
 
 ## Distribution obligations

@@ -20,6 +20,7 @@ pub(crate) struct RustcCodegenFlags {
     stack_protector: Option<Box<str>>,
     linker_plugin_lto: Option<bool>,
     target_features: Vec<Box<str>>,
+    target_cpu: Option<Box<str>>,
 }
 
 // https://doc.rust-lang.org/reference/attributes/codegen.html#x86-or-x86_64
@@ -241,6 +242,10 @@ impl RustcCodegenFlags {
                     );
                 }
             }
+            // https://doc.rust-lang.org/rustc/codegen-options/index.html#target-cpu
+            // Not passed on, since rustc and C compilers name CPUs differently (#268). It only
+            // tells cc-rs whether rustc is still on the target's default CPU.
+            "-Ctarget-cpu" => self.target_cpu = flag_not_empty(value)?.map(Into::into),
             _ => {}
         }
         Ok(())
@@ -292,6 +297,15 @@ impl RustcCodegenFlags {
         self.linker_plugin_lto.unwrap_or(false)
     }
 
+    /// The CPU named by the last `-Ctarget-cpu`, if any.
+    pub(crate) fn target_cpu(&self) -> Option<&str> {
+        self.target_cpu.as_deref()
+    }
+
+    pub(crate) fn dwarf_version(&self) -> Option<u32> {
+        self.dwarf_version
+    }
+
     // Rust and clang/cc don't agree on what equivalent flags should look like.
     pub(crate) fn cc_flags(
         &self,
@@ -301,6 +315,8 @@ impl RustcCodegenFlags {
         flag_support_key: &mut Option<CompilerFlag>,
     ) {
         let family = tool.family;
+        // Whether cc compiles with the nvcc it found.
+        let nvcc = tool.cuda;
         // Push `flag` to `flags` if it is supported by the currently used CC
         // Takes a `Cow`, so that a literal is only copied when it is pushed
         // and a formatted flag isn't copied at all.
@@ -309,7 +325,7 @@ impl RustcCodegenFlags {
                 .is_flag_supported_inner(OsStr::new(&*flag), tool, target, flag_support_key)
                 .unwrap_or(false)
             {
-                tool.args.push(flag.into_owned().into());
+                tool.push_cc_arg(flag.into_owned().into());
             } else {
                 build.cargo_output.print_warning(&format!(
                     "Inherited flag {flag:?} is not supported by the currently used CC"
@@ -394,11 +410,9 @@ impl RustcCodegenFlags {
                 };
                 push_if_supported(cc_flag.into());
             }
-            // https://clang.llvm.org/docs/ClangCommandLineReference.html#cmdoption-clang-gdwarf-2
-            // https://gcc.gnu.org/onlinedocs/gcc/Debugging-Options.html#index-gdwarf
-            if let Some(value) = self.dwarf_version {
-                push_if_supported(format!("-gdwarf-{value}").into());
-            }
+            // `-Cdwarf-version` is not forwarded here: it only picks the
+            // version of debug info that is already on, so it goes through
+            // `Build::get_dwarf_version` and is passed with the `-g` flag.
             // https://clang.llvm.org/docs/ClangCommandLineReference.html#cmdoption-clang-fstack-protector
             // https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html#index-fstack-protector
             if let Some(value) = self.stack_protector.as_deref() {
@@ -446,7 +460,10 @@ impl RustcCodegenFlags {
                 }
 
                 // https://doc.rust-lang.org/rustc/linker-plugin-lto.html
-                if self.linker_plugin_lto() {
+                //
+                // Not with nvcc: the host compiler's objects would be LLVM
+                // bitcode, which nvcc's `--device-link` step may not take.
+                if self.linker_plugin_lto() && !nvcc {
                     // https://clang.llvm.org/docs/ClangCommandLineReference.html#cmdoption-clang-flto
                     // In order to use linker-plugin-lto to achieve cross-lang lto, cc has to use thin LTO
                     // to compile the c/c++ libraries because llvm linker plugin/lld uses thin LTO by default.
@@ -604,6 +621,7 @@ mod tests {
             "-Cdwarf-version=5",
             "-Zstack-protector=strong",
             "-Ctarget-feature=+sve",
+            "-Ctarget-cpu=native",
             // Set flags we don't recognise but rustc supports next
             // rustc flags
             "--cfg",
@@ -692,7 +710,6 @@ mod tests {
             "-Csplit-debuginfo=packed",
             "-Cstrip=symbols",
             "-Csymbol-mangling-version=v0",
-            "-Ctarget-cpu=native",
             // Unstable options
             "-Ztune-cpu=machine",
         ];
@@ -714,6 +731,7 @@ mod tests {
                 stack_protector: Some("strong".into()),
                 linker_plugin_lto: Some(true),
                 target_features: vec!["+sve".into()],
+                target_cpu: Some("native".into()),
             },
         );
     }
@@ -736,6 +754,20 @@ mod tests {
                 ..RustcCodegenFlags::default()
             },
         );
+    }
+
+    #[test]
+    fn target_cpu() {
+        let expected = RustcCodegenFlags {
+            target_cpu: Some("x86-64-v3".into()),
+            ..RustcCodegenFlags::default()
+        };
+        check("-Ctarget-cpu=x86-64-v3", &expected);
+        check("-C\u{1f}target-cpu=x86-64-v3", &expected);
+        check("--codegen\u{1f}target-cpu=x86-64-v3", &expected);
+        check("--codegen=target-cpu=x86-64-v3", &expected);
+        // The last one wins, as in rustc.
+        check("-Ctarget-cpu=native\u{1f}-Ctarget-cpu=x86-64-v3", &expected);
     }
 
     #[test]
