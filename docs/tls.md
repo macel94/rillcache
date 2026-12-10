@@ -313,9 +313,15 @@ again, and verify recovery. The automated `tls_reload_trigger_rotates_new_handsh
 - At certificate selection, a configured staple outside its validated clock window rejects the new TLS handshake, even if it was fresh at load time. There is no downgrade to an unstapled certificate or another SNI identity. A failed reload retains the previous generation, but it cannot keep serving an expired staple. Established sessions are not disconnected. Use `--tls-require-ocsp` (startup file: `tls-require-ocsp yes`) to reject missing staple configuration for the default or any SNI identity. Without that option an identity configured without a staple remains supported.
 - The operator refreshes authenticated staples before expiry, or opts into the bounded fetch for the default identity. SNI identity staples stay operator-managed. When using the external terminator alternative, it must validate and refresh status and prevent backend bypass. Native CRLs apply only to client certificates during mTLS.
 - There is no ALPN or PROXY protocol.
-- TLS connections use the per-client blocking worker path. The fixed
-  worker-pool setting continues to govern plaintext connections; TLS connections
-  are still bounded by the shared client limit.
+- TLS connections use the per-client blocking worker path when the owner-local
+  Tokio path is not eligible (persistence, ACL file, audit sink, an explicit
+  worker pool, multi-owner storage or non-Unix). Otherwise they execute on the
+  local data owner. The fixed worker-pool setting continues to govern plaintext
+  connections; TLS connections are still bounded by the shared client limit.
+- The owner-local async TLS path accepts up to 64 KiB of plaintext per write
+  quantum and may retain one 64 KiB ciphertext buffer per connection. This
+  coalesces large replies into maximum-size records and fewer socket writes
+  while the write-stall deadline still sheds a non-draining reader.
 - TLS adds encryption/decryption and handshake cost. It is not free throughput.
 - This is transport encryption, not durability or availability.
 

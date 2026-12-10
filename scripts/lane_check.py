@@ -169,6 +169,7 @@ LANE_PATTERNS: dict[str, tuple[str, ...]] = {
         "src/server.rs",
         "src/server/pool.rs",
         "src/server/multi.rs",
+        "src/server/tls.rs",
         "src/server/tokio_io.rs",
         "src/server/tokio_io_tests.rs",
         "src/protocol.rs",
