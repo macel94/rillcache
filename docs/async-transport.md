@@ -109,7 +109,7 @@ is still separate work.
 Mixed native TLS retains one external shared data owner for both frontends.
 Its plaintext side may use N current-thread Tokio network runtimes, where N is
 captured once by `available_parallelism` before any affinity changes and clamped
-to 1..=64. Rust 1.99.1 Linux uses the minimum discoverable affinity/cgroup quota;
+to 1..=64. Rust 1.100.1 Linux uses the minimum discoverable affinity/cgroup quota;
 this is a hint, not a reservation or physical-core count. Only N−1 remote network
 threads are added; acceptance shares runtime zero. Each connection is assigned
 once. Complete compatibility Session dispatch, blocked/paused polling and data
