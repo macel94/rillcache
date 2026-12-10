@@ -121,16 +121,31 @@ private environment files.
 
 ## Dependency updates
 
-[Dependabot](.github/dependabot.yml) proposes weekly updates for Cargo, GitHub
-Actions and the Docker builder. Each ecosystem is limited to one open version
-update PR. Review updates through the same protected checks; a proposal is not
-approval to broaden the dependency allowlist or add a workflow credential.
+[Dependabot](.github/dependabot.yml) proposes grouped weekly GitHub Actions
+minor/patch updates. It does not manage Cargo or the Docker builder here:
 
-For a Cargo update, refresh `vendor/` from the exact updated `Cargo.lock` with
-`cargo vendor --locked vendor` from the repository root (do not pass
-`--respect-source-config`). Review the package sources, checksums and notices,
-remove obsolete vendor entries from the proposed diff, and include the reviewed
-vendor changes in the update before merging. Keep offline validation enabled.
+- **Cargo is manual.** Dependabot can only change `Cargo.lock`/`Cargo.toml`; the
+  required `--locked --offline` build uses `vendor/`, so a lock-only PR cannot
+  resolve. The scheduled [dependency freshness](.github/workflows/dependency-freshness.yml)
+  workflow is read-only and reports lagging or yanked crates without changing
+  the lock, vendor tree or a merge gate.
+
+For a Cargo update, start with `python3 scripts/dependency_freshness.py --check`
+for visibility. Temporarily move `.cargo/config.toml` aside so `cargo update`
+can see the registry, run the update, then refresh `vendor/` from the exact
+updated `Cargo.lock` with `cargo vendor --locked vendor` from the repository
+root (do not pass `--respect-source-config`) and restore the config. Review the
+package sources, checksums and notices, remove obsolete vendor entries from the
+proposed diff, and include the reviewed vendor changes in the update before
+merging. Keep offline validation enabled.
+
+- **The Docker builder is manual lockstep.** Update the tag and digest together
+  with `rust-toolchain.toml`, `ci/upstream/pins.json`, `container/notices/` and
+  the multi-architecture build evidence. A single Dependabot tag bump is not
+  mergeable without those changes.
+
+Review updates through the same protected checks; a proposal is not approval to
+broaden the dependency allowlist or add a workflow credential.
 
 Keep the Rust toolchain file, `ci/upstream/pins.json`, the multi-architecture
 Docker builder tag and digest, and runtime notices aligned when bumping Rust.

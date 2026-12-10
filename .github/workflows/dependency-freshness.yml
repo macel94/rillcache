@@ -1,0 +1,43 @@
+name: Dependency freshness
+
+# Read-only weekly check: reports lagging/yanked Cargo.lock crates without
+# touching the vendored tree, opening a write-capable path or becoming a PR
+# gate. A yanked locked crate fails the job; lagging versions remain visible in
+# the artifact and summary.
+on:
+  schedule:
+    - cron: '43 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-freshness
+  cancel-in-progress: true
+
+jobs:
+  freshness:
+    name: Dependency freshness (read-only)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test the freshness harness
+        run: python3 scripts/dependency_freshness.py --self-test
+      - name: Check current registry versions
+        run: |
+          mkdir -p target/dependency-freshness
+          python3 scripts/dependency_freshness.py --check \
+            --json target/dependency-freshness/report.json \
+            | tee target/dependency-freshness/report.md
+      - name: Preserve the report on every outcome
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dependency-freshness-${{ github.sha }}
+          path: target/dependency-freshness/
+          if-no-files-found: warn
+          retention-days: 30

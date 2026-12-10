@@ -1,19 +1,17 @@
 version: 2
 updates:
-  - package-ecosystem: cargo
-    directory: /
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 1
-
+  # Cargo is intentionally manual: Dependabot cannot regenerate vendor/ for the
+  # required --locked --offline build. Use scripts/dependency_freshness.py for
+  # visibility and the documented cargo update + cargo vendor refresh.
+  #
+  # The Docker builder tag is also manual: it must move in lockstep with
+  # rust-toolchain.toml, ci/upstream/pins.json, the image digest and notices.
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 1
-
-  - package-ecosystem: docker
-    directory: /
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 1
+    groups:
+      actions-minor-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
