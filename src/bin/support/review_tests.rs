@@ -313,6 +313,8 @@ fn embedded_mode_tables_are_validated_separately_and_bad_modes_fail_quality() {
     let active = data::summarize(&evidence, SHA);
     assert!(active.complete, "{}", active.markdown);
     assert!(active.markdown.contains("at most 50 µs after progress"));
+    assert!(active.markdown.contains("1-worker local"));
+    assert!(active.markdown.contains("bridge-saturation control"));
     let active_file = modes.join("threads-4.json");
     let active_text = fs::read_to_string(&active_file).unwrap();
     for value in ["0", "51", "-1", "null"] {
