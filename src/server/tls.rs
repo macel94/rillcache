@@ -726,7 +726,13 @@ pub(crate) struct AsyncTlsStream {
     close_notify_sent: bool,
 }
 
-const TLS_WRITE_CHUNK: usize = 8 * 1024;
+/// Accept a whole reply quantum before handing it to rustls. A 16 KiB value
+/// reply then becomes two maximum-size TLS records in one `write_tls` call and
+/// one socket write instead of 8 KiB fragments with a scheduler yield between
+/// each. Matched same-host A/B: 16 KiB/P1 1.64x, 16 KiB/P16 1.58x, 1 KiB/P16
+/// 1.15x, and 1 KiB/P1 unchanged (one short reply is always a single fragment).
+/// Evidence: docs/acceptance/tls-record-coalescing-2026-12-10.md.
+const TLS_WRITE_QUANTUM: usize = 64 * 1024;
 const TLS_READ_CHUNK: usize = 16 * 1024;
 
 impl AsyncTlsStream {
@@ -735,7 +741,8 @@ impl AsyncTlsStream {
             stream,
             conn,
             encrypted_in: Vec::with_capacity(TLS_READ_CHUNK),
-            encrypted_out: Vec::with_capacity(TLS_WRITE_CHUNK + 64),
+            // Grow on demand: a short reply does not reserve a full quantum.
+            encrypted_out: Vec::with_capacity(16 * 1024 + 128),
             encrypted_offset: 0,
             decrypted: Vec::with_capacity(TLS_READ_CHUNK),
             decrypted_offset: 0,
@@ -879,7 +886,7 @@ impl AsyncWrite for AsyncTlsStream {
             Poll::Ready(Err(error)) => return Poll::Ready(Err(error)),
             Poll::Pending => return Poll::Pending,
         }
-        let size = bytes.len().min(TLS_WRITE_CHUNK);
+        let size = bytes.len().min(TLS_WRITE_QUANTUM);
         let written = match this.conn.writer().write(&bytes[..size]) {
             Ok(0) => return Poll::Ready(Err(io::ErrorKind::WriteZero.into())),
             Ok(written) => written,

@@ -492,6 +492,38 @@ fn fragmented_tls_pipeline_keeps_reply_order_and_resumes_a_partial_frame() {
 }
 
 #[test]
+fn large_tls_values_round_trip_across_record_quanta() {
+    use rillcache::protocol::encode_request;
+
+    for workers in [None, Some(1), Some(4)] {
+        let server = start(workers, false);
+        let mut stream = connect(&server, false);
+        for size in [16 * 1024, 32 * 1024, 64 * 1024] {
+            let value = vec![b'x'; size];
+            let key = format!("tls:large:{size}");
+            let mut request = Vec::new();
+            encode_request(&[b"SET", key.as_bytes(), &value], &mut request);
+            stream.write_all(&request).unwrap();
+            stream.flush().unwrap();
+            assert_eq!(read_resp_line(&mut stream), b"+OK\r\n");
+
+            let mut request = Vec::new();
+            encode_request(&[b"GET", key.as_bytes()], &mut request);
+            stream.write_all(&request).unwrap();
+            stream.flush().unwrap();
+            let header = read_resp_line(&mut stream);
+            assert_eq!(header, format!("${size}\r\n").into_bytes());
+            let mut reply = vec![0; size + 2];
+            stream.read_exact(&mut reply).unwrap();
+            assert_eq!(&reply[..size], value.as_slice());
+            assert_eq!(&reply[size..], b"\r\n");
+        }
+        ping(&mut stream);
+        server.shutdown().unwrap();
+    }
+}
+
+#[test]
 fn sni_selects_exact_certificate_and_preserves_required_mtls() {
     for client_ca in [false, true] {
         let server = start_with_sni(client_ca);
