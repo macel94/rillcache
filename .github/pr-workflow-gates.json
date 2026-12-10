@@ -173,6 +173,14 @@
       ],
       "jobs": {},
       "non_pr_reason": "Manual controlled-hardware pilot benchmark on a disposable rented host. It runs the checked-in recipe through scripts/pilot_host.py, uploads the evidence as an artifact and is never a merge gate."
+    },
+    "tls-advisory.yml": {
+      "events": [
+        "workflow_run",
+        "workflow_dispatch"
+      ],
+      "jobs": {},
+      "non_pr_reason": "Path-filtered advisory TLS comparison triggered after successful CI on same-repository pull requests; it uploads only an artifact, is never a required context and never replaces either Valkey gate."
     }
   }
 }

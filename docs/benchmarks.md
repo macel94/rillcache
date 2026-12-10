@@ -182,7 +182,29 @@ cargo run --release --locked --offline --bin rillcache-bench -- --addr 127.0.0.1
 
 **Never point the tool at production.** It writes `rillcache:bench:*` keys and does
 not flush the database. The optional wire-conformance test also writes a small,
-reserved `rillcache:conformance:*` namespace. No AUTH/TLS is supported yet.
+reserved `rillcache:conformance:*` namespace. AUTH is not supported yet. TLS is
+supported for an external `--addr` target with `--tls --tls-ca-file PATH`; see
+[TLS advisory](#tls-advisory) below.
+
+## TLS advisory
+
+`rillcache-bench` can drive an external TLS listener with the same reply
+validation as the plaintext path:
+
+```sh
+cargo run --release --locked --offline --bin rillcache-bench -- \
+  --addr 127.0.0.1:6380 --tls --tls-ca-file tests/fixtures/tls/ca.crt \
+  --tls-server-name localhost --value-size 16384 --pipeline 1 --workload get
+```
+
+The path-filtered `TLS advisory` workflow runs a bounded plaintext/TLS
+comparison for 1 KiB and 16 KiB at pipelines 1 and 16 with the pinned client. It
+records medians, p99, CPU affinity, exact source/binary hashes and a syscall
+sample, and uploads the raw JSON/markdown even when a cohort collapses. It is
+advisory: it is not a required merge context and does not replace the Valkey
+gates. The workflow's fixed TLS/plain collapse threshold is 0.15x for both value
+sizes, deliberately below the observed cost, so normal TLS overhead is reported
+rather than treated as a failure.
 
 ## What exactly is measured?
 
