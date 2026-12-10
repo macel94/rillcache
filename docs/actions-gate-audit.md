@@ -54,6 +54,7 @@ Tracked protection: [main ruleset](../.github/main-ruleset.json).
 | `openwiki-pages.yml` | Not PR-triggered | Publishes the generated OpenWiki visualizer to GitHub Pages on every main push; no PR check |
 | `openwiki-freshness.yml` | Not PR-triggered | Checks grounded OpenWiki source evidence on main pushes and weekly schedule; opens/updates a maintenance issue if semantic wiki refresh is needed; no PR check |
 | `upstream-performance.yml` | Not PR-triggered | Daily five-server comparison, manual legacy comparison and isolated study; none substitutes for a required PR gate |
+| `tls-advisory.yml` | Not PR-triggered | Path-filtered advisory TLS comparison after successful CI on same-repository PRs; uploads an artifact only and is never a required context |
 
 GitHub's platform-generated Dependency Graph workflow is not a repository YAML
 workflow or an every-PR gate. GitGuardian is a separate external integration,

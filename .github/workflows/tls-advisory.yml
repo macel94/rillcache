@@ -1,0 +1,81 @@
+name: TLS advisory
+
+# Advisory only: never a required context and never a replacement for the
+# 20-case or four-CPU Valkey gates. CI completion triggers this workflow, which
+# inspects the same-repository PR's changed files and runs the comparison only
+# when TLS transport, fixtures, the bench client or this harness changed. The
+# trusted-main workflow file is used; PR code is checked out read-only.
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches-ignore: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: tls-advisory-${{ github.event.workflow_run.head_sha || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  advisory:
+    name: TLS advisory (bounded)
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Decide whether this pull request touches TLS evidence
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            printf 'run=true\nref=%s\n' "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          pr="${{ github.event.workflow_run.pull_requests[0].number }}"
+          head_repo="${{ github.event.workflow_run.pull_requests[0].head.repo.full_name }}"
+          if [[ -z "$pr" || "$head_repo" != "$GITHUB_REPOSITORY" ]]; then
+            printf 'run=false\n' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          files="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr/files" --paginate --jq '.[].filename')"
+          if grep -Eq '^(src/server/tls\.rs|src/server/tokio_io\.rs|src/server\.rs|src/bin/rillcache-bench\.rs|scripts/tls_advisory\.py|\.github/workflows/tls-advisory\.yml|tests/native_tls\.rs|tests/fixtures/tls/)' <<<"$files"; then
+            printf 'run=true\nref=%s\n' "${{ github.event.workflow_run.head_sha }}" >> "$GITHUB_OUTPUT"
+          else
+            printf 'run=false\n' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.decide.outputs.run == 'true'
+        with:
+          ref: ${{ steps.decide.outputs.ref }}
+          persist-credentials: false
+      - name: Install the repository-pinned minimal Rust toolchain
+        if: steps.decide.outputs.run == 'true'
+        run: rustup show active-toolchain
+      - name: Build the exact release binaries
+        if: steps.decide.outputs.run == 'true'
+        run: cargo build --locked --offline --release --bin rillcache --bin rillcache-bench
+      - name: Test the advisory harness
+        if: steps.decide.outputs.run == 'true'
+        run: python3 scripts/tls_advisory.py --self-test
+      - name: Run the bounded TLS comparison
+        if: steps.decide.outputs.run == 'true'
+        run: |
+          mkdir -p target/tls-advisory
+          python3 scripts/tls_advisory.py \
+            --clients 32 --repetitions 3 \
+            --workdir target/tls-advisory \
+            --json target/tls-advisory/report.json \
+            --markdown target/tls-advisory/report.md
+      - name: Preserve the advisory evidence on every outcome
+        if: always() && steps.decide.outputs.run == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tls-advisory-${{ github.event.workflow_run.head_sha || github.sha }}
+          path: target/tls-advisory/
+          if-no-files-found: warn
+          retention-days: 30

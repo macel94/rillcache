@@ -3,8 +3,10 @@
 //! The same validated TCP workload generator for rillcache, Redis and Valkey.
 
 use std::fmt::Write as _;
-use std::io::{self, Read, Write};
+use std::fs::File;
+use std::io::{self, BufReader, Read, Write};
 use std::net::{SocketAddr, TcpStream};
+use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::{Arc, mpsc};
 use std::thread;
@@ -12,6 +14,9 @@ use std::time::{Duration, Instant};
 
 use rillcache::protocol::{encode_bulk, encode_request};
 use rillcache::{Config, Server};
+use rustls::pki_types::pem::PemObject;
+use rustls::pki_types::{CertificateDer, ServerName};
+use rustls::{ClientConfig, ClientConnection, RootCertStore, StreamOwned};
 
 #[path = "support/profile.rs"]
 mod profile;
@@ -50,6 +55,9 @@ impl Workload {
 #[derive(Clone, Debug)]
 struct Options {
     addr: Option<SocketAddr>,
+    tls: bool,
+    tls_ca_file: Option<PathBuf>,
+    tls_server_name: Option<String>,
     label: Option<String>,
     server_pid: Option<u32>,
     server_threads: Option<usize>,
@@ -68,6 +76,9 @@ impl Default for Options {
     fn default() -> Self {
         Self {
             addr: None,
+            tls: false,
+            tls_ca_file: None,
+            tls_server_name: None,
             label: None,
             server_pid: None,
             server_threads: None,
@@ -91,8 +102,14 @@ fn options(arguments: impl IntoIterator<Item = String>) -> Result<Option<Options
         if option == "--help" || option == "-h" {
             return Ok(None);
         }
+        if option == "--tls" {
+            options.tls = true;
+            continue;
+        }
         if ![
             "--addr",
+            "--tls-ca-file",
+            "--tls-server-name",
             "--label",
             "--server-pid",
             "--server-threads",
@@ -120,6 +137,13 @@ fn options(arguments: impl IntoIterator<Item = String>) -> Result<Option<Options
                         .parse()
                         .map_err(|_| "--addr requires a numeric IP:port")?,
                 )
+            }
+            "--tls-ca-file" => options.tls_ca_file = Some(PathBuf::from(value)),
+            "--tls-server-name" => {
+                if value.is_empty() || value.contains('\0') {
+                    return Err("--tls-server-name must be a nonempty DNS name".into());
+                }
+                options.tls_server_name = Some(value);
             }
             "--label" => options.label = Some(value),
             "--server-threads" => {
@@ -184,6 +208,15 @@ fn options(arguments: impl IntoIterator<Item = String>) -> Result<Option<Options
         return Err(
             "--server-threads configures embedded servers only; cannot be used with --addr".into(),
         );
+    }
+    if options.tls && options.addr.is_none() {
+        return Err("--tls requires --addr for an external TLS server".into());
+    }
+    if options.tls && options.tls_ca_file.is_none() {
+        return Err("--tls requires --tls-ca-file".into());
+    }
+    if !options.tls && (options.tls_ca_file.is_some() || options.tls_server_name.is_some()) {
+        return Err("--tls-ca-file and --tls-server-name require --tls".into());
     }
     if options.clients > options.requests {
         return Err("--clients must not exceed --requests".into());
@@ -254,14 +287,59 @@ impl Commands {
     }
 }
 
+trait ReadWrite: Read + Write {}
+impl<T: Read + Write> ReadWrite for T {}
+
+struct TlsClient {
+    config: Arc<ClientConfig>,
+    server_name: ServerName<'static>,
+}
+
+fn tls_client(options: &Options) -> Result<Option<TlsClient>, String> {
+    if !options.tls {
+        return Ok(None);
+    }
+    let path = options
+        .tls_ca_file
+        .as_ref()
+        .ok_or_else(|| "--tls requires --tls-ca-file".to_owned())?;
+    let file = File::open(path)
+        .map_err(|error| format!("cannot read --tls-ca-file {}: {error}", path.display()))?;
+    let mut roots = RootCertStore::empty();
+    for certificate in CertificateDer::pem_reader_iter(BufReader::new(file)) {
+        roots
+            .add(certificate.map_err(|error| format!("invalid CA certificate: {error}"))?)
+            .map_err(|error| format!("unusable CA certificate: {error}"))?;
+    }
+    if roots.is_empty() {
+        return Err("--tls-ca-file contains no certificates".into());
+    }
+    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let config = ClientConfig::builder_with_provider(provider)
+        .with_protocol_versions(&[&rustls::version::TLS13])
+        .map_err(|error| format!("TLS protocol configuration: {error}"))?
+        .with_root_certificates(roots)
+        .with_no_client_auth();
+    let name = options
+        .tls_server_name
+        .clone()
+        .unwrap_or_else(|| "localhost".into());
+    let server_name = ServerName::try_from(name.clone())
+        .map_err(|_| format!("invalid --tls-server-name {name:?}"))?;
+    Ok(Some(TlsClient {
+        config: Arc::new(config),
+        server_name,
+    }))
+}
+
 struct Connection {
-    stream: TcpStream,
+    stream: Box<dyn ReadWrite + Send>,
     outgoing: Vec<u8>,
     incoming: Vec<u8>,
 }
 
 impl Connection {
-    fn connect(addr: SocketAddr) -> io::Result<Self> {
+    fn connect(addr: SocketAddr, tls: Option<&TlsClient>) -> io::Result<Self> {
         let deadline = Instant::now() + Duration::from_secs(5);
         let stream = loop {
             match TcpStream::connect_timeout(&addr, Duration::from_millis(200)) {
@@ -280,6 +358,19 @@ impl Connection {
         stream.set_nodelay(true)?;
         stream.set_read_timeout(Some(Duration::from_secs(5)))?;
         stream.set_write_timeout(Some(Duration::from_secs(5)))?;
+        let stream: Box<dyn ReadWrite + Send> = match tls {
+            None => Box::new(stream),
+            Some(tls) => {
+                let connection =
+                    ClientConnection::new(Arc::clone(&tls.config), tls.server_name.clone())
+                        .map_err(io::Error::other)?;
+                let mut stream = StreamOwned::new(connection, stream);
+                while stream.conn.is_handshaking() {
+                    stream.conn.complete_io(&mut stream.sock)?;
+                }
+                Box::new(stream)
+            }
+        };
         Ok(Self {
             stream,
             outgoing: Vec::new(),
@@ -357,12 +448,13 @@ fn run_one(
     run: usize,
     options: &Options,
     profiler: Option<&profile::Profiler>,
+    tls: Option<&TlsClient>,
 ) -> io::Result<Record> {
     let commands = Arc::new(Commands::new(workload, options));
     if !matches!(workload, Workload::Ping | Workload::Set) {
         let seed = Commands::new(Workload::Set, options);
         let verification = Commands::new(Workload::Get, options);
-        let mut connection = Connection::connect(addr)?;
+        let mut connection = Connection::connect(addr, tls)?;
         connection.untimed(&seed, options.keyspace, options.pipeline, 0)?;
         connection.untimed(&verification, options.keyspace, options.pipeline, 0)?;
     }
@@ -371,7 +463,7 @@ fn run_one(
     let ping = Commands::new(Workload::Ping, options);
     let mut prepared = Vec::new();
     for client in 0..options.clients {
-        let mut connection = Connection::connect(addr)?;
+        let mut connection = Connection::connect(addr, tls)?;
         connection.exchange(&ping, 0, 1)?;
         connection.untimed(&commands, options.warmup, options.pipeline, client)?;
         prepared.push(connection);
@@ -469,7 +561,12 @@ fn run_one(
     drop(connections);
     if matches!(workload, Workload::SetNxExisting | Workload::SetXxExisting) {
         let verification = Commands::new(Workload::Get, options);
-        Connection::connect(addr)?.untimed(&verification, options.keyspace, options.pipeline, 0)?;
+        Connection::connect(addr, tls)?.untimed(
+            &verification,
+            options.keyspace,
+            options.pipeline,
+            0,
+        )?;
     }
     samples.sort_unstable();
     Ok(Record {
@@ -526,11 +623,19 @@ fn report(
         } else {
             "rillcache"
         });
+    let transport = if options.tls { "tls" } else { "plain" };
+    let tls_server_name = options
+        .tls_server_name
+        .as_deref()
+        .map(quoted)
+        .unwrap_or_else(|| "null".into());
     let mut output = format!(
-        "{{\"schema_version\":1,\"tool_version\":{},\"label\":{},\"mode\":{},\"address\":{},\"os\":{},\"arch\":{},\"logical_cpus\":{},\"idle_profile\":{},\"results\":[",
+        "{{\"schema_version\":1,\"tool_version\":{},\"label\":{},\"mode\":{},\"transport\":{},\"tls_server_name\":{},\"address\":{},\"os\":{},\"arch\":{},\"logical_cpus\":{},\"idle_profile\":{},\"results\":[",
         quoted(env!("CARGO_PKG_VERSION")),
         quoted(label),
         quoted(mode),
+        quoted(transport),
+        tls_server_name,
         quoted(&addr.to_string()),
         quoted(std::env::consts::OS),
         quoted(std::env::consts::ARCH),
@@ -612,6 +717,8 @@ fn benchmark(options: &Options) -> io::Result<String> {
         .addr
         .unwrap_or_else(|| local.as_ref().expect("embedded server").local_addr());
     let scheduling = local.as_ref().map(|server| server.scheduling_policy());
+    let tls =
+        tls_client(options).map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, error))?;
     let profiler = options.server_pid.map(profile::Profiler::new).transpose()?;
     let idle = match profiler.as_ref() {
         Some(profiler) if options.profile_idle_ms > 0 => {
@@ -624,7 +731,14 @@ fn benchmark(options: &Options) -> io::Result<String> {
     let mut records = Vec::new();
     for run in 1..=options.runs {
         for &workload in &options.workloads {
-            let record = run_one(addr, workload, run, options, profiler.as_ref())?;
+            let record = run_one(
+                addr,
+                workload,
+                run,
+                options,
+                profiler.as_ref(),
+                tls.as_ref(),
+            )?;
             eprintln!(
                 "{} run {}: {:.0} ops/s, batch p50 {:.1} us, p99 {:.1} us",
                 workload.name(),
@@ -698,6 +812,10 @@ mod tests {
             vec!["--server-pid", "42", "--addr", "192.0.2.1:6379"],
             vec!["--profile-idle-ms", "1"],
             vec!["--profile-idle-ms", "10001"],
+            vec!["--tls"],
+            vec!["--tls", "--addr", "127.0.0.1:6379"],
+            vec!["--tls-ca-file", "ca.pem"],
+            vec!["--tls-server-name", "localhost"],
         ] {
             assert!(
                 options(arguments.iter().map(|s| (*s).to_string())).is_err(),
@@ -770,7 +888,7 @@ mod tests {
             }
             assert_eq!(stream.read(&mut [0]).unwrap(), 0);
         });
-        let record = run_one(addr, Workload::Set, 1, &options, None).unwrap();
+        let record = run_one(addr, Workload::Set, 1, &options, None, None).unwrap();
         assert_eq!(record.batches, 1);
         assert!(record.profile.is_none());
         server.join().unwrap();
@@ -803,6 +921,86 @@ mod tests {
     }
 
     #[test]
+    fn tls_options_require_an_external_target_and_a_ca() {
+        assert!(
+            options(
+                [
+                    "--tls",
+                    "--addr",
+                    "127.0.0.1:6379",
+                    "--tls-ca-file",
+                    "ca.pem"
+                ]
+                .into_iter()
+                .map(str::to_owned)
+            )
+            .unwrap()
+            .is_some()
+        );
+        assert!(
+            options(
+                [
+                    "--tls",
+                    "--addr",
+                    "127.0.0.1:6379",
+                    "--tls-ca-file",
+                    "ca.pem",
+                    "--tls-server-name",
+                    "cache.test"
+                ]
+                .into_iter()
+                .map(str::to_owned)
+            )
+            .unwrap()
+            .is_some()
+        );
+    }
+
+    #[test]
+    fn tls_client_round_trips_pipelined_large_values() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/tls");
+        let server = Server::bind(Config {
+            bind_addr: "127.0.0.1:0".parse().unwrap(),
+            tls_bind_addr: Some("127.0.0.1:0".parse().unwrap()),
+            tls_cert_file: Some(root.join("server.crt")),
+            tls_key_file: Some(root.join("server.key")),
+            ..Config::default()
+        })
+        .unwrap()
+        .spawn()
+        .unwrap();
+        for value_size in [1024, 16 * 1024] {
+            let options = Options {
+                addr: Some(server.tls_local_addr().unwrap()),
+                tls: true,
+                tls_ca_file: Some(root.join("ca.crt")),
+                tls_server_name: Some("localhost".into()),
+                requests: 8,
+                clients: 2,
+                pipeline: 2,
+                keyspace: 4,
+                value_size,
+                warmup: 1,
+                runs: 1,
+                workloads: vec![Workload::Get],
+                ..Options::default()
+            };
+            let tls = tls_client(&options).unwrap();
+            let record = run_one(
+                options.addr.unwrap(),
+                Workload::Get,
+                1,
+                &options,
+                None,
+                tls.as_ref(),
+            )
+            .unwrap();
+            assert_eq!(record.batches, 4);
+        }
+        server.shutdown().unwrap();
+    }
+
+    #[test]
     fn incorrect_replies_fail_instead_of_becoming_performance_results() {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let addr = listener.local_addr().unwrap();
@@ -812,7 +1010,7 @@ mod tests {
             stream.write_all(b"+NOPE\r\n").unwrap();
         });
         let commands = Commands::new(Workload::Ping, &Options::default());
-        let error = Connection::connect(addr)
+        let error = Connection::connect(addr, None)
             .unwrap()
             .exchange(&commands, 0, 1)
             .unwrap_err();
