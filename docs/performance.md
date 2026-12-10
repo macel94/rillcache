@@ -204,10 +204,13 @@ Failed and unresolved evidence is retained:
   won only 8/10 Valkey cases (losing PING/P1 and NX-existing/P1). It remains
   failed evidence, not a pass.
 - Fixed-worker mode is not a native competitor comparison and is not a throughput
-  win in the latest validated run: with eight clients and pipeline 16, four
-  workers delivered 56,552 SET cmd/s and 55,791 GET cmd/s, versus 1,131,860 and
-  1,256,639 with one worker. PING improved. This embedded cohort is an open
-  investigation, not equal-per-core scaling evidence.
+  win. This is an architecture boundary, not a lane-count tuning result: one
+  worker installs the local data owner, while every >1-worker lane submits
+  through the single-owner compatibility `Store` bridge. Two, four and eight
+  lanes plateau together with roughly 210k–235k voluntary context switches per
+  100k commands; the 1-worker column is not a scaling control. See the
+  [fixed-worker compatibility bound](acceptance/fixed-worker-bound-2026-12-10.md).
+  This embedded cohort is not equal-per-core scaling evidence.
 
 Batch p99 at pipeline sizes above one is whole-batch completion, not per-command
 latency. CPU counters are tick-quantized; zero observed idle ticks do not prove

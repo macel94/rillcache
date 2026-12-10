@@ -78,6 +78,20 @@ Checks occur between existing bounded passes, not at a hard real-time deadline.
 The OS may ignore a yield. Existing per-client command/I/O quanta, admission,
 backpressure, ready-work-before-idle behavior and shutdown remain invariants.
 
+### Fixed-worker compatibility boundary
+
+A fixed-worker configuration with more than one lane does not share the local
+data owner used by a single lane. `serve` installs `install_local()` only for
+`count == 1`; every `>1` lane executes through the single-owner `Store` bridge.
+The 2026-12-10 bound measured 1/2/4/8 lanes on the same host: one lane served
+a 53,569 SET/s median with no `rillcache-store` thread, while 2/4/8 lanes all
+landed near 12–14k SET/s with a `rillcache-store` thread and roughly 2.5–2.6
+voluntary-plus-involuntary context switches per command. The 1-worker and 4-worker columns are therefore an
+architecture comparison, not per-core scaling. Evidence and limits:
+[fixed-worker compatibility bound](acceptance/fixed-worker-bound-2026-12-10.md).
+Use the separate multi-owner route for a scaling design; do not retune
+`run_lane` polling windows to chase this gap.
+
 ### Receive and dispatch ready input in one pass
 
 A fixed worker with an empty input buffer first makes one bounded read. A
