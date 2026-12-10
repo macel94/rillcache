@@ -73,17 +73,6 @@ This is checklist state, not a production claim.
 | Distribution, release and legal | No open items for the binary | None. Container image rebuilds are not claimed reproducible (documented limit in `docs/build-reproducibility.md`) |
 | Verification and documentation | No open items; maintainer-accepted | None. The maintainer recorded candidate-specific release acceptance on 2026-11-30 |
 
---- | --- | --- |
-| Compatibility and command surface | Partial | RESP3/session features (C6), notification coverage (C8) |
-| Durability and recovery | Partial / deferred | No RDB or interoperable AOF, no device-level fault or power-loss evidence, cross-platform recovery unmeasured |
-| Availability and topology | Excluded / open | Replication, cluster and failover excluded; recorded-pair upgrades/rollback complete (A4); topology runbooks and failure exercises (A5) still open |
-| Security and transport | Partial | No independent review (S1), cross-process rate limiting, TLS hardening/termination evidence or audited collector federation |
-| Observability and operations | Partial | Payload-only memory reporting, no RSS/allocator accounting, no metrics/log/SLO contract |
-| Resource safety and scalability | Partial | One-owner default, opt-in multi-owner is slower in its own measurements, no RSS bound |
-| Performance evidence | Evidence gap | Narrow shared-CI microbenchmarks, no realistic workload, controlled hardware or absolute SLOs |
-| Distribution, release and legal | Complete for the binary | Container image rebuilds are not claimed reproducible (documented limit in `docs/build-reproducibility.md`) |
-| Verification and documentation | Partial | Differential corpus completeness (V2), independent human validation (V3), property/model suites (V4) |
-
 ---
 
 ## 1. Compatibility and command surface
