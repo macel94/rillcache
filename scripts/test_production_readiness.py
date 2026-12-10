@@ -32,6 +32,10 @@ class ProductionReadinessTests(unittest.TestCase):
         _, gaps = inspect(ROOT)
         self.assertTrue(gaps)
 
+    def test_real_checklist_has_exactly_one_gate_summary(self):
+        source = (ROOT / CHECKLIST).read_text(encoding="utf-8")
+        self.assertEqual(source.count("| Gate | State | Open items |"), 1)
+
     def test_report_distinguishes_blockers_and_followups(self):
         root = self.fixture(checklist())
         out = io.StringIO()
