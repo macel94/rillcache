@@ -181,6 +181,14 @@
       ],
       "jobs": {},
       "non_pr_reason": "Path-filtered advisory TLS comparison triggered after successful CI on same-repository pull requests; it uploads only an artifact, is never a required context and never replaces either Valkey gate."
+    },
+    "dependency-freshness.yml": {
+      "events": [
+        "schedule",
+        "workflow_dispatch"
+      ],
+      "jobs": {},
+      "non_pr_reason": "Read-only weekly/manual Cargo.lock freshness report; uploads an artifact and never changes Cargo.lock, vendor/, workflows or any PR gate."
     }
   }
 }
