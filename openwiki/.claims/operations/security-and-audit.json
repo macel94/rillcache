@@ -74,7 +74,7 @@
     },
     {
       "id": "claim_48355e72b34c4c81a6486df06124df87",
-      "statement": "Denial audit lines use sanitised tokens and truncated hex-encoded subjects, flush each append, rotate one generation within a 1 KiB\u20131 GiB bound, and leave the command result unchanged when runtime audit writing fails.",
+      "statement": "Denial audit lines use sanitised tokens and truncated hex-encoded subjects, flush each append, rotate one generation within a 1 KiB–1 GiB bound, and leave the command result unchanged when runtime audit writing fails.",
       "evidence": [
         {
           "resource": "repo://src/engine/acl_log.rs",
@@ -88,7 +88,7 @@
     },
     {
       "id": "claim_5b7b84fb7e9c4ee2b4462ff232c36b73",
-      "statement": "Per-line HMAC-SHA256 accepts a 16\u20131,024-byte key or up to eight unique keyring keys; it authenticates each line independently rather than forming a hash chain, so it does not detect deletion, reordering or replay.",
+      "statement": "Per-line HMAC-SHA256 accepts a 16–1,024-byte key or up to eight unique keyring keys; it authenticates each line independently rather than forming a hash chain, so it does not detect deletion, reordering or replay.",
       "evidence": [
         {
           "resource": "repo://src/engine/audit.rs",
@@ -167,7 +167,7 @@
           "version": "repo-lines-v1:sha256:c7d15eb473fe33617cdce5ac0b8b3e669df1a77c5ba19999d376c1b528bd752a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2MWQ4MzQ0YzQyNWViM2EwZjIyMGQwY2VlYTk0YTNiMmViMWNiMGRkNDdkODk1MmM1MDQ4NTJlNWI5YTBlMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4ZTJmYmMwOTFhNGJiZDI3MmVkZGUwMjM2ODU0ZjhmMmNjZjNhOTBjNmRhZjYwMGU4NzE0Mzk4Zjc1MDYxNzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExYWQ5Zjc2ZTVhZDNlNmU3MzlhZGI1NDFiODk5MDJhNTY4MDM5OTk5MDU2ZmViY2FiYzhlYzQ2NzVmNzViZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhNWFiZjBhZmFlZGQ5MWRiYjQ0N2ExMTA3NmJhMDM0YjY4YWY5YmZhMzA0YjUzZDkzNjZkNjMyMDY5YTFlNTAifQ"
         },
         {
-          "resource": "repo://tests/native_tls.rs#L924-L1064",
+          "resource": "repo://tests/native_tls.rs#L956-L1096",
           "version": "repo-lines-v1:sha256:1f3f420aab16eaffa2b80e82eb0917ea3db7d0054aed1fa62a88f0b823b427fd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3N2U5NGRlODZiMmJiNDgwYWI3ZTFmNDBlOGVlYWRmMzM3MWEwMzgyNGZjOWEzNTNlYTdlZjc5MTYwMjRlNmZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4YjgzZmQzYjExZDg1MmFhYjA5YzE0ZjRhODI0NTA2M2I0YjIxNjQ1NjMxNzVjZDgyNzgzYTRmOWYxYTkxOWNlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyMjlhMGQ0ZWNhODJlODU4ZDRhYmNlY2VmYzY2YWUzYTY1NThhZjM2NjdlZGU3NzgzNWMxZDIxYzliNjEzNzE4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2MzRiZmVlY2JkMzcyMjFjYmI1OGNjM2JlOGZjZGM1ZDk5NzU3NDA3YmI0YzljZDQyYzJiYTdkMzA4Njc0ZTFmIn0"
         }
       ]
@@ -185,7 +185,7 @@
           "version": "repo-lines-v1:sha256:ac5b49a8b825c4ad0fd079f9ef6b7b73dea2ec971152afbc41357d16b9d31d8f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2MWQ4MzQ0YzQyNWViM2EwZjIyMGQwY2VlYTk0YTNiMmViMWNiMGRkNDdkODk1MmM1MDQ4NTJlNWI5YTBlMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExYWQ5Zjc2ZTVhZDNlNmU3MzlhZGI1NDFiODk5MDJhNTY4MDM5OTk5MDU2ZmViY2FiYzhlYzQ2NzVmNzViZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhZTZkODYzNzMzOWI2MTZiMzRlNGZlOGQ4MWIzYmJhZTM1YjVlZGU3MmYwZjgwYzI2ZDllYzk4OThlZDVlNzIifQ"
         },
         {
-          "resource": "repo://tests/native_tls.rs#L512-L574",
+          "resource": "repo://tests/native_tls.rs#L544-L606",
           "version": "repo-lines-v1:sha256:25bb72f5d07bd079d0b962e3c88d5b53a2350bbe84c12617564499531525d7ad:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4NmYxNTUxMzI5NjljY2I4ZDI2MjZhYzg2OGQzMTUxOGE4MTgyYjA4NmIyNjhlMzE2NjE0ODY2NTk4N2I3MDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmMjA4NjI1ZjA5YWQ5MWVhZjIyZDNkYmU3MzU1NTU2NjU3OGM1NTAxNjA5ZGY0MzE2NGRhMTg0YjZmODYyZTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmOWFkNDYzYmU3MWM1ZjQyMDk0NmFmYmYwN2QwZmU5ZjVmMTFkYTgyZjFlOTQ5MDNjYzMzOTVkOGMxYTBiMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlODdmNTJmYjJmODU0MDU4YzJlZjQ4MmE0YmQyMmE4MjkwZTE5MWU1M2MwYTVlNjAwZTFiMTlhOWIxODRjNjcifQ"
         }
       ]
@@ -306,7 +306,7 @@
     },
     {
       "id": "claim_db3b0ea6e9d84d26ab236671575d7a4f",
-      "statement": "Audit HMAC protection is per-line HMAC-SHA256 with 16\u20131,024-byte keys. A keyring permits up to eight unique keys and the server selects the first key for signing, while the standalone collector can verify against any configured key; the design does not detect deletion, reordering or replay.",
+      "statement": "Audit HMAC protection is per-line HMAC-SHA256 with 16–1,024-byte keys. A keyring permits up to eight unique keys and the server selects the first key for signing, while the standalone collector can verify against any configured key; the design does not detect deletion, reordering or replay.",
       "evidence": [
         {
           "resource": "repo://src/bin/rillcache-audit-collector.rs#L238-L301",
@@ -376,7 +376,7 @@
         },
         {
           "resource": "repo://tests/native_tls.rs",
-          "version": "repo-file-v1:sha256:0d07eef330b8e113ddff860324db17d72fe5013cd30da91f172ff6ae910840fe"
+          "version": "repo-file-v1:sha256:b5ec684d5baa5a1cd66be7c3f0bb8b4cabe2ce138e78ce6da63ac57e3c046922"
         }
       ]
     },
@@ -394,7 +394,7 @@
         },
         {
           "resource": "repo://tests/native_tls.rs",
-          "version": "repo-file-v1:sha256:0d07eef330b8e113ddff860324db17d72fe5013cd30da91f172ff6ae910840fe"
+          "version": "repo-file-v1:sha256:b5ec684d5baa5a1cd66be7c3f0bb8b4cabe2ce138e78ce6da63ac57e3c046922"
         }
       ]
     },
@@ -412,7 +412,7 @@
         },
         {
           "resource": "repo://tests/native_tls.rs",
-          "version": "repo-file-v1:sha256:0d07eef330b8e113ddff860324db17d72fe5013cd30da91f172ff6ae910840fe"
+          "version": "repo-file-v1:sha256:b5ec684d5baa5a1cd66be7c3f0bb8b4cabe2ce138e78ce6da63ac57e3c046922"
         }
       ]
     },
@@ -724,7 +724,7 @@
       "evidence": [
         {
           "resource": "repo://tests/native_tls.rs",
-          "version": "repo-file-v1:sha256:0d07eef330b8e113ddff860324db17d72fe5013cd30da91f172ff6ae910840fe"
+          "version": "repo-file-v1:sha256:b5ec684d5baa5a1cd66be7c3f0bb8b4cabe2ce138e78ce6da63ac57e3c046922"
         }
       ]
     },

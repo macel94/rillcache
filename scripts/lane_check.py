@@ -217,6 +217,7 @@ LANE_PATTERNS: dict[str, tuple[str, ...]] = {
         "docs/benchmark-reports/**",
         "docs/acceptance/**",
         "docs/actions-gate-audit.md",
+        "openwiki/**",
         "docs/security/**",
         "docs/agent-prompts/**",
         "docs/ci-benchmark-review.md",

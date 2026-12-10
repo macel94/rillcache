@@ -29,11 +29,11 @@
       "statement": "`scripts/lane_check.py` compares the merge base with the working tree, classifies paths into named lanes or `surface`/`unowned`, and offers human-readable, JSON and strict reports; the lane map itself is documented in `docs/parallel-work-lanes.md`.",
       "evidence": [
         {
-          "resource": "repo://scripts/lane_check.py#L243-L300",
+          "resource": "repo://scripts/lane_check.py#L247-L304",
           "version": "repo-lines-v1:sha256:e3538ef2fee0095f8833a60c7121ef314f17e2927c007b9c3a7d1e09506eff6f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1ZDgxYzBmNDc4Njc2ZTEyMDNjNTQ5MzkyOGM4NTU0MTkzNjAwY2U4ZWY5MDRhN2JmMjI0ZjU5NDViYjUwZDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjNDc4MDNiMGRkODcyOTAyZjEwMjk1NzlkMDBlNWY0OTNiZjNkY2NhMjA5YmIxMzIyZWQyNzFiYmJmZGZmODYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzNDgzMjc0ODIxZmJiYzhmZTIzZWRjNjU2NzBiZWFhOWVmNTZhNmJmYTdkYzQ1YTg1ZmJiYzMwOGFmMzY3YTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA2Mjg3NmM1NzBhZjhhMjJiZmZkNWI0NDI4NmMwNjMyMWVjODYzMGUzY2RhMGMzM2Q3ZmQzMTgyY2M5YWEwMTgifQ"
         },
         {
-          "resource": "repo://scripts/lane_check.py#L347-L387",
+          "resource": "repo://scripts/lane_check.py#L351-L391",
           "version": "repo-lines-v1:sha256:a7fb66e5da77a6d67c7526b3707e4c5c23e5e1ea3f71cb3ac516855eaad5f123:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxYzY4MmM0NDRiZjYzODhkNmNmMGIwNTgzMzVhMjUxNDRhYTQwODZkODcxYTAzMTJkMjNkYzlmZjc5NTdmNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiNjRlOTIwMDBhMTljYTM4NTkzYTRlNmEwYmFjNzcwOTZkMWU5ODY5NDlhM2I2MjgyNmI3Y2VhNGY3M2Q5ZTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
