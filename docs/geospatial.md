@@ -71,6 +71,18 @@ compatibility gate; a source change alone is not a compatibility claim.
 removes one. Legacy `GEORADIUS*` store variants commit journal state but publish
 no separate destination event, matching standalone Redis.
 
+## Measured scan bound
+
+C11 is closed by an accepted latency limit at **100,000 members per geo key**,
+not by a native index. Ten repetitions on the reference host measured median
+`COUNT 10` searches at 13.6 ms (small radius) to 122.3 ms (all-match box), and a
+full 100,000-member return at 484.8 ms; RSS after population was about 27.6 MiB.
+The accepted end-to-end limits are 250 ms median / 750 ms max for COUNT-limited
+searches and 1,000 ms median / 1,500 ms max for a full 100k return. Larger sets,
+concurrent heavy scans and other hardware are not qualified. The reproducible
+harness is `scripts/geo_complexity.py`; raw method and limits are in the
+[acceptance record](acceptance/geo-complexity-2026-12-10.md).
+
 ## Limits
 
 This is not full geospatial compatibility. The legacy `GEORADIUS` family is

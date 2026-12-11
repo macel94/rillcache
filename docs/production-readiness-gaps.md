@@ -63,7 +63,7 @@ This is checklist state, not a production claim.
 
 | Gate | State | Open items |
 | --- | --- | --- |
-| Compatibility and command surface | Partial | C11 (geospatial complexity/benchmark at a named target scale) |
+| Compatibility and command surface | No open items; C11 accepted at 100k | None. The 100k scan limit is measured and linked; larger geosets are explicitly unqualified |
 | Durability and recovery | No open items; exclusions recorded | None. The exclusions (no RDB or interoperable AOF, no device-level fault or power-loss evidence, cross-platform recovery) are profile decisions, not unchecked work |
 | Availability and topology | No open items; exclusions recorded | None. Replication, cluster and failover remain excluded by reviewed decision; recorded-pair upgrades/rollback are complete |
 | Security and transport | No open items; maintainer-accepted | None. The maintainer accepted the published security and TLS evidence on 2026-11-30; no independent third-party review is claimed |
@@ -360,12 +360,18 @@ This is checklist state, not a production claim.
   switch to `dense`, `PFSELFTEST`, an estimate within 2 % of 6,000 distinct
   members, and the explicit refusals. Not claimed: Redis-compatible payloads,
   sparse encoding/thresholds or payload conversion.
-- [ ] **C11. Geospatial search is linear.** [P2]
-  `GEOSEARCH` and the legacy radius aliases scan the source sorted set linearly;
-  there is no native geohash neighbour index. This is correct for small sets but
-  is not evidence for large production keyspaces.
-  **Closes when:** complexity and memory are documented and benchmarked at the
-  target scale, with a native index or an accepted latency limit.
+- [x] **C11. Geospatial search is linear.** [P2]
+  **Complete (2026-12-10) with an accepted limit at 100,000 members per key.**
+  `GEOSEARCH` and the legacy radius aliases still scan the source sorted set
+  linearly; there is no native geohash neighbour index. The accepted
+  end-to-end limits on the reference host class are 250 ms median / 750 ms max
+  for `COUNT`-limited radius, box, polygon and legacy searches, and 1,000 ms
+  median / 1,500 ms max for a full 100,000-member return. Ten repetitions
+  measured 13.6–122.3 ms medians for `COUNT 10` and 484.8 ms for the full return;
+  RSS after 100,000 members was about 27.6 MiB. Larger keysets, concurrent heavy
+  scans and other hardware remain unqualified, and the one-million-element cap
+  is a safety bound rather than a latency claim. Evidence: `docs/acceptance/geo-complexity-2026-12-10.md`,
+  `scripts/geo_complexity.py` and `docs/geospatial.md`.
 
 - [x] **C12. Pub/Sub is deliberately non-durable.** [P1]
   **Complete (2026-11-26) as an explicit boundary with a validated alternative.**
