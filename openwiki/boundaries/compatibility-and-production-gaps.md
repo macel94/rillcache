@@ -116,13 +116,12 @@ tests are the authority when prose and behaviour disagree
 | Implemented and tested | Declared command families, RESP2 parsing and limits, selected RESP3/session behaviour, discovery metadata, focused wire suites, migration tooling, and journal/recovery paths. These are exact tested cases, not general Redis compatibility. |
 | Explicit exclusion | Multiple databases, cluster routing, replication and failover, modules, scripts/functions, RDB and Redis serialization interchange. The server returns bounded errors or no-op responses rather than pretending these capabilities exist. |
 | Measured evidence | Focused tests and local drills establish particular behaviours under their stated conditions. A green local corpus, crash drill, benchmark, or client case does not establish equivalence, a support window, or a service-wide SLO. |
-| Open gap or limitation | C11 geospatial complexity/benchmark work remains open in the canonical checklist. The checklist also records limits around power loss, independent security review, external collector operation, container reproducibility, and broader operational evidence; profile exclusions are not silently converted into implementations. |
+| Remaining limits | The checklist has no unchecked item after C11’s accepted 100,000-member limit. It still records limits around power loss, independent security review, external collector operation, container reproducibility and broader operational evidence; profile exclusions are not silently converted into implementations. |
 
-The checklist contains an internally contradictory `Status: PRODUCTION READY.`
-heading, but also says that P0 closure or a reviewed profile exclusion is required
-before a production or drop-in claim. The gate table still marks compatibility as
-partial because C11 is open. This page follows the substantive boundary: do not
-use that heading, a maintainer sign-off, or a passing subset as a production claim
+The checklist now has no unchecked item after C11’s accepted 100,000-member limit,
+but its `Status: PRODUCTION READY.` heading remains checklist state, not independent
+assurance. The page follows the substantive boundary: do not use that heading, a
+maintainer sign-off, or a passing subset as a production claim
 ([production-readiness-gaps.md](../../docs/production-readiness-gaps.md#L1-L18),
 [production-readiness-gaps.md](../../docs/production-readiness-gaps.md#L52-L76),
 [production-readiness-gaps.md](../../docs/production-readiness-gaps.md#L374-L390)).
@@ -315,9 +314,10 @@ The declared performance envelope is not a general capacity promise. Fixed-worke
 microbenchmarks, local compatibility corpora, and one-host drills omit important
 conditions such as TLS and persistence performance, mixed production workloads,
 large values, client saturation, coordinated-omission-corrected tails, and a
-second hardware generation. C11 specifically remains open for geospatial
-complexity/benchmark work ([production-readiness-gaps.md](../../docs/production-readiness-gaps.md#L66-L76),
-[production-readiness-gaps.md](../../docs/production-readiness-gaps.md#L374-L390)).
+second hardware generation. C11 is closed only for the measured 100,000-member
+accepted limit; larger or concurrent geosets remain unqualified
+([production-readiness-gaps.md](../../docs/production-readiness-gaps.md#L66-L74),
+[production-readiness-gaps.md](../../docs/production-readiness-gaps.md#L363-L385)).
 
 The canonical gap checklist is the place to change open-item status. Its evidence
 rule rejects closing a gap from a plan, stub, no-op reply, or one local run. A

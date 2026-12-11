@@ -49,8 +49,9 @@ column, or if this document claims a production pass.
 
 ## Production gates still missing
 
-- `C11` — geospatial search retains its documented linear-complexity limitation
-  until a supported profile names geospatial cardinalities and a latency target.
+None at the declared profile. The canonical checklist has no unchecked gap; C11 is
+closed by the measured 100,000-member accepted limit, and larger or concurrent
+geospatial scans remain unqualified.
 
 The security review and the candidate-specific release acceptance are recorded
 for the 1.0.0 release through the maintainer acceptance decision in

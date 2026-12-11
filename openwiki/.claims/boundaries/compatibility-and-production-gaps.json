@@ -93,22 +93,22 @@
           "version": "repo-lines-v1:sha256:472894725fa3960b79fdcaef1565ec4509e8217c1e645307d630cc60f0d75e71:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyNjNkYjU5MmNkMWVhMzJhZWY0NWUxMmViYWEwZTRiODc3MWY1YTZiMTE1ZDA4MWE0ZmRjNzA4Yjk4MzdjNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxY2I3MDdkZWRiNGFmZmY3NzY0NmU3MGY5MGMxZGQ2ZDJjYzQ5NTU4ZDAyZTk1MDJhMzYzMTNjN2NlYzE2Y2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExM2JlODk3YzA1ODQ4MDEwYTQ1NzNlNTFiZTAwNjVmMmIxODVkODc2MjExNDM0ZjNlMTgzMzhkMjIyMzQxYmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwMWMxNjYzMjliYWNiY2NkMTMwNDc3NjA0NTVjZGY5YzYxYTE0MjJmOTYxNWYxMzZiOTlhYzVlNmE1YTQ4ZjQifQ"
         },
         {
-          "resource": "repo://docs/production-readiness-gaps.md#L477-L547",
+          "resource": "repo://docs/production-readiness-gaps.md#L483-L553",
           "version": "repo-lines-v1:sha256:73754d0671e6e283a04ac872669104519b3c50e991b58cf56caa728c378e7a51:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjYmMwY2ZmZDU5NTQ1MGU4YzIzYmI3NTY3MDk0NzlhZDQwNGVjZTllNjEyM2U1N2E2NjRlZDM3YTI5NDEzMjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzZjg1ZTNlYmU3MDY3OWM4YWM5MGMyZGNkZjQzMDY2YzIyOWUyZWM0M2JkYTY2M2I5NjEyNzU0MWY3ZDkwZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhYzU3NTAwNDU2NzYyZWUyMjQzMzlkMTU1ZTgyMTU4YTdlZjc1OTJiNzMzMjNkMTAzODRlM2VhZWMwOWQwYzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiYzIwYzQwZTRmNjA3ODgxZmI4MGRjYzQ5ODBhYjY5OWQ2NmU2ZjE1OThlZGFhODBjNGUwMzU3ZmVhMTNjZDYifQ"
         },
         {
-          "resource": "repo://docs/production-readiness-gaps.md#L548-L628",
+          "resource": "repo://docs/production-readiness-gaps.md#L554-L634",
           "version": "repo-lines-v1:sha256:5d5964b7344081de008f0fd90ac11e8728d40406f062d6d060f55371d987e678:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlNDQxZTEyZWM4Yjg3M2U0NzBmZmZhOWIxMGZlNjkxMzY0YzZkNjFhOTg5OWU1YzIxZGY2NTc0ZDc1MWJiZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0MGM0NzdhOGI5ZTJjMDAwNzVjMzVmZDA1ZDhjZDQwODJhZTY2MjI4MTI3ZmJlNDQ4YTE1MjY0NTE0YmFmZDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1ZDMzNTE2Y2Y2ODgzMjA4MzkxYWYxMjdhY2M1NzllM2ZmZjVjOGM1NTkwY2NmMDk2ZjE3YzRiOTY0MzY1YTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjZmQ0Njk0ZTJjMmQ5Y2JmYWEzMzY2ZDM1NzU0MTZkYmE4YTJkZmM0OWY0MTMxMzBiOWM0YTMwZTJjN2ExYTYifQ"
         },
         {
-          "resource": "repo://docs/production-readiness-gaps.md#L629-L655",
+          "resource": "repo://docs/production-readiness-gaps.md#L635-L661",
           "version": "repo-lines-v1:sha256:adfb43d5f3fd0c4b3a025dbb2904a401e3e69ddce067f69780bbc240a271e792:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4YTIzMzI4NGU4YTk5NzAzYzA3ZWUwYzZlOGM3MGZkY2I5ZTM2OTcwZDJmMzJkNmZiNThiYTQ0ZjY2MTJlMzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyOWUxZjY2ZDI2YmMxODUyM2I1MTk0NzI4ZjY2NzYyNGQ1ZDZhMjA3ZTk5NDNmMjhmYTEwNTBhZWE0YjE0NTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjZWM0NGFlYjc2ZmNkZTBkNjBhZjdiZmUxZTNhY2FhMGY5MjUxMGRkNGU2ODljNDhmMTcyZGQ1NGY3NzQ5ZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhM2VlYzBhYWFkNWNjNzAyODlmM2M2OGUzZDQxMTM3YTBlYmU2MTE5ZTVjYTA4M2E3MzRmMDIyODFlZGY0NzEifQ"
         }
       ]
     },
     {
       "id": "claim_2cd5f18e012b4d19b8a4dd1625f972dd",
-      "statement": "Rillcache\u2019s compatibility guide still rejects a general drop-in Redis or Valkey claim, while the canonical readiness checklist and the v1.0.0 maintainer decision record production readiness only for the declared profile and its explicit exclusions.",
+      "statement": "Rillcache’s compatibility guide still rejects a general drop-in Redis or Valkey claim, while the canonical readiness checklist and the v1.0.0 maintainer decision record production readiness only for the declared profile and its explicit exclusions.",
       "evidence": [
         {
           "resource": "repo://docs/acceptance/owner-acceptance-v1.0.0.md#L1-L8",
@@ -186,7 +186,7 @@
     },
     {
       "id": "claim_6aa874fb0b5741ba98ac5a828f40cfe8",
-      "statement": "The stated SLO v1 is a declared standalone envelope, not an independently validated or accepted production SLO: it specifies 800 mixed-workload operations per second, p50 at most 5 ms, p99 at most 150 ms, zero protocol errors, clean restart within 2 seconds and RSS at most 268,435,456 B. The 2026-12-01 cohort ran on a shared k3s node with a 24.3 one-minute load average and a 2.5\u00d7 minimum-to-maximum throughput spread, so it is explicitly not an SLO validation; throughput and p99 missed their targets, while the other recorded values are observations rather than passes because the host was contended. The objectives remain unvalidated pending isolated-host validation, and the contract retains the controlled-run and durability-floor requirements.",
+      "statement": "The stated SLO v1 is a declared standalone envelope, not an independently validated or accepted production SLO: it specifies 800 mixed-workload operations per second, p50 at most 5 ms, p99 at most 150 ms, zero protocol errors, clean restart within 2 seconds and RSS at most 268,435,456 B. The 2026-12-01 cohort ran on a shared k3s node with a 24.3 one-minute load average and a 2.5× minimum-to-maximum throughput spread, so it is explicitly not an SLO validation; throughput and p99 missed their targets, while the other recorded values are observations rather than passes because the host was contended. The objectives remain unvalidated pending isolated-host validation, and the contract retains the controlled-run and durability-floor requirements.",
       "evidence": [
         {
           "resource": "repo://ci/slo-v1.json#L1-L23",
@@ -204,7 +204,7 @@
     },
     {
       "id": "claim_714eb71ada3c4e00b5c1d733ae246e96",
-      "statement": "Release acceptance has five exact-candidate scopes\u2014profile, security, performance, recovery and release\u2014with named evidence, review scope and findings/retest requirements; maintainer acceptance is allowed but is not independent review. The v1.0.0 owner record accepts all five scopes and authorises publication, while explicitly making no independent-review claim.",
+      "statement": "Release acceptance has five exact-candidate scopes—profile, security, performance, recovery and release—with named evidence, review scope and findings/retest requirements; maintainer acceptance is allowed but is not independent review. The v1.0.0 owner record accepts all five scopes and authorises publication, while explicitly making no independent-review claim.",
       "evidence": [
         {
           "resource": "repo://docs/acceptance/owner-acceptance-v1.0.0.md#L1-L37",
@@ -276,7 +276,7 @@
     },
     {
       "id": "claim_f8a53462d3804d628fdac7aa949f5b55",
-      "statement": "The v1.0.0 maintainer acceptance record closes F-001, F-002 and F-003 with recorded dispositions and retest evidence, but the repository\u2019s current signoffs TSV still displays security, performance and recovery as unassigned; these are distinct decision and registry-projection states, not independent review.",
+      "statement": "The v1.0.0 maintainer acceptance record closes F-001, F-002 and F-003 with recorded dispositions and retest evidence, but the repository’s current signoffs TSV still displays security, performance and recovery as unassigned; these are distinct decision and registry-projection states, not independent review.",
       "evidence": [
         {
           "resource": "repo://docs/acceptance/findings.tsv#L1-L4",
@@ -385,7 +385,7 @@
           "version": "repo-lines-v1:sha256:177e79e34d1b3af86b58cb0c0ee9ddd215885239e0f06bdc0a8b98b7d94a37f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkZmFhNGE4MjViNWIzNTUwMTcwNTg3MTU0ZGM4OGVkYzNkMzBkMDU5NDFhOTBjMTJjZjY4NmMyNTRhNmQzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzZmU2Y2ZjOTBjNDRkZjZiZDNkYTk2MjM1NDNmNGNhY2Q3ZmFhNGQ4NDIwNDM1NjQ4MzExNWUyYjIwY2NmMmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmYjc1MmIzYmExYTU1M2ZhZTcwZjMyMWY4YzQ5ZDcxZjliYTgwOTM1MTA1MjkyOGE4OTNlOWUxYjA0ZWY1MTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://docs/production-readiness-gaps.md#L431-L458",
+          "resource": "repo://docs/production-readiness-gaps.md#L437-L464",
           "version": "repo-lines-v1:sha256:a8ef8aa86328210acc60d959b2705e6babf56ed075ced7d79db794f104ace773:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTFhMTEwY2YwOTU0YjYyNTMzZGMzMDMyYjdjN2MwZGJlYmFmZjlmYzZhMDIyN2U3MTljMTcxNjM0MDE4YzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmYTc1MmMzM2M0NjI0ZjY2ODVjM2UxYWU1N2IwNTU1YTExNDdiOWFjMGUzZTQ3OWI4NGEyOTQ4ZTY0MTEzNmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjOTg0MWY5NTdiMDUwYTk0NjBhMmRkNzkzMGMwZGIyYjE5Y2ZlOGY5NjcyODg0ZjBiZDNjMmFlN2VlZGY1MDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI2YWIyYjIxMzU0ODhkNWQ5N2QwNTM2MzQ5ZTRlMTBjZmMwYTIyYWZhNDQzOTY1ZDM4MGY4MDAwYjc4ODI0NTkifQ"
         },
         {
@@ -407,7 +407,7 @@
           "version": "repo-lines-v1:sha256:a8b970471ed343407d8ca2ae8a12acdae40eed0fab110355e029c25f10560f4e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MjgwMmYzYmRmNzI1OWI2ZjJkZDYxZTI0ZTE5NDE4NmQxZDFjZDczNWJlODRkYmE2ZDBhMDA3ZTU2YmQyZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1YmFjYzNjMzBlOGNlMTg1MTJkNDllNDFiMzAzYWI4N2M3NmMyMTM0ZGU3MTRhZGQwMTM1NjE4ZDNhYmVlMWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0NTc0NzdjYmIxNmE5N2FkMTZhN2JjNWExOTlmNzJhNmJlMzMxOGRiOWE2YWExMzY4NDdlOWZlMTJkNjk2Y2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1ZWE2N2YzNGVkOWJhNjM5M2E4NjI4M2U0MDk0MGZiMWYyNGE5NjU3NGY3OGQxZWEwYmQ4ODVjNzFmMGU1YjEifQ"
         },
         {
-          "resource": "repo://docs/production-readiness-gaps.md#L462-L640",
+          "resource": "repo://docs/production-readiness-gaps.md#L468-L646",
           "version": "repo-lines-v1:sha256:7b5e040220ee13b70bdf69d6ec4682c77ba6f24d096e1f19e2c4624dac7a88ca:eyJzZWxlY3RlZExpbmVDb3VudCI6MTc5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjN2M1MTc0YTc5ZWQ2NGE2ZDVjNmMzMGRhNzBiNzI3NDMzNDgzZWY3NzAwYWJlNmNiMmU4MWY0NjRhMjRkNTA3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1ZWMzMzE1ZDAyYzgwZjQ0NjQ2MDBkMjA2NjZlNDJiNzgzYzUyODE0YThkM2ZiZTFkMTg5NDI0ZjllNzAzMTMxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiNmFiMmIyMTM1NDg4ZDVkOTdkMDUzNjM0OWU0ZTEwY2ZjMGEyMmFmYTQ0Mzk2NWQzODBmODAwMGI3ODgyNDU5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlZGU1NjU5NDAxYmNkMzcwZDg0NzdiNTczNGNlZDA2YjdhMTBmZTc2MTg2Mjg5ZDZiY2I3ZmUxMDQ5YzQwNjczIn0"
         }
       ]
@@ -446,11 +446,11 @@
     },
     {
       "id": "claim_235035e7943c4b3da8a00853af21cc4b",
-      "statement": "The canonical readiness checklist currently leaves C11 open because geospatial search and legacy radius aliases scan their source sorted set linearly without a native geohash-neighbour index; closing the gap requires complexity and memory documentation plus benchmarking at the target scale or an accepted latency limit.",
+      "statement": "The canonical readiness checklist closes C11 for a declared 100,000-member scale with an accepted latency limit: GEOSEARCH and the legacy radius aliases still scan their source sorted set linearly without a native geohash-neighbour index, and larger or concurrent geosets remain unqualified.",
       "evidence": [
         {
-          "resource": "repo://docs/production-readiness-gaps.md#L363-L367",
-          "version": "repo-lines-v1:sha256:a526f5a48c1ed510351a2a69f6a6fca4d7007a815618adec71d111b4f2573383:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmQwOWUyYTdmOWVlNmQ0YzY1NTMyODI3ZTg3YmY1MzU3ODA2YWE2YjFkODg3OGUxMDc5ZTgyZTk4NzY2NjRmYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODBhNzdhMGZiNDZkMDhiYTNhMzk4ZWY5NzkwZWIzZDljZmVlNzUxODZkZjQ2MWU4YzA0OTRhNjUxMWY2NGU4ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGIxNDc1ZjVkYWI5NmIyM2YzNGJhYzcxMzc0MDIwODdhMWE2YTIzODQ4ZjhmMTVkODBkM2RlZjRmYWNiOWQ4ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjQyZmQyODYwOTg0NGFhNWU1YzRhMzVhODZjODlkY2I1OWIxZjIwMWRjYzE3YjFhZDRjZWQ4MzRiNGU1YWY5MiJ9"
+          "resource": "repo://docs/production-readiness-gaps.md#L363-L385",
+          "version": "repo-lines-v1:sha256:870bc00cf6127eb58cda2ef3ef8d18a957b69a3de048d356c0f4b8924128d5a0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViYzM4MzBlZjIzOTQyYjRlZTY4YWZmZjNhM2NjMWE3ZDQ0M2IzNWYyODNjMzlkNzgwZmE2YTk0NDc1ZDUwMzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhYzdmMWQyNGFmMjRiMjM2MjI3MDRiNjVmMTU1OGVjNzQ5MzE5ODZlZWRkNDI2OGM0ZDAxYTA4ZGNlNjM3OWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiMTQ3NWY1ZGFiOTZiMjNmMzRiYWM3MTM3NDAyMDg3YTFhNmEyMzg0OGY4ZjE1ZDgwZDNkZWY0ZmFjYjlkOGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiODYyNGEzYzM1MGYyMmE1MWRlMTg5YzkxODQxMmIzMmU0YmVhODFhODY5NThkZDJjNzkzZTkyZDZlMDBiNGIifQ"
         }
       ]
     },
@@ -546,19 +546,19 @@
     },
     {
       "id": "claim_4d43dc06d3614428abe21a3333557409",
-      "statement": "The production-readiness evidence has an explicit early-stage limitation despite a contradictory checklist header: the checklist retains an open C11 geospatial-complexity item and records a STOP verdict with no production acceptance claimed, while the readiness checker recognises the not-ready status; therefore maintainer acceptance and gate summaries do not establish production readiness.",
+      "statement": "The production-readiness checklist now has no unchecked item after C11’s accepted 100,000-member limit, but its status and maintainer acceptance remain checklist evidence rather than independent assurance; the V6 acceptance runbook records a STOP verdict for its own release candidate, so gate summaries do not establish service-wide production readiness.",
       "evidence": [
         {
           "resource": "repo://docs/production-readiness-gaps.md#L1-L16",
           "version": "repo-lines-v1:sha256:1ed2208cf5f0be1d756ff72c83626aec074995be71c2bec9c036bf6ccfb306ce:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjZmYyNzZmMTE2Yjg5YmQ2YTU0MjJkMmQ5YzY0MzY5MmJhMGNjODBmOGQ2OWVjNTI4MzRiMzM5MDA2NzA2NWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxYmY2MjE2MzZkZDU3MTJhZTVjMmFjYjIzNmNkMzYyYTgzMmI3ZjE1NjRiMmRkZWUzZmViYjFkNjNmMWY3ZjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxNWFjZjM1YWEyOWY3NDliNDY1MzFhNGFhNDM3OWZlMzA1NGUxZTE0N2YyMzUyMDY3ZjYxMTIzMDFiOGQ0NjYifQ"
         },
         {
-          "resource": "repo://docs/production-readiness-gaps.md#L1970-L2036",
+          "resource": "repo://docs/production-readiness-gaps.md#L1976-L2042",
           "version": "repo-lines-v1:sha256:52ff2027d1120ae481ee8458324c0b0ed56f8e1f77948c3b9e717886a119bd3a:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllZWIxYWI5ZDc0MDhhZGVjMDQ1OGViOGIxMTAzNTNlNzVjMmU3M2ZkYjFiM2EyZWY1YzFmNjA3MDYxNDU2N2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ0MmNhNjlkYzI3MWYzMzljNzY1YmFjOTliMmI3NWE0MWY0NDVhNWYyYTM4NjAwOTFhYWQ4ODlkM2VlZjlmMGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyNGMyMjA1Zjg2Mjk1MmRmZTgzOTg1OWI2ZGYyMzViN2RhMzIyY2E4NjgyOWY1YzlkMmNjOWY2MjI3NTczM2IifQ"
         },
         {
-          "resource": "repo://docs/production-readiness-gaps.md#L363-L367",
-          "version": "repo-lines-v1:sha256:a526f5a48c1ed510351a2a69f6a6fca4d7007a815618adec71d111b4f2573383:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmQwOWUyYTdmOWVlNmQ0YzY1NTMyODI3ZTg3YmY1MzU3ODA2YWE2YjFkODg3OGUxMDc5ZTgyZTk4NzY2NjRmYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODBhNzdhMGZiNDZkMDhiYTNhMzk4ZWY5NzkwZWIzZDljZmVlNzUxODZkZjQ2MWU4YzA0OTRhNjUxMWY2NGU4ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGIxNDc1ZjVkYWI5NmIyM2YzNGJhYzcxMzc0MDIwODdhMWE2YTIzODQ4ZjhmMTVkODBkM2RlZjRmYWNiOWQ4ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjQyZmQyODYwOTg0NGFhNWU1YzRhMzVhODZjODlkY2I1OWIxZjIwMWRjYzE3YjFhZDRjZWQ4MzRiNGU1YWY5MiJ9"
+          "resource": "repo://docs/production-readiness-gaps.md#L363-L385",
+          "version": "repo-lines-v1:sha256:870bc00cf6127eb58cda2ef3ef8d18a957b69a3de048d356c0f4b8924128d5a0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViYzM4MzBlZjIzOTQyYjRlZTY4YWZmZjNhM2NjMWE3ZDQ0M2IzNWYyODNjMzlkNzgwZmE2YTk0NDc1ZDUwMzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhYzdmMWQyNGFmMjRiMjM2MjI3MDRiNjVmMTU1OGVjNzQ5MzE5ODZlZWRkNDI2OGM0ZDAxYTA4ZGNlNjM3OWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiMTQ3NWY1ZGFiOTZiMjNmMzRiYWM3MTM3NDAyMDg3YTFhNmEyMzg0OGY4ZjE1ZDgwZDNkZWY0ZmFjYjlkOGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiODYyNGEzYzM1MGYyMmE1MWRlMTg5YzkxODQxMmIzMmU0YmVhODFhODY5NThkZDJjNzkzZTkyZDZlMDBiNGIifQ"
         },
         {
           "resource": "repo://scripts/production_readiness.py#L20-L31",
@@ -602,7 +602,7 @@
         },
         {
           "resource": "repo://docs/production-readiness-gaps.md",
-          "version": "repo-file-v1:sha256:9ead41bb1eb432ef51e8f1bf4e68e17c6081304f005ff353a01056106e6afe54"
+          "version": "repo-file-v1:sha256:c1d5db905238ad1799fe38fc15451b7c981866cf2fdf969f2915bb8c7cf94e24"
         },
         {
           "resource": "repo://tests/reference.rs",
@@ -620,7 +620,7 @@
     },
     {
       "id": "claim_c6599a5480ec45f4bf037c1776778386",
-      "statement": "The remaining declared work is profile-scoped rather than an implicit support promise: C11 geospatial complexity/benchmark evidence remains open, and the current SLO cohort is explicitly unvalidated until the procedure is rerun on isolated hardware.",
+      "statement": "The remaining declared work is profile-scoped rather than an implicit support promise: C11 is closed by an accepted 100,000-member limit, while larger or concurrent geosets and the current SLO cohort remain explicitly unqualified until the procedure is rerun on isolated hardware.",
       "evidence": [
         {
           "resource": "repo://ci/slo-v1.json",
@@ -632,7 +632,7 @@
         },
         {
           "resource": "repo://docs/production-readiness-gaps.md",
-          "version": "repo-file-v1:sha256:9ead41bb1eb432ef51e8f1bf4e68e17c6081304f005ff353a01056106e6afe54"
+          "version": "repo-file-v1:sha256:c1d5db905238ad1799fe38fc15451b7c981866cf2fdf969f2915bb8c7cf94e24"
         },
         {
           "resource": "repo://docs/slo-and-capacity.md",
@@ -778,11 +778,11 @@
     },
     {
       "id": "claim_3db033f3e86e4e62ae0e4a3a6330eb4d",
-      "statement": "The canonical production-readiness checklist retains C11 geospatial complexity/benchmark work as open and explicitly requires evidence beyond plans, stubs, no-op replies, or a single local run.",
+      "statement": "The canonical production-readiness checklist closes C11 at a declared 100,000-member scale with an accepted latency limit and explicitly requires evidence beyond plans, stubs, no-op replies or a single local run.",
       "evidence": [
         {
-          "resource": "repo://docs/production-readiness-gaps.md#L363-L379",
-          "version": "repo-lines-v1:sha256:a002a4eeb1fe1b1f6f5bc9840792ee1b0416851351c1da8318a455c9e4a3916e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkMDllMmE3ZjllZTZkNGM2NTUzMjgyN2U4N2JmNTM1NzgwNmFhNmIxZDg4NzhlMTA3OWU4MmU5ODc2NjY0ZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhYzdmMWQyNGFmMjRiMjM2MjI3MDRiNjVmMTU1OGVjNzQ5MzE5ODZlZWRkNDI2OGM0ZDAxYTA4ZGNlNjM3OWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiMTQ3NWY1ZGFiOTZiMjNmMzRiYWM3MTM3NDAyMDg3YTFhNmEyMzg0OGY4ZjE1ZDgwZDNkZWY0ZmFjYjlkOGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiODYyNGEzYzM1MGYyMmE1MWRlMTg5YzkxODQxMmIzMmU0YmVhODFhODY5NThkZDJjNzkzZTkyZDZlMDBiNGIifQ"
+          "resource": "repo://docs/production-readiness-gaps.md#L363-L385",
+          "version": "repo-lines-v1:sha256:870bc00cf6127eb58cda2ef3ef8d18a957b69a3de048d356c0f4b8924128d5a0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViYzM4MzBlZjIzOTQyYjRlZTY4YWZmZjNhM2NjMWE3ZDQ0M2IzNWYyODNjMzlkNzgwZmE2YTk0NDc1ZDUwMzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhYzdmMWQyNGFmMjRiMjM2MjI3MDRiNjVmMTU1OGVjNzQ5MzE5ODZlZWRkNDI2OGM0ZDAxYTA4ZGNlNjM3OWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiMTQ3NWY1ZGFiOTZiMjNmMzRiYWM3MTM3NDAyMDg3YTFhNmEyMzg0OGY4ZjE1ZDgwZDNkZWY0ZmFjYjlkOGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiODYyNGEzYzM1MGYyMmE1MWRlMTg5YzkxODQxMmIzMmU0YmVhODFhODY5NThkZDJjNzkzZTkyZDZlMDBiNGIifQ"
         },
         {
           "resource": "repo://docs/production-readiness-gaps.md#L5-L18",
@@ -790,7 +790,7 @@
         },
         {
           "resource": "repo://docs/production-readiness-gaps.md#L66-L74",
-          "version": "repo-lines-v1:sha256:386ae929fc54c71265d2a08c1f3c6c6bd68192e78941cae672071bb45ea6bcef:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2E0NjQyZWEyM2JiZTUwNmVhMjFlM2FiZGQ0MzQxNDljOTU3Zjg3NzI1NmVhNTQ3NTdlNjI1MzgxOWJmNTU2MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODQ0ZmVmZTlmMTkyZjYzMmEyYzg0ZGNmZWYxY2Q5ODZjNTg3N2E3MTJlYjZmMzBjMzI3NjVkN2Q4OGI5OTE1NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDk0ZWIzZGZjN2Q4MTIzNjY3Mjc3MjYwMWMxN2JkNDAyNjY2YmE4ZGZlY2VlMzYxNmU4YWNjODg2ZjQ2N2U0NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDAxZjJlYzE3NTkzYzEwNTRlYjQ2MzY3ZDg0NTNlZjI0YTE3M2NlOTZiNzExN2Q5MWY5YTY4ZDQ0ZmVmOGIwMSJ9"
+          "version": "repo-lines-v1:sha256:91574c81e4f0663082e9430569087caa470e1b98a34ffd8875e9172934aa6b97:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmQ5NWE5ZDcyYjQwNGYwYzY0NWQ5YmE0NmE1MGZjYTQ1MDhiZjk3NTI5ZGJmZTVmNDhhYmE1YTcxNTdiYzY3YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODQ0ZmVmZTlmMTkyZjYzMmEyYzg0ZGNmZWYxY2Q5ODZjNTg3N2E3MTJlYjZmMzBjMzI3NjVkN2Q4OGI5OTE1NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDk0ZWIzZGZjN2Q4MTIzNjY3Mjc3MjYwMWMxN2JkNDAyNjY2YmE4ZGZlY2VlMzYxNmU4YWNjODg2ZjQ2N2U0NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDAxZjJlYzE3NTkzYzEwNTRlYjQ2MzY3ZDg0NTNlZjI0YTE3M2NlOTZiNzExN2Q5MWY5YTY4ZDQ0ZmVmOGIwMSJ9"
         }
       ]
     },
