@@ -91,7 +91,10 @@ def validate(root: Path) -> int:
     missing_section = missing_section.split("## Where the production evidence lives", 1)[0]
     named = set(re.findall(r"`([A-Z]\d+)`", missing_section))
     if not named:
-        raise Invalid("the missing-gate section names no checklist identifier")
+        if open_gaps:
+            raise Invalid("the missing-gate section names no checklist identifier")
+        if re.search(r"\bNone\b", missing_section, re.IGNORECASE) is None:
+            raise Invalid("the missing-gate section must say None when no gaps are open")
     closed = named - open_gaps
     if closed:
         raise Invalid(

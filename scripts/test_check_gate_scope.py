@@ -124,6 +124,30 @@ class DriftCase(GateScopeCase):
         )
         self.assert_invalid("names no checklist identifier")
 
+    def test_no_open_gaps_allows_an_explicit_none_missing_section(self) -> None:
+        self._write(
+            "docs/production-readiness-gaps.md",
+            CHECKLIST.replace("- [ ]", "- [x]"),
+        )
+        self._mutate(
+            "docs/gate-scope.md",
+            "- `S1` — independent security review.\n- `P2` — controlled hardware evidence.",
+            "- None at the declared profile.",
+        )
+        self.assertEqual(check.validate(self.root), 2)
+
+    def test_no_open_gaps_requires_the_word_none(self) -> None:
+        self._write(
+            "docs/production-readiness-gaps.md",
+            CHECKLIST.replace("- [ ]", "- [x]"),
+        )
+        self._mutate(
+            "docs/gate-scope.md",
+            "- `S1` — independent security review.\n- `P2` — controlled hardware evidence.",
+            "- No missing gates.",
+        )
+        self.assert_invalid("must say None")
+
     def test_closed_gap_advertised_as_missing_fails(self) -> None:
         self._mutate(
             "docs/gate-scope.md",
