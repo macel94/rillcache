@@ -30,7 +30,7 @@ retain the license text and notices with source and binary distributions.
 
 | Component | Version | License | Obligation |
 | --- | --- | --- | --- |
-| `tokio` | 1.54.1 | MIT | Copyright notice |
+| `tokio` | 1.54.2 | MIT | Copyright notice |
 | `mio` | 1.2.4 | MIT | Copyright notice |
 | `bytes` | 1.12.2 | MIT | Copyright notice |
 | `core_affinity` | 0.8.3 | MIT/Apache-2.0 | Notice + Apache-2.0 terms if elected |

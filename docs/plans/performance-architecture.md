@@ -9054,7 +9054,7 @@ branch.
 | Package | Version | Why | Vendored | License | Targets |
 | --- | --- | --- | --- | --- | --- |
 | `mio` | `=1.2.4` | readiness backend for the default reactor and Tokio's I/O driver | yes | MIT | Unix; Windows code paths compile but are not used by the reactor |
-| `tokio` | `=1.54.1` | opt-in async plaintext transport, co-located with the owner executor | yes | MIT | Unix |
+| `tokio` | `=1.54.2` | opt-in async plaintext transport, co-located with the owner executor | yes | MIT | Unix |
 | `core_affinity` | `=0.8.3` | safe best-effort worker pinning for the opt-in owner/transport modes | yes | MIT | Unix/Windows |
 | `libc` | existing | already required by ring/rustls and readiness crates | yes | MIT/Apache-2.0 | Unix |
 | `windows-sys` 0.61.2, `windows-link` | transitive | Mio/Tokio/core-affinity Windows backends only | yes | MIT/Apache-2.0 | Windows |

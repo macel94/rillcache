@@ -10,6 +10,21 @@ readiness backend) and **`core_affinity`**, plus the transitive crates required
 to build them. The crates are vendored for offline builds. Application code
 remains `unsafe_code = "forbid"`.
 
+### rustls version and provider hold
+
+`rustls` is pinned to exactly `0.23.47`. Upstream `0.23.48` deprecated
+`rustls::crypto::ring::default_provider()` because *ring* does not implement
+post-quantum key exchange, and `0.23.49` also deprecated the implicit-provider
+builder constructors. In that release line the ring provider constructor is the
+only public way to obtain ring-backed crypto, so moving the pin would require
+either a suppressed deprecation or the `aws-lc-rs` provider (a new vendored
+C/asm dependency). Both are owner dependency-policy decisions, tracked in
+[issue #968](https://github.com/macel94/rillcache/issues/968). The pin stays at
+the reviewed `0.23.47` until that decision is recorded; reopen the hold
+immediately if an upstream advisory affects `0.23.47`. Every TLS configuration
+here is built with `builder_with_provider`, so the explicit-provider half of the
+migration is already in place.
+
 ## Protocol scope
 
 - TLS **1.3 only** for the Rillcache listener. TLS 1.0, 1.1 and 1.2 handshakes
