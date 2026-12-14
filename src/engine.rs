@@ -124,6 +124,7 @@ pub use notify::{Category as NotifyCategory, NotifyFlags};
 mod bridge;
 pub use bridge::Store;
 pub(crate) use bridge::{BridgeInbox, DeferredCommand, Execution, StoreHandle};
+pub(crate) use clients::ControlSocket;
 pub(crate) use partition::OwnerId;
 pub(crate) use replication::{
     READONLY_REPLY, RESYNC_BUSY_REPLY, RESYNC_COMMAND, SNAPSHOT_END_COMMAND, SNAPSHOT_LIMIT_REPLY,

@@ -56,6 +56,8 @@ const SUPPORTED: &[&str] = &[
     "notify-keyspace-events",
     "error-dialect",
     "metrics-bind",
+    "unixsocket",
+    "unixsocketperm",
     "masterauth",
     "masterauth-file",
     "masteruser",

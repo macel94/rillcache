@@ -52,6 +52,34 @@ toolchain first if it is not available locally; the application dependencies are
 vendored, so Cargo does not need to download crates. The native server listens
 on `127.0.0.1:6379` by default. Use the same CLI commands above to try it.
 
+## Connect over a Unix domain socket
+
+On Unix, `--unixsocket PATH` adds an optional plaintext Unix-domain-socket
+listener beside the TCP listener. It is off by default and never replaces
+`--bind`:
+
+```sh
+./target/release/rillcache --bind 127.0.0.1:6379 --unixsocket /tmp/rillcache.sock --unixsocketperm 0600
+redis-cli -s /tmp/rillcache.sock -2 PING
+redis-cli -s /tmp/rillcache.sock -2 SET greeting hello
+redis-cli -s /tmp/rillcache.sock -2 GET greeting
+./target/release/rillcache --healthcheck-unixsocket /tmp/rillcache.sock
+```
+
+- The created socket file has the exact `--unixsocketperm` mode (default `0700`).
+- An existing path is refused, never unlinked — including a stale socket left by
+  a dead process. Remove a stale socket yourself after confirming no server owns
+  it. The socket file this process created is removed on shutdown or startup
+  failure.
+- Unix clients share authentication, ACLs, commands, expiry, eviction, the
+  journal, the global `--max-clients` budget and joined shutdown with TCP
+  clients. `CLIENT LIST` reports them as `addr=<path>:0`/`laddr=<path>:0`, and
+  `CLIENT KILL` closes them. The per-source IP authentication budget does not
+  apply to a filesystem peer; the per-connection and global budgets do.
+- TLS over a Unix socket, abstract sockets, systemd socket activation, multiple
+  socket paths and Windows are excluded; `--unixsocket` with `--storage-owners`
+  greater than 1 fails startup instead of serving a second dataset.
+
 For subsequent starts, run `./target/release/rillcache`. A compiled Linux archive
 and checksum are also available under **Artifacts** in successful
 [main CI runs](https://github.com/macel94/rillcache/actions/workflows/ci.yml?query=branch%3Amain).
@@ -66,6 +94,7 @@ and checksum are also available under **Artifacts** in successful
 | Setting | Default | Change it with |
 | --- | --- | --- |
 | Native listener | `127.0.0.1:6379` | `--bind` |
+| Optional Unix socket listener (Unix) | Off | `--unixsocket` / `--unixsocketperm` |
 | Concurrent clients | 128 | `--max-clients` |
 | Key/value payload budget | 64 MiB | `--max-data-bytes` |
 | Request argument / frame bound | 1 MiB / 2 MiB | `--max-bulk-bytes` / `--max-frame-bytes` |

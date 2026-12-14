@@ -45,6 +45,9 @@ intentionally omits fields this server does not measure (last command,
 input/output buffer bytes, allocator/memory, redirection, network totals) rather
 than inventing values. `factories` and other Redis implementation-version
 fields stay absent.
+A Unix-domain-socket peer (`--unixsocket`) reports `addr=<socket-path>:0` and
+`laddr=<socket-path>:0`; its `ADDR`/`LADDR` filters compare those exact strings
+and `CLIENT KILL ID` closes it through the same registry as a TCP peer.
 `CLIENT KILL` uses intersecting filters: `ID <id>`, `ADDR <ip:port>`,
 `LADDR <ip:port>`, `TYPE normal|pubsub|master|replica|slave`, `USER <name>` and
 `MAXAGE <milliseconds>` (matching connections at least that old), with
