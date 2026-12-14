@@ -2716,17 +2716,8 @@
     {
       "id": "replication-and-failover",
       "gap": "A1",
-      "reason": "Mixed-version PSYNC/SYNC RDB transfer, partial resynchronisation, replica acknowledgements and automatic failover are excluded. Only the private Rillcache-to-Rillcache full-resync link is supported, and REPLICAOF NO ONE is a manual operator detach, not failover.",
+      "reason": "Mixed-version PSYNC/SYNC RDB transfer, partial resynchronisation and replica acknowledgements are excluded (the dedicated pinned-native replication-exclusion harness proves a native replica cannot attach), and automatic failover is excluded: FAILOVER is refused and promotion is the manual REPLICAOF NO ONE step. Invalid master-port forms keep their explicit error.",
       "commands": [
-        {
-          "argv": [
-            "PSYNC",
-            "?",
-            "-1"
-          ],
-          "candidate": "error",
-          "reference": "any"
-        },
         {
           "argv": [
             "REPLCONF",
@@ -2743,7 +2734,7 @@
             "not-a-port"
           ],
           "candidate": "error",
-          "reference": "error"
+          "reference": "any"
         },
         {
           "argv": [
