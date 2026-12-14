@@ -40,7 +40,10 @@ ordinary implementation PRs have no blanket approving-review quota. See the
    lockfile and offline mode. Explicit external dependency exceptions are rustls,
    Tokio for async plain-TCP networking, and `core_affinity` for safe best-effort
    affinity, with required transitive crates vendored for offline builds and
-   enforced by the dependency-policy test. Tokio uses Mio internally.
+   enforced by the dependency-policy test. Tokio uses Mio internally. `rustls`
+   stays pinned to `0.23.47` until the provider decision in
+   [issue #968](https://github.com/macel94/rillcache/issues/968) is recorded; do
+   not bump it behind a deprecation suppression.
 5. Capture the relevant `make bench`/`make compare` evidence. The separate mandatory
    PR gate applies a scoped shared-runner throughput threshold, not a stable-hardware
    SLO or universal win. Preserve uncertainty, CPU/tails and losses; never trade

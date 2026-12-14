@@ -226,5 +226,5 @@ qualifies. This is transport delivery, not completion of the full target.
 
 Sources: [published owner design](plans/owner-local-storage.md),
 [Rust capacity implementation](https://github.com/rust-lang/rust/blob/58cf8f9c3/library/std/src/sys/thread/unix.rs),
-[Tokio 1.54.1 LocalSet](https://docs.rs/tokio/1.54.1/tokio/task/struct.LocalSet.html),
+[Tokio 1.54.2 LocalSet](https://docs.rs/tokio/1.54.2/tokio/task/struct.LocalSet.html),
 [protected PR gates](pr-quality-gate.md).
