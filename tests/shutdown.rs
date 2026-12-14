@@ -20,6 +20,18 @@ fn start(workers: Option<usize>) -> ServerHandle {
     .unwrap()
 }
 
+fn start_in(workers: Option<usize>, dir: &Path) -> ServerHandle {
+    Server::bind(Config {
+        bind_addr: "127.0.0.1:0".parse().unwrap(),
+        worker_threads: workers,
+        dir: dir.to_path_buf(),
+        ..Config::default()
+    })
+    .unwrap()
+    .spawn()
+    .unwrap()
+}
+
 fn start_persistent(dir: &Path) -> ServerHandle {
     Server::bind(Config {
         bind_addr: "127.0.0.1:0".parse().unwrap(),
@@ -189,11 +201,13 @@ fn shutdown_modifier_validation_and_transaction_rejection_keep_the_server_alive(
 
         // Accepted modifiers terminate immediately (NOW/FORCE are no-ops here).
         for modifier in [b"NOSAVE".as_slice(), b"SAVE", b"NOW", b"FORCE"] {
-            let server = start(workers);
+            let dir = temp_dir("modifier");
+            let server = start_in(workers, &dir);
             let mut stream = connect(&server);
             send(&mut stream, &[b"SHUTDOWN", modifier]);
             expect_closed(&mut stream);
             server.shutdown().unwrap();
+            std::fs::remove_dir_all(&dir).unwrap();
         }
 
         server.shutdown().unwrap();

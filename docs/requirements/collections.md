@@ -126,8 +126,8 @@ Part of the [requirements and incremental delivery index](../requirements.md). R
   `GEOSEARCHSTORE` shall publish `zadd`/`geosearchstore`/`del` events, expose
   truthful `@geo` metadata and two ordered keys for the store command, and be
   covered by unit and all-mode wire tests. Legacy `GEORADIUS*` aliases are
-  delivered in S55; native sorted-set range indexes and RDB interchange shall
-  remain documented as unsupported.
+  delivered in S55; native sorted-set range indexes and RDB import shall remain
+  documented as unsupported.
 
 ## Sorted-set range and selection completion (S50)
 
@@ -480,8 +480,8 @@ Part of the [requirements and incremental delivery index](../requirements.md). R
 - **R343 (ubiquitous):** All-mode tests shall cover `HMSET` replies and field/TTL
   effects, `ZMSCORE` order/nulls/missing keys, both lex aliases with bounds and
   `LIMIT`, wrong types and arity errors, and every worker mode. Documentation
-  shall retain unsupported scripting, RDB/RESTORE, multiple databases and
-  replication.
+  shall retain unsupported scripting, RDB import/`DUMP`/`RESTORE`, multiple
+  databases and replication.
 
 ## Blocking sorted-set pops (S91)
 
@@ -503,7 +503,8 @@ Part of the [requirements and incremental delivery index](../requirements.md). R
   minimum/maximum selection, TTL preservation, timeout and wake behavior,
   wrong-type and invalid-timeout errors, non-blocking transaction execution,
   watch aborts and every worker mode. Documentation shall retain unsupported
-  scripting, RDB/RESTORE, multiple databases, replication and cluster routing.
+  scripting, RDB import/`DUMP`/`RESTORE`, multiple databases, replication and
+  cluster routing.
 
 ## Combined hash field values and expiry (S-HC)
 

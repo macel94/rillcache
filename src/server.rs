@@ -280,6 +280,8 @@ pub struct Config {
     pub appendonly: bool,
     /// Journal basename inside `dir`; no path separators.
     pub appendfilename: String,
+    /// RDB snapshot basename inside `dir`; no path separators.
+    pub dbfilename: String,
     /// Journal fsync policy.
     pub appendfsync: FsyncPolicy,
     /// Directory containing the journal.
@@ -385,6 +387,7 @@ impl std::fmt::Debug for Config {
             .field("aof_hmac_migrate", &self.aof_hmac_migrate)
             .field("appendonly", &self.appendonly)
             .field("appendfilename", &self.appendfilename)
+            .field("dbfilename", &self.dbfilename)
             .field("appendfsync", &self.appendfsync)
             .field("dir", &self.dir)
             .field("maxmemory_policy", &self.maxmemory_policy)
@@ -466,6 +469,7 @@ impl Default for Config {
             aof_anchor_file: None,
             appendonly: false,
             appendfilename: "appendonly.aof".into(),
+            dbfilename: "dump.rdb".into(),
             appendfsync: FsyncPolicy::EverySec,
             dir: PathBuf::from("."),
             maxmemory_policy: EvictionPolicy::NoEviction,
@@ -682,6 +686,10 @@ impl Config {
             || self.appendfilename == "."
             || self.appendfilename == ".."
             || self.appendfilename.contains(['/', '\\'])
+            || self.dbfilename.is_empty()
+            || self.dbfilename == "."
+            || self.dbfilename == ".."
+            || self.dbfilename.contains(['/', '\\'])
             || self.dir.as_os_str().is_empty()
             || self
                 .masterauth
@@ -971,6 +979,7 @@ impl Server {
             &config.appendfilename,
             config.appendfsync,
         );
+        store.set_rdb_config(&config.dir, &config.dbfilename);
         store.set_max_clients(config.max_clients);
         store.set_auth_failure_limit(config.auth_failure_limit);
         store.set_auth_source_limit(
@@ -1617,6 +1626,7 @@ impl ServerHandle {
             Ok(result) => result,
             Err(_) => Err(io::Error::other("accept worker panicked")),
         };
+        self.store.join_rdb_workers();
         let flush_result = if self.flush_journal {
             self.store.journal_flush()
         } else {

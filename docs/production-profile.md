@@ -28,7 +28,7 @@ per-row evidence for that head; it is never release acceptance.
 | Topology | One owner-local data path per process with an optional single-primary/one-level read-only replica link ([A1 record](replication.md#a1-profile-decision-bounded-replication-no-failover)); failover, Sentinel and cluster are excluded, with the [single-node availability statement](replication.md#single-node-availability-and-data-loss-statement) |
 | Logical databases | Database `0` only |
 | Clients requiring several databases | Excluded; startup with `db` other than `0`, `SELECT` other than `0`, `MOVE`, `SWAPDB` and `COPY ... DB n` are rejected |
-| Persistence mode | Optional private append-only journal; RDB excluded |
+| Persistence mode | Optional private append-only journal; standard RDB export via `SAVE`/`BGSAVE`; no RDB import |
 | Transport | Plain TCP, optional native TLS 1.3 |
 | Deployment-wide rate limiting | Not implemented in the server; process-local budgets only. Multi-process or replicated deployments require an authoritative external control plane |
 | Reliable delivery | Not available in Pub/Sub; stream consumer groups provide acknowledged redelivery across client disconnects, and an external durable transport is required beyond the process |
@@ -434,9 +434,10 @@ configuration are not implemented.
 
 Interchange is explicitly excluded: the HLL payload is not a Redis/Valkey
 payload, and there is no conversion path. `DUMP`, `RESTORE` and `MIGRATE` return
-the bounded capability error, `SAVE`/`BGSAVE` return the RDB-unsupported error,
-and the offline migration path accepts only DB 0 `SET` records, so an HLL value
-cannot be imported or exported. `PFDEBUG ENCODING|GETREG` and `PFSELFTEST` expose
+the bounded capability error, and `SAVE`/`BGSAVE` export the private payload as
+an ordinary string rather than a Redis HLL payload. The offline migration path
+accepts only DB 0 `SET` records, so an HLL value cannot be moved as a compatible
+HLL payload in either direction. `PFDEBUG ENCODING|GETREG` and `PFSELFTEST` expose
 the private representation and its self-test; they are diagnostics, not an
 interoperability contract. Clients that only call `PFADD`/`PFCOUNT`/`PFMERGE`
 work; clients that need to move HLL payloads between Redis/Valkey and this
@@ -445,8 +446,8 @@ profile are incompatible, and the 0.81 % error must be acceptable to the caller.
 `tests/hll_interchange.rs` pins the boundary in default, fixed-one and
 four-worker modes: exact encoding and count below the limit,
 `*16384` registers, the switch to `dense`, `PFSELFTEST` success, an estimate
-within 2 % of 6,000 distinct members, and the explicit `DUMP`/`RESTORE`/`SAVE`
-refusals.
+within 2 % of 6,000 distinct members, and the explicit `DUMP`/`RESTORE`/`MIGRATE`
+refusals; `SAVE` exports the private payload as an ordinary string.
 
 ## RESP3 type and session subset used by the supported clients
 
@@ -600,10 +601,13 @@ share lockout state.
 
 ## Migration and interchange
 
-There is **no RDB or native multipart-AOF interchange**: `SAVE`/`BGSAVE` return
-an RDB-unsupported error, `LASTSAVE` reports `0`, and `DUMP`/`RESTORE`/`MIGRATE`
-return one explicit capability error that names the supported alternatives. Do
-not point a Redis/Valkey `DUMP` payload or an RDB file at this profile.
+There is **no RDB import and no native multipart-AOF interchange**.
+`SAVE`/`BGSAVE` export database 0 as a standard RDB file for the declared
+fidelity table, but Rillcache never loads an RDB, `LASTSAVE` reports only its own
+completed save, and `DUMP`/`RESTORE`/`MIGRATE` return one explicit capability
+error that names the supported alternatives. Do not point a Redis/Valkey `DUMP`
+payload or an RDB file at this profile; the RDB export is for backup/loading by
+the pinned reference servers, not for importing this server's data back in.
 
 The supported migration path is the bounded **offline** import of a standard
 single-file RESP AOF, followed by verification before first start:
@@ -626,7 +630,7 @@ counts; it also covers checkpoint resume and fail-closed rejection. The legacy
 `scripts/import_string_journal.py` remains available for a deliberately
 exported DB 0 string snapshot, but it is not required for a standard AOF.
 
-Not claimed: RDB conversion, multipart AOF with an RDB preamble, modules,
+Not claimed: RDB import/conversion, multipart AOF with an RDB preamble, modules,
 functions, multiple logical databases, live cutover, byte-identical
 Redis-internal encodings, or a cryptographic source signature.
 
@@ -667,8 +671,9 @@ references, so an excluded capability cannot silently start succeeding.
   [database-zero evidence](production-readiness-gaps.md#1-compatibility-and-command-surface).
 - Deployment-wide or cross-process rate limiting (S4). The server's budgets are
   per process; use the external control plane described above.
-- RDB, `SAVE`/`BGSAVE`, `DUMP`/`RESTORE`/`MIGRATE`, online backup and PITR
-  (C5, D1, D5). Migration means the bounded offline import in
+- RDB import/loading, `DUMP`/`RESTORE`/`MIGRATE`, online backup and PITR
+  (C5, D1, D5). `SAVE`/`BGSAVE` export is available with the fidelity limits in
+  [persistence](persistence.md#standard-rdb-snapshot-export). Migration means the bounded offline import in
   [migration and interchange](#migration-and-interchange), not interchange
   formats.
 - Replication, Sentinel, cluster routing, failover and multi-node topologies
@@ -746,8 +751,9 @@ The private journal is **best-effort**, not an interoperable AOF. With
 `appendfsync always`, an acknowledged write cannot precede the durable append;
 with `everysec`, crash recovery yields a contiguous prefix and a bounded loss
 window; with `no`, the operating system decides. A torn final transaction is
-discarded to the last verified boundary. RDB, online backup, point-in-time
-recovery and multi-process journal ownership are excluded. Operators must use
+discarded to the last verified boundary. Standard RDB export is available with
+the fidelity limits above; RDB import, online backup, point-in-time recovery and
+multi-process journal ownership are excluded. Operators must use
 local storage and the documented backup/restore tool; shared or network
 filesystems are unsupported. The operator duties, per-policy recovery point,
 measured restart/restore time and the executed drill matrix are in the

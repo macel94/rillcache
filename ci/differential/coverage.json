@@ -270,8 +270,8 @@
       "reason": "depends on configured credentials; auth paths are pinned by tests/auth.rs"
     },
     "bgsave": {
-      "kind": "excluded",
-      "reason": "RDB persistence is unsupported; the journal is the persistence format"
+      "kind": "nondeterministic",
+      "reason": "starts a filesystem RDB writer with completion status; export behavior is pinned by tests/rdb.rs"
     },
     "client": {
       "kind": "nondeterministic",
@@ -382,8 +382,8 @@
       "reason": "private Rillcache-to-Rillcache replication handshake; no pinned reference can serve it (docs/replication.md, docs/unsupported.md)"
     },
     "save": {
-      "kind": "excluded",
-      "reason": "RDB persistence is unsupported; the journal is the persistence format"
+      "kind": "nondeterministic",
+      "reason": "writes a filesystem RDB snapshot; export behavior is pinned by tests/rdb.rs"
     },
     "scan": {
       "kind": "nondeterministic",

@@ -484,6 +484,21 @@ impl Data {
         data
     }
 
+    /// Clone every key that is live at `now` for a standard RDB snapshot. The
+    /// caller holds the data borrow, so the result is one consistent point even
+    /// while other workers/socket threads keep serving between RDB slices. Keys
+    /// already past their deadline are omitted rather than reaped here.
+    pub(super) fn snapshot_entries(&self, now: i64) -> Vec<(Vec<u8>, Entry)> {
+        let mut keys: Vec<&Vec<u8>> = self.entries.keys().collect();
+        keys.sort_unstable();
+        keys.into_iter()
+            .filter_map(|key| {
+                let entry = self.entries.get(key)?;
+                entry.alive(now).then(|| (key.clone(), entry.clone()))
+            })
+            .collect()
+    }
+
     /// Clone one key for a transaction gather. The owner keeps its entry and its
     /// version; gathering is a read and must not perturb expiry or accounting.
     pub(super) fn gather_entry(&self, key: &[u8]) -> Option<Entry> {

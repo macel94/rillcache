@@ -1293,6 +1293,25 @@ impl ShardExecutor {
                         let _ = write!(text, "\r\naof_current_size:{size}");
                     }
                 }
+                let rdb = self.services.rdb_status();
+                let _ = write!(
+                    text,
+                    "\r\nrdb_bgsave_in_progress:{}\r\nrdb_last_save_time:{}\r\nrdb_last_bgsave_status:{}",
+                    u8::from(rdb.bgsave_in_progress),
+                    rdb.last_save_time,
+                    if rdb.last_bgsave_ok { "ok" } else { "err" },
+                );
+                if let Some(millis) = rdb.last_bgsave_ms {
+                    let _ = write!(text, "\r\nrdb_last_bgsave_time_sec:{}", millis / 1000);
+                }
+                match rdb.current_bgsave_ms {
+                    Some(millis) => {
+                        let _ = write!(text, "\r\nrdb_current_bgsave_time_sec:{}", millis / 1000);
+                    }
+                    None => {
+                        let _ = write!(text, "\r\nrdb_current_bgsave_time_sec:-1");
+                    }
+                }
                 text.push('\r');
             }
             if matches!(section.as_slice(), b"errorstats" | b"all") {

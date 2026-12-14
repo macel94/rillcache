@@ -101,11 +101,12 @@ language clients and remaining redis-py coverage remain unverified in the
 Deliberately not supported: empty/null request arrays, RESP3 types beyond the
 current command subset, commands beyond the documented collection/stream subsets,
 nonzero SELECT indices, server-certificate OCSP validation and remaining mTLS
-identity-lifecycle hardening, RDB/AOF-rewrite
-interoperability, replication, clustering and scripts. Sharded pub/sub and
+identity-lifecycle hardening, RDB import/AOF-rewrite interoperability,
+replication, clustering and scripts. Sharded pub/sub and
 keyspace notifications are implemented as standalone, at-most-once surfaces, not
 as cluster-routed or durable delivery. Cluster mode, multi-database and arbitrary
-Redis AOF/RDB files are not accepted.
+Redis AOF files and RDB files are not accepted as import formats; Rillcache can
+export a standard RDB snapshot but never loads one.
 Single-password and multi-user ACL-file authentication are supported with
 `AUTH`, `HELLO ... AUTH`, `ACL` and `CONFIG SET requirepass`; ACL selectors,
 read/write key modes, first-argument command rules, `ACL LOG`/`DRYRUN`/`GENPASS`

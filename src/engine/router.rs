@@ -236,6 +236,8 @@ fn is_global_data_command(name: &[u8]) -> bool {
         b"FLUSHDB",
         b"INFO",
         b"MEMORY",
+        b"SAVE",
+        b"BGSAVE",
     ]
     .iter()
     .any(|candidate| name.eq_ignore_ascii_case(candidate))
@@ -1032,9 +1034,94 @@ impl MultiOwner {
             }
             return Ok(Action::Continue);
         }
+        if name.eq_ignore_ascii_case(b"SAVE") || name.eq_ignore_ascii_case(b"BGSAVE") {
+            return self.locked_rdb_command(id, now, args, output);
+        }
         let reply = self.locked_owner_command(id, now, OwnerId::new(0), args)?;
         output.extend_from_slice(&reply.bytes);
         Ok(reply.action)
+    }
+
+    /// Snapshot every owner's live entries under one fence, then run the same
+    /// synchronous/background RDB writer used by the single-owner executor.
+    fn locked_rdb_command(
+        &self,
+        id: ReservationId,
+        now: i64,
+        args: &[Vec<u8>],
+        output: &mut Vec<u8>,
+    ) -> Result<Action, RouterError> {
+        let name = args[0].as_slice();
+        if name.eq_ignore_ascii_case(b"SAVE") {
+            if args.len() != 1 {
+                super::arity("save", output);
+                return Ok(Action::Continue);
+            }
+            if self.rdb_in_progress() {
+                output.extend_from_slice(b"-ERR Background save already in progress\r\n");
+                return Ok(Action::Continue);
+            }
+            let entries = self.rdb_entries(id, now)?;
+            match self.rdb_save_sync(entries) {
+                Ok(()) => output.extend_from_slice(b"+OK\r\n"),
+                Err(error) => output.extend_from_slice(&error.reply("SAVE")),
+            }
+            return Ok(Action::Continue);
+        }
+        let schedule = match args.len() {
+            1 => false,
+            2 if args[1].eq_ignore_ascii_case(b"SCHEDULE") => true,
+            2 => {
+                output.extend_from_slice(b"-ERR syntax error\r\n");
+                return Ok(Action::Continue);
+            }
+            _ => {
+                super::arity("bgsave", output);
+                return Ok(Action::Continue);
+            }
+        };
+        let in_progress = self.rdb_in_progress();
+        if in_progress && !schedule {
+            output.extend_from_slice(b"-ERR Background save already in progress\r\n");
+            return Ok(Action::Continue);
+        }
+        let entries = self.rdb_entries(id, now)?;
+        match self.rdb_start_background(entries, in_progress && schedule) {
+            Ok(super::rdb::BackgroundStart::StartedScheduled) => {
+                output.extend_from_slice(b"+Background saving scheduled\r\n")
+            }
+            Ok(super::rdb::BackgroundStart::Started) => {
+                output.extend_from_slice(b"+Background saving started\r\n")
+            }
+            Ok(super::rdb::BackgroundStart::AlreadyScheduled) => {
+                output.extend_from_slice(b"+Background saving scheduled\r\n")
+            }
+            Ok(super::rdb::BackgroundStart::AlreadyInProgress) => {
+                output.extend_from_slice(b"-ERR Background save already in progress\r\n")
+            }
+            Err(error) => output.extend_from_slice(&error.reply("BGSAVE")),
+        }
+        Ok(Action::Continue)
+    }
+
+    fn rdb_entries(
+        &self,
+        id: ReservationId,
+        now: i64,
+    ) -> Result<Vec<(Vec<u8>, Entry)>, RouterError> {
+        let mut entries = Vec::new();
+        for owner in self.all_owners() {
+            let mut part = self.scoped_op(id, owner, now, |executor, now| {
+                executor
+                    .data
+                    .try_borrow()
+                    .map(|data| data.snapshot_entries(now))
+                    .unwrap_or_default()
+            })?;
+            entries.append(&mut part);
+        }
+        entries.sort_unstable_by(|left, right| left.0.cmp(&right.0));
+        Ok(entries)
     }
 
     fn locked_scan(
