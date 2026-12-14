@@ -1,5 +1,13 @@
 # Performance architecture: measured gaps and candidate designs
 
+> **Version note (2026-12-14):** measurements and source references in this
+> document retain the upstream versions used when the evidence was recorded
+> (Redis `8.10.2`, Valkey `9.1.2`, Dragonfly `2.0.2`). The current pins are
+> Redis `8.12.2`, Valkey `9.2.2` and Dragonfly `2.2.0` in
+> [`benchmarks/targets.mk`](../../benchmarks/targets.mk); new gate results are
+> recorded separately under `docs/benchmark-reports/`. Past tables are not
+> rewritten.
+
 **Status: RESEARCH. Candidate 4.12 merged as PR #172 (`21ed301`) after passing
 both four-CPU gates; 4.34 merged as PR #258 (`d334cde`); 4.37's `BITFIELD` write
 path has landed and the rest of it remains gated; 4.29 has a source-pinned

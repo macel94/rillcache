@@ -48,7 +48,7 @@ python3 -m unittest discover -s scripts/upstream -p 'test_*.py' -v
   Any incomplete/corrupt cohort is invalid and produces no ranking or winner.
 
 Redis/Valkey/Rust pins are unchanged in `ci/upstream/pins.json`. Additional tools
-are pinned in `ci/daily-pins.json`: Dragonfly **2.0.2**, Garnet **2.2.5** and private
+are pinned in `ci/daily-pins.json`: Dragonfly **2.2.0**, Garnet **2.2.5** and private
 .NET runtime **10.0.14**. Source/release checksums are verified before execution,
 including SHA-512 for the .NET archive; there is no latest-tag runtime download.
 Garnet's release is framework-dependent. Its log/page/index are explicitly sized

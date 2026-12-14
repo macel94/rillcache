@@ -11,12 +11,12 @@
   },
   "references": {
     "redis": {
-      "version": "8.10.2",
-      "sha256": "541a374b753a8405683dd88560465791acc98cf09445ef10ec1bd286904273e8"
+      "version": "8.12.2",
+      "sha256": "b38d5d37bd6de9310070efa6575af9198b3cbbe89c1f4ebd38661767f0654d55"
     },
     "valkey": {
-      "version": "9.1.2",
-      "sha256": "19c23908e7d57e8d91ef85b41f5646307582f10f4f0fb999bbf89ed24ec9c983"
+      "version": "9.2.2",
+      "sha256": "3f9c5968701a17f16497f77396e2d1ea658c65533a455a0584d7d93fb6c072c8"
     }
   },
   "deployment": {
@@ -61,7 +61,7 @@
         "references": [
           "valkey"
         ],
-        "reason": "Private keyspace digest that follows the Redis 8.10.2 name; Valkey 9.1.2 does not ship it. It is not a drop-in requirement."
+        "reason": "Private keyspace digest that follows the Redis 8.12.2 name; Valkey 9.2.2 does not ship it. It is not a drop-in requirement."
       },
       {
         "id": "delifeq-both",
@@ -76,11 +76,12 @@
       {
         "id": "delex-valkey",
         "command": "delex",
-        "field": "presence",
+        "field": "arity",
+        "candidate": -2,
         "references": [
           "valkey"
         ],
-        "reason": "Redis 8.10.2 conditional delete variant; Valkey 9.1.2 does not ship it. The candidate follows the Redis name."
+        "reason": "Valkey 9.2.2 exposes a fixed 4-argument DELEX form; the candidate follows Redis 8.12.2 optional conditional-value/digest form (arity -2). This pin bump does not add the Valkey-only form."
       },
       {
         "id": "sdiffcard-valkey",
@@ -89,7 +90,7 @@
         "references": [
           "valkey"
         ],
-        "reason": "Redis 8.10.2 set cardinality command; Valkey 9.1.2 does not ship it."
+        "reason": "Redis 8.12.2 set cardinality command; Valkey 9.2.2 does not ship it."
       },
       {
         "id": "sunioncard-valkey",
@@ -98,7 +99,7 @@
         "references": [
           "valkey"
         ],
-        "reason": "Redis 8.10.2 set cardinality command; Valkey 9.1.2 does not ship it."
+        "reason": "Redis 8.12.2 set cardinality command; Valkey 9.2.2 does not ship it."
       },
       {
         "id": "rreplsync-both",
@@ -109,6 +110,36 @@
           "valkey"
         ],
         "reason": "Private Rillcache-to-Rillcache full-resynchronisation handshake, advertised by COMMAND only so ACL rules can grant or deny it. No pinned reference reports or serves it; a native peer cannot use it (docs/replication.md, docs/unsupported.md)."
+      },
+      {
+        "id": "exec-valkey",
+        "command": "exec",
+        "field": "arity",
+        "candidate": 1,
+        "references": [
+          "valkey"
+        ],
+        "reason": "Valkey 9.2.2 declares optional conditional EXEC arguments (arity -1); the candidate keeps the Redis 8.12.2 single-argument transaction form. The Valkey-only extension is not implemented by this pin bump."
+      },
+      {
+        "id": "move-valkey",
+        "command": "move",
+        "field": "arity",
+        "candidate": 3,
+        "references": [
+          "valkey"
+        ],
+        "reason": "Valkey 9.2.2 declares optional extra MOVE arguments (arity -3); the candidate keeps the Redis 8.12.2 three-argument form and still rejects multi-database moves."
+      },
+      {
+        "id": "sismember-valkey",
+        "command": "sismember",
+        "field": "arity",
+        "candidate": 3,
+        "references": [
+          "valkey"
+        ],
+        "reason": "Valkey 9.2.2 declares a variadic SISMEMBER form (arity -3); the candidate implements the Redis 8.12.2 single-member form."
       }
     ],
     "declared_noops": [
@@ -122,13 +153,13 @@
   "clients": [
     {
       "id": "redis-cli",
-      "version": "8.10.2 (pinned reference build)",
+      "version": "8.12.2 (pinned reference build)",
       "status": "tested",
       "evidence": "Pinned redis-cli RESP2/RESP3 rows in this profile matrix plus the pinned Tcl matrix."
     },
     {
       "id": "valkey-benchmark",
-      "version": "9.1.2 (pinned reference build)",
+      "version": "9.2.2 (pinned reference build)",
       "status": "tested",
       "evidence": "Official workload generator used by the protected performance gates; not a behavioral client row."
     },
@@ -2837,7 +2868,7 @@
       ],
       "candidate_sha256": "b263fedb17d3dfddd23428854139e3550784f3c19660ad61bd9d18055a397e26",
       "reference_sha256": "a9b8116831bd69d0c653bf2ce30fef491e86f1b5252d877dcf566430b569c4d4",
-      "reason": "An unknown command returns the bounded 'ERR unknown command' text without echoing client-supplied bytes; Redis 8.10.2 echoes the command name. Frozen verbatim."
+      "reason": "An unknown command returns the bounded 'ERR unknown command' text without echoing client-supplied bytes; Redis 8.12.2 echoes the command name. Frozen verbatim."
     },
     {
       "id": "unknown-command-text-valkey",
@@ -2847,7 +2878,7 @@
       ],
       "candidate_sha256": "b263fedb17d3dfddd23428854139e3550784f3c19660ad61bd9d18055a397e26",
       "reference_sha256": "7d5b2987fc63f5b815a425e7d012a283893620fcdc4c13ba5c6a9c9ede6987f6",
-      "reason": "An unknown command returns the bounded 'ERR unknown command' text without echoing client-supplied bytes; Valkey 9.1.2 echoes the command name and leading arguments. Frozen verbatim."
+      "reason": "An unknown command returns the bounded 'ERR unknown command' text without echoing client-supplied bytes; Valkey 9.2.2 echoes the command name and leading arguments. Frozen verbatim."
     }
   ]
 }

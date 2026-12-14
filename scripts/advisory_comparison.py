@@ -25,8 +25,8 @@ Design rules:
 Usage:
     python3 scripts/advisory_comparison.py \
         --rillcache target/release/rillcache \
-        --redis target/competitors/redis-8.10.2/src/redis-server \
-        --valkey target/competitors/valkey-9.1.2/src/valkey-server \
+        --redis target/competitors/redis-8.12.2/src/redis-server \
+        --valkey target/competitors/valkey-9.2.2/src/valkey-server \
         --cases collections,mixed --rounds 3 --seconds 5 \
         --json out.json --markdown out.md
 """

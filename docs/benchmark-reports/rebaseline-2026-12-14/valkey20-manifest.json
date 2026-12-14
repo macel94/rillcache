@@ -1,0 +1,266 @@
+{
+  "schema_version": 1,
+  "complete": true,
+  "gate_passed": true,
+  "base_source": "65b084117b9402f9d51e42d77bd482e098685be2",
+  "candidate_source": "cce154014ba7432acb5f09baa7e12afc8c0c6625",
+  "head_source": "3d4114205091a8b4945d48e1c8ff79a8d591f487",
+  "binary_sha256": {
+    "candidate": "3cb22963e761401f9456597e34fdbb5767562ea7c969dd8f2994a14ff53ee18e",
+    "valkey": "dc400dd7eadd31151f8359efa97b76aaab782bf1e798dccce342592f7b76a5de",
+    "client": "ec1e35687fe53d2f327e80d431c8bf13de68b3909e7e80ec4e6fd20f8aece7e7"
+  },
+  "valkey_version": "Valkey server v=9.1.2 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=fffdb3ac4c6658e1",
+  "allowed_cpus": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "date": "2026-12-14T22:33:08.766369+00:00",
+  "runs": 3,
+  "profiles": [
+    [
+      "inherited",
+      1,
+      100000
+    ],
+    [
+      "inherited",
+      16,
+      1000000
+    ],
+    [
+      "one-cpu",
+      1,
+      100000
+    ],
+    [
+      "one-cpu",
+      16,
+      1000000
+    ]
+  ],
+  "records": 120,
+  "measurement_order": [
+    {
+      "file": "inherited-pipeline-1-run-1-rillcache.json",
+      "budget": "inherited",
+      "pipeline": 1,
+      "run": 1,
+      "variant": "rillcache",
+      "pid": 34012
+    },
+    {
+      "file": "inherited-pipeline-1-run-1-valkey.json",
+      "budget": "inherited",
+      "pipeline": 1,
+      "run": 1,
+      "variant": "valkey",
+      "pid": 34057
+    },
+    {
+      "file": "inherited-pipeline-1-run-2-valkey.json",
+      "budget": "inherited",
+      "pipeline": 1,
+      "run": 2,
+      "variant": "valkey",
+      "pid": 34106
+    },
+    {
+      "file": "inherited-pipeline-1-run-2-rillcache.json",
+      "budget": "inherited",
+      "pipeline": 1,
+      "run": 2,
+      "variant": "rillcache",
+      "pid": 34155
+    },
+    {
+      "file": "inherited-pipeline-1-run-3-rillcache.json",
+      "budget": "inherited",
+      "pipeline": 1,
+      "run": 3,
+      "variant": "rillcache",
+      "pid": 34199
+    },
+    {
+      "file": "inherited-pipeline-1-run-3-valkey.json",
+      "budget": "inherited",
+      "pipeline": 1,
+      "run": 3,
+      "variant": "valkey",
+      "pid": 34245
+    },
+    {
+      "file": "inherited-pipeline-16-run-1-valkey.json",
+      "budget": "inherited",
+      "pipeline": 16,
+      "run": 1,
+      "variant": "valkey",
+      "pid": 34293
+    },
+    {
+      "file": "inherited-pipeline-16-run-1-rillcache.json",
+      "budget": "inherited",
+      "pipeline": 16,
+      "run": 1,
+      "variant": "rillcache",
+      "pid": 34342
+    },
+    {
+      "file": "inherited-pipeline-16-run-2-rillcache.json",
+      "budget": "inherited",
+      "pipeline": 16,
+      "run": 2,
+      "variant": "rillcache",
+      "pid": 34388
+    },
+    {
+      "file": "inherited-pipeline-16-run-2-valkey.json",
+      "budget": "inherited",
+      "pipeline": 16,
+      "run": 2,
+      "variant": "valkey",
+      "pid": 34432
+    },
+    {
+      "file": "inherited-pipeline-16-run-3-valkey.json",
+      "budget": "inherited",
+      "pipeline": 16,
+      "run": 3,
+      "variant": "valkey",
+      "pid": 34481
+    },
+    {
+      "file": "inherited-pipeline-16-run-3-rillcache.json",
+      "budget": "inherited",
+      "pipeline": 16,
+      "run": 3,
+      "variant": "rillcache",
+      "pid": 34531
+    },
+    {
+      "file": "one-cpu-pipeline-1-run-1-rillcache.json",
+      "budget": "one-cpu",
+      "pipeline": 1,
+      "run": 1,
+      "variant": "rillcache",
+      "pid": 34575
+    },
+    {
+      "file": "one-cpu-pipeline-1-run-1-valkey.json",
+      "budget": "one-cpu",
+      "pipeline": 1,
+      "run": 1,
+      "variant": "valkey",
+      "pid": 34623
+    },
+    {
+      "file": "one-cpu-pipeline-1-run-2-valkey.json",
+      "budget": "one-cpu",
+      "pipeline": 1,
+      "run": 2,
+      "variant": "valkey",
+      "pid": 34673
+    },
+    {
+      "file": "one-cpu-pipeline-1-run-2-rillcache.json",
+      "budget": "one-cpu",
+      "pipeline": 1,
+      "run": 2,
+      "variant": "rillcache",
+      "pid": 34721
+    },
+    {
+      "file": "one-cpu-pipeline-1-run-3-rillcache.json",
+      "budget": "one-cpu",
+      "pipeline": 1,
+      "run": 3,
+      "variant": "rillcache",
+      "pid": 34766
+    },
+    {
+      "file": "one-cpu-pipeline-1-run-3-valkey.json",
+      "budget": "one-cpu",
+      "pipeline": 1,
+      "run": 3,
+      "variant": "valkey",
+      "pid": 34811
+    },
+    {
+      "file": "one-cpu-pipeline-16-run-1-valkey.json",
+      "budget": "one-cpu",
+      "pipeline": 16,
+      "run": 1,
+      "variant": "valkey",
+      "pid": 34859
+    },
+    {
+      "file": "one-cpu-pipeline-16-run-1-rillcache.json",
+      "budget": "one-cpu",
+      "pipeline": 16,
+      "run": 1,
+      "variant": "rillcache",
+      "pid": 34907
+    },
+    {
+      "file": "one-cpu-pipeline-16-run-2-rillcache.json",
+      "budget": "one-cpu",
+      "pipeline": 16,
+      "run": 2,
+      "variant": "rillcache",
+      "pid": 34952
+    },
+    {
+      "file": "one-cpu-pipeline-16-run-2-valkey.json",
+      "budget": "one-cpu",
+      "pipeline": 16,
+      "run": 2,
+      "variant": "valkey",
+      "pid": 35001
+    },
+    {
+      "file": "one-cpu-pipeline-16-run-3-valkey.json",
+      "budget": "one-cpu",
+      "pipeline": 16,
+      "run": 3,
+      "variant": "valkey",
+      "pid": 35050
+    },
+    {
+      "file": "one-cpu-pipeline-16-run-3-rillcache.json",
+      "budget": "one-cpu",
+      "pipeline": 16,
+      "run": 3,
+      "variant": "rillcache",
+      "pid": 35098
+    }
+  ],
+  "evidence_sha256": {
+    "inherited-pipeline-1-run-1-rillcache.json": "b99c438e4afe0f44ccf52cb023c1887ce5e76c1a08f2eb27610838cd170e0661",
+    "inherited-pipeline-1-run-1-valkey.json": "2148f2564b997827724830cf0120d9598c93b06314794d2b0ff1f5d4dc2758d6",
+    "inherited-pipeline-1-run-2-valkey.json": "71a3454833dcf5e2be4967e51e19f41be0d4132734ed44b9ac1a229298749aaf",
+    "inherited-pipeline-1-run-2-rillcache.json": "b07e9235df59ba777c8e676f649dab1e5d65cb67f79901854237c3c454ce9e4a",
+    "inherited-pipeline-1-run-3-rillcache.json": "543d376f77055c4dc9491400596c81a25f582f0c2bd320e523c78c23932c7ab1",
+    "inherited-pipeline-1-run-3-valkey.json": "676b573b1bdfebebe326795c3d9a23edbb242f3c5198055073664228ccf7b172",
+    "inherited-pipeline-16-run-1-valkey.json": "5da83ae826bad8cf0f5fab5a6cef06233537c5e797409862dabc093d9c1504a2",
+    "inherited-pipeline-16-run-1-rillcache.json": "20f323ebf917e194318a297ee72ca07e721b6258544f1def7b414bb245f5bc45",
+    "inherited-pipeline-16-run-2-rillcache.json": "08358a5e58c1f7f767c81db10f543161a3be0181ed5e9523ff5231cce0dfd939",
+    "inherited-pipeline-16-run-2-valkey.json": "6db56bc3dd9748b458b7a532d298bd40d958e44d583bfecfe7c246e492f58788",
+    "inherited-pipeline-16-run-3-valkey.json": "3cd3fc2fcfbc26875a214981eff56ef9bb6d0495d0325ef45bbfe925df5afa79",
+    "inherited-pipeline-16-run-3-rillcache.json": "cc7d8deaf898ff1848cbf3a0c8164646c4acefbb51fb60aa357c30b3e2c9ec8a",
+    "one-cpu-pipeline-1-run-1-rillcache.json": "aa65c4660355b8d9bbf05e581601dbfbda173b3aa35eeee1fb4019528d7f89f4",
+    "one-cpu-pipeline-1-run-1-valkey.json": "796754810db3688bc4c034e89fdc46d8796452513dfea44aa59f03469cfc9da1",
+    "one-cpu-pipeline-1-run-2-valkey.json": "52bfb4635f42935e5a38b638ff85202366858f563533b712ad84cc738f5eba10",
+    "one-cpu-pipeline-1-run-2-rillcache.json": "89078a9410c09707170906e38b8fe6b3a2f0f2d0505aadcb35e50b4488b44a44",
+    "one-cpu-pipeline-1-run-3-rillcache.json": "9ae8c88e6c0cc0b5878d03472a6cab4c1bb178c751c92901d6b2fb8bdff0bcae",
+    "one-cpu-pipeline-1-run-3-valkey.json": "a2e4d8183015b10a901d9bacc7ea5e757e676d144b6a6e2ce059caaf155d7d6c",
+    "one-cpu-pipeline-16-run-1-valkey.json": "4e5916ac5a6b3e45abc6dc770e64708493f63c88c164ace9b38cf628467fdb7c",
+    "one-cpu-pipeline-16-run-1-rillcache.json": "74e6144f685459b9bb71a8170fb8541a8c4edf812e15f259c1db3ebe363cb648",
+    "one-cpu-pipeline-16-run-2-rillcache.json": "854dd55ee6aa3c41a7bf3e19c0d9c5cae477f8a0dcc5bd7676edb7b37a5875a7",
+    "one-cpu-pipeline-16-run-2-valkey.json": "21db411986cdc01220623d7dbae7ad54661cc2a07033ff349b8a55234dbfb766",
+    "one-cpu-pipeline-16-run-3-valkey.json": "92893ad3eb69f862558e55ef113ecb306980e697b16ccd2adda3e2e44cd97ce7",
+    "one-cpu-pipeline-16-run-3-rillcache.json": "3d07b8b5e850ce8620c529ef677e0ed0ac71bcf5a684c974e29bc6890cf99434"
+  }
+}

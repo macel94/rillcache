@@ -12,10 +12,10 @@ Standard library only. Run it after changing `benchmarks/targets.mk` pins:
 
     make competitors
     python3 scripts/upstream_command_inventory.py \\
-        --redis-server target/competitors/redis-8.10.2/src/redis-server \\
-        --valkey-server target/competitors/valkey-9.1.2/src/valkey-server \\
-        --redis-archive target/competitors/redis-8.10.2.tar.gz \\
-        --valkey-archive target/competitors/valkey-9.1.2.tar.gz
+        --redis-server target/competitors/redis-8.12.2/src/redis-server \\
+        --valkey-server target/competitors/valkey-9.2.2/src/valkey-server \\
+        --redis-archive target/competitors/redis-8.12.2.tar.gz \\
+        --valkey-archive target/competitors/valkey-9.2.2.tar.gz
 """
 
 from __future__ import annotations

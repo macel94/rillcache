@@ -37,7 +37,7 @@ Redis/Valkey compatibility, production readiness, or a universal performance cla
 
 ## Pins, build and cache
 
-`ci/upstream/pins.json` records Rust **1.100.1**, Redis **8.10.2**, Valkey **9.1.2**,
+`ci/upstream/pins.json` records Rust **1.100.1**, Redis **8.12.2**, Valkey **9.2.2**,
 archive SHA-256s and tag commit identities. Version/checksum pins are checked
 against `benchmarks/targets.mk`; Rust must match `rust-toolchain.toml`. The build
 is the existing `rillcache` Cargo binary with default features:
@@ -89,8 +89,8 @@ python3 scripts/upstream/differential.py \\
 ```
 
 `prepare.py` itself refuses to build outside Actions; it checksum-verifies the
-pinned source archives and builds the candidate plus pinned Redis 8.10.2 and
-Valkey 9.1.2 servers. Do not use binaries from another head/run or unverified
+pinned source archives and builds the candidate plus pinned Redis 8.12.2 and
+Valkey 9.2.2 servers. Do not use binaries from another head/run or unverified
 source trees. The runner also defaults `--candidate` to that prepared candidate.
 The output directory retains `result.json`, each owned server's command identity
 and logs, candidate hash, reference versions, exact replies/errors, divergences
@@ -201,13 +201,21 @@ A failed native control invalidates attribution, but candidate diagnostics still
 run; it is not silently retried or treated as candidate conformance evidence.
 
 The original `unit/type/hash` file is mandatory too. It runs as a native-first
-child of each keyspace context, so the six required Tcl rows are unchanged. Two
-unchanged upstream cases, `Hash ziplist of various encodings` and `Hash ziplist
-of various encodings - sanitize dump`, require `DUMP`/`RESTORE`, which the
-standalone profile excludes under [D1](production-readiness-gaps.md#2-durability-and-recovery).
-They are declared with their reasons in `ci/upstream/scope.json` under
-`named_test_exclusions` and passed as `--skiptest` to **both** the native control
-and the candidate. An exclusion therefore cannot hide a candidate-only
+child of each keyspace context, so the six required Tcl rows are unchanged. Reviewed unchanged upstream cases are declared with their reasons in
+`ci/upstream/scope.json` under `named_test_exclusions` and passed as
+`--skiptest` to **both** the native control and the candidate: the two
+`DUMP`/`RESTORE` hash cases, the Redis 8.12.2 lazyfree-config DELEX case, the
+Valkey 9.2.2 `INCREX` block (a new command absent from the standalone surface),
+the Valkey `INCRBYFLOAT` literal-NaN wording case, the Lua-driven keyspace
+rehashing-pause case (scripting excluded), the Valkey DELEX non-string
+error-wording case, and the new embedded-suite assertions for BITFIELD growth,
+ZSCAN cursor/subnormal formatting, the randomized SSCAN rehash stress loop,
+repeated/antipodal-by-centroid GEOSEARCH polygons, HINCRBYFLOAT wording,
+SISMEMBER `XX`, and commandstats-timing-shaped HRANDFIELD/SRANDMEMBER cases.
+The exact names and reasons are in `ci/upstream/scope.json`; the bumped-reference
+cases are genuine new divergences recorded explicitly, no assertion is edited,
+and the command matrix records the new absent upstream commands and arity
+differences. An exclusion therefore cannot hide a candidate-only
 divergence, and no upstream assertion is rewritten. The earlier manual hash
 diagnostic (run
 [45153905180](https://github.com/macel94/rillcache/actions/runs/45153905180))
@@ -423,9 +431,9 @@ coverage as support. Workflow changes require configured code-owner review.
 
 ## Upstream references
 
-- [Pinned Redis build instructions](https://github.com/redis/redis/blob/498ecd0d6d007db11ddb3aea9428552598a78622/README.md)
-- [Pinned Redis Tcl helper](https://github.com/redis/redis/blob/498ecd0d6d007db11ddb3aea9428552598a78622/tests/test_helper.tcl)
-- [Pinned Valkey build instructions](https://github.com/valkey-io/valkey/blob/7f1dffedff6de73058b2c2a389422b6ecd56c8fb/README.md)
-- [Pinned Valkey test instructions](https://github.com/valkey-io/valkey/blob/7f1dffedff6de73058b2c2a389422b6ecd56c8fb/tests/README.md)
+- [Pinned Redis build instructions](https://github.com/redis/redis/blob/048c952b2e2625af56ed152431a18556804a322d/README.md)
+- [Pinned Redis Tcl helper](https://github.com/redis/redis/blob/048c952b2e2625af56ed152431a18556804a322d/tests/test_helper.tcl)
+- [Pinned Valkey build instructions](https://github.com/valkey-io/valkey/blob/c949477343c6fcdd984530d905f8b73f35951da8/README.md)
+- [Pinned Valkey test instructions](https://github.com/valkey-io/valkey/blob/c949477343c6fcdd984530d905f8b73f35951da8/tests/README.md)
 - [Redis benchmark methodology and limitations](https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/benchmarks/)
 - [GitHub hosted runner labels/images](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)

@@ -1,0 +1,172 @@
+[
+  {
+    "dragonfly": {
+      "max": 313043.81,
+      "median": 303947.59,
+      "min": 258014.59,
+      "p99_ms": 0.039
+    },
+    "passed": false,
+    "pipeline": 1,
+    "rillcache": {
+      "max": 238308.0,
+      "median": 235505.3,
+      "min": 234537.3,
+      "p99_ms": 0.103
+    },
+    "workload": "ping"
+  },
+  {
+    "dragonfly": {
+      "max": 2349448.0,
+      "median": 2184292.75,
+      "min": 2031604.75,
+      "p99_ms": 0.079
+    },
+    "passed": true,
+    "pipeline": 16,
+    "rillcache": {
+      "max": 2938963.25,
+      "median": 2868017.5,
+      "min": 2817412.75,
+      "p99_ms": 0.239
+    },
+    "workload": "ping"
+  },
+  {
+    "dragonfly": {
+      "max": 70914.3,
+      "median": 70557.1,
+      "min": 65139.4,
+      "p99_ms": 0.199
+    },
+    "passed": true,
+    "pipeline": 1,
+    "rillcache": {
+      "max": 106484.8,
+      "median": 105642.9,
+      "min": 101679.1,
+      "p99_ms": 0.167
+    },
+    "workload": "set"
+  },
+  {
+    "dragonfly": {
+      "max": 628622.38,
+      "median": 598012.81,
+      "min": 586630.38,
+      "p99_ms": 0.343
+    },
+    "passed": true,
+    "pipeline": 16,
+    "rillcache": {
+      "max": 1122753.62,
+      "median": 1114540.75,
+      "min": 1091788.75,
+      "p99_ms": 0.167
+    },
+    "workload": "set"
+  },
+  {
+    "dragonfly": {
+      "max": 174948.3,
+      "median": 169735.3,
+      "min": 157996.59,
+      "p99_ms": 0.103
+    },
+    "passed": true,
+    "pipeline": 1,
+    "rillcache": {
+      "max": 239058.0,
+      "median": 235381.8,
+      "min": 233670.09,
+      "p99_ms": 0.087
+    },
+    "workload": "get"
+  },
+  {
+    "dragonfly": {
+      "max": 1103664.0,
+      "median": 1079777.62,
+      "min": 988651.19,
+      "p99_ms": 0.183
+    },
+    "passed": true,
+    "pipeline": 16,
+    "rillcache": {
+      "max": 2346460.75,
+      "median": 2315339.25,
+      "min": 2286974.5,
+      "p99_ms": 0.087
+    },
+    "workload": "get"
+  },
+  {
+    "dragonfly": {
+      "max": 173306.8,
+      "median": 172159.59,
+      "min": 162465.41,
+      "p99_ms": 0.095
+    },
+    "passed": true,
+    "pipeline": 1,
+    "rillcache": {
+      "max": 237321.0,
+      "median": 235235.8,
+      "min": 231588.91,
+      "p99_ms": 0.087
+    },
+    "workload": "set-nx-existing"
+  },
+  {
+    "dragonfly": {
+      "max": 1068342.38,
+      "median": 1061376.0,
+      "min": 1058104.0,
+      "p99_ms": 0.183
+    },
+    "passed": true,
+    "pipeline": 16,
+    "rillcache": {
+      "max": 2238158.5,
+      "median": 2220859.25,
+      "min": 2184942.5,
+      "p99_ms": 0.079
+    },
+    "workload": "set-nx-existing"
+  },
+  {
+    "dragonfly": {
+      "max": 178757.2,
+      "median": 175551.41,
+      "min": 165031.8,
+      "p99_ms": 0.087
+    },
+    "passed": true,
+    "pipeline": 1,
+    "rillcache": {
+      "max": 227606.3,
+      "median": 226319.0,
+      "min": 225397.91,
+      "p99_ms": 0.079
+    },
+    "workload": "set-xx-existing"
+  },
+  {
+    "dragonfly": {
+      "max": 1021875.19,
+      "median": 1012937.62,
+      "min": 947068.81,
+      "p99_ms": 0.191
+    },
+    "passed": true,
+    "pipeline": 16,
+    "rillcache": {
+      "max": 1901350.38,
+      "median": 1875833.62,
+      "min": 1854046.38,
+      "p99_ms": 0.087
+    },
+    "workload": "set-xx-existing"
+  }
+]

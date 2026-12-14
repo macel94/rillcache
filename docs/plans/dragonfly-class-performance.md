@@ -1,5 +1,10 @@
 # Toward Dragonfly-class performance
 
+> **Version note (2026-12-14):** the advisory screen and published comparison
+> below retain Dragonfly `v2.0.2` and the then-pinned Redis `8.10.2` / Valkey
+> `9.1.2` values. The current pins are Dragonfly `2.2.0`, Redis `8.12.2` and
+> Valkey `9.2.2` in [`benchmarks/targets.mk`](../../benchmarks/targets.mk).
+
 Status: **research plus one implemented comparison gate**. This document separates
 the published Dragonfly headline from an equal-setup comparison, records the
 current gap, and defines the implementation increments needed to close it. It
@@ -43,7 +48,7 @@ Rillcache is already competitive at the same core count.
 ## Implemented: same-setup Dragonfly comparison in CI
 
 The required `Valkey 4-CPU performance gate` job now also downloads the official
-checksum-pinned Dragonfly `v2.0.2` x86_64 release and runs the **same** five
+checksum-pinned Dragonfly `v2.2.0` x86_64 release and runs the **same** five
 commands at P1/P16, 8 clients, 1024 keys, 64-byte values, 8,000 warmups and
 official ten-second samples. Rillcache must strictly beat Dragonfly in all ten
 medians. The check name and required-context inventory remain unchanged, so no

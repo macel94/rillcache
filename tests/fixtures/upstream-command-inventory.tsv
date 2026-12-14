@@ -4,15 +4,15 @@
 # from the repository-pinned source archives. Do not edit by hand; regenerate
 # after changing benchmarks/targets.mk and re-run the offline check.
 #
-# redis-version: 8.10.2
-# redis-source: https://github.com/redis/redis/archive/refs/tags/8.10.2.tar.gz
-# redis-tarball-sha256: 541a374b753a8405683dd88560465791acc98cf09445ef10ec1bd286904273e8
-# redis-command-rows: 449
-# valkey-version: 9.1.2
-# valkey-source: https://github.com/valkey-io/valkey/archive/refs/tags/9.1.2.tar.gz
-# valkey-tarball-sha256: 19c23908e7d57e8d91ef85b41f5646307582f10f4f0fb999bbf89ed24ec9c983
-# valkey-command-rows: 399
-# union-rows: 463
+# redis-version: 8.12.2
+# redis-source: https://github.com/redis/redis/archive/refs/tags/8.12.2.tar.gz
+# redis-tarball-sha256: b38d5d37bd6de9310070efa6575af9198b3cbbe89c1f4ebd38661767f0654d55
+# redis-command-rows: 468
+# valkey-version: 9.2.2
+# valkey-source: https://github.com/valkey-io/valkey/archive/refs/tags/9.2.2.tar.gz
+# valkey-tarball-sha256: 3f9c5968701a17f16497f77396e2d1ea658c65533a455a0584d7d93fb6c072c8
+# valkey-command-rows: 425
+# union-rows: 500
 #
 # Columns, tab separated: name, reference arity (positive = fixed token
 # count, negative = minimum token count). A zero arity means that reference
@@ -34,15 +34,20 @@ VSETATTR	4	0
 VSIM	-4	0
 acl	-2	-2
 acl|cat	-2	-2
+acl|delrole	0	-3
 acl|deluser	-3	-3
+acl|digest	0	2
 acl|dryrun	-4	-4
 acl|genpass	-2	-2
+acl|getrole	0	3
 acl|getuser	3	3
 acl|help	2	2
 acl|list	2	2
 acl|load	2	2
 acl|log	-2	-2
+acl|roles	0	2
 acl|save	2	2
+acl|setrole	0	-3
 acl|setuser	-3	-3
 acl|users	2	2
 acl|whoami	2	2
@@ -82,12 +87,19 @@ bitfield	-2	-2
 bitfield_ro	-2	-2
 bitop	-4	-4
 bitpos	-3	-3
+bitrangeintarray	-4	0
+bless	-2	0
+bless|clear	4	0
+bless|get	3	0
+bless|scan	-4	0
+bless|set	4	0
 blmove	6	6
 blmovem	-6	0
 blmpop	-5	-5
 blpop	-3	-3
 brpop	-3	-3
 brpoplpush	4	4
+bzmove	-5	0
 bzmpop	-5	-5
 bzpopmax	-3	-3
 bzpopmin	-3	-3
@@ -165,6 +177,7 @@ command|list	-2	-2
 config	-2	-2
 config|get	-3	-3
 config|help	2	2
+config|info	0	-3
 config|resetstat	2	2
 config|rewrite	2	2
 config|set	-4	-4
@@ -174,7 +187,7 @@ debug	-2	-2
 decr	2	2
 decrby	3	3
 del	-2	-2
-delex	-2	0
+delex	-2	4
 delifeq	0	3
 digest	2	0
 discard	1	1
@@ -184,7 +197,7 @@ eval	-3	-3
 eval_ro	-3	-3
 evalsha	-3	-3
 evalsha_ro	-3	-3
-exec	1	1
+exec	1	-1
 exists	-2	-2
 expire	-3	-3
 expireat	-3	-3
@@ -241,10 +254,10 @@ hkeys	2	2
 hlen	2	2
 hmget	-3	-3
 hmset	-4	-4
-hotkeys	-2	0
-hotkeys|get	2	0
-hotkeys|help	2	0
-hotkeys|reset	2	0
+hotkeys	-2	-2
+hotkeys|get	2	2
+hotkeys|help	2	2
+hotkeys|reset	2	2
 hotkeys|start	-2	0
 hotkeys|stop	2	0
 hpersist	-5	-5
@@ -263,7 +276,7 @@ hvals	2	2
 incr	2	2
 incrby	3	3
 incrbyfloat	3	3
-increx	-2	0
+increx	-2	-2
 info	-1	-1
 keys	2	2
 lastsave	1	1
@@ -307,7 +320,7 @@ module|load	-3	-3
 module|loadex	-3	-3
 module|unload	3	3
 monitor	1	1
-move	3	3
+move	3	-3
 mset	-3	-3
 msetex	-4	-4
 msetnx	-3	-3
@@ -327,6 +340,18 @@ pfcount	-2	-2
 pfdebug	3	3
 pfmerge	-2	-2
 pfselftest	1	1
+phdel	0	-3
+phget	0	-4
+phgetall	0	3
+phmget	0	-6
+phmset	0	-7
+phpathcount	0	-2
+phpathdel	0	-3
+phpathexists	0	3
+phpathscan	0	-3
+phprefixes	0	-3
+phscan	0	-4
+phset	0	-7
 ping	-1	-1
 psetex	4	4
 psubscribe	-2	-2
@@ -358,6 +383,7 @@ rpoplpush	3	3
 rpush	-3	-3
 rpushx	-3	-3
 sadd	-3	-3
+saddex	-5	0
 save	1	1
 scan	-2	-2
 scard	2	2
@@ -378,11 +404,14 @@ setbit	4	4
 setex	4	4
 setnx	3	3
 setrange	4	4
+sexpire	-6	0
+sexpireat	-6	0
+sexpiretime	-5	0
 shutdown	-1	-1
 sinter	-2	-2
 sintercard	-3	-3
 sinterstore	-3	-3
-sismember	3	3
+sismember	3	-3
 slaveof	3	3
 slowlog	-2	-2
 slowlog|get	-2	-2
@@ -394,13 +423,19 @@ smismember	-3	-3
 smove	4	4
 sort	-2	-2
 sort_ro	-2	-2
+spersist	-5	0
+spexpire	-6	0
+spexpireat	-6	0
+spexpiretime	-5	0
 spop	-2	-2
+spttl	-5	0
 spublish	3	3
 srandmember	-2	-2
 srem	-3	-3
 sscan	-3	-3
 ssubscribe	-2	-2
 strlen	2	2
+sttl	-5	0
 subscribe	-2	-2
 substr	4	4
 sunion	-2	-2
@@ -421,13 +456,13 @@ wait	3	3
 waitaof	4	4
 watch	-2	-2
 xack	-4	-4
-xackdel	-6	0
+xackdel	-6	-6
 xadd	-5	-5
 xautoclaim	-6	-6
 xcfgset	-2	0
 xclaim	-6	-6
 xdel	-3	-3
-xdelex	-5	0
+xdelex	-5	-5
 xgroup	-2	-2
 xgroup|create	-5	-5
 xgroup|createconsumer	5	5
@@ -460,6 +495,8 @@ zinter	-3	-3
 zintercard	-3	-3
 zinterstore	-4	-4
 zlexcount	4	4
+zmove	-4	0
+zmovemember	-6	0
 zmpop	-4	-4
 zmscore	-3	-3
 zpopmax	-2	-2

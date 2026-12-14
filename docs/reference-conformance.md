@@ -85,7 +85,7 @@ Rillcache servers.
 
 The command contracts were checked against official Redis SET, GETEX, INCR,
 EXPIRE and RESP protocol documentation. The optional reference corpus has been
-exercised against the repository's pinned Redis 8.10.2 and Valkey 9.1.2 binaries. In
+exercised against the repository's pinned Redis 8.12.2 and Valkey 9.2.2 binaries. In
 particular, GETEX for a missing key with an invalid EX value differs: Redis returns
 null, while Valkey returns `ERR value is not an integer or out of range`. This
 corpus preserves that explicit distinction instead of declaring the vendors
@@ -121,7 +121,7 @@ Sources: [Redis SET](https://redis.io/docs/latest/commands/set/),
 
 `tests/reference_baseline.rs` is the versioned differential corpus: it asserts
 exact RESP replies for the supported commands and, when a pinned native reference
-is supplied (`make compare` starts Redis 8.10.2 and Valkey 9.1.2 and runs the
+is supplied (`make compare` starts Redis 8.12.2 and Valkey 9.2.2 and runs the
 ignored native comparison), replays the same corpus against both references.
 
 Coverage is machine-checked so the gap cannot hide:
