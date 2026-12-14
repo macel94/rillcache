@@ -385,7 +385,8 @@ describes current behavior, not a second checklist.
   reconnect, so this setting by itself is not a per-source or global lockout.
 - **Per-peer-IP failed-auth throttle.** `--auth-source-limit N` (default `0`,
   disabled) counts failures by peer IP within `--auth-source-window-ms W` (default
-  60000). Once a source reaches `N`, further `AUTH`/`HELLO AUTH` credential
+  60000). A Unix-domain-socket peer has no IP address, so the per-source budget
+  does not apply to it; the per-connection budget and the global budget above do. Once a source reaches `N`, further `AUTH`/`HELLO AUTH` credential
   attempts receive `ERR too many authentication attempts, try later` until the
   window expires; a successful authentication resets that tracked source. The
   table is process-local and bounded. When full, new/untracked sources share a
@@ -498,6 +499,13 @@ rejected while a 16-byte one is accepted.
   not written to disk and does not survive a restart unless the deployment
   supplies the flag/file again. Data persistence is opt-in append-only journaling;
   replication links are runtime-only and are not configured by this process.
+- **Unix-domain socket surface.** `--unixsocket` exposes a plaintext local
+  socket with the same AUTH/ACL gate as TCP. The socket file is created with the
+  exact `--unixsocketperm` mode (default `0700`), an existing path is refused
+  rather than unlinked, and the file created by this process is removed on
+  shutdown. Filesystem permissions are the first access boundary: keep the
+  directory and mode restricted to the intended local clients. TLS is not
+  available over a Unix socket.
 - **Single-process scope.** This is process-local admission control. It does not
   provide distributed identity, failover, fencing tokens or protection against a
   host/container administrator.

@@ -3,8 +3,45 @@
 #[cfg(test)]
 use super::ShardExecutor;
 use std::net::{SocketAddr, TcpStream};
+#[cfg(unix)]
+use std::os::unix::net::UnixStream;
 use std::sync::atomic::Ordering;
 use std::time::Instant;
+
+/// Shutdown handle for one admitted client socket. TCP and Unix-domain peers use
+/// the same registry, admission budget and `CLIENT KILL` path.
+#[derive(Debug)]
+pub enum ControlSocket {
+    Tcp(TcpStream),
+    #[cfg(unix)]
+    Unix(UnixStream),
+}
+
+impl ControlSocket {
+    pub(crate) fn try_clone(&self) -> std::io::Result<Self> {
+        match self {
+            Self::Tcp(stream) => stream.try_clone().map(Self::Tcp),
+            #[cfg(unix)]
+            Self::Unix(stream) => stream.try_clone().map(Self::Unix),
+        }
+    }
+
+    pub(crate) fn shutdown(&self, how: std::net::Shutdown) -> std::io::Result<()> {
+        match self {
+            Self::Tcp(stream) => stream.shutdown(how),
+            #[cfg(unix)]
+            Self::Unix(stream) => stream.shutdown(how),
+        }
+    }
+
+    fn fd(&self) -> i32 {
+        match self {
+            Self::Tcp(stream) => stream_fd(stream),
+            #[cfg(unix)]
+            Self::Unix(stream) => stream_fd(stream),
+        }
+    }
+}
 
 #[derive(Debug)]
 pub struct ClientRecord {
@@ -22,7 +59,7 @@ pub struct ClientRecord {
     /// Server-side socket descriptor, `-1` when the transport cannot report one.
     pub(super) fd: i32,
     pub(super) blocked: std::sync::atomic::AtomicBool,
-    pub(super) control: Option<TcpStream>,
+    pub(super) control: Option<ControlSocket>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -127,13 +164,31 @@ impl super::ServerServices {
         laddr: SocketAddr,
         control: TcpStream,
     ) {
+        self.register_client_with(
+            id,
+            addr.to_string(),
+            laddr.to_string(),
+            ControlSocket::Tcp(control),
+        );
+    }
+
+    /// Register a Unix-domain-socket client. Its `addr`/`laddr` strings are the
+    /// socket path with `:0`, matching the Redis `CLIENT LIST` convention for a
+    /// filesystem peer, and `CLIENT KILL`/`ADDR` filters compare those strings.
+    #[cfg(unix)]
+    pub fn register_unix_client(&self, id: u64, path: &str, control: UnixStream) {
+        let address = format!("{path}:0");
+        self.register_client_with(id, address.clone(), address, ControlSocket::Unix(control));
+    }
+
+    fn register_client_with(&self, id: u64, addr: String, laddr: String, control: ControlSocket) {
         if let Ok(mut clients) = self.clients.write() {
             clients.insert(
                 id,
                 ClientRecord {
                     id,
-                    addr: addr.to_string(),
-                    laddr: laddr.to_string(),
+                    addr,
+                    laddr,
                     name: None,
                     library_name: None,
                     library_version: None,
@@ -141,7 +196,7 @@ impl super::ServerServices {
                     user: None,
                     created: Instant::now(),
                     last_command_ms: std::sync::atomic::AtomicU64::new(0),
-                    fd: socket_fd(&control),
+                    fd: control.fd(),
                     blocked: std::sync::atomic::AtomicBool::new(false),
                     control: Some(control),
                 },
@@ -325,17 +380,9 @@ impl super::ServerServices {
 
 /// Server-side socket descriptor for CLIENT INFO/LIST, or -1 when the platform
 /// cannot report it. This is the accepted socket, not the client's address.
-fn socket_fd(stream: &TcpStream) -> i32 {
-    #[cfg(unix)]
-    {
-        use std::os::unix::io::AsRawFd;
-        stream.as_raw_fd()
-    }
-    #[cfg(not(unix))]
-    {
-        let _ = stream;
-        -1
-    }
+#[cfg(unix)]
+fn stream_fd(stream: &impl std::os::fd::AsRawFd) -> i32 {
+    stream.as_raw_fd()
 }
 
 #[cfg(test)]

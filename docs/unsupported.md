@@ -70,6 +70,17 @@ boundary is real: `tests/failover_boundary.rs`
 `a_second_rillcache_instance_attaches_full_resyncs_and_rejects_writes`) and
 `tests/unsupported_surface.rs` for the cluster/module surface.
 
+## Unix-domain socket exclusions
+
+`--unixsocket PATH` (Unix only) is the single supported local-socket transport.
+The following remain excluded and have no option: abstract sockets (no
+filesystem path), systemd socket activation, TLS over a Unix socket, multiple
+socket paths, and Windows. `--unixsocket` with `--storage-owners` greater than 1
+fails startup with a clear error because multi-owner storage keeps its data in
+the router owners rather than the compatibility bridge a Unix peer would reach.
+`--healthcheck-tls-ca-file`/`--healthcheck-server-name` are rejected with
+`--healthcheck-unixsocket`.
+
 ## Serialization, migration and admin exclusions
 
 The following surfaces return a named capability error instead of pretending to

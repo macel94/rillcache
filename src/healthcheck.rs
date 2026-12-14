@@ -2,6 +2,8 @@
 use std::fs::{self, OpenOptions};
 use std::io::{self, Read, Write};
 use std::net::{SocketAddr, TcpStream};
+#[cfg(unix)]
+use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -62,10 +64,59 @@ impl TlsSettings {
     }
 }
 
+/// Plain TCP or Unix-domain probe socket. TLS is only supported over TCP.
+enum PlainSocket {
+    Tcp(TcpStream),
+    #[cfg(unix)]
+    Unix(UnixStream),
+}
+
+impl PlainSocket {
+    fn set_read_timeout(&self, timeout: Option<Duration>) -> io::Result<()> {
+        match self {
+            Self::Tcp(socket) => socket.set_read_timeout(timeout),
+            #[cfg(unix)]
+            Self::Unix(socket) => socket.set_read_timeout(timeout),
+        }
+    }
+
+    fn set_write_timeout(&self, timeout: Option<Duration>) -> io::Result<()> {
+        match self {
+            Self::Tcp(socket) => socket.set_write_timeout(timeout),
+            #[cfg(unix)]
+            Self::Unix(socket) => socket.set_write_timeout(timeout),
+        }
+    }
+
+    fn read(&self, bytes: &mut [u8]) -> io::Result<usize> {
+        match self {
+            Self::Tcp(socket) => (&*socket).read(bytes),
+            #[cfg(unix)]
+            Self::Unix(socket) => (&*socket).read(bytes),
+        }
+    }
+
+    fn write(&self, bytes: &[u8]) -> io::Result<usize> {
+        match self {
+            Self::Tcp(socket) => (&*socket).write(bytes),
+            #[cfg(unix)]
+            Self::Unix(socket) => (&*socket).write(bytes),
+        }
+    }
+
+    fn flush(&self) -> io::Result<()> {
+        match self {
+            Self::Tcp(socket) => (&*socket).flush(),
+            #[cfg(unix)]
+            Self::Unix(socket) => (&*socket).flush(),
+        }
+    }
+}
+
 // Enforce the remaining budget on every underlying syscall, including calls
 // made inside rustls handshake/record loops rather than only application I/O.
 struct DeadlineSocket {
-    socket: TcpStream,
+    socket: PlainSocket,
     deadline: Instant,
 }
 
@@ -147,20 +198,57 @@ pub fn check_with_status(
     status: StatusChecks<'_>,
     tls: Option<TlsSettings>,
 ) -> io::Result<()> {
-    if status.aof_write_probe_directory.is_some() && !status.require_aof {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidInput,
-            "AOF write probe requires the journal-status check",
-        ));
-    }
+    validate_status(&status)?;
     probe(
-        address,
+        Target::Tcp(address),
         username,
         password,
         status,
         tls,
         Duration::from_secs(1),
     )
+}
+
+/// Probe a plaintext Unix-domain socket with the same PING/AUTH/headroom/journal
+/// deadline as the TCP probe. TLS is not supported over a Unix socket.
+#[cfg(unix)]
+pub fn check_unix_with_status(
+    path: &Path,
+    username: Option<&[u8]>,
+    password: Option<&[u8]>,
+    status: StatusChecks<'_>,
+) -> io::Result<()> {
+    validate_status(&status)?;
+    if path.as_os_str().is_empty() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "health check requires a nonempty Unix socket path",
+        ));
+    }
+    probe(
+        Target::Unix(path.to_path_buf()),
+        username,
+        password,
+        status,
+        None,
+        Duration::from_secs(1),
+    )
+}
+
+fn validate_status(status: &StatusChecks<'_>) -> io::Result<()> {
+    if status.aof_write_probe_directory.is_some() && !status.require_aof {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "AOF write probe requires the journal-status check",
+        ));
+    }
+    Ok(())
+}
+
+enum Target {
+    Tcp(SocketAddr),
+    #[cfg(unix)]
+    Unix(PathBuf),
 }
 
 fn remaining(deadline: Instant) -> io::Result<Duration> {
@@ -183,11 +271,18 @@ fn check_with_timeout(
         require_aof,
         ..StatusChecks::default()
     };
-    probe(address, username, password, status, tls, timeout)
+    probe(
+        Target::Tcp(address),
+        username,
+        password,
+        status,
+        tls,
+        timeout,
+    )
 }
 
 fn probe(
-    address: SocketAddr,
+    target: Target,
     username: Option<&[u8]>,
     password: Option<&[u8]>,
     status: StatusChecks<'_>,
@@ -195,8 +290,26 @@ fn probe(
     timeout: Duration,
 ) -> io::Result<()> {
     let deadline = Instant::now() + timeout;
-    let socket = TcpStream::connect_timeout(&address, remaining(deadline)?)?;
-    socket.set_nodelay(true)?;
+    let socket = match target {
+        Target::Tcp(address) => {
+            let socket = TcpStream::connect_timeout(&address, remaining(deadline)?)?;
+            socket.set_nodelay(true)?;
+            PlainSocket::Tcp(socket)
+        }
+        #[cfg(unix)]
+        Target::Unix(path) => {
+            if tls.is_some() {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidInput,
+                    "health check TLS is not supported over a Unix socket",
+                ));
+            }
+            let socket = UnixStream::connect(&path)?;
+            socket.set_read_timeout(Some(remaining(deadline)?))?;
+            socket.set_write_timeout(Some(remaining(deadline)?))?;
+            PlainSocket::Unix(socket)
+        }
+    };
     let socket = DeadlineSocket { socket, deadline };
     let mut stream = match tls {
         None => ProbeStream::Plain(socket),

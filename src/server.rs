@@ -31,6 +31,8 @@ mod tls;
 #[cfg(unix)]
 mod tokio_io;
 mod topology;
+#[cfg(unix)]
+mod unix;
 
 /// One-CPU busy clients may briefly lend I/O to an existing managed client thread.
 pub const CLIENT_HANDOFF_IDLE_US: u64 = 50;
@@ -330,6 +332,12 @@ pub struct Config {
     /// Declared maximum encoded snapshot transfer. Zero derives four times the
     /// payload budget plus 16 MiB of protocol overhead.
     pub replica_snapshot_max_bytes: usize,
+    /// Optional plaintext Unix-domain-socket listener path. Unix only; binds in
+    /// addition to the TCP listener and never replaces it. Existing paths are
+    /// refused rather than unlinked.
+    pub unixsocket: Option<PathBuf>,
+    /// Exact octal mode for the created `--unixsocket` file (default `0700`).
+    pub unixsocketperm: u32,
 }
 
 /// Startup-only certificate identity selected for one exact SNI DNS name.
@@ -427,6 +435,8 @@ impl std::fmt::Debug for Config {
                 "replica_snapshot_max_bytes",
                 &self.replica_snapshot_max_bytes,
             )
+            .field("unixsocket", &self.unixsocket)
+            .field("unixsocketperm", &format!("{:04o}", self.unixsocketperm))
             .finish()
     }
 }
@@ -495,6 +505,8 @@ impl Default for Config {
             masterauth: None,
             masteruser: None,
             replica_snapshot_max_bytes: 0,
+            unixsocket: None,
+            unixsocketperm: 0o700,
         }
     }
 }
@@ -704,10 +716,21 @@ impl Config {
             || self.replica_snapshot_max_bytes > 1024 * 1024 * 1024
             || (self.replica_snapshot_max_bytes != 0
                 && self.replica_snapshot_max_bytes < 1024 * 1024)
+            || self
+                .unixsocket
+                .as_ref()
+                .is_some_and(|path| path.as_os_str().is_empty())
+            || self.unixsocketperm > 0o777
+            || (!cfg!(unix) && self.unixsocket.is_some())
+            // Multi-owner storage keeps its data inside the router owners, not
+            // the compatibility Store bridge a Unix peer would execute against;
+            // fail closed instead of serving a second, divergent dataset.
+            || (self.unixsocket.is_some()
+                && self.storage_owners.is_some_and(|owners| owners > 1))
         {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,
-                "idle timeout must be positive and frame assembly timeout absent or 1 ms..=600 s; frame limit must be at most 512 MiB, bulk limit must fit within frame limit, requirepass must be 1..=1024 bytes, requirepass and aclfile are mutually exclusive, the audit log needs a nonempty path and a 1 KiB..=1 GiB bound, AOF authentication needs a nonempty key path, --appendonly yes and no migration flag without a key, and a rollback anchor needs both authentication and the journal, TLS needs a distinct bind address plus certificate and key, client-certificate ACL mappings require an mTLS CA and valid enabled ACL users, a mapping file requires the mTLS CA and reload trigger and cannot be combined with inline mappings, SNI names must be unique valid DNS names with at most 128 identities, OCSP fetching needs a TLS listener, an OCSP staple file and a reload trigger, an http:// identifier, a 100..=10000 ms timeout, 1..=5 attempts and a refresh margin of at most one day, and the journal needs a basename without path separators in a nonempty directory",
+                "idle timeout must be positive and frame assembly timeout absent or 1 ms..=600 s; frame limit must be at most 512 MiB, bulk limit must fit within frame limit, requirepass must be 1..=1024 bytes, requirepass and aclfile are mutually exclusive, the audit log needs a nonempty path and a 1 KiB..=1 GiB bound, AOF authentication needs a nonempty key path, --appendonly yes and no migration flag without a key, and a rollback anchor needs both authentication and the journal, TLS needs a distinct bind address plus certificate and key, client-certificate ACL mappings require an mTLS CA and valid enabled ACL users, a mapping file requires the mTLS CA and reload trigger and cannot be combined with inline mappings, SNI names must be unique valid DNS names with at most 128 identities, OCSP fetching needs a TLS listener, an OCSP staple file and a reload trigger, an http:// identifier, a 100..=10000 ms timeout, 1..=5 attempts and a refresh margin of at most one day, the journal needs a basename without path separators in a nonempty directory, --unixsocket needs a nonempty path with a mode in 000..=777 on Unix and cannot be combined with --storage-owners above 1",
             ));
         }
         if self.secure_secret_files {
@@ -814,6 +837,8 @@ pub struct Server {
     metrics_addr: Option<SocketAddr>,
     tls_listener: Option<TcpListener>,
     tls_acceptor: Option<Arc<tls::TlsAcceptor>>,
+    #[cfg(unix)]
+    unix_socket: Option<unix::UnixSocket>,
     config: Config,
     policy: SchedulingPolicy,
     store: Arc<Store>,
@@ -992,6 +1017,14 @@ impl Server {
         store.set_command_budget(config.global_command_budget, config.user_command_budget);
         let listener = TcpListener::bind(config.bind_addr)?;
         listener.set_nonblocking(true)?;
+        // The optional Unix-domain listener is bound beside TCP and owns the
+        // socket file it creates: an existing path is refused (never unlinked)
+        // and the file is removed when this process stops or fails to start.
+        #[cfg(unix)]
+        let unix_socket = match &config.unixsocket {
+            Some(path) => Some(unix::UnixSocket::bind(path.clone(), config.unixsocketperm)?),
+            None => None,
+        };
         // Replication identity is fixed at bind time; the announced port is the
         // plaintext listener that an upstream replica connects back to.
         store.set_replication_listen_port(listener.local_addr()?.port());
@@ -1094,6 +1127,8 @@ impl Server {
             metrics_addr,
             tls_listener,
             tls_acceptor,
+            #[cfg(unix)]
+            unix_socket,
             config,
             policy,
             store: Arc::new(store),
@@ -1166,6 +1201,8 @@ impl Server {
             metrics_addr: _,
             mut tls_listener,
             mut tls_acceptor,
+            #[cfg(unix)]
+            unix_socket,
             config,
             policy,
             store,
@@ -1213,9 +1250,34 @@ impl Server {
 
         // Legacy blocking TLS and worker/multi-owner modes retain the external
         // Store owner. The integrated Tokio TLS path installs Data on runtime 0.
-        if tls_listener.is_some() && !integrated_tls {
+        // A configured Unix listener also uses that shared external owner so
+        // TCP and Unix peers observe one command order without an inbox race.
+        #[cfg(unix)]
+        let unix_enabled = unix_socket.is_some();
+        #[cfg(not(unix))]
+        let unix_enabled = false;
+        if (tls_listener.is_some() && !integrated_tls) || unix_enabled {
             store.ensure_external_owner();
         }
+
+        // The optional Unix-domain listener is served by its own joined accept
+        // thread with bounded per-connection workers in every execution mode.
+        #[cfg(unix)]
+        let unix_thread = match unix_socket {
+            Some(socket) => {
+                let unix_config = config.clone();
+                let unix_store = Arc::clone(&store);
+                let unix_stopping = Arc::clone(&stopping);
+                Some(
+                    thread::Builder::new()
+                        .name("rillcache-unix-accept".into())
+                        .spawn(move || {
+                            unix::serve(socket, unix_config, unix_store, unix_stopping, policy)
+                        })?,
+                )
+            }
+            None => None,
+        };
 
         let tls_thread = if integrated_tls {
             None
@@ -1268,6 +1330,13 @@ impl Server {
             Some(thread) => join_result(thread),
             None => Ok(()),
         };
+        #[cfg(unix)]
+        let unix_result = match unix_thread {
+            Some(thread) => join_result(thread),
+            None => Ok(()),
+        };
+        #[cfg(not(unix))]
+        let unix_result: io::Result<()> = Ok(());
         let replication_result = match replication_thread {
             Some(thread) => thread
                 .join()
@@ -1276,6 +1345,7 @@ impl Server {
         };
         result
             .and(tls_result)
+            .and(unix_result)
             .and(replication_result)
             .and(store.owner_status())
     }
