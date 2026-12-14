@@ -242,9 +242,12 @@ def _evidence(value):
 
 
 def summary_text(result: dict) -> str:
+    pins = result.get("pins") or {
+        name: pin["version"] for name, pin in PINS["upstreams"].items()
+    }
     lines = [
         f"## Replication exclusion vs pinned replicas: {result['status']}", "",
-        f"Pins: Redis {result['pins']['redis']}, Valkey {result['pins']['valkey']}.", "",
+        f"Pins: Redis {pins.get('redis', 'unknown')}, Valkey {pins.get('valkey', 'unknown')}.", "",
         "| Replica | Role | master_link_status | Replica DBSIZE | FULLRESYNC | Candidate replicas / offset |",
         "| --- | --- | --- | --- | --- | --- |",
     ]
@@ -253,7 +256,11 @@ def summary_text(result: dict) -> str:
             f"| {label} {record['version']} | {record['replica_role']} | {record['master_link_status']} | "
             f"{record['replica_dbsize']} | {record['full_resync_sent']} | "
             f"{record['candidate_connected_slaves']} / {record['candidate_master_repl_offset']} |")
-    lines += ["", f"- failures: {len(result['failures'])}", "",
+    lines += ["", f"- failures: {len(result.get('failures', []))}", ""]
+    for failure in result.get("failures", []):
+        detail = failure.get("detail") or failure.get("kind")
+        lines.append(f"- {failure.get('kind', 'failure')}: {detail}")
+    lines += [""
               "A pinned native replica must never form a link with the candidate: mixed-version "
               "replication is excluded, so PSYNC/SYNC are refused, no +FULLRESYNC/+CONTINUE is "
               "produced, the candidate keeps zero connected replicas and a zero offset, and no "
@@ -266,9 +273,9 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--server", type=Path, default=ROOT / "target/upstream/rillcache")
     parser.add_argument("--redis", type=Path,
-                        default=ROOT / "target/upstream/redis-8.10.2/src/redis-server")
+                        default=ROOT / f"target/upstream/redis-{PINS['upstreams']['redis']['version']}/src/redis-server")
     parser.add_argument("--valkey", type=Path,
-                        default=ROOT / "target/upstream/valkey-9.1.2/src/valkey-server")
+                        default=ROOT / f"target/upstream/valkey-{PINS['upstreams']['valkey']['version']}/src/valkey-server")
     parser.add_argument("--output", type=Path, default=ROOT / "target/upstream/evidence/replication-exclusion")
     args = parser.parse_args(argv)
     try:

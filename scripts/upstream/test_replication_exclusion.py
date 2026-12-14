@@ -62,6 +62,17 @@ class EvidenceTests(unittest.TestCase):
         self.assertIn("## Replication exclusion vs pinned replicas: failed", text)
         self.assertIn("- failures: 1", text)
 
+    def test_summary_survives_a_harness_error_without_pin_or_reference_data(self):
+        # A missing executable must still produce a readable summary with the
+        # real error instead of masking it with a KeyError.
+        text = rex.summary_text({"schema": 1, "status": "failed",
+                                 "failures": [{"kind": "harness-error",
+                                               "detail": "missing executable: x"}]})
+        self.assertIn("## Replication exclusion vs pinned replicas: failed", text)
+        self.assertIn("missing executable: x", text)
+        self.assertIn("Redis 8.12.2", text)
+        self.assertIn("Valkey 9.2.2", text)
+
     def test_evidence_renders_bytes_without_losing_them(self):
         self.assertEqual(["master", 0, []], rex._evidence([b"master", 0, []]))
         self.assertEqual("down", rex._evidence(b"down"))
