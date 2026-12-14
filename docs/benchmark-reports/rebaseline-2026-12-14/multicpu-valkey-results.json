@@ -1,0 +1,272 @@
+[
+  {
+    "failed": false,
+    "gate": "PASS",
+    "inconclusive": false,
+    "paired": {
+      "ci_high": 1.169486138844941,
+      "ci_low": 1.1376027216087405,
+      "median_ratio": 1.146562048166377,
+      "runs": 5,
+      "wins": 5
+    },
+    "passed": true,
+    "pipeline": 1,
+    "rillcache": {
+      "max": 253452.8,
+      "median": 251220.0,
+      "min": 248626.59,
+      "p99_ms": 0.087
+    },
+    "valkey": {
+      "max": 219107.2,
+      "median": 218553.09,
+      "min": 215475.91,
+      "p99_ms": 0.055
+    },
+    "workload": "ping"
+  },
+  {
+    "failed": false,
+    "gate": "PASS",
+    "inconclusive": false,
+    "paired": {
+      "ci_high": 1.6023754006802517,
+      "ci_low": 1.5769145156946125,
+      "median_ratio": 1.5815279452900008,
+      "runs": 5,
+      "wins": 5
+    },
+    "passed": true,
+    "pipeline": 16,
+    "rillcache": {
+      "max": 3011350.5,
+      "median": 2954156.75,
+      "min": 2934683.25,
+      "p99_ms": 0.175
+    },
+    "valkey": {
+      "max": 1880899.25,
+      "median": 1862998.38,
+      "min": 1852236.75,
+      "p99_ms": 0.095
+    },
+    "workload": "ping"
+  },
+  {
+    "failed": false,
+    "gate": "PASS",
+    "inconclusive": false,
+    "paired": {
+      "ci_high": 1.2312810379449524,
+      "ci_low": 1.1496234860939223,
+      "median_ratio": 1.208144121071369,
+      "runs": 5,
+      "wins": 5
+    },
+    "passed": true,
+    "pipeline": 1,
+    "rillcache": {
+      "max": 160892.09,
+      "median": 153598.0,
+      "min": 149369.2,
+      "p99_ms": 0.143
+    },
+    "valkey": {
+      "max": 136580.59,
+      "median": 129928.8,
+      "min": 123379.0,
+      "p99_ms": 0.095
+    },
+    "workload": "set"
+  },
+  {
+    "failed": false,
+    "gate": "PASS",
+    "inconclusive": false,
+    "paired": {
+      "ci_high": 1.713127969801638,
+      "ci_low": 1.549890772241579,
+      "median_ratio": 1.5997774892027548,
+      "runs": 5,
+      "wins": 5
+    },
+    "passed": true,
+    "pipeline": 16,
+    "rillcache": {
+      "max": 1756430.38,
+      "median": 1670264.0,
+      "min": 1644635.25,
+      "p99_ms": 0.103
+    },
+    "valkey": {
+      "max": 1077665.62,
+      "median": 1035619.19,
+      "min": 1025276.81,
+      "p99_ms": 0.167
+    },
+    "workload": "set"
+  },
+  {
+    "failed": false,
+    "gate": "INCONCLUSIVE",
+    "inconclusive": true,
+    "paired": {
+      "ci_high": 1.0776248173117722,
+      "ci_low": 0.9855423681884024,
+      "median_ratio": 1.024153576985289,
+      "runs": 5,
+      "wins": 4
+    },
+    "passed": true,
+    "pipeline": 1,
+    "rillcache": {
+      "max": 117178.0,
+      "median": 113499.9,
+      "min": 109716.0,
+      "p99_ms": 0.111
+    },
+    "valkey": {
+      "max": 113569.1,
+      "median": 112749.2,
+      "min": 101812.8,
+      "p99_ms": 0.127
+    },
+    "workload": "get"
+  },
+  {
+    "failed": false,
+    "gate": "PASS",
+    "inconclusive": false,
+    "paired": {
+      "ci_high": 2.013103621775714,
+      "ci_low": 1.8143473916451998,
+      "median_ratio": 1.8416313511332745,
+      "runs": 5,
+      "wins": 5
+    },
+    "passed": true,
+    "pipeline": 16,
+    "rillcache": {
+      "max": 1408606.38,
+      "median": 1376590.38,
+      "min": 1336753.62,
+      "p99_ms": 0.231
+    },
+    "valkey": {
+      "max": 764868.81,
+      "median": 733521.62,
+      "min": 671331.19,
+      "p99_ms": 0.263
+    },
+    "workload": "get"
+  },
+  {
+    "failed": false,
+    "gate": "PASS",
+    "inconclusive": false,
+    "paired": {
+      "ci_high": 1.2247387444921665,
+      "ci_low": 1.1929296299110912,
+      "median_ratio": 1.1991831485453914,
+      "runs": 5,
+      "wins": 5
+    },
+    "passed": true,
+    "pipeline": 1,
+    "rillcache": {
+      "max": 241906.0,
+      "median": 240199.91,
+      "min": 238702.59,
+      "p99_ms": 0.095
+    },
+    "valkey": {
+      "max": 201461.59,
+      "median": 199057.0,
+      "min": 197516.41,
+      "p99_ms": 0.063
+    },
+    "workload": "set-nx-existing"
+  },
+  {
+    "failed": false,
+    "gate": "PASS",
+    "inconclusive": false,
+    "paired": {
+      "ci_high": 1.7448640994859481,
+      "ci_low": 1.7049357933798854,
+      "median_ratio": 1.7280986545017145,
+      "runs": 5,
+      "wins": 5
+    },
+    "passed": true,
+    "pipeline": 16,
+    "rillcache": {
+      "max": 2267416.0,
+      "median": 2213816.0,
+      "min": 2210224.0,
+      "p99_ms": 0.079
+    },
+    "valkey": {
+      "max": 1299480.0,
+      "median": 1283844.75,
+      "min": 1281070.38,
+      "p99_ms": 0.119
+    },
+    "workload": "set-nx-existing"
+  },
+  {
+    "failed": false,
+    "gate": "PASS",
+    "inconclusive": false,
+    "paired": {
+      "ci_high": 1.2881496514297786,
+      "ci_low": 1.1349274867888797,
+      "median_ratio": 1.2113950901518484,
+      "runs": 5,
+      "wins": 5
+    },
+    "passed": true,
+    "pipeline": 1,
+    "rillcache": {
+      "max": 148781.8,
+      "median": 142784.8,
+      "min": 130406.8,
+      "p99_ms": 0.167
+    },
+    "valkey": {
+      "max": 125929.6,
+      "median": 115500.4,
+      "min": 114903.2,
+      "p99_ms": 0.111
+    },
+    "workload": "set-xx-existing"
+  },
+  {
+    "failed": false,
+    "gate": "PASS",
+    "inconclusive": false,
+    "paired": {
+      "ci_high": 1.742876097442949,
+      "ci_low": 1.5937647272181503,
+      "median_ratio": 1.651435404188111,
+      "runs": 5,
+      "wins": 5
+    },
+    "passed": true,
+    "pipeline": 16,
+    "rillcache": {
+      "max": 1595772.75,
+      "median": 1550233.62,
+      "min": 1525820.75,
+      "p99_ms": 0.119
+    },
+    "valkey": {
+      "max": 966294.38,
+      "median": 944459.19,
+      "min": 890745.62,
+      "p99_ms": 0.191
+    },
+    "workload": "set-xx-existing"
+  }
+]

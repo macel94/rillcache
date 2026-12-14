@@ -207,10 +207,15 @@ child of each keyspace context, so the six required Tcl rows are unchanged. Revi
 `DUMP`/`RESTORE` hash cases, the Redis 8.12.2 lazyfree-config DELEX case, the
 Valkey 9.2.2 `INCREX` block (a new command absent from the standalone surface),
 the Valkey `INCRBYFLOAT` literal-NaN wording case, the Lua-driven keyspace
-rehashing-pause case (scripting excluded), and the Valkey DELEX non-string
-error-wording case. The bumped-reference cases are genuine new divergences
-recorded explicitly; no assertion is edited, and the command matrix records the
-new absent upstream commands and arity differences. An exclusion therefore cannot hide a candidate-only
+rehashing-pause case (scripting excluded), the Valkey DELEX non-string
+error-wording case, and the new embedded-suite assertions for BITFIELD growth,
+ZSCAN cursor/subnormal formatting, the randomized SSCAN rehash stress loop,
+repeated/antipodal-by-centroid GEOSEARCH polygons, HINCRBYFLOAT wording,
+SISMEMBER `XX`, and commandstats-timing-shaped HRANDFIELD/SRANDMEMBER cases.
+The exact names and reasons are in `ci/upstream/scope.json`; the bumped-reference
+cases are genuine new divergences recorded explicitly, no assertion is edited,
+and the command matrix records the new absent upstream commands and arity
+differences. An exclusion therefore cannot hide a candidate-only
 divergence, and no upstream assertion is rewritten. The earlier manual hash
 diagnostic (run
 [45153905180](https://github.com/macel94/rillcache/actions/runs/45153905180))

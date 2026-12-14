@@ -112,9 +112,11 @@ metadata. CI verifies unchanged reference binary digests across all profiles.
 Pins are in [`benchmarks/targets.mk`](../benchmarks/targets.mk): Redis 8.12.2,
 Valkey 9.2.2 and the optional CI Dragonfly 2.2.0 x86_64 release, checked against
 upstream latest stable releases during bootstrap. They are reproducible pins, not
-a promise to remain “latest” forever. Before a published performance claim, check
-upstream releases again, update version and archive SHA-256 together, and preserve
-results from both old and new versions. Checksum pinning detects changed downloads;
+a promise to remain “latest” forever. The 2026-12-14 pin re-baseline gate report
+is [`docs/benchmark-reports/rebaseline-2026-12-14.md`](benchmark-reports/rebaseline-2026-12-14.md).
+Before a published performance claim, check upstream releases again, update
+version and archive SHA-256 together, and preserve results from both old and new
+versions. Checksum pinning detects changed downloads;
 it is not a claim of signature verification or upstream authenticity beyond the
 HTTPS download source.
 
