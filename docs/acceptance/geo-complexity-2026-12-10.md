@@ -2,6 +2,8 @@
 
 Closes the documentation/limit branch of C11. This is an accepted latency bound
 at a named scale, not a native geospatial index and not a claim above that scale.
+A follow-up bounded ordered search index and its same-host before/after evidence
+are recorded in [geo-index-2026-12-14.md](geo-index-2026-12-14.md).
 
 ## Identity and method
 

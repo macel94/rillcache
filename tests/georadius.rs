@@ -532,3 +532,30 @@ fn legacy_georadius_acl_checks_source_and_store_destination() {
 
     server.shutdown().unwrap();
 }
+
+#[test]
+fn legacy_georadius_uses_the_invalidated_index_in_all_modes() {
+    for workers in [None, Some(1), Some(4)] {
+        let server = start(workers);
+        let mut stream = connect(&server);
+        command(
+            &mut stream,
+            &[
+                b"GEOADD", b"legacy", b"0", b"0", b"origin", b"1", b"0", b"east", b"0", b"1",
+                b"north",
+            ],
+            b":3\r\n",
+        );
+        let request: &[&[u8]] = &[b"GEORADIUS", b"legacy", b"0", b"0", b"500", b"km", b"ASC"];
+        let first = reply(&mut stream, request);
+        assert!(first.starts_with(b"*3\r\n"), "{first:?}");
+        let popped = reply(&mut stream, &[b"ZPOPMIN", b"legacy"]);
+        assert!(popped.starts_with(b"*2\r\n"), "{popped:?}");
+        let after_pop = reply(&mut stream, request);
+        assert!(after_pop.starts_with(b"*2\r\n"), "{after_pop:?}");
+        command(&mut stream, &[b"ZREM", b"legacy", b"north"], b":1\r\n");
+        let after_remove = reply(&mut stream, request);
+        assert!(after_remove.starts_with(b"*1\r\n"), "{after_remove:?}");
+        server.shutdown().unwrap();
+    }
+}

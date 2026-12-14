@@ -4,6 +4,7 @@ use super::eviction::{
 };
 use super::options::parse_integer;
 use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
+use std::sync::Arc;
 
 /// Expired keys reclaimed by one bounded admission step. Commands that must not
 /// stall on an unrelated mass-expiry backlog reclaim at most this many keys per
@@ -389,6 +390,26 @@ impl Entry {
     }
 }
 
+/// Derived, immutable score index for one geo sorted set. Member bytes are
+/// duplicated so queries never sort or copy the live collection; the cache is
+/// bounded separately from the user payload budget.
+pub(super) struct GeoIndex {
+    /// `(score, member)` sorted by `score.total_cmp` then member bytes, matching
+    /// the previous per-query scan order exactly.
+    pub(super) entries: Vec<(f64, Vec<u8>)>,
+    /// Conservative retained-byte estimate (vector slots plus member bytes).
+    pub(super) bytes: usize,
+}
+
+pub(super) struct CachedGeoIndex {
+    pub(super) epoch: u64,
+    pub(super) version: u64,
+    pub(super) index: Arc<GeoIndex>,
+}
+
+/// Total memory the derived geo index cache may retain across all keys.
+pub(super) const GEO_INDEX_CACHE_BYTES: usize = 32 * 1024 * 1024;
+
 /// Bounded per-key mutation versions for `WATCH`. A full table, retained-key
 /// byte budget, or `FLUSHDB` advances `epoch`, conservatively aborting every
 /// outstanding watch rather than silently forgetting a mutation.
@@ -401,6 +422,9 @@ const MAX_JOURNAL_EVENTS: usize = 65_536;
 pub(crate) struct Data {
     pub entries: HashMap<Vec<u8>, Entry>,
     pub payload_bytes: usize,
+    /// Lazily built geo search indexes keyed by current `(epoch, version)`.
+    pub(super) geo_index: HashMap<Vec<u8>, CachedGeoIndex>,
+    pub(super) geo_index_bytes: usize,
     peak_payload_bytes: usize,
     pub expirations: BTreeSet<(i64, Vec<u8>)>,
     pub(super) versions: HashMap<Vec<u8>, u64>,
@@ -647,6 +671,57 @@ impl Data {
             .push_back((self.version_seq, key.to_vec()));
     }
 
+    /// Borrow a cached index only when it still matches the key's current
+    /// mutation version and the data epoch. A cleared version table forces a
+    /// rebuild rather than risking a stale result.
+    pub(super) fn cached_geo_index(
+        &self,
+        key: &[u8],
+        epoch: u64,
+        version: u64,
+    ) -> Option<Arc<GeoIndex>> {
+        let cached = self.geo_index.get(key)?;
+        (cached.epoch == epoch && cached.version == version).then(|| Arc::clone(&cached.index))
+    }
+
+    pub(super) fn store_geo_index(
+        &mut self,
+        key: Vec<u8>,
+        epoch: u64,
+        version: u64,
+        index: Arc<GeoIndex>,
+    ) {
+        let bytes = index.bytes;
+        if bytes > GEO_INDEX_CACHE_BYTES {
+            return;
+        }
+        if self.geo_index_bytes.saturating_add(bytes) > GEO_INDEX_CACHE_BYTES {
+            self.geo_index.clear();
+            self.geo_index_bytes = 0;
+        }
+        if let Some(previous) = self.geo_index.remove(&key) {
+            self.geo_index_bytes = self.geo_index_bytes.saturating_sub(previous.index.bytes);
+        }
+        self.geo_index_bytes = self.geo_index_bytes.saturating_add(bytes);
+        self.geo_index.insert(
+            key,
+            CachedGeoIndex {
+                epoch,
+                version,
+                index,
+            },
+        );
+    }
+
+    fn drop_geo_index(&mut self, key: &[u8]) {
+        if self.geo_index.is_empty() {
+            return;
+        }
+        if let Some(previous) = self.geo_index.remove(key) {
+            self.geo_index_bytes = self.geo_index_bytes.saturating_sub(previous.index.bytes);
+        }
+    }
+
     pub(super) fn set_collect_events(&mut self, collect: bool) {
         self.collect_events = collect;
         if !collect {
@@ -729,6 +804,8 @@ impl Data {
     pub fn flush(&mut self) {
         self.entries.clear();
         self.expirations.clear();
+        self.geo_index.clear();
+        self.geo_index_bytes = 0;
         self.payload_bytes = 0;
         self.versions.clear();
         self.tracked_version_key_bytes = 0;
@@ -788,6 +865,7 @@ impl Data {
     }
 
     pub fn remove(&mut self, key: &[u8]) -> Option<Entry> {
+        self.drop_geo_index(key);
         let (key, entry) = self.entries.remove_entry(key)?;
         self.field_ttls = self.field_ttls.saturating_sub(entry.field_ttl.len());
         if !entry.field_ttl.is_empty() {
@@ -1302,6 +1380,7 @@ impl Data {
         payload: usize,
         _now: i64,
     ) {
+        self.drop_geo_index(key);
         self.access_seq = self.access_seq.wrapping_add(1);
         let access = self.access_seq;
         let collection_bytes = collection.payload_len();
@@ -1357,6 +1436,7 @@ impl Data {
         payload: usize,
         _now: i64,
     ) {
+        self.drop_geo_index(key);
         self.access_seq = self.access_seq.wrapping_add(1);
         let access = self.access_seq;
         let stream_bytes = stream.payload_bytes().expect("admitted stream payload");
