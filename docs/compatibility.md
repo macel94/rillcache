@@ -48,10 +48,11 @@ show what has actually been checked, including exclusions and failures.
   `DBSIZE`/`INFO keyspace` report only `db0`. Choose databases at the
   application layer instead of with `SELECT`; there is no per-database
   observability, `FLUSHDB`/`FLUSHALL` database argument or isolation boundary.
-  Replication,
-  failover and Redis Cluster routing are not supported. `ROLE` reports a
-  standalone master with no replicas or replication stream; it does not imply
-  replica or failover support. Cluster clients that need `CLUSTER SHARDS`,
+  Single-primary Rillcache-to-Rillcache replication is supported (see
+  [replication](replication.md)); mixed-version Redis/Valkey replication, failover
+  and Redis Cluster routing are not. `ROLE` reports the truthful master or replica
+  state, and a master with no attached replica reports zero replicas and a zero
+  offset. It never implies failover support. Cluster clients that need `CLUSTER SHARDS`,
   `SLOTS`, `NODES`, `KEYSLOT`, `MOVED`/`ASK` redirects, `CROSSSLOT` semantics,
   hash tags or topology refresh cannot connect as a cluster: every `CLUSTER`
   subcommand except `HELP` returns `ERR This instance has cluster support

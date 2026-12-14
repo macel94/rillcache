@@ -70,8 +70,8 @@ byte encoding:
 
 This increment does not claim interoperability with Redis/Valkey HLL payloads,
 Redis's `PFDEBUG` payload encodings, sparse-encoding thresholds, or `CONFIG SET
-hll-sparse-max-bytes`. It also does not add replication, cluster/key-slot or
-cross-version persistence guarantees. The append-only journal reconstructs the
+hll-sparse-max-bytes`. It also does not add cluster/key-slot or cross-version
+persistence guarantees. The append-only journal reconstructs the
 stored string payload directly.
 
 ## Verification

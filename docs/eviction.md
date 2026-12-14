@@ -84,8 +84,8 @@ latency or fairness guarantee.
   eviction or durable/replayed eviction notifications. The runtime `maxmemory`
   value is the payload byte budget described above, not an RSS limit. An `evicted` keyspace event is published at-most-once to current
   subscribers when the `e` class is enabled.
-- Eviction is process-local; replicated/cluster policies and persistence of
-  eviction policy are absent. The CLI policy must be supplied again after restart;
+- Eviction is process-local; cluster policies and persistence of eviction policy
+  are absent. Evictions are propagated to attached replicas as `DEL` records. The CLI policy must be supplied again after restart;
   `CONFIG SET` is runtime-only.
 - Evictions are immediate and blocking under the store write lock. The 100 ms
   maintenance tick reclaims an idle store, but there is no latency SLO, fairness

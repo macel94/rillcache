@@ -99,13 +99,23 @@
           "valkey"
         ],
         "reason": "Redis 8.10.2 set cardinality command; Valkey 9.1.2 does not ship it."
+      },
+      {
+        "id": "rreplsync-both",
+        "command": "rreplsync",
+        "field": "presence",
+        "references": [
+          "redis",
+          "valkey"
+        ],
+        "reason": "Private Rillcache-to-Rillcache full-resynchronisation handshake, advertised by COMMAND only so ACL rules can grant or deny it. No pinned reference reports or serves it; a native peer cannot use it (docs/replication.md, docs/unsupported.md)."
       }
     ],
     "declared_noops": [
       {
         "id": "slaveof-no-one",
         "command": "SLAVEOF NO ONE",
-        "reason": "Replication is excluded (A1). The legacy no-replica form returns +OK while changing no topology; REPLICAOF and FAILOVER return explicit unsupported errors. Declared here so clients are not silently misled."
+        "reason": "REPLICAOF NO ONE / SLAVEOF NO ONE detach a configured replica and keep its current dataset; on a standalone master they change nothing and still return +OK. They are never automatic failover: promotion is an explicit operator step."
       }
     ]
   },
@@ -2706,16 +2716,25 @@
     {
       "id": "replication-and-failover",
       "gap": "A1",
-      "reason": "Replication and failover are excluded; topology commands must fail closed. The legacy SLAVEOF NO ONE no-op is declared in commands.declared_noops.",
+      "reason": "Mixed-version PSYNC/SYNC RDB transfer, partial resynchronisation and replica acknowledgements are excluded (the dedicated pinned-native replication-exclusion harness proves a native replica cannot attach), and automatic failover is excluded: FAILOVER is refused, a dead primary never promotes a replica automatically and promotion is the manual REPLICAOF NO ONE step. Invalid master-port forms keep their explicit error.",
       "commands": [
         {
           "argv": [
             "REPLICAOF",
             "127.0.0.1",
-            "1"
+            "not-a-port"
           ],
           "candidate": "error",
-          "reference": "success"
+          "reference": "any"
+        },
+        {
+          "argv": [
+            "SLAVEOF",
+            "127.0.0.1",
+            "not-a-port"
+          ],
+          "candidate": "error",
+          "reference": "any"
         },
         {
           "argv": [

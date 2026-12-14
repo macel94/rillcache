@@ -51,8 +51,8 @@ python3 scripts/command_matrix.py --spawn target/debug/rillcache --write
 | Row set | Count |
 | --- | --- |
 | Pinned upstream names | 463 |
-| Advertised by the tested head | 247 |
-| Advertised and absent from both references | 0 |
+| Advertised by the tested head | 248 |
+| Advertised and absent from both references | 1 |
 | Upstream top-level commands not advertised | 57 |
 | ... returning the standard unknown-command error | 54 |
 | ... returning a named capability error | 3 |
@@ -66,7 +66,7 @@ python3 scripts/command_matrix.py --spawn target/debug/rillcache --write
 
 ## Advertised commands
 
-All 247 names returned by `COMMAND`, with the advertised
+All 248 names returned by `COMMAND`, with the advertised
 metadata and whether each pinned reference also reports the name.
 
 | Command | Arity | Flags | Redis | Valkey |
@@ -220,6 +220,7 @@ metadata and whether each pinned reference also reports the name.
 | `rpoplpush` | 3 | write, denyoom | 3 | 3 |
 | `rpush` | -3 | write, denyoom, fast | -3 | -3 |
 | `rpushx` | -3 | write, denyoom, fast | -3 | -3 |
+| `rreplsync` | -2 | admin, noscript, no_async_loading, no_multi | absent | absent |
 | `sadd` | -3 | write, denyoom, fast | -3 | -3 |
 | `save` | 1 | admin, noscript, no_async_loading, no_multi | 1 | 1 |
 | `scan` | -2 | readonly, slow | -2 | -2 |
@@ -635,4 +636,6 @@ container-level row already covers them; they are listed for completeness.
 
 ## Names reported only by the tested head
 
-None: every advertised name also exists in at least one pinned reference.
+| Command | Notes |
+| --- | --- |
+| `rreplsync` | not reported by either pinned reference |

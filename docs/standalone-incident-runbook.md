@@ -1,6 +1,6 @@
 # Standalone incident runbook (operator guidance, not an HA drill)
 
-This runbook applies only to one Rillcache process and its owner-local data path. It does not provide replication, promotion, reconciliation, automatic failover, or a proven durability/RPO guarantee. A successful client reply or journal fsync setting is not evidence of survival across every process, host, power, filesystem, or device failure. Do not use this service as the sole copy of irreplaceable data.
+This runbook applies only to one Rillcache writable process and its owner-local data path. It does not provide automatic promotion, reconciliation, automatic failover, or a proven durability/RPO guarantee; an attached read-only replica link is a warm copy, not a control plane. A successful client reply or journal fsync setting is not evidence of survival across every process, host, power, filesystem, or device failure. Do not use this service as the sole copy of irreplaceable data.
 
 ## Service or node unavailable
 
@@ -17,7 +17,7 @@ The configured journal, when enabled, is not a backup. `max_data_bytes` is not a
 
 ## Network interruption at one node
 
-A network partition isolates clients from this one process; it does not create another node, a quorum, or a failover candidate. Do not start a replacement and accept writes while the original may still be running. Once connectivity returns, reconnect to the same authoritative instance. There is no replication/rejoin protocol, conflict detection, or automatic reconciliation for writes made elsewhere.
+A network partition isolates clients from this one writable process; it does not create a quorum or an automatic failover candidate. Do not start a replacement and accept writes while the original may still be running. Once connectivity returns, reconnect to the same authoritative instance. A replica link may reconnect and full-resynchronise, but there is no partial rejoin protocol, conflict detection or automatic reconciliation for writes made elsewhere.
 
 ## Client reconnect
 
@@ -25,7 +25,7 @@ After confirming the original instance is healthy, clients may reconnect using t
 
 ## Observable status and evidence
 
-On a reachable server, `ROLE` and `INFO replication` report truthful standalone status; these are status probes, not health, disk-writability, backup-validity, recovery-readiness, or failover checks. Capture timestamps, service/host logs, storage alerts, client error context, and the exact data/backup identities during an incident. No promotion or reconciliation procedure is supported or exercised by this runbook.
+On a reachable server, `ROLE` and `INFO replication` report truthful master or replica status; these are status probes, not health, disk-writability, backup-validity, recovery-readiness, or failover checks. Capture timestamps, service/host logs, storage alerts, client error context, and the exact data/backup identities during an incident. No promotion or reconciliation procedure is supported or exercised by this runbook.
 
 The hosted `make ci` smoke stage runs `python3 scripts/test_standalone_incident.py` against the just-built release binary. It starts an isolated loopback process with a fresh temporary journal, checks PING and truthful ROLE/INFO replication status, writes one key, stops and confirms listener loss, reconnects after restart, and verifies journal replay. Process output is retained at `target/benchmarks/standalone-runbook/incident.log` (included in the CI benchmark artifact). This exercises orderly local lifecycle/reconnect only; it does not simulate node loss, network partitions, disk faults, or crash/power-loss durability.
 

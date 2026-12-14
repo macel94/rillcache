@@ -1,7 +1,11 @@
 # Cluster, module and replication boundaries
 
-Rillcache is a standalone server. It does not implement Redis Cluster routing,
-replicas or loadable modules, and it does not pretend those features exist.
+Rillcache is a single-primary server. It implements one bounded
+Rillcache-to-Rillcache replication topology (full resynchronisation to read-only,
+one-level replicas; see [replication](replication.md)). It does **not** implement
+Redis `PSYNC`/RDB transfer, partial resynchronisation, replica acknowledgements,
+mixed-version replication, failover, Redis Cluster routing or loadable modules,
+and it does not pretend those features exist.
 
 ## CLUSTER
 
@@ -26,41 +30,44 @@ migration state is fabricated, and keys are never redirected with `MOVED`/`ASK`.
 
 ## WAIT and cluster connection commands
 
-`WAIT numreplicas timeout` validates both integer arguments and returns `0`
-without waiting because no replicas are configured; a negative timeout returns
-the Redis timeout error. `READONLY`, `READWRITE` and `ASKING` return the same
+`WAIT numreplicas timeout` validates both integer arguments and returns
+`min(numreplicas, connected replicas)` without waiting, because no replica
+acknowledgement is tracked; a negative timeout returns the Redis timeout error. `READONLY`, `READWRITE` and `ASKING` return the same
 cluster-disabled error as `CLUSTER`, since this server has no cluster read path.
 
 These replies are explicit capability boundaries, not silent no-ops. Enabling
-cluster routing, replication or module loading requires separate implementation,
-configuration and validation work and is not implied by this surface.
+mixed-version replication transfer, partial resynchronisation, failover, cluster
+routing or module loading requires separate implementation, configuration and
+validation work and is not implied by this surface.
 
 ## Multi-node topology and its failure modes
 
-Multi-node deployment is **excluded**, not "unsupported but operable". One
-Rillcache process owns one host's data path; there is no replica, no promotion, no
-quorum, and no cross-node state to reconcile. Consequently the following operator
-scenarios are outside the profile and have no runbook, drill or readiness claim:
+Automatic multi-node operation is **excluded**, not "unsupported but operable".
+One Rillcache process owns the write path; a replica is a read-only warm copy with
+no promotion, no quorum, no election and no cross-node reconciliation. A manual
+`REPLICAOF NO ONE` is an operator decision, not a failover protocol. Consequently
+the following operator scenarios are outside the profile and have no runbook,
+drill or readiness claim:
 
 | Excluded scenario | Why it cannot be supported in this profile |
 | --- | --- |
-| Node loss with promotion/failover | No replica exists to promote; `REPLICAOF`/`SLAVEOF` and Sentinel entry points fail closed. |
-| Network partition and rejoin | There is no second node, no quorum and no rejoin protocol; a partition only isolates clients from the one authoritative process. |
-| Split-brain detection and fencing tokens | There is no second writer to fence; a fencing token would have no consumer. |
-| Cross-node data reconciliation | No replication stream or conflict detection exists; writes made anywhere else are not merged. |
-| Multi-node deployment guide | The Kubernetes example is deliberately one replica with no cross-node topology. |
+| Node loss with automatic promotion/failover | No election, quorum or fencing exists; promotion is the manual `REPLICAOF NO ONE` operator step. |
+| Network partition and rejoin | There is no quorum and no rejoin/partial-resync protocol; a partition isolates clients and stalls the replica stream. |
+| Split-brain detection and fencing tokens | Only the operator-driven single-writer rule prevents a second writer; there is no fencing token or lease. |
+| Cross-node data reconciliation | There is no conflict detection or merge; a replica replaces its dataset with the primary snapshot. |
+| Multi-node deployment guide | The Kubernetes example is deliberately one instance with no cross-node topology. |
 
 The supported substitute for a *single host* is the
 [standalone incident runbook](standalone-incident-runbook.md) and the executed
 [incident drills](incident-runbook.md) (`scripts/incident_drills.py`), plus
 independently maintained backups: after host loss, recovery is a restore of that
-host's data, never a promotion. Evidence that the boundary is real and fails
-closed: `tests/failover_boundary.rs`
+host's data or an operator-driven promotion, never an election. Evidence that the
+boundary is real: `tests/failover_boundary.rs`
 (`sentinel_and_promotion_entry_points_fail_closed`,
 `a_dead_primary_is_not_promoted_and_its_address_stays_gone`),
 `tests/replication_boundary.rs`
-(`replication_entry_points_fail_closed_and_keep_the_standalone_state`,
-`a_second_instance_cannot_attach_and_keeps_its_own_data`) and
+(`replication_entry_points_keep_the_exclusion_boundary`,
+`a_second_rillcache_instance_attaches_full_resyncs_and_rejects_writes`) and
 `tests/unsupported_surface.rs` for the cluster/module surface.
 
 ## Serialization, migration and admin exclusions
@@ -75,6 +82,11 @@ work or falling through to an unqualified unknown-command reply:
   payload is not implemented.
 - `CONFIG REWRITE` reports that startup configuration is read-only; there is no
   generated `redis.conf`.
+- `RREPLSYNC` is a private Rillcache-only replication handshake, not a Redis
+  command. It is advertised by `COMMAND` only so ACL rules can grant or deny it,
+  is authorized like any other command and returns the normal arity error for a
+  bare call. No pinned Redis or Valkey reference reports it, and no native
+  replica ever sends it. See [replication](replication.md).
 
 Arity is validated before each capability error. These exclusions are part of
 the compatibility profile boundary; they are not implementations and do not

@@ -1043,8 +1043,7 @@ impl ShardExecutor {
             if arguments.len() != 1 {
                 super::arity("role", output);
             } else {
-                // Standalone master with no replication stream or replicas.
-                output.extend_from_slice(b"*3\r\n$6\r\nmaster\r\n:0\r\n*0\r\n");
+                self.services.write_role(output);
             }
             true
         } else if name.eq_ignore_ascii_case(b"INFO") {
@@ -1308,9 +1307,7 @@ impl ShardExecutor {
                 }
             }
             if matches!(section.as_slice(), b"replication" | b"all") {
-                text.push_str(
-                    "# Replication\r\nrole:master\r\nconnected_slaves:0\r\nmaster_failover_state:no-failover\r\nmaster_repl_offset:0\r\n",
-                );
+                self.services.write_replication_info(&mut text);
             }
         }
         encode_bulk(Some(text.as_bytes()), output);

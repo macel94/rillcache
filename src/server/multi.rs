@@ -317,6 +317,7 @@ impl Reactor {
         }
         if client.session.is_subscribed()
             || client.session.is_monitoring()
+            || client.session.is_replicating()
             || client.session.is_blocked()
             || client.session.is_paused()
         {
@@ -648,7 +649,8 @@ impl Reactor {
             let needs_async = connection.client.session.is_blocked()
                 || connection.client.session.is_paused()
                 || connection.client.session.is_subscribed()
-                || connection.client.session.is_monitoring();
+                || connection.client.session.is_monitoring()
+                || connection.client.session.is_replicating();
             if needs_async != connection.asynchronous {
                 if needs_async {
                     self.asynchronous.insert(key);

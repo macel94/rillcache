@@ -225,7 +225,7 @@ fn integrated_tls_avoids_compatibility_threads_and_preserves_launch_cpuset() {
 }
 
 #[test]
-fn one_effective_cpu_runs_one_network_runtime_plus_one_joined_cold_service() {
+fn one_effective_cpu_runs_one_network_runtime_and_joined_service_threads() {
     let core = core_affinity::get_core_ids().unwrap()[0];
     let mut process = Process::start(Some(core));
     let mut stream = process.connect();
@@ -237,10 +237,18 @@ fn one_effective_cpu_runs_one_network_runtime_plus_one_joined_cold_service() {
         "{affinity}"
     );
 
-    // The cold-service and signal-supervisor threads are spawned just before
-    // the affinity line is emitted; their comm names can lag for a few ticks.
-    // Wait for the expected names instead of sampling once, without weakening
-    // the exact assertion.
+    // The cold-service, signal-supervisor and joined replication-worker threads
+    // are spawned just before the affinity line is emitted; their comm names can
+    // lag for a few ticks. Wait for the expected set instead of sampling once,
+    // without weakening the exact assertion. The replication worker is the one
+    // joined thread that owns the optional outbound replica link
+    // (docs/replication.md); it exits when shutdown starts.
+    let expected = [
+        "rillcache",
+        "rillcache-cold-",
+        "rillcache-repli",
+        "rillcache-signa",
+    ];
     let deadline = Instant::now() + Duration::from_secs(3);
     let names = loop {
         let mut names: Vec<String> =
@@ -254,14 +262,12 @@ fn one_effective_cpu_runs_one_network_runtime_plus_one_joined_cold_service() {
                 })
                 .collect();
         names.sort();
-        if names == ["rillcache", "rillcache-cold-", "rillcache-signa"]
-            || Instant::now() >= deadline
-        {
+        if names == expected || Instant::now() >= deadline {
             break names;
         }
         thread::sleep(Duration::from_millis(10));
     };
-    assert_eq!(names, ["rillcache", "rillcache-cold-", "rillcache-signa"]);
+    assert_eq!(names, expected);
 
     // Exercise mixed-case ACL dispatch and ordered continuation on runtime zero.
     stream

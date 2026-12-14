@@ -19,7 +19,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 const SYNC_INTERVAL: Duration = Duration::from_secs(1);
-const CHUNK_BUDGET: usize = 256 * 1024;
+pub(super) const CHUNK_BUDGET: usize = 256 * 1024;
 const CHECKSUM_HEADER: &[u8] = b"__RILLCACHE_AOF_CRC32_V1__:";
 const CHECKSUM_RECORD: &[u8] = b"__RILLCACHE_RECORD_CRC32_V1__:";
 const AUTH_ANCHOR: &[u8] = b"__RILLCACHE_AOF_HMAC256_V1__:";
@@ -1685,7 +1685,10 @@ pub(super) struct JournalMarks {
 impl ShardExecutor {
     pub(super) fn journal_marks(&self, arguments: &[&[u8]]) -> Option<JournalMarks> {
         self.refresh_data_config();
-        if self.journal.is_none() && !self.notifications_enabled() {
+        if self.journal.is_none()
+            && !self.notifications_enabled()
+            && !self.services.replication_capture()
+        {
             return None;
         }
         let data = self.data.try_borrow().ok()?;
@@ -1716,7 +1719,8 @@ impl ShardExecutor {
         };
         let journaled = self.journal.is_some();
         let notified = self.notifications_enabled();
-        if !journaled && !notified {
+        let replicated = self.services.replication_capture();
+        if !journaled && !notified && !replicated {
             return;
         }
         let (records, events, lifecycle, keys) = {
@@ -1766,7 +1770,7 @@ impl ShardExecutor {
                 } else {
                     Lifecycle::default()
                 };
-                let records = if journaled {
+                let records = if journaled || replicated {
                     let mut records = Vec::new();
                     if full {
                         encode_request(&[b"FLUSHALL"], &mut records);
@@ -1835,6 +1839,9 @@ impl ShardExecutor {
                 }
             }
         }
+        if replicated {
+            self.services.replication_publish(&records);
+        }
         self.publish_lifecycle(lifecycle);
         for (channel, payload) in events {
             self.publish(&channel, &payload);
@@ -1866,7 +1873,7 @@ impl ShardExecutor {
             let count = data.evicted_keys.saturating_sub(before) as usize;
             let lifecycle = data.drain_lifecycle();
             let mut records = Vec::new();
-            if self.journal.is_some() && count > 0 {
+            if (self.journal.is_some() || self.services.replication_capture()) && count > 0 {
                 let budget = self
                     .journal_limits
                     .max_frame_bytes
@@ -1886,6 +1893,9 @@ impl ShardExecutor {
             && let Err(error) = journal.append(&records)
         {
             let _ = error;
+        }
+        if !records.is_empty() {
+            self.services.replication_publish(&records);
         }
         self.publish_lifecycle(lifecycle);
         count
@@ -2399,7 +2409,7 @@ fn xadd_delta(data: &Data, arguments: &[&[u8]], keys: &[Vec<u8>], now: i64) -> O
 }
 
 /// Encode the final state of one key as a bounded sequence of RESP commands.
-fn encode_key(data: &Data, key: &[u8], now: i64, budget: usize, output: &mut Vec<u8>) {
+pub(super) fn encode_key(data: &Data, key: &[u8], now: i64, budget: usize, output: &mut Vec<u8>) {
     encode_request(&[b"DEL", key], output);
     let Some(entry) = data.entries.get(key) else {
         return;

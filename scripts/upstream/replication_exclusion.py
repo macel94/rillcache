@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Pinned native replicas versus a standalone Rillcache (A1 exclusion evidence).
+"""Pinned native replicas versus a Rillcache primary (mixed-version exclusion).
 
-The declared profile excludes replication. This harness proves the two-end
+Rillcache implements its own full-resync replication between Rillcache processes
+(``RREPLSYNC``/``RREPLEND``, see ``docs/replication.md``). Mixed-version
+Redis/Valkey replication is still excluded: ``PSYNC``/``SYNC`` are refused, so no
+RDB snapshot is ever produced for a native replica. This harness proves that
 boundary with the pinned reference builds:
 
-1. start the built Rillcache candidate as a standalone master;
+1. start the built Rillcache candidate as a standalone primary;
 2. start pinned Redis and pinned Valkey with ``--replicaof <candidate>``;
 3. require that each native replica reports ``master_link_status:down`` and that
    the candidate keeps ``role:master``, zero connected replicas and a zero
@@ -251,10 +254,11 @@ def summary_text(result: dict) -> str:
             f"{record['replica_dbsize']} | {record['full_resync_sent']} | "
             f"{record['candidate_connected_slaves']} / {record['candidate_master_repl_offset']} |")
     lines += ["", f"- failures: {len(result['failures'])}", "",
-              "A pinned native replica must never form a link with the standalone profile: "
-              "the candidate refuses every replication entry point, keeps zero connected "
-              "replicas and a zero offset, and transfers no snapshot. This is exclusion "
-              "evidence, not a replication implementation.", ""]
+              "A pinned native replica must never form a link with the candidate: mixed-version "
+              "replication is excluded, so PSYNC/SYNC are refused, no +FULLRESYNC/+CONTINUE is "
+              "produced, the candidate keeps zero connected replicas and a zero offset, and no "
+              "snapshot is transferred. Rillcache-to-Rillcache full-resync replication is "
+              "implemented separately and is not evidence here.", ""]
     return "\n".join(lines)
 
 

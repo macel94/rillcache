@@ -1,121 +1,283 @@
-# Replication status: standalone only
+# Replication: single primary, one-level read-only replica
 
-Rillcache does not implement replication, PSYNC, replicas, Sentinel or cluster
-failover. `ROLE` and `INFO replication` exist so clients and operators can read
-the truthful standalone state instead of receiving an unknown command or a
-fabricated topology.
+Rillcache implements one deliberately bounded replication topology: a **single
+primary** with **one level of read-only replicas**, all running Rillcache. A
+replica attaches with `REPLICAOF <host> <port>`, performs one full
+resynchronisation, then applies the live write stream in commit order. It serves
+reads and rejects client writes.
 
-```text
-ROLE
-1) "master"
-2) (integer) 0
-3) (empty array)
-```
+This is **not** Redis `PSYNC`. There is no RDB transfer, no partial
+resynchronisation, no backlog, no replica acknowledgement stream, and no
+failover. Mixed-version replication with Redis or Valkey, Sentinel, Cluster,
+chained replicas, `WAIT` acknowledgement blocking and automatic promotion remain
+explicitly excluded and still fail closed.
 
-`INFO replication` (also included in `INFO all`) reports:
+## Supported topology
+
+| Aspect | Declared behaviour |
+| --- | --- |
+| Direction | One primary, replicas read only; no chained replicas (a replica refuses `RREPLSYNC`) |
+| Attach | `REPLICAOF <host> <port>` / `SLAVEOF <host> <port>` on the replica |
+| Detach | `REPLICAOF NO ONE` / `SLAVEOF NO ONE`; keeps the current data, becomes writable again |
+| Resync | One full snapshot per attempt, then the live stream; automatic retry after a link failure |
+| Data model | Same single database 0, same commands, same expiration and accounting rules |
+| Durability | Primary journal applies unchanged; replicated writes are not appended to a replica's own journal |
+| Promotion | Manual only; no election, fencing or automatic promotion |
+| Transport | Plaintext RESP2 on the primary's `--bind` listener with optional `AUTH`; outbound TLS is not implemented |
+
+## Handshake and stream
+
+The wire protocol between two Rillcache processes is private and versioned:
+
+1. The replica opens one outbound TCP connection to the primary.
+2. If the primary requires authentication, the replica sends `AUTH [user]
+   password` using `--masterauth`/`--masterauth-file` and `--masteruser`.
+3. The replica sends `RREPLSYNC <its-listen-port>`. The command is registered in
+   the command table, so normal `NOAUTH`/ACL authorization applies before any
+   data is exposed.
+4. The primary registers a bounded sink for this connection and replies
+   `+FULLRESYNC <replid> <offset>`.
+5. The primary streams a consistent, state-based snapshot of its dataset as
+   ordinary RESP commands: whole-key `DEL` plus the recorded value form
+   (`SET`/`RPUSH`/`SADD`/`HSET`/`ZADD`/`XADD`/`XSETID`/...) and absolute
+   `PEXPIREAT`/`HPEXPIREAT` deadlines, in bounded slices.
+6. `RREPLEND` terminates the snapshot. Every command after it is the live stream.
+7. The live stream is produced from the same changed-key capture the append-only
+   journal uses, so each acknowledged mutation is forwarded once, in commit
+   order, as its resulting state.
+
+State-based propagation makes replay idempotent: a key may appear in both the
+snapshot and the stream, and the last record for that key is still the primary's
+current value or deletion. A replica installs the snapshot into a staging dataset
+that is swapped in with one owner turn, so reads keep serving the previous
+consistent dataset until the new one is fully validated.
+
+`RREPLSYNC` and `RREPLEND` are internal Rillcache commands. They are listed by
+`COMMAND` so ACL authors can grant or deny them, but they are not part of the
+Redis/Valkey command surface and no native replica ever sends them.
+
+## Reported fields
+
+`INFO replication` is included in `INFO all`. A master reports:
 
 ```text
 # Replication
 role:master
-connected_slaves:0
+connected_slaves:<n>
+slave0:ip=<peer-ip>,port=<announced-port>,state=online,offset=<stream-bytes-sent>,lag=0
 master_failover_state:no-failover
-master_repl_offset:0
+master_replid:<40 hex characters>
+master_repl_offset:<stream bytes since this process started>
+repl_backlog_active:0
+repl_backlog_size:0
+repl_backlog_first_byte_offset:0
+repl_backlog_histlen:0
 ```
 
-The offset is zero because no replication stream exists. No `master_replid`,
-`slaveN`, `master_link_status` or backlog fields are reported; they would be
-inventions. `INFO` without arguments keeps its existing sections and does not
-add a replication block.
+A configured replica reports:
 
-## A1 profile decision: replication excluded
+```text
+# Replication
+role:slave
+master_host:<host>
+master_port:<port>
+master_link_status:up|down
+master_last_io_seconds_ago:<seconds>
+master_sync_in_progress:0|1
+slave_read_only:1
+slave_priority:100
+slave_repl_offset:<last applied stream offset>
+master_replid:<primary replid, empty before the first sync>
+master_repl_offset:<last applied stream offset>
+master_sync_last_error:<one-line reason>   # only while the last attempt failed
+```
 
-**Decision (2026-11-27):** replication is **excluded** from the supported
-profile. The reference decision is recorded by the protected review path that
-merged this section with the evidence below; it is not an implementation claim
-and it does not cover failover or cluster scope.
+`ROLE` returns `["master", offset, [[ip, port, offset], ...]]` for a primary and
+`["slave", host, port, state, offset]` for a replica. The replica state is
+`connected`, `connecting`, `sync` or `down`.
 
-Rationale, in the profile's own terms:
+The offset is the number of live-stream bytes this process has published or
+applied. It is **not** a Redis replication offset: snapshot bytes are not
+counted, there is no backlog to seek into, and an offset is only meaningful
+within one primary/replica pair. `lag` is always `0` because no replica
+acknowledgement is tracked: `slaveN:offset` is the number of stream bytes already
+queued to that replica, which is an upper bound on what it has applied. `WAIT`
+returns `min(requested, connected replicas)` without blocking because there is no
+acknowledgement; it is a connected-replica lower bound, not a durability claim.
 
-- The data path is single-owner and one journal per process. Replication would
-  introduce a second writer's consistency problem, an offsets/backlog model,
-  snapshot transfer, partial resynchronization, replica apply and
-  acknowledged-write semantics on both ends, plus mixed-version interoperability
-  with pinned Redis and Valkey replicas. None of that exists today.
-- Shipping a partial replication path would be a compatibility claim without
-  two-end evidence, which the readiness policy forbids. The verified recovery
-  path is the quiescent offline copy plus the external rollback anchor, and it is
-  measured (see [the restore drill](persistence.md#isolated-restore-drill-rporto-and-retention)).
-- A deployment that needs read scaling or automatic promotion needs a design
-  with pinned two-end evidence, not a best-effort link.
+## Read-only enforcement
 
-Alternatives considered and rejected for this profile: full+partial
-synchronization with a bounded backlog (large surface, unverifiable mixed-version
-interop inside the profile); streaming a snapshot to an online replica (requires
-a consistent snapshot point and a network protocol that do not exist); and
-routing clients to independent primaries with a proxy (would be presented as
-replication while serving divergent data).
+Once an upstream is configured, client writes are rejected before dispatch with
+the standard error:
 
-Revisit when a deployment requires multi-node reads or automatic failover, a
-reviewed design covers offsets, backlog, snapshot, partial resync, replica apply
-and acknowledgement-loss bounds, and both ends can be pinned for tests.
+```text
+-READONLY You can't write against a read only replica.
+```
 
-### What the boundary proves
+The rejection covers every write command, including writes queued inside
+`MULTI`/`EXEC`. Keyspace-neutral session commands (`PING`, `AUTH`, `HELLO`,
+`CLIENT`, `SUBSCRIBE`, `INFO`, `ROLE`, `REPLICAOF NO ONE`, ...) continue to work.
+The replication applier itself bypasses the gate; no client can.
 
-Every replication entry point fails closed with one explicit error, and no
-replica state can be faked:
+A replica never forks, starts a second data owner, or opens the primary's journal.
 
-| Probe | Required result |
+## Failure behaviour
+
+- **Link drops:** the replica reports `master_link_status:down`, keeps the last
+  consistent dataset readable, grows a bounded exponential backoff (100 ms up to
+  2 s) and retries a **fresh full resynchronisation**. There is no partial resync.
+- **Snapshot failure or rejection:** the staging dataset is discarded, the
+  previous dataset stays published, the reason is reported in
+  `master_sync_last_error`, and the replica retries with backoff.
+- **Replica restarts:** `REPLICAOF` is a runtime command; it is not persisted, so
+  a restarted replica starts as a standalone master over whatever its own local
+  journal contains. Re-attach it explicitly.
+- **Primary restart:** the new primary has a new `master_replid` and offset
+  origin. A replica that re-attaches receives a fresh full snapshot; if the
+  primary recovered from its own journal the snapshot reflects that journal.
+- **No silent promotion.** If the primary disappears, a replica stays a read-only
+  replica serving the last consistent data. Promotion is the explicit
+  `REPLICAOF NO ONE` operator decision; there is no election, no fencing and no
+  split-brain protection beyond the single-writer rule.
+
+## Bounds
+
+- **Snapshot limit:** encoding a full snapshot stops when it exceeds the declared
+  limit, `--replica-snapshot-max-bytes` (default: 4 × the payload budget plus
+  16 MiB, capped at 1 GiB). The replica re-validates the announced stream against
+  the same limit while it stages. Exceeding it aborts that resync without
+  publishing a partial dataset.
+- **Bounded snapshot work:** the key list is materialised once in the owner turn
+  that accepts the handshake (like a journal-rewrite start), then at most 64 keys
+  are encoded per owner turn and at most 1 MiB per socket poll, so a large
+  snapshot never holds the data owner across socket I/O or for an unbounded
+  encode.
+- **Replica budget:** the replica must have a payload budget
+  (`--max-data-bytes`) at least as large as the primary's dataset. A snapshot
+  that would exceed it is refused rather than installed, so local eviction can
+  never drop replicated keys and quietly diverge from the primary.
+- **Expiry:** absolute deadlines travel in the stream, so each side expires the
+  same keys independently; the primary's active reaper does not need to send a
+  separate `DEL` for a key whose deadline has passed.
+- **Per-replica sink:** 1024 queued stream chunks of at most 16 KiB (16 MiB) plus
+  one 64 KiB output chunk. A replica that cannot keep up loses its sink and is
+  disconnected; it then full-resynchronises instead of silently missing writes.
+- **Write stall:** an existing connection-level write-stall deadline
+  (`--write-stall-timeout-ms`) also applies to a replica that stops reading.
+- **Joined shutdown:** one joined replication worker thread owns the outbound
+  link. Shutdown closes it within one read-slice (20 ms) and joins the thread
+  before the process exits; a stalled owner turns into a bounded 5 s bridge
+  timeout instead of an unbounded wait.
+- **Staging memory:** a resync builds the new dataset in a staging copy while
+  still serving the previous one, so a replica can hold up to twice its payload
+  budget plus the bounded stream buffers during that window. Size
+  `--memory-bound-bytes`/headroom for that peak on a replica.
+- **Cost when unused:** no write-path capture, sink bookkeeping or thread work is
+  performed until a replica attaches or an upstream is configured.
+
+## Security notes
+
+- **Outbound credentials:** `--masterauth`/`--masterauth-file` are only used for
+  the outbound `AUTH`, are redacted from `Debug`/startup output, and are never
+  logged. Prefer `--masterauth-file` so the password is not in the process args.
+- **Inbound snapshot exposure:** `RREPLSYNC` is a normal ACL-gated command. A
+  primary that requires authentication will never serve a snapshot to an
+  unauthenticated connection; the replica reports the `NOAUTH` failure and keeps
+  retrying with backoff.
+- **Transport verification:** outbound TLS is not implemented in this increment.
+  A TLS-only primary cannot be used as an upstream; the link fails with an
+  explicit error. Do not expose the plaintext listener outside a trusted network
+  while replication is configured.
+- **Replica read-only:** the replica rejects client writes, so an operator cannot
+  accidentally create a diverging second writer through a normal client.
+- **Staleness:** a replica can serve stale data after a link failure. Clients that
+  need read-your-writes must read from the primary.
+- **No acknowledgement or quorum:** an acknowledged write on the primary is not
+  acknowledged by any replica. A primary crash can lose writes that the replica
+  had already received, and a replica crash loses nothing that the primary's
+  journal holds.
+- **Chained replicas are refused** to keep fan-out and acknowledgement-free
+  staleness bounded.
+
+## Command boundary
+
+| Probe | Result |
 | --- | --- |
-| `REPLICAOF host port`, `SLAVEOF host port` | replication-unsupported error; connection stays usable |
-| `PSYNC replid offset`, `SYNC`, `REPLCONF ...`, `FAILOVER` | replication-unsupported error |
-| `SLAVEOF NO ONE` | the declared no-op: `+OK`, no state change |
-| Arity errors on `REPLICAOF`/`PSYNC`/`SYNC` | normal wrong-number-of-arguments error |
-| `ROLE`, `INFO replication` | `master`, `connected_slaves:0`, `master_repl_offset:0`, no `slaveN`/`master_link_status` fields, before and after local writes |
-| `WAIT`, `WAITAOF` | zero acknowledged replicas; `WAITAOF` describes only local journal state |
-| Second Rillcache instance told to replicate | stays an independent master; each keyspace keeps only its own keys; no snapshot transfer |
+| `REPLICAOF <host> <port>`, `SLAVEOF <host> <port>` | `+OK`; the link attempt starts, writes become read-only immediately |
+| `REPLICAOF NO ONE`, `SLAVEOF NO ONE` | `+OK`; detach, writable master with the current dataset |
+| `REPLICAOF` invalid port / arity | `-ERR Invalid master port` / normal arity error |
+| `REPLICAOF` with multi-owner storage | explicit replication-unavailable error |
+| `RREPLSYNC <port>` | private handshake; refused when a resync is already in progress or this process is itself a replica |
+| `PSYNC replid offset`, `SYNC`, `REPLCONF ...`, `FAILOVER` | replication-unsupported error (RDB transfer, partial resync, acknowledgements and failover remain excluded) |
+| `ROLE`, `INFO replication` | documented fields above |
+| `WAIT numreplicas timeout` | `min(numreplicas, connected replicas)`; never blocks |
+| `WAITAOF` | local journal state only; replicas are not AOF-acknowledged |
 
-Evidence: `tests/replication_boundary.rs` (all worker modes, every probe, the
-no-op, arity, two-instance isolation) and `scripts/upstream/replication_exclusion.py`
-(pinned Redis 8.10.2 and Valkey 9.1.2 started with `--replicaof` against the
-candidate: `master_link_status:down`, replica `DBSIZE 0`, no `+FULLRESYNC`, no
-`+CONTINUE`, candidate still `master` with `connected_slaves:0` and offset `0`).
-The pinned-native job is a declared dependency of the required Tcl contexts, so a
-regression fails the protected check.
+## Evidence
+
+`tests/replication.rs` runs two real server instances in all three execution
+modes and covers: full snapshot of every supported type, live stream ordering,
+`READONLY` for direct and `MULTI`/`EXEC` writes, `ROLE`/`INFO` transitions,
+detach/re-attach, reconnect and full resync after a primary restart, an
+append-only primary restarted from its journal, an oversized snapshot that must
+not publish a half-loaded dataset, a replica that stops reading and is
+disconnected, authenticated handshakes, and joined shutdown.
+
+`tests/replication_boundary.rs` keeps the excluded mixed-version surface closed
+and proves an unconfigured server has no replication state.
+`tests/failover_boundary.rs` proves a dead primary is not promoted automatically
+and only Sentinel/`FAILOVER` exclusion remains. `scripts/upstream/replication_exclusion.py`
+runs pinned Redis and Valkey replicas against a Rillcache primary and records
+that they cannot attach: `PSYNC`/`SYNC` are still refused, so no RDB snapshot is
+ever produced for a native replica.
+
+## A1 profile decision: bounded replication, no failover
+
+**Decision (post-1.0, issue #962):** the reviewed profile now includes the
+single-primary/one-level read-only replica topology described above. The earlier
+exclusion decision (2026-11-27) is superseded only for that topology. The
+reasons it was excluded — a second writer's consistency problem, a partial
+resynchronisation and backlog model, mixed-version interoperability and
+acknowledged-write semantics — are addressed by scoping the increment: state-based
+full resync, no partial resync, no backlog, no mixed-version peers, no
+acknowledgement and no promotion. Failover (A2), Sentinel, Cluster and automatic
+promotion remain excluded and are not implied by a working replica link.
+
+Alternatives considered and rejected for this increment: Redis-compatible
+`PSYNC`+RDB (mixed-version interop that cannot be verified inside the profile and
+would require an RDB writer); a partial-resynchronisation backlog (an unbounded
+acknowledgement/offset contract without `REPLCONF ACK`); and a fork-based
+snapshot (explicitly forbidden: no second data owner).
+
+Revisit partial resync, backlog, `WAIT` acknowledgement, chained replicas and
+outbound TLS when a deployment requires them, with a reviewed design and pinned
+two-end evidence.
 
 ## Single-node availability and data-loss statement
 
-This profile is **single-node**. Availability is the availability of one process
-on one host and disk; there is no standby, no automatic promotion and no
-split-brain protection beyond the absence of a second writer (the journal's
-exclusive ownership lock rejects a second process).
+The primary remains **single-node**: availability is the availability of one
+process on one host and disk. A replica provides a warm copy for read scaling and
+operator-driven recovery, not automatic high availability.
 
-- **Outage on node loss:** the service is unavailable until an operator restores
-  it. The supported recovery is the documented quiescent restore: verify an
-  archive, restore into an isolated instance, validate data/TTLs/accounting, then
-  switch traffic. The restore drill measures that path per archive size; the
-  deployment's own RTO must be re-measured on its hardware.
-- **Recovery point:** an acknowledged write is in the journal before its reply
-  (`appendfsync always`), so a process crash loses no acknowledged write. Loss of
-  the node or disk loses every write after the newest **off-host verified**
-  archive — the archive is the recovery point, and taking one requires a freeze.
+- **Outage on primary loss:** the service is unavailable for writes until an
+  operator restores it or explicitly promotes a replica with `REPLICAOF NO ONE`.
+  Promotion is manual; there is no election or fencing. Promoting a replica
+  creates a new primary with its own dataset; re-point former readers at it.
+- **Recovery point:** with an attached replica the warm copy trails the primary
+  by the stream in flight and by whatever the bounded sink had not yet delivered;
+  that gap is not tracked as an acknowledgement. The journal archive remains the
+  verified recovery point for acknowledged writes (`appendfsync always`).
 - **In-flight and client-visible effects:** connections drop, unacknowledged
   commands may or may not be present after restart, and clients must reconnect
-  and retry according to their own contract. There is no read-your-write promise
-  across a failed node.
+  and retry according to their own contract. A replica may serve stale reads
+  until it re-synchronises.
 - **Prohibited deployments:** two independent instances behind one address,
-  proxy or load balancer are not replication and will serve divergent data; do
-  not present them as a cluster or as high availability. A shared or network
-  filesystem is unsupported for the same reason (no distributed lease).
+  proxy or load balancer are not replication and will serve divergent data; a
+  replica is not a load-balanced primary. A shared or network filesystem is
+  unsupported (no distributed lease).
 
 Operational requirements that follow: liveness/readiness probes
-(`--healthcheck`), monitoring of `aof_last_write_status`/`aof_last_bgrewrite_status`,
-off-host retention of verified archives and their rollback anchors, and a tested
-restore on the deployment's own hardware. Failover (A2) and cluster routing (A3
-is excluded by its own decision) are separate items and are not implied by this
-statement.
-
-
-`ROLE` is classified `@admin`, `@fast` and `@dangerous` like Redis, and rejects
-extra arguments with the normal arity error. This is status reporting only: it
-closes no replication, failover, split-brain, backup or durability gate. See
-[production readiness](production-readiness.md).
+(`--healthcheck`), monitoring of `master_link_status`/`slave_repl_offset` and
+`aof_last_write_status`/`aof_last_bgrewrite_status`, off-host retention of
+verified archives and their rollback anchors, and a tested restore or promotion
+on the deployment's own hardware.

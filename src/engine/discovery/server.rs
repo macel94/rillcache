@@ -78,6 +78,14 @@ pub(super) const COMMANDS: &[Command] = &[
         0,
     ),
     cmd(
+        "rreplsync",
+        -2,
+        &["admin", "noscript", "no_async_loading", "no_multi"],
+        0,
+        0,
+        0,
+    ),
+    cmd(
         "save",
         1,
         &["admin", "noscript", "no_async_loading", "no_multi"],

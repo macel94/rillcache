@@ -17,6 +17,7 @@ mod command;
 mod dispatch;
 mod pause;
 mod pubsub;
+mod replication;
 mod reply;
 mod transaction;
 
@@ -63,6 +64,10 @@ pub struct Session {
     close_requested: bool,
     pubsub_sender: Option<SyncSender<Vec<u8>>>,
     monitoring: bool,
+    /// This connection streams the replication snapshot and live stream.
+    replication_link: bool,
+    /// Open primary-side snapshot job, cleared once `RREPLEND` is written.
+    snapshot_job: Option<u64>,
     pubsub_channels: BTreeSet<Vec<u8>>,
     pubsub_patterns: BTreeSet<Vec<u8>>,
     pubsub_shard_channels: BTreeSet<Vec<u8>>,
@@ -111,6 +116,8 @@ impl Session {
             close_requested: false,
             pubsub_sender: None,
             monitoring: false,
+            replication_link: false,
+            snapshot_job: None,
             pubsub_channels: BTreeSet::new(),
             pubsub_patterns: BTreeSet::new(),
             pubsub_shard_channels: BTreeSet::new(),
@@ -391,6 +398,11 @@ impl Session {
         self.sync_blocked(store);
         self.monitoring = false;
         store.remove_monitor(self.id);
+        if self.replication_link {
+            self.replication_link = false;
+            self.snapshot_job = None;
+            store.remove_replication_link(self.id);
+        }
         for channel in std::mem::take(&mut self.pubsub_channels) {
             store.pubsub_unsubscribe(false, &channel, self.id);
         }

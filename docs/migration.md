@@ -3,7 +3,7 @@
 `rillcache-migrate import` converts a standard Redis/Valkey append-only file
 into Rillcache's private journal. It is an **offline** migration: the destination
 journal's exclusive ownership lock rejects a live server, and the tool is not
-replication, online backup or point-in-time recovery.
+replication, automatic failover, online backup or point-in-time recovery.
 
 ```sh
 rillcache-migrate import \
@@ -88,7 +88,7 @@ and check `DBSIZE` and representative keys before switching traffic.
 - The input is capped at 64 GiB, request frames at the configured
   `--max-frame-bytes`, and parser buffers stay bounded by the frame limit.
 - Import is single-process and offline; it does not coordinate with a running
-  server, replication stream or backup.
+  server, replication link or backup.
 - Checkpoints are atomic per file, but the destination directory must be on a
   local filesystem; shared/network filesystems are unsupported, consistent with
   the journal contract.

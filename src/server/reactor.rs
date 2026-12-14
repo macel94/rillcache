@@ -306,7 +306,8 @@ impl<E: Execution> Reactor<E> {
                 let needs_async = client.session.is_blocked()
                     || client.session.is_paused()
                     || client.session.is_subscribed()
-                    || client.session.is_monitoring();
+                    || client.session.is_monitoring()
+                    || client.session.is_replicating();
                 if needs_async != connection.asynchronous {
                     if needs_async {
                         self.asynchronous.insert(key);

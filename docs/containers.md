@@ -2,8 +2,10 @@
 
 Rillcache's image is ready for local evaluation, with optional passwords/ACLs,
 native TLS 1.3 and an append-only journal. Full production compatibility is still
-in progress: there is no RDB format, background/incremental rewrite, replication
-or full client-draining shutdown. Keep the plaintext listener private even when
+in progress: there is no RDB format, background/incremental rewrite, automatic
+failover or full client-draining shutdown. A manual `REPLICAOF` link between two
+Rillcache processes is supported (see [replication](replication.md)) but is not
+part of these example manifests. Keep the plaintext listener private even when
 TLS is enabled. [Production readiness](production-readiness.md) tracks the
 remaining work; the [canonical gap checklist](production-readiness-gaps.md) is the
 authoritative list.
@@ -270,11 +272,12 @@ federation or durable backup guarantees. The optional process-local auth-failure
 budget is not shared across replicas. TLS requires explicit certificate
 configuration.
 
-Use one replica and `Recreate`: independent replicas do not share data, and a
-Service over several would randomly route keys to unrelated caches. With
+Use one instance and `Recreate`: independent processes do not share data unless
+they are explicitly linked with `REPLICAOF`, and a Service over several unlinked
+instances would randomly route keys to unrelated caches. With
 `--appendonly yes --dir /data`, an operator-supplied PersistentVolume can preserve
 the journal across container restarts, but the example manifest intentionally has
-no PVC, backup job, replication or automatic failover. Prefer a
+no PVC, backup job, replication link or automatic failover. Prefer a
 digest-pinned image for repeatable deployments:
 use the `ghcr.io/macel94/rillcache@sha256:...` reference printed by the workflow
 in place of `:latest`. `latest` is a convenience main-build tag, not a stable release.
@@ -425,9 +428,12 @@ reviewed artifacts for that path; none of them implies high availability:
 | [`compose.yaml`](../compose.yaml) | restricted container example, loopback-published, read-only root, dropped capabilities |
 | [`deploy/kubernetes.yaml`](../deploy/kubernetes.yaml) | single-replica example; it is not a production HA topology |
 
-There is **no standby, no replication and no automatic promotion** (the A1/A2/A3
-decisions); a second instance must never share `--dir`, and the journal's
-ownership lock is the only single-writer guard. **No persistence guarantee is
+There is **no standby, no automatic promotion and no HA topology** in these
+examples (the A2/A3 decisions); a second instance must never share `--dir`, and the
+journal's ownership lock is the only single-writer guard. A manual, single-primary
+replication link between two Rillcache processes is supported and documented in
+[replication](replication.md); it is not configured by the example manifests and
+is not a standby. **No persistence guarantee is
 implied by these examples**: the private journal is best-effort and the recovery
 path is a verified restore, not a live failover.
 

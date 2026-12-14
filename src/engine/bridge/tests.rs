@@ -123,7 +123,7 @@ fn external_commands_execute_and_drop_data_on_the_same_joined_owner() {
     let services = Arc::clone(&store.services);
     let caller = std::thread::current().id();
     let owner = store
-        .try_submit(|| |_: &ShardExecutor| std::thread::current().id())
+        .try_submit(|| |_: &ShardExecutor| std::thread::current().id(), None)
         .unwrap();
     assert_ne!(owner, caller);
     let mut reply = Vec::new();
@@ -148,14 +148,17 @@ fn external_request_and_reply_are_serviced_between_local_turns() {
     let bridge = Arc::clone(&store);
     let remote = std::thread::spawn(move || {
         bridge
-            .try_submit(|| {
-                move |executor: &ShardExecutor| {
-                    entered.send(std::thread::current().id()).unwrap();
-                    let mut reply = Vec::new();
-                    executor.execute(&[b"MSET", b"a", b"same", b"b", b"same"], &mut reply);
-                    reply
-                }
-            })
+            .try_submit(
+                || {
+                    move |executor: &ShardExecutor| {
+                        entered.send(std::thread::current().id()).unwrap();
+                        let mut reply = Vec::new();
+                        executor.execute(&[b"MSET", b"a", b"same", b"b", b"same"], &mut reply);
+                        reply
+                    }
+                },
+                None,
+            )
             .unwrap()
     });
     // Receive the admitted request explicitly; no scheduling sleep is needed.
@@ -194,20 +197,23 @@ fn admission_precedes_copy_and_bounds_retained_external_work() {
         threads.push(std::thread::spawn(move || {
             start.wait();
             store
-                .try_submit(|| {
-                    prepared.fetch_add(1, Ordering::SeqCst);
-                    let retained = vec![42_u8; 1024 * 1024];
-                    maximum.fetch_max(
-                        live.fetch_add(retained.len(), Ordering::SeqCst) + retained.len(),
-                        Ordering::SeqCst,
-                    );
-                    move |_: &ShardExecutor| {
-                        entered.send(()).unwrap();
-                        release.wait();
-                        live.fetch_sub(retained.len(), Ordering::SeqCst);
-                        retained.len()
-                    }
-                })
+                .try_submit(
+                    || {
+                        prepared.fetch_add(1, Ordering::SeqCst);
+                        let retained = vec![42_u8; 1024 * 1024];
+                        maximum.fetch_max(
+                            live.fetch_add(retained.len(), Ordering::SeqCst) + retained.len(),
+                            Ordering::SeqCst,
+                        );
+                        move |_: &ShardExecutor| {
+                            entered.send(()).unwrap();
+                            release.wait();
+                            live.fetch_sub(retained.len(), Ordering::SeqCst);
+                            retained.len()
+                        }
+                    },
+                    None,
+                )
                 .unwrap()
         }));
     }
@@ -238,7 +244,7 @@ fn closed_local_owner_reports_failure_without_panicking_or_stranding_calls() {
     drop(inbox);
     drop(local);
     assert_eq!(
-        store.try_submit(|| |_: &ShardExecutor| ()),
+        store.try_submit(|| |_: &ShardExecutor| (), None),
         Err(BridgeError::Stopped)
     );
     let mut reply = b"prefix".to_vec();
@@ -270,15 +276,18 @@ fn mixed_frontend_compatibility_owner_outlives_plain_exit_and_inflight_tls_work(
     let release = Arc::new(Barrier::new(2));
     let released = Arc::clone(&release);
     let tls_worker = std::thread::spawn(move || {
-        tls.try_submit(|| {
-            move |executor: &ShardExecutor| {
-                entered.send(()).unwrap();
-                released.wait();
-                let mut output = Vec::new();
-                executor.execute(&[b"SET", b"tls", b"complete"], &mut output);
-                output
-            }
-        })
+        tls.try_submit(
+            || {
+                move |executor: &ShardExecutor| {
+                    entered.send(()).unwrap();
+                    released.wait();
+                    let mut output = Vec::new();
+                    executor.execute(&[b"SET", b"tls", b"complete"], &mut output);
+                    output
+                }
+            },
+            None,
+        )
         .unwrap()
     });
     observed.recv_timeout(Duration::from_secs(3)).unwrap();
@@ -305,7 +314,10 @@ fn owned_argument_frame_preserves_empty_binary_and_large_arguments() {
 fn external_owner_panic_is_fail_stop_and_public_api_returns_internal_errors() {
     let store = Store::new(1024);
     assert_eq!(
-        store.try_submit(|| |_: &ShardExecutor| -> () { panic!("injected owner failure") }),
+        store.try_submit(
+            || |_: &ShardExecutor| -> () { panic!("injected owner failure") },
+            None
+        ),
         Err(BridgeError::Stopped)
     );
     let mut reply = Vec::new();

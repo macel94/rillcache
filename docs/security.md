@@ -419,10 +419,10 @@ describes current behavior, not a second checklist.
   `ACL SETUSER` plus `ACL SAVE`.
 ## Security acceptance gate for new features
 
-Scripting/functions, replication, failover/Sentinel, cluster routing and loadable
-modules are absent. They must not be added as "just another command": each one
-changes the trust boundary, and the profile must gate it on all of the following
-before it can be reachable:
+Scripting/functions, mixed-version/partial replication, failover/Sentinel, cluster
+routing and loadable modules are absent. They must not be added as "just another
+command": each one changes the trust boundary, and the profile must gate it on all
+of the following before it can be reachable:
 
 1. **Threat model** — who supplies the code or peer input, what keys/commands it
    can reach, what network identity it trusts, and what it can do on failure.
@@ -440,10 +440,18 @@ before it can be reachable:
 `tests/security_gate.rs` is the tripwire for the current absence: in default,
 fixed-one and four-worker modes it requires every execution
 (`EVAL`/`EVALSHA`/`EVAL_RO`/`FCALL`/`FCALL_RO`, `SCRIPT LOAD`, `FUNCTION LOAD`),
-replication (`REPLICAOF`/`SLAVEOF`/`REPLCONF`/`PSYNC`/`SYNC`/`FAILOVER`), cluster
+mixed-version replication (`REPLCONF`/`PSYNC`/`SYNC`/`FAILOVER`), cluster
 (`SLOTS`/`NODES`) and module (`LOAD`) entry point to fail explicitly, with
 `ROLE` reporting a standalone master and no state change. If one of those starts
 succeeding, the test fails and the gate above must be satisfied first.
+
+Rillcache-to-Rillcache full-resync replication (issue #962) passed this gate and is
+now reachable: its threat model (outbound credential handling, ACL-gated
+`RREPLSYNC`, read-only enforcement, bounded sinks and snapshot limits, stale-read
+and no-acknowledgement semantics) is recorded in
+[replication](replication.md#security-notes), with negative tests for
+unauthenticated handshakes, oversized snapshots and a replica that stops reading.
+Mixed-version `PSYNC`/`SYNC`/`REPLCONF`/`FAILOVER` remain behind the tripwire.
 
 ## Secret sources, permissions and rotation
 
@@ -489,7 +497,7 @@ rejected while a 16-byte one is accepted.
 - **Credential persistence is separate from data persistence.** The password is
   not written to disk and does not survive a restart unless the deployment
   supplies the flag/file again. Data persistence is opt-in append-only journaling;
-  replication is not implemented.
+  replication links are runtime-only and are not configured by this process.
 - **Single-process scope.** This is process-local admission control. It does not
   provide distributed identity, failover, fencing tokens or protection against a
   host/container administrator.

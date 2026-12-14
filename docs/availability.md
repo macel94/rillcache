@@ -35,7 +35,8 @@ does not hold for a deployment.
 
 The recovery point is defined per `appendfsync` policy. "Acknowledged" means the
 client received the successful reply. `WAITAOF` only acknowledges the local
-journal; it is not a replica acknowledgement.
+journal; it is not a replica acknowledgement, and replica links never
+acknowledge a write.
 
 | `appendfsync` | RPO for acknowledged writes | Evidence |
 | --- | --- | --- |
@@ -95,9 +96,9 @@ replay, the journal format or the start-up path must re-run the drills.
 - Automatic failover, promotion, fencing, split-brain avoidance or cross-host
   coordination. Restarting a replacement while the original may still run is
   data corruption, not recovery.
-- Multi-node RPO/RTO, replication lag, cluster migration time, point-in-time
-  recovery, online backup, archive retention automation or cross-host transfer
-  time.
+- Multi-node RPO/RTO beyond one declared primary/replica pair, measured
+  replication lag, cluster migration time, point-in-time recovery, online backup,
+  archive retention automation or cross-host transfer time.
 - A bound when the storage device lies about `fsync`, when the journal is on a
   network/shared filesystem, or for acknowledged writes during an ENOSPC or fsync
   failure (the reply is replaced with an error and later writes fail, but a crash

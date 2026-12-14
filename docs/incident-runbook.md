@@ -86,5 +86,6 @@ harness; the test names are the evidence.
 - `disk-full` needs mount privileges; `memory-bound` does not model cgroup
   eviction, and `corruption-recovery` does not model a corrupted *and* unrecoverable
   journal (that needs the offline archive).
-- No high-availability, replication or multi-node incident is covered: the profile
-  is one standalone process (`A1`, `A2` are explicit exclusions).
+- No high-availability or automatic-failover incident is covered: promotion and
+  topology changes stay manual (`A2` is an explicit exclusion), and a replication
+  link adds no election or fencing.

@@ -25,7 +25,7 @@ per-row evidence for that head; it is never release acceptance.
 | Status | `draft` — not a support commitment or compatibility approval |
 | Application version | `0.1.0` (unreleased) |
 | Pinned references | Redis `8.10.2` (sha256 `541a374b…273e8`), Valkey `9.1.2` (sha256 `19c23908…c983`), also pinned in [`ci/upstream/pins.json`](../ci/upstream/pins.json) and `benchmarks/targets.mk` |
-| Topology | One standalone process, one owner-local data path; replication is excluded by the reviewed [A1 decision](replication.md#a1-profile-decision-replication-excluded) with its [single-node availability statement](replication.md#single-node-availability-and-data-loss-statement) |
+| Topology | One owner-local data path per process with an optional single-primary/one-level read-only replica link ([A1 record](replication.md#a1-profile-decision-bounded-replication-no-failover)); failover, Sentinel and cluster are excluded, with the [single-node availability statement](replication.md#single-node-availability-and-data-loss-statement) |
 | Logical databases | Database `0` only |
 | Clients requiring several databases | Excluded; startup with `db` other than `0`, `SELECT` other than `0`, `MOVE`, `SWAPDB` and `COPY ... DB n` are rejected |
 | Persistence mode | Optional private append-only journal; RDB excluded |
@@ -145,10 +145,11 @@ Only these reviewed divergences may differ; anything else fails the job.
 | `SDIFFCARD` | presence | absent from Valkey | Redis 8.10.2 set-cardinality command |
 | `SUNIONCARD` | presence | absent from Valkey | Redis 8.10.2 set-cardinality command |
 
-`SLAVEOF NO ONE` is a declared no-op: replication is excluded (A1), so the legacy
-no-replica form returns `+OK` without changing topology while `REPLICAOF` and
-`FAILOVER` return explicit unsupported errors. Clients must not treat that `+OK`
-as a topology change.
+`SLAVEOF NO ONE` detaches a replica and returns `+OK`; on a standalone master it
+changes nothing. `REPLICAOF <host> <port>` attaches a read-only replica to a
+Rillcache primary, while mixed-version `PSYNC`/`SYNC`/`REPLCONF` and `FAILOVER`
+still return explicit replication-unsupported errors. Clients must not treat the
+detach `+OK` as an automatic failover.
 
 ## Audit custody boundary and compensating controls
 
@@ -366,8 +367,9 @@ client and the `*-1` timeout.
 
 ## Security acceptance gate for excluded features
 
-Scripting/functions, replication, failover/Sentinel, cluster routing and modules
-are excluded, and they are gated rather than merely documented: any future
+Scripting/functions, mixed-version and partial replication, failover/Sentinel,
+cluster routing and modules are excluded, and they are gated rather than merely
+documented: any future
 implementation must ship a threat model, its authentication/authorization path,
 resource bounds, negative tests, audit events and (where required) independent
 review before it becomes reachable. `tests/security_gate.rs` fails if any of the

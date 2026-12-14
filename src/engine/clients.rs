@@ -151,6 +151,9 @@ impl super::ServerServices {
 
     pub fn unregister_client(&self, id: u64) {
         self.remove_monitor(id);
+        // A closed replica connection drops its bounded stream sink and any
+        // snapshot job it owned, so a later replica can resynchronise.
+        self.remove_replication_link(id);
         if let Ok(mut requests) = self.unblock_requests.lock() {
             requests.remove(&id);
         }

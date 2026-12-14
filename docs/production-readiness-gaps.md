@@ -161,8 +161,8 @@ This is checklist state, not a production claim.
   matrix; this evidence adds no command and implements no missing surface.**
   [The command matrix](production-readiness/command-matrix.md) records all 463
   names reported by the pinned Redis `8.10.2` and Valkey `9.1.2` `COMMAND`
-  replies. It lists the 247 names the tested head advertises with their arity and
-  flags, and for each of the 216 names it does not advertise the exact wire reply
+  replies. It lists the 248 names the tested head advertises with their arity and
+  flags, and for each of the 215 names it does not advertise the exact wire reply
   to a minimal-arity request. Every absent top-level command fails explicitly:
   54 return the standard `ERR unknown command` and `DUMP`/`RESTORE`/`MIGRATE`
   return the named serialization capability error documented in
@@ -718,30 +718,31 @@ This is checklist state, not a production claim.
 ## 3. Availability and topology
 
 - [x] **A1. Replication is missing.** [P0]
-  **Excluded by reviewed profile decision (2026-11-27), not implemented.**
-  Replication is removed from the declared profile: there is no full or partial
-  synchronization, consistent snapshot transfer, backlog, offsets, replica apply,
-  promotion or mixed-version interoperability, and the profile does not claim
-  any. The decision, rationale, alternatives and revisit triggers are recorded in
-  [the replication decision](replication.md#a1-profile-decision-replication-excluded),
-  together with the required honest single-node
-  [availability and data-loss statement](replication.md#single-node-availability-and-data-loss-statement)
-  (node loss = outage until a verified restore; the off-host archive is the
-  recovery point; two independent instances behind one address are prohibited).
-  The exclusion is enforced, not merely documented: `REPLICAOF`/`SLAVEOF`/
-  `PSYNC`/`SYNC`/`REPLCONF`/`FAILOVER` fail with the explicit unsupported error,
-  `SLAVEOF NO ONE` is the declared no-op, `ROLE`/`INFO replication` stay
-  `master`/`0`/`0` before and after local writes, `WAIT` acknowledges no replica,
-  `WAITAOF` describes only local journal state, and a second instance refuses to
-  attach and keeps its own keyspace. Evidence: `tests/replication_boundary.rs`
-  (all worker modes plus the two-instance isolation case) and the pinned-native
-  `Replication exclusion vs pinned replicas` job, which starts Redis 8.10.2 and
-  Valkey 9.1.2 with `--replicaof` against the candidate and requires
-  `master_link_status:down`, replica `DBSIZE 0`, no `+FULLRESYNC`/`+CONTINUE` and
-  an unchanged `master`/`0`/`0` candidate; the job is a declared dependency of
-  the required Tcl contexts. Failover/Sentinel (A2) remains open and is not
-  covered by this decision; cluster routing is excluded by the separate A3
-  decision.
+  **Implemented (2026-12-14, issue #962) for the declared bounded topology.**
+  A Rillcache process attaches to another Rillcache process with
+  `REPLICAOF <host> <port>`, receives one authenticated full snapshot, applies the
+  live state-based write stream in commit order, serves reads and rejects client
+  writes with `READONLY`. The [A1 record](replication.md) specifies the private
+  handshake, the exact `ROLE`/`INFO replication` fields, the snapshot/stream
+  bounds, the retry and backoff behaviour, the threat model and the honest
+  [availability statement](replication.md#single-node-availability-and-data-loss-statement)
+  (no automatic promotion; the off-host archive remains the verified recovery
+  point; a replica is a warm read-only copy). Explicitly not implemented and
+  still failing closed: `PSYNC`/`SYNC` RDB transfer, partial resynchronisation and
+  backlog, `REPLCONF` acknowledgements, `WAIT` blocking on acknowledgements,
+  mixed-version peers, outbound TLS, chained replicas, Sentinel, automatic
+  failover and cluster routing. Evidence: `tests/replication.rs` (two instances in
+  all three execution modes: every supported type, live ordering, `READONLY`
+  including `MULTI`/`EXEC`, detach/re-attach, primary restart and reconnect,
+  append-only primary replay, oversized-snapshot failure that keeps the previous
+  dataset, a non-reading replica disconnected within the declared bound,
+  authenticated handshake and joined shutdown), `tests/replication_boundary.rs`
+  and `tests/security_gate.rs`. The pinned-native `Replication exclusion vs
+  pinned replicas` job still starts Redis 8.10.2 and Valkey 9.1.2 with
+  `--replicaof` against the candidate and requires `master_link_status:down`,
+  replica `DBSIZE 0`, no `+FULLRESYNC`/`+CONTINUE` and an unchanged candidate: the
+  private Rillcache handshake is not a mixed-version replication path. Failover
+  and Sentinel (A2) remain excluded and are not implied.
 
 - [x] **A2. Sentinel/failover is missing.** [P0]
   **Excluded by reviewed profile decision (2026-11-27); HA is outside the first
@@ -752,10 +753,12 @@ This is checklist state, not a production claim.
   (rationale, rejected alternatives, revisit triggers, detection/recovery
   contract and the hard rules against promoting stale copies or fronting two
   writers). Enforced behavior: every `SENTINEL` form fails closed on the first
-  call, `FAILOVER` and `REPLICAOF`/`SLAVEOF` host forms return the explicit
-  replication-unsupported error, `REPLICAOF NO ONE`/`SLAVEOF NO ONE` are the
-  declared no-ops with no state change, and `ROLE`/`INFO replication` stay
-  `master` with `master_failover_state:no-failover`, zero replicas and no replid.
+  call, `FAILOVER` returns the explicit replication-unsupported error, a dead
+  primary never promotes a replica automatically, `REPLICAOF NO ONE` is the only
+  promotion path and is an explicit operator step, and `INFO replication` keeps
+  `master_failover_state:no-failover` on every server. The replication link
+  itself is the separate A1 increment and is not an election, quorum or fencing
+  mechanism.
   Evidence: `tests/failover_boundary.rs` (entry points, no-op promotion, reported
   state, and a two-instance drill where killing the primary loses its address and
   data while the survivor does not take over), plus the measured restore path from
@@ -1576,9 +1579,10 @@ This is checklist state, not a production claim.
   p99 63 ms; `no-fsync` 1608 req/s; RSS is 16.1–16.8 MiB; replay-to-ready at
   200,000 keys is 0.95–1.58 s with the exact key count recovered. The earlier
   tmpfs rows did not persist the journal and are superseded by this ext4
-  measurement. Replication lag, failover time and cluster migration are **not
-  applicable**: those topologies are explicit exclusions (`A1`, `A2`), so the
-  criterion's "supported topology" is the single standalone process. Retained
+  measurement. Automatic failover and cluster migration are **not applicable**
+  (`A2`/`A3` exclusions), and no replication-lag SLO is claimed: the supported
+  topology is one primary with an optional read-only full-resync replica link, so
+  the criterion's measured topology is the single writable process. Retained
   limits, stated in the document: one development host, one Python generator,
   one cloud volume, no controlled hardware or second storage generation, and no
   throughput or latency SLO. Not claimed: controlled-hardware capacity, a latency
@@ -1853,8 +1857,8 @@ This is checklist state, not a production claim.
   `tests/reference_baseline.rs` now has a committed coverage record,
   `ci/differential/coverage.json`, generated and validated by
   `scripts/check_corpus_coverage.py` against the advertised surface in
-  `docs/production-readiness/command-matrix.md`: 168 of 247 advertised names
-  carry at least one corpus assertion and the 79 uncovered names are listed
+  `docs/production-readiness/command-matrix.md`: 168 of the then-247 advertised
+  names carry at least one corpus assertion and the 79 uncovered names are listed
   explicitly. A third block
   (`tests/reference_baseline.rs::run_advanced_surface_corpus`) adds geospatial
   (`GEOADD`, `GEOHASH`, `GEOSEARCH`, `GEOSEARCHSTORE`), hash field expiry
@@ -1887,11 +1891,12 @@ This is checklist state, not a production claim.
   `docs/reference-conformance.md` documents the accounting. This makes the
   remaining corpus work measurable; it does not close the criterion.
   **Complete (2026-11-28): every advertised name is covered or dispositioned, with the named edges in the corpus.**
-  `ci/differential/coverage.json` records 201 of 247 advertised names carrying at
+  `ci/differential/coverage.json` records 201 of 248 advertised names carrying at
   least one differential assertion and an explicit disposition for each remaining
-  name: 18 excluded by the declared profile (scripting/functions, replication and
-  failover, cluster connection commands, RDB save/bgsave, multi-DB and `SELECT`,
-  `MONITOR`, `SHUTDOWN`), 3 published extensions absent from both references
+  name: 19 excluded by the declared profile (scripting/functions, mixed-version
+  replication, private `RREPLSYNC`, failover, cluster connection commands, RDB
+  save/bgsave, multi-DB and `SELECT`, `MONITOR`, `SHUTDOWN`), 3 published
+  extensions absent from both references
   (`DIGEST`, `DELEX`, `DELIFEQ`; behavior pinned by the Rust tests), and 25
   nondeterministic or implementation-specific replies (random selection,
   wall-clock, cursor/`KEYS` ordering, allocator/encoding/`MEMORY`/`OBJECT`
@@ -2049,8 +2054,9 @@ declared deployment. The sequence should be:
 1. Define the compatibility profile and license (C1, L1, L2).
 2. Stabilize the durable format and recovery contract (D1-D7, D11) with
    crash/fault evidence.
-3. Add the topology required by the profile (A1-A4) or explicitly declare a
-   single-node, non-HA profile with RPO/RTO.
+3. Add the topology required by the profile (A2-A4) or explicitly declare a
+   single-writer, non-HA profile with RPO/RTO (A1 now ships the bounded
+   single-primary/read-only-replica link).
 4. Close the security review and hardening path (S1-S5, S9).
 5. Add memory/observability/configuration operations (O1-O9, R1-R6).
 6. Produce realistic controlled-hardware performance and acceptance evidence

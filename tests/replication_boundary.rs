@@ -1,35 +1,33 @@
 #![forbid(unsafe_code)]
 
-//! A1 exclusion evidence: the standalone replication boundary, end to end.
+//! A1 replication boundary, end to end.
 //!
-//! The declared profile excludes replication, so the boundary that has to hold is
-//! that no replication link can form and no replica state can be faked:
+//! The reviewed profile now implements one single-primary/one-level replica
+//! topology between Rillcache processes. This drill pins the rest of the
+//! boundary that has to keep holding:
 //!
-//! * every replication entry point (`REPLICAOF`, `SLAVEOF`, `PSYNC`, `SYNC`,
-//!   `REPLCONF`, `FAILOVER`) fails with the explicit unsupported error and leaves
-//!   the connection usable;
-//! * `ROLE`/`INFO replication` stay master with zero connected replicas and a
-//!   zero stream offset, before and after local writes;
-//! * the declared `SLAVEOF NO ONE` no-op does not change any state;
-//! * a second *rillcache* instance told to replicate from the first stays an
-//!   independent master with its own data, so no silent partial link, snapshot
-//!   transfer or split-brain state can appear;
-//! * `WAIT` reports zero acknowledged replicas and `WAITAOF` acknowledges only
-//!   local journal state.
-//!
-//! A pinned native Redis/Valkey replica cannot attach either; that two-end
-//! evidence runs in the hosted `Replication exclusion` job because the pinned
-//! reference binaries are built there.
+//! * `PSYNC`, `SYNC`, `REPLCONF` and `FAILOVER` still fail with the explicit
+//!   unsupported error: there is no RDB transfer, partial resynchronisation,
+//!   backlog acknowledgement or failover path;
+//! * an unconfigured server reports `role:master`, zero replicas and a zero
+//!   stream offset before and after local writes, and only exposes the
+//!   documented `master_replid`/`repl_backlog_*` fields;
+//! * `REPLICAOF NO ONE`/`SLAVEOF NO ONE` detach and keep the current dataset;
+//! * a second *rillcache* instance attaches, full-resynchronises from the
+//!   snapshot, rejects writes and reconnects after a detach;
+//! * `WAIT` reports the connected-replica lower bound and never fabricates an
+//!   acknowledgement.
 
 use std::io::{Read, Write};
 use std::net::TcpStream;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use rillcache::protocol::encode_request;
 use rillcache::{Config, Server, ServerHandle};
 
 const REPLICATION_DISABLED: &[u8] =
     b"-ERR replication is not supported by this standalone server\r\n";
+const READONLY: &[u8] = b"-READONLY You can't write against a read only replica.\r\n";
 
 fn start(workers: Option<usize>) -> ServerHandle {
     Server::bind(Config {
@@ -45,10 +43,10 @@ fn start(workers: Option<usize>) -> ServerHandle {
 fn connect(server: &ServerHandle) -> TcpStream {
     let stream = TcpStream::connect(server.local_addr()).unwrap();
     stream
-        .set_read_timeout(Some(Duration::from_secs(5)))
+        .set_read_timeout(Some(Duration::from_secs(10)))
         .unwrap();
     stream
-        .set_write_timeout(Some(Duration::from_secs(5)))
+        .set_write_timeout(Some(Duration::from_secs(10)))
         .unwrap();
     stream.set_nodelay(true).unwrap();
     stream
@@ -101,11 +99,15 @@ fn read_frame(stream: &mut TcpStream, depth: usize) -> Vec<u8> {
     output
 }
 
-fn command(stream: &mut TcpStream, args: &[&[u8]], expected: &[u8]) {
+fn command(stream: &mut TcpStream, args: &[&[u8]]) -> Vec<u8> {
     let mut request = Vec::new();
     encode_request(args, &mut request);
     stream.write_all(&request).unwrap();
-    assert_eq!(read_frame(stream, 0), expected, "{args:?}");
+    read_frame(stream, 0)
+}
+
+fn expect(stream: &mut TcpStream, args: &[&[u8]], expected: &[u8]) {
+    assert_eq!(command(stream, args), expected, "{args:?}");
 }
 
 fn bulk_text(reply: &[u8]) -> String {
@@ -124,84 +126,108 @@ fn bulk_text(reply: &[u8]) -> String {
 }
 
 fn replication_info(stream: &mut TcpStream) -> String {
-    let mut request = Vec::new();
-    encode_request(&[b"INFO", b"replication"], &mut request);
-    stream.write_all(&request).unwrap();
-    bulk_text(&read_frame(stream, 0))
+    bulk_text(&command(stream, &[b"INFO", b"replication"]))
 }
 
-fn assert_standalone(stream: &mut TcpStream, offset: &'static str) {
-    command(
-        stream,
-        &[b"ROLE"],
-        format!("*3\r\n$6\r\nmaster\r\n:{offset}\r\n*0\r\n").as_bytes(),
-    );
+fn assert_standalone(stream: &mut TcpStream) {
+    expect(stream, &[b"ROLE"], b"*3\r\n$6\r\nmaster\r\n:0\r\n*0\r\n");
     let info = replication_info(stream);
-    assert!(info.contains("role:master\r\n"), "{info}");
-    assert!(info.contains("connected_slaves:0\r\n"), "{info}");
     assert!(
-        info.contains(&format!("master_repl_offset:{offset}\r\n")),
+        info.starts_with("# Replication\r\nrole:master\r\n"),
         "{info}"
     );
+    assert!(info.contains("connected_slaves:0\r\n"), "{info}");
+    assert!(
+        info.contains("master_failover_state:no-failover\r\n"),
+        "{info}"
+    );
+    assert!(info.contains("master_repl_offset:0\r\n"), "{info}");
+    let replid = info
+        .lines()
+        .find_map(|line| line.strip_prefix("master_replid:"))
+        .expect("standalone replid");
+    assert_eq!(replid.len(), 40, "{info}");
+    assert!(replid.bytes().all(|byte| byte.is_ascii_hexdigit()));
+    assert!(info.contains("repl_backlog_active:0\r\n"), "{info}");
     assert!(!info.contains("slave0"), "{info}");
     assert!(!info.contains("master_link_status"), "{info}");
 }
 
+fn wait_for_link_up(stream: &mut TcpStream) {
+    let deadline = Instant::now() + Duration::from_secs(20);
+    while Instant::now() < deadline {
+        if replication_info(stream).contains("master_link_status:up\r\n") {
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    panic!("replica link never came up");
+}
+
+fn attach(secondary: &mut TcpStream, primary: &ServerHandle) {
+    let address = primary.local_addr();
+    expect(
+        secondary,
+        &[
+            b"REPLICAOF",
+            address.ip().to_string().as_bytes(),
+            address.port().to_string().as_bytes(),
+        ],
+        b"+OK\r\n",
+    );
+}
+
 #[test]
-fn replication_entry_points_fail_closed_and_keep_the_standalone_state() {
+fn replication_entry_points_keep_the_exclusion_boundary() {
     for workers in [None, Some(1), Some(4)] {
         let server = start(workers);
         let mut stream = connect(&server);
-        assert_standalone(&mut stream, "0");
+        assert_standalone(&mut stream);
 
-        // A local write must not create a replication stream or offset.
-        command(&mut stream, &[b"SET", b"local", b"value"], b"+OK\r\n");
-        assert_standalone(&mut stream, "0");
+        // A local write without a replica creates no replication stream.
+        expect(&mut stream, &[b"SET", b"local", b"value"], b"+OK\r\n");
+        assert_standalone(&mut stream);
 
+        // Mixed-version transfer, partial resync and failover stay excluded.
         for args in [
-            &[b"REPLICAOF".as_slice(), b"127.0.0.1", b"1"] as &[&[u8]],
-            &[b"SLAVEOF", b"127.0.0.1", b"1"],
-            &[b"PSYNC", b"?", b"-1"],
+            &[b"PSYNC".as_slice(), b"?", b"-1"] as &[&[u8]],
             &[b"PSYNC", b"some-replid", b"42"],
             &[b"SYNC"],
             &[b"REPLCONF", b"listening-port", b"6380"],
             &[b"REPLCONF", b"ACK", b"0"],
             &[b"FAILOVER"],
         ] {
-            command(&mut stream, args, REPLICATION_DISABLED);
-            // A refused reconfiguration must not poison the connection.
-            command(&mut stream, &[b"PING"], b"+PONG\r\n");
-            command(&mut stream, &[b"GET", b"local"], b"$5\r\nvalue\r\n");
-            assert_standalone(&mut stream, "0");
+            expect(&mut stream, args, REPLICATION_DISABLED);
+            expect(&mut stream, &[b"PING"], b"+PONG\r\n");
+            expect(&mut stream, &[b"GET", b"local"], b"$5\r\nvalue\r\n");
+            assert_standalone(&mut stream);
         }
 
-        // The declared no-op form is acknowledged but changes nothing.
-        command(&mut stream, &[b"SLAVEOF", b"NO", b"ONE"], b"+OK\r\n");
-        assert_standalone(&mut stream, "0");
+        // The declared detach form is acknowledged but changes nothing.
+        expect(&mut stream, &[b"SLAVEOF", b"NO", b"ONE"], b"+OK\r\n");
+        assert_standalone(&mut stream);
 
         // Arity stays the normal protocol error, not a fake replication state.
-        command(
+        expect(
             &mut stream,
             &[b"REPLICAOF", b"only-one-argument"],
             b"-ERR wrong number of arguments for 'replicaof' command\r\n",
         );
-        command(
+        expect(
             &mut stream,
             &[b"PSYNC", b"?"],
             b"-ERR wrong number of arguments for 'psync' command\r\n",
         );
-        command(
+        expect(
             &mut stream,
             &[b"SYNC", b"extra"],
             b"-ERR wrong number of arguments for 'sync' command\r\n",
         );
 
-        // WAIT/WAITAOF cannot acknowledge a replica that does not exist.
-        command(&mut stream, &[b"WAIT", b"0", b"0"], b":0\r\n");
-        command(&mut stream, &[b"WAIT", b"1", b"10"], b":0\r\n");
-        // The AOF is disabled in this configuration, so WAITAOF reports only
-        // that no local fsync happened; it never reports replica acknowledgements.
-        command(
+        // WAIT reports no connected replicas here and WAITAOF stays local.
+        expect(&mut stream, &[b"WAIT", b"0", b"0"], b":0\r\n");
+        expect(&mut stream, &[b"WAIT", b"1", b"10"], b":0\r\n");
+        expect(
             &mut stream,
             &[b"WAITAOF", b"0", b"1", b"10"],
             b"*2\r\n:0\r\n:0\r\n",
@@ -212,60 +238,75 @@ fn replication_entry_points_fail_closed_and_keep_the_standalone_state() {
 }
 
 #[test]
-fn a_second_instance_cannot_attach_and_keeps_its_own_data() {
+fn a_second_rillcache_instance_attaches_full_resyncs_and_rejects_writes() {
     let primary = start(None);
     let secondary = start(None);
     let mut primary_stream = connect(&primary);
     let mut secondary_stream = connect(&secondary);
 
-    command(
+    expect(
         &mut primary_stream,
-        &[b"SET", b"primary-only", b"one"],
+        &[b"SET", b"snapshot-key", b"one"],
         b"+OK\r\n",
     );
-    // The secondary is told to replicate from the primary and must refuse.
-    let primary_addr = primary.local_addr().to_string();
-    let (_, port) = primary_addr.rsplit_once(':').unwrap();
-    command(
+    expect(
         &mut secondary_stream,
-        &[b"REPLICAOF", b"127.0.0.1", port.as_bytes()],
-        REPLICATION_DISABLED,
+        &[b"SET", b"local-only", b"two"],
+        b"+OK\r\n",
     );
-    command(
-        &mut secondary_stream,
-        &[b"SLAVEOF", b"127.0.0.1", port.as_bytes()],
-        REPLICATION_DISABLED,
-    );
-    assert_standalone(&mut secondary_stream, "0");
 
-    // Each instance keeps its own keyspace: no snapshot, no apply, no link.
-    command(
+    attach(&mut secondary_stream, &primary);
+    wait_for_link_up(&mut secondary_stream);
+    // The snapshot replaces the replica's previous dataset exactly.
+    expect(
         &mut secondary_stream,
-        &[b"SET", b"secondary-only", b"two"],
-        b"+OK\r\n",
-    );
-    command(
-        &mut secondary_stream,
-        &[b"GET", b"primary-only"],
-        b"$-1\r\n",
-    );
-    command(
-        &mut primary_stream,
-        &[b"GET", b"secondary-only"],
-        b"$-1\r\n",
-    );
-    command(
-        &mut primary_stream,
-        &[b"GET", b"primary-only"],
+        &[b"GET", b"snapshot-key"],
         b"$3\r\none\r\n",
     );
-    command(
+    expect(&mut secondary_stream, &[b"GET", b"local-only"], b"$-1\r\n");
+
+    // Reads stay available, writes are rejected with the standard error.
+    expect(&mut secondary_stream, &[b"DEL", b"snapshot-key"], READONLY);
+    expect(
+        &mut primary_stream,
+        &[b"SET", b"snapshot-key", b"two"],
+        b"+OK\r\n",
+    );
+    let deadline = Instant::now() + Duration::from_secs(20);
+    while Instant::now() < deadline {
+        if command(&mut secondary_stream, &[b"GET", b"snapshot-key"]) == b"$3\r\ntwo\r\n" {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    expect(
         &mut secondary_stream,
-        &[b"GET", b"secondary-only"],
+        &[b"GET", b"snapshot-key"],
         b"$3\r\ntwo\r\n",
     );
-    assert_standalone(&mut primary_stream, "0");
-    assert_standalone(&mut secondary_stream, "0");
+
+    // The primary reports its replica; WAIT reports the connected lower bound.
+    let info = replication_info(&mut primary_stream);
+    assert!(info.contains("connected_slaves:1\r\n"), "{info}");
+    assert!(info.contains("slave0:ip=127.0.0.1,port="), "{info}");
+    expect(&mut primary_stream, &[b"WAIT", b"5", b"0"], b":1\r\n");
+
+    // Detach restores a writable master that keeps the replicated dataset.
+    expect(
+        &mut secondary_stream,
+        &[b"REPLICAOF", b"NO", b"ONE"],
+        b"+OK\r\n",
+    );
+    expect(
+        &mut secondary_stream,
+        &[b"SET", b"promoted", b"yes"],
+        b"+OK\r\n",
+    );
+    expect(
+        &mut secondary_stream,
+        &[b"GET", b"snapshot-key"],
+        b"$3\r\ntwo\r\n",
+    );
 
     primary.shutdown().unwrap();
     secondary.shutdown().unwrap();

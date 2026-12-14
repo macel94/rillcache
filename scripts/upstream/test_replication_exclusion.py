@@ -1,4 +1,4 @@
-"""Offline tests for the pinned-native replication exclusion harness (A1)."""
+"""Offline tests for the pinned-native mixed-version replication exclusion harness."""
 
 import io
 import unittest
@@ -48,7 +48,13 @@ class EvidenceTests(unittest.TestCase):
         text = rex.summary_text(self.result())
         self.assertIn("## Replication exclusion vs pinned replicas: passed", text)
         self.assertIn("| redis 8.10.2 | slave | down | 0 | False | 0 / 0 |", text)
-        self.assertIn("exclusion evidence, not a replication implementation", text)
+        # Native peers cannot attach: mixed-version replication stays excluded,
+        # and the separate Rillcache-to-Rillcache link is not claimed here.
+        self.assertIn("PSYNC/SYNC are refused", text)
+        self.assertIn(
+            "Rillcache-to-Rillcache full-resync replication is implemented separately",
+            text,
+        )
 
     def test_summary_keeps_failures_visible(self):
         text = rex.summary_text(self.result(status="failed",
