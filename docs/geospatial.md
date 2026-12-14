@@ -3,9 +3,10 @@
 Rillcache stores geographic points in ordinary sorted sets: a member's score is
 the 52-bit interleaved WGS-84 geohash used by Redis (26 longitude bits and 26
 latitude bits). TYPE, EXISTS, DEL, TTL, expiry, RENAME, COPY, SCAN, ZADD/ZREM and
-payload accounting therefore apply to geo keys without a second index. The
-latitude range is the EPSG:900913/Web-Mercator range `-85.05112878..85.05112878`;
-longitude is `-180..180`.
+payload accounting therefore apply to geo keys. Searches use a lazy, bounded
+derived score index; the canonical value remains an ordinary sorted set with no
+format change. The latitude range is the EPSG:900913/Web-Mercator range
+`-85.05112878..85.05112878`; longitude is `-180..180`.
 
 ## Supported commands
 
@@ -55,15 +56,22 @@ longitude is `-180..180`.
   empty reply, or deletes the store destination and returns zero.
 
 Searches derive the same center-plus-neighbor geohash cells used by the pinned
-servers, then scan the source's bounded sorted-set items in cell-prefix order.
-The implementation sorts a bounded list of source references by score/member, then
-scans up to nine score ranges; without a native skiplist range index, searches are
-O(N log N) in the worst case with O(N) temporary references, bounded by the
-existing one-million-element/payload limits. It applies the exact Redis haversine formula
+servers. On the first search after a mutation, the owning shard lazily builds a
+per-key index of `(score, member)` sorted by score then member; each query uses
+two binary searches per cell to visit only the candidate cell score ranges
+instead of copying and sorting the whole member set. The index is invalidated by
+the key's mutation version or dropped on value replacement, `RENAME`/`COPY`,
+`DEL`, expiry, eviction and journal rebuild; conversions between the compact and
+full zset representations replace the value atomically and rebuild lazily.
+Sorted+counted searches with `COUNT <= 4096` use a bounded worst-first heap so
+they do not materialize all matches. The index is a derived cache excluded from
+`max_data_bytes` but bounded separately at 16 MiB per key and 32 MiB total; when
+a key exceeds that bound, the search falls back to the bounded full scan rather
+than failing. The exact Redis haversine formula
 (`EARTH_RADIUS_IN_METERS = 6372797.560856`), rectangle checks, or polygon
-ray-casting. Unsorted results and `COUNT ... ANY` retain geohash-cell traversal
-order, with members within each cell ordered by score/member; sorted searches order
-by distance. Native-first `unit/geo` is the
+ray-casting decide membership. Unsorted results and `COUNT ... ANY` retain
+geohash-cell traversal order, with members within each cell ordered by
+score/member; sorted searches order by distance. Native-first `unit/geo` is the
 compatibility gate; a source change alone is not a compatibility claim.
 
 `GEOADD` changes publish a `zadd` keyspace event. `GEOSEARCHSTORE` publishes
@@ -71,28 +79,34 @@ compatibility gate; a source change alone is not a compatibility claim.
 removes one. Legacy `GEORADIUS*` store variants commit journal state but publish
 no separate destination event, matching standalone Redis.
 
-## Measured scan bound
+## Measured scan bound and ordered index
 
-C11 is closed by an accepted latency limit at **100,000 members per geo key**,
-not by a native index. Ten repetitions on the reference host measured median
-`COUNT 10` searches at 13.6 ms (small radius) to 122.3 ms (all-match box), and a
-full 100,000-member return at 484.8 ms; RSS after population was about 27.6 MiB.
-The accepted end-to-end limits are 250 ms median / 750 ms max for COUNT-limited
-searches and 1,000 ms median / 1,500 ms max for a full 100k return. Larger sets,
-concurrent heavy scans and other hardware are not qualified. The reproducible
-harness is `scripts/geo_complexity.py`; raw method and limits are in the
-[acceptance record](acceptance/geo-complexity-2026-12-10.md).
+C11 was initially closed by an accepted latency limit at **100,000 members per
+geo key**; the 2026-12-10 record measured median `COUNT 10` searches at
+13.6–122.3 ms and a full 100,000-member return at 484.8 ms, with about 27.6 MiB
+RSS after population. A lazy bounded score index landed on 2026-12-14 and
+removed the per-query full copy/sort: ten repetitions on the same host measured
+0.11 ms for small-radius `COUNT 10`, 14.22 ms for all-match radius `COUNT 10`,
+302.01 ms for a full 100,000-member return, 20.17 ms for all-match box and
+11.89 ms for polygon (100,000 members), all inside the accepted limits and the
+issue's 25% / +10% bounds. RSS after 100,000 members was about 30.6 MiB
+(3.9 MiB index overhead). Larger sets beyond the 16 MiB/key or 32 MiB total
+index bounds fall back to the full scan; larger sets, concurrent heavy scans and
+other hardware remain unqualified. The reproducible harness is
+`scripts/geo_complexity.py`; raw method, before/after data and limits are in the
+[2026-12-10 scan record](acceptance/geo-complexity-2026-12-10.md) and the
+[2026-12-14 index record](acceptance/geo-index-2026-12-14.md).
 
 ## Limits
 
 This is not full geospatial compatibility. The legacy `GEORADIUS` family is
-implemented as an adapter over the same bounded geohash-cell traversal. The
-candidate does not have the native sorted-set range index, so each search sorts
-source references and scans up to nine ranges (O(N log N) worst-case).
-Scores written by ordinary `ZADD` are decoded best-effort: non-finite or negative
-scores are treated as non-geographic, while arbitrary finite scores may map to
-clamped coordinates. Geo keys are still sorted sets, so `ZREM`/`ZADD` can change
-them outside the geo API. Replication, RDB import and cross-process durability retain their general
+implemented as an adapter over the same indexed geohash-cell traversal. The
+index is derived, lazily rebuilt after mutations and bounded; requests above its
+caps fall back to the previous O(N log N) full-scan path. The first search after
+a mutation still pays index construction. Scores written by ordinary `ZADD` are
+decoded best-effort: non-finite or negative scores are treated as non-geographic,
+while arbitrary finite scores may map to clamped coordinates. Geo keys are still
+sorted sets, so `ZREM`/`ZADD` can change them outside the geo API. Replication, RDB import and cross-process durability retain their general
 project limits; `SAVE`/`BGSAVE` export geo keys as ordinary sorted sets, and the
 append-only journal rebuilds them as `ZADD` records.
 

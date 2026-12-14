@@ -726,3 +726,162 @@ fn valkey_polygon_search_and_store_work_over_tcp_in_all_modes() {
         server.shutdown().unwrap();
     }
 }
+#[test]
+fn geo_index_stays_correct_across_sorted_set_mutations_and_edges() {
+    for workers in [None, Some(1), Some(4)] {
+        let server = start(workers, Config::default().max_data_bytes);
+        let mut stream = connect(&server);
+
+        command(
+            &mut stream,
+            &[
+                b"GEOADD", b"g", b"0", b"0", b"origin", b"1", b"0", b"east", b"0", b"1", b"north",
+            ],
+            b":3\r\n",
+        );
+        let radius: &[&[u8]] = &[
+            b"GEOSEARCH",
+            b"g",
+            b"FROMLONLAT",
+            b"0",
+            b"0",
+            b"BYRADIUS",
+            b"500",
+            b"km",
+            b"ASC",
+        ];
+        let first = reply(&mut stream, radius);
+        assert!(first.starts_with(b"*3\r\n"), "{first:?}");
+
+        // ZPOPMIN removes in place, so the cached index must be invalidated by
+        // the key's mutation version rather than only by a full value replace.
+        let popped = reply(&mut stream, &[b"ZPOPMIN", b"g"]);
+        assert!(popped.starts_with(b"*2\r\n"), "{popped:?}");
+        let after_pop = reply(&mut stream, radius);
+        assert!(after_pop.starts_with(b"*2\r\n"), "{after_pop:?}");
+
+        command(&mut stream, &[b"ZREM", b"g", b"north"], b":1\r\n");
+        let after_rem = reply(&mut stream, radius);
+        assert!(after_rem.starts_with(b"*1\r\n"), "{after_rem:?}");
+
+        command(
+            &mut stream,
+            &[b"GEOADD", b"g", b"0", b"1", b"north"],
+            b":1\r\n",
+        );
+        let after_add = reply(&mut stream, radius);
+        assert!(after_add.starts_with(b"*2\r\n"), "{after_add:?}");
+
+        // A non-geo score is decoded as missing and must not poison the index.
+        command(
+            &mut stream,
+            &[b"ZADD", b"g", b"0", b"not-a-point"],
+            b":1\r\n",
+        );
+        let after_invalid = reply(&mut stream, radius);
+        assert!(after_invalid.starts_with(b"*2\r\n"), "{after_invalid:?}");
+
+        // RENAME/COPY move the value to keys that must build their own index.
+        command(&mut stream, &[b"RENAME", b"g", b"g2"], b"+OK\r\n");
+        command(&mut stream, &[b"COPY", b"g2", b"g3"], b":1\r\n");
+        for key in [b"g2".as_slice(), b"g3"] {
+            let request: Vec<&[u8]> = radius
+                .iter()
+                .map(|part| if *part == b"g" { key } else { *part })
+                .collect();
+            let moved = reply(&mut stream, &request);
+            assert!(moved.starts_with(b"*2\r\n"), "{moved:?}");
+        }
+
+        // Expiry removes the value before the next query can use a stale index.
+        command(&mut stream, &[b"PEXPIREAT", b"g3", b"1"], b":1\r\n");
+        let expired: Vec<&[u8]> = radius
+            .iter()
+            .map(|part| {
+                if *part == b"g" {
+                    b"g3".as_slice()
+                } else {
+                    *part
+                }
+            })
+            .collect();
+        let after_expiry = reply(&mut stream, &expired);
+        assert_eq!(after_expiry, b"*0\r\n");
+
+        // Antimeridian and pole coordinates occupy boundary cells.
+        command(
+            &mut stream,
+            &[
+                b"GEOADD",
+                b"edge",
+                b"180",
+                b"0",
+                b"a",
+                b"-180",
+                b"0",
+                b"b",
+                b"0",
+                b"85.05112878",
+                b"c",
+                b"0",
+                b"-85.05112878",
+                b"d",
+                b"0",
+                b"0",
+                b"e",
+                b"0",
+                b"0",
+                b"f",
+            ],
+            b":6\r\n",
+        );
+        let dateline = reply(
+            &mut stream,
+            &[
+                b"GEOSEARCH",
+                b"edge",
+                b"FROMLONLAT",
+                b"180",
+                b"0",
+                b"BYRADIUS",
+                b"1",
+                b"km",
+                b"ASC",
+            ],
+        );
+        assert!(contains(&dateline, b"a"), "{dateline:?}");
+        let pole = reply(
+            &mut stream,
+            &[
+                b"GEOSEARCH",
+                b"edge",
+                b"FROMLONLAT",
+                b"0",
+                b"85",
+                b"BYRADIUS",
+                b"100",
+                b"km",
+                b"ASC",
+            ],
+        );
+        assert!(pole.starts_with(b"*"), "{pole:?}");
+        let origin = reply(
+            &mut stream,
+            &[
+                b"GEOSEARCH",
+                b"edge",
+                b"FROMLONLAT",
+                b"0",
+                b"0",
+                b"BYRADIUS",
+                b"1",
+                b"km",
+                b"ASC",
+            ],
+        );
+        assert!(contains(&origin, b"e"), "{origin:?}");
+        assert!(contains(&origin, b"f"), "{origin:?}");
+
+        server.shutdown().unwrap();
+    }
+}

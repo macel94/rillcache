@@ -63,7 +63,7 @@ This is checklist state, not a production claim.
 
 | Gate | State | Open items |
 | --- | --- | --- |
-| Compatibility and command surface | No open items; C11 accepted at 100k | None. The 100k scan limit is measured and linked; larger geosets are explicitly unqualified |
+| Compatibility and command surface | No open items; C11 accepted at 100k | None. The 100k scan limit is measured and linked; the bounded ordered geo index landed on 2026-12-14 and larger/over-cap geosets remain explicitly unqualified |
 | Durability and recovery | No open items; exclusions recorded | None. The exclusions (no RDB import or interoperable AOF, no device-level fault or power-loss evidence, cross-platform recovery) are profile decisions, not unchecked work; standard RDB export is implemented |
 | Availability and topology | No open items; exclusions recorded | None. Replication, cluster and failover remain excluded by reviewed decision; recorded-pair upgrades/rollback are complete |
 | Security and transport | No open items; maintainer-accepted | None. The maintainer accepted the published security and TLS evidence on 2026-11-30; no independent third-party review is claimed |
@@ -373,6 +373,17 @@ This is checklist state, not a production claim.
   scans and other hardware remain unqualified, and the one-million-element cap
   is a safety bound rather than a latency claim. Evidence: `docs/acceptance/geo-complexity-2026-12-10.md`,
   `scripts/geo_complexity.py` and `docs/geospatial.md`.
+  **Follow-up (2026-12-14): bounded ordered geo index.** `GEOSEARCH`/legacy
+  aliases now use a lazy per-key score index with binary-searched geohash cell
+  ranges and bounded top-k collection instead of copying and sorting the full
+  member set. On the same host at 100,000 members the median `COUNT 10` small
+  radius fell to 0.11 ms and all-match radius to 14.22 ms (≤25% bounds), while
+  full-result/box/polygon medians improved to 302.01/20.17/11.89 ms. The index
+  is invalidated by key version/replacements and bounded at 16 MiB per key /
+  32 MiB total, falling back to the full scan above those caps. Evidence:
+  `docs/acceptance/geo-index-2026-12-14.md` with raw before/after JSON/Markdown,
+  `tests/geo.rs`, `tests/georadius.rs` and `docs/geospatial.md`. Larger sets and
+  over-cap keys remain unqualified for the latency gain.
 
 - [x] **C12. Pub/Sub is deliberately non-durable.** [P1]
   **Complete (2026-11-26) as an explicit boundary with a validated alternative.**

@@ -2,17 +2,20 @@
 //!
 //! Coordinates are encoded into the same 52-bit interleaved geohash score that
 //! Redis uses for geo indexes, so TYPE/COPY/RENAME/expiry/sorted-set commands
-//! apply to geo keys. Searches scan the bounded sorted-set payload linearly
-//! instead of walking nine neighbouring geohash cells; results and distances use
-//! the Redis WGS-84 formulas, but very large sets trade the native index for a
-//! simpler, allocation-bounded implementation.
+//! apply to geo keys. A lazy, bounded per-key score index lets searches inspect
+//! only the candidate geohash cell ranges instead of copying and sorting the
+//! whole member set; results and distances continue to use the Redis WGS-84
+//! formulas. Unsupported index sizes fall back to the previous bounded scan.
 
 use super::collection_commands::encode_zset;
+use super::data::{Collection, Data, GeoIndex};
 use super::options::{NOT_INTEGER, OOM, parse_integer};
 use super::{ShardExecutor, arity, integer, internal_error, wrong_type};
 use crate::protocol::encode_bulk;
-use std::collections::HashMap;
+use std::cmp::Ordering;
+use std::collections::{BinaryHeap, HashMap};
 use std::io::Write;
+use std::sync::Arc;
 
 const EARTH_RADIUS_METERS: f64 = 6_372_797.560_856;
 const GEO_LAT_MIN: f64 = -85.05112878;
@@ -22,6 +25,13 @@ const GEO_LONG_MAX: f64 = 180.0;
 const GEO_STEP: u32 = 26;
 const GEO_ALPHABET: &[u8; 32] = b"0123456789bcdefghjkmnpqrstuvwxyz";
 const MAX_ELEMENTS: usize = 1_000_000;
+/// One key's derived index is skipped (falling back to a full scan) when its
+/// retained estimate exceeds this bound. The shared cache has its own 32 MiB
+/// bound in `data.rs`; neither is charged to the user payload budget.
+const MAX_GEO_INDEX_BYTES: usize = 16 * 1024 * 1024;
+/// Keep a bounded top-k heap only for small counts; larger counts collect and
+/// sort once, which is already the same order of work as the previous path.
+const MAX_TOPK_HITS: usize = 4096;
 
 const SYNTAX_ERROR: &[u8] = b"-ERR syntax error\r\n";
 const FLOAT_ERROR: &[u8] = b"-ERR value is not a valid float\r\n";
@@ -34,7 +44,7 @@ const STORE_WITH_ERROR: &[u8] =
 const LEGACY_STORE_WITH_ERROR: &[u8] =
     b"-ERR STORE option in GEORADIUS is not compatible with WITHDIST, WITHHASH and WITHCOORD options\r\n";
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 enum Sort {
     Asc,
     Desc,
@@ -45,6 +55,7 @@ enum FromSpec {
     LonLat(f64, f64),
 }
 
+#[derive(Clone, Debug)]
 enum Shape {
     Radius(f64),
     Box { width: f64, height: f64 },
@@ -64,6 +75,7 @@ struct Search {
     conversion: f64,
 }
 
+#[derive(Debug, PartialEq)]
 struct Hit {
     member: Vec<u8>,
     distance: f64,
@@ -371,28 +383,8 @@ impl ShardExecutor {
         };
         let now = self.now(&data);
         data.expire_key(source, now);
-        let members = match data.entries.get(source) {
-            None => {
-                data.record_key_miss(source);
-                None
-            }
-            Some(entry)
-                if entry
-                    .collection
-                    .as_ref()
-                    .is_some_and(|value| value.is_zset()) =>
-            {
-                entry
-                    .collection
-                    .as_ref()
-                    .and_then(|value| value.zset_items())
-            }
-            Some(_) => {
-                wrong_type(out);
-                return;
-            }
-        };
-        let Some(members) = members else {
+        let Some(entry) = data.entries.get(source) else {
+            data.record_key_miss(source);
             if let Some(destination) = destination {
                 data.expire_key(destination, now);
                 data.remove(destination);
@@ -402,14 +394,14 @@ impl ShardExecutor {
             }
             return;
         };
+        let Some(collection) = entry.collection.as_ref().filter(|value| value.is_zset()) else {
+            wrong_type(out);
+            return;
+        };
         let center = match &search.from {
             FromSpec::LonLat(lon, lat) => (*lon, *lat),
             FromSpec::Member(member) => {
-                let Some(score) = members
-                    .iter()
-                    .find(|(name, _)| *name == member.as_slice())
-                    .map(|(_, score)| *score)
-                else {
+                let Some(score) = collection.zset_score(member) else {
                     missing_member_error(member, dialect, out);
                     return;
                 };
@@ -420,7 +412,19 @@ impl ShardExecutor {
                 coordinates
             }
         };
-        let mut hits = collect_hits(&members, center, search);
+        let index = geo_index(&mut data, source);
+        let mut hits = match index {
+            Some(index) => collect_hits_index(&index, center, search),
+            None => {
+                let members = data
+                    .entries
+                    .get(source)
+                    .and_then(|entry| entry.collection.as_ref())
+                    .and_then(Collection::zset_items)
+                    .unwrap_or_default();
+                collect_hits_scan(&members, center, search)
+            }
+        };
         if let Some(sort) = search.sort {
             sort_hits(&mut hits, sort);
         }
@@ -529,13 +533,101 @@ struct GeoHashBounds {
     max_lat: f64,
 }
 
-fn collect_hits(members: &[(&[u8], f64)], center: (f64, f64), search: &Search) -> Vec<Hit> {
+fn geo_index(data: &mut Data, key: &[u8]) -> Option<Arc<GeoIndex>> {
+    let version = data.version(key);
+    let epoch = data.epoch();
+    if let Some(version) = version
+        && let Some(index) = data.cached_geo_index(key, epoch, version)
+    {
+        return Some(index);
+    }
+    let index = {
+        let collection = data.entries.get(key)?.collection.as_ref()?;
+        build_geo_index(collection)?
+    };
+    if let Some(version) = version {
+        data.store_geo_index(key.to_vec(), epoch, version, Arc::clone(&index));
+    }
+    Some(index)
+}
+
+fn build_geo_index(collection: &Collection) -> Option<Arc<GeoIndex>> {
+    let mut bytes = 0usize;
+    match collection {
+        Collection::ZSet(values) => {
+            for member in values.keys() {
+                bytes = bytes
+                    .checked_add(std::mem::size_of::<(f64, Vec<u8>)>())?
+                    .checked_add(member.len())?;
+            }
+        }
+        Collection::ZSetPack(values) => {
+            for (member, _) in values {
+                bytes = bytes
+                    .checked_add(std::mem::size_of::<(f64, Vec<u8>)>())?
+                    .checked_add(member.len())?;
+            }
+        }
+        _ => return None,
+    }
+    if bytes > MAX_GEO_INDEX_BYTES {
+        return None;
+    }
+    let mut entries = Vec::with_capacity(collection.zset_len()?);
+    match collection {
+        Collection::ZSet(values) => {
+            entries.extend(
+                values
+                    .iter()
+                    .map(|(member, score)| (*score, member.clone())),
+            );
+        }
+        Collection::ZSetPack(values) => {
+            entries.extend(
+                values
+                    .iter()
+                    .map(|(member, score)| (*score, member.clone())),
+            );
+        }
+        _ => return None,
+    }
+    entries.sort_unstable_by(|left, right| {
+        left.0
+            .total_cmp(&right.0)
+            .then_with(|| left.1.cmp(&right.1))
+    });
+    Some(Arc::new(GeoIndex { entries, bytes }))
+}
+
+fn collect_hits_index(index: &GeoIndex, center: (f64, f64), search: &Search) -> Vec<Hit> {
+    let cells = search_cells(center, &search.shape);
+    let mut collector = HitCollector::new(search);
+    'cells: for cell in cells {
+        let shift = 52 - u32::from(cell.step) * 2;
+        let min_score = (cell.bits << shift) as f64;
+        let max_score = ((cell.bits + 1) << shift) as f64;
+        let start = index
+            .entries
+            .partition_point(|(score, _)| score.total_cmp(&min_score).is_lt());
+        let end = index
+            .entries
+            .partition_point(|(score, _)| score.total_cmp(&max_score).is_lt());
+        for (score, member) in &index.entries[start..end] {
+            if collector.consider(member, *score, center, search) {
+                break 'cells;
+            }
+        }
+    }
+    collector.finish()
+}
+
+fn collect_hits_scan(members: &[(&[u8], f64)], center: (f64, f64), search: &Search) -> Vec<Hit> {
     let cells = search_cells(center, &search.shape);
     let mut ordered = members.to_vec();
     ordered.sort_unstable_by(|left, right| {
         left.1.total_cmp(&right.1).then_with(|| left.0.cmp(right.0))
     });
-    let mut hits = Vec::new();
+    let mut collector = HitCollector::new(search);
     'cells: for cell in cells {
         let shift = 52 - u32::from(cell.step) * 2;
         let min_score = cell.bits << shift;
@@ -548,35 +640,165 @@ fn collect_hits(members: &[(&[u8], f64)], center: (f64, f64), search: &Search) -
             if hash >= max_score {
                 break;
             }
-            let Some((lon, lat)) = decode_geohash(*score) else {
-                continue;
-            };
-            let distance = haversine(center.0, center.1, lon, lat);
-            let inside = match &search.shape {
-                Shape::Radius(radius) => distance <= *radius,
-                Shape::Box { width, height } => {
-                    let latitude_distance = haversine(center.0, center.1, center.0, lat);
-                    latitude_distance <= *height / 2.0
-                        && haversine(center.0, lat, lon, lat) <= *width / 2.0
-                }
-                Shape::Polygon { vertices } => point_in_polygon(lon, lat, vertices),
-            };
-            if !inside {
-                continue;
-            }
-            hits.push(Hit {
-                member: member.to_vec(),
-                distance,
-                hash,
-                lon,
-                lat,
-            });
-            if search.any && search.count.is_some_and(|count| hits.len() >= count) {
+            if collector.consider(member, *score, center, search) {
                 break 'cells;
             }
         }
     }
-    hits
+    collector.finish()
+}
+
+struct RankedHit {
+    hit: Hit,
+    sort: Sort,
+}
+
+impl PartialEq for RankedHit {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == Ordering::Equal
+    }
+}
+
+impl Eq for RankedHit {}
+
+impl PartialOrd for RankedHit {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for RankedHit {
+    fn cmp(&self, other: &Self) -> Ordering {
+        badness_cmp(
+            self.hit.distance,
+            &self.hit.member,
+            other.hit.distance,
+            &other.hit.member,
+            self.sort,
+        )
+    }
+}
+
+/// Compare how bad two hits are for a bounded top-k heap. The heap keeps the
+/// worst hit at its top so a better candidate can replace it.
+fn badness_cmp(
+    left_distance: f64,
+    left_member: &[u8],
+    right_distance: f64,
+    right_member: &[u8],
+    sort: Sort,
+) -> Ordering {
+    match sort {
+        Sort::Asc => left_distance
+            .total_cmp(&right_distance)
+            .then_with(|| left_member.cmp(right_member)),
+        Sort::Desc => right_distance
+            .total_cmp(&left_distance)
+            .then_with(|| left_member.cmp(right_member)),
+    }
+}
+
+/// Shared candidate collector. It uses a bounded heap for small sorted+counted
+/// searches and a plain vector otherwise, preserving the exact final ordering.
+struct HitCollector {
+    hits: Vec<Hit>,
+    heap: Option<BinaryHeap<RankedHit>>,
+    sort: Option<Sort>,
+    count: Option<usize>,
+    any: bool,
+    top_k: usize,
+}
+
+impl HitCollector {
+    fn new(search: &Search) -> Self {
+        let top_k = match (search.sort, search.count) {
+            (Some(_), Some(count)) if !search.any && count <= MAX_TOPK_HITS => count,
+            _ => 0,
+        };
+        Self {
+            hits: Vec::new(),
+            heap: (top_k > 0).then(|| BinaryHeap::with_capacity(top_k)),
+            sort: search.sort,
+            count: search.count,
+            any: search.any,
+            top_k,
+        }
+    }
+
+    /// Return true when the caller can stop walking candidates.
+    fn consider(&mut self, member: &[u8], score: f64, center: (f64, f64), search: &Search) -> bool {
+        let Some((lon, lat)) = decode_geohash(score) else {
+            return false;
+        };
+        let distance = haversine(center.0, center.1, lon, lat);
+        let inside = match &search.shape {
+            Shape::Radius(radius) => distance <= *radius,
+            Shape::Box { width, height } => {
+                let latitude_distance = haversine(center.0, center.1, center.0, lat);
+                latitude_distance <= *height / 2.0
+                    && haversine(center.0, lat, lon, lat) <= *width / 2.0
+            }
+            Shape::Polygon { vertices } => point_in_polygon(lon, lat, vertices),
+        };
+        if !inside {
+            return false;
+        }
+        if self.top_k > 0 {
+            let sort = self.sort.expect("top-k requires a sort");
+            let replace = self.heap.as_ref().is_some_and(|heap| {
+                heap.len() >= self.top_k
+                    && heap.peek().is_some_and(|worst| {
+                        badness_cmp(
+                            distance,
+                            member,
+                            worst.hit.distance,
+                            &worst.hit.member,
+                            sort,
+                        ) == Ordering::Less
+                    })
+            });
+            let keep = replace
+                || self
+                    .heap
+                    .as_ref()
+                    .is_some_and(|heap| heap.len() < self.top_k);
+            if keep {
+                let hit = make_hit(member, distance, score, lon, lat);
+                let heap = self.heap.as_mut().expect("top-k heap");
+                if heap.len() >= self.top_k {
+                    heap.pop();
+                }
+                heap.push(RankedHit { hit, sort });
+            }
+            return false;
+        }
+        self.hits.push(make_hit(member, distance, score, lon, lat));
+        let reached = self.count.is_some_and(|count| self.hits.len() >= count);
+        reached && self.any || (reached && self.sort.is_none())
+    }
+
+    fn finish(mut self) -> Vec<Hit> {
+        if let Some(heap) = self.heap {
+            self.hits = heap.into_iter().map(|ranked| ranked.hit).collect();
+        }
+        if let Some(sort) = self.sort {
+            sort_hits(&mut self.hits, sort);
+        }
+        if let Some(count) = self.count {
+            self.hits.truncate(count);
+        }
+        self.hits
+    }
+}
+
+fn make_hit(member: &[u8], distance: f64, score: f64, lon: f64, lat: f64) -> Hit {
+    Hit {
+        member: member.to_vec(),
+        distance,
+        hash: score as u64,
+        lon,
+        lat,
+    }
 }
 
 fn search_cells(center: (f64, f64), shape: &Shape) -> Vec<GeoHashCell> {
@@ -1373,6 +1595,174 @@ mod tests {
         let mut out = Vec::new();
         assert_eq!(store.execute(args, &mut out), Action::Continue);
         out
+    }
+
+    fn geo_collection(points: &[(&str, f64, f64)]) -> Collection {
+        Collection::ZSet(
+            points
+                .iter()
+                .map(|(member, lon, lat)| {
+                    (
+                        member.as_bytes().to_vec(),
+                        interleave_geohash(*lon, *lat) as f64,
+                    )
+                })
+                .collect(),
+        )
+    }
+
+    fn search_shape(shape: Shape, sort: Option<Sort>, count: Option<usize>, any: bool) -> Search {
+        Search {
+            from: FromSpec::LonLat(0.0, 0.0),
+            shape,
+            sort,
+            count,
+            any,
+            with_coord: false,
+            with_dist: false,
+            with_hash: false,
+            storedist: false,
+            conversion: 1.0,
+        }
+    }
+
+    #[test]
+    fn index_and_scan_paths_return_identical_hits_for_every_shape() {
+        let mut points = Vec::new();
+        for index in 0..2_000 {
+            let lon = -20.0 + (index % 100) as f64 * 0.4;
+            let lat = -20.0 + (index / 100) as f64 * 1.0;
+            points.push((format!("p{index}").into_bytes(), lon, lat));
+        }
+        let collection = Collection::ZSet(
+            points
+                .iter()
+                .map(|(member, lon, lat)| (member.clone(), interleave_geohash(*lon, *lat) as f64))
+                .collect(),
+        );
+        let members = collection.zset_items().unwrap();
+        let index = build_geo_index(&collection).expect("index");
+        let shapes = [
+            Shape::Radius(1.0),
+            Shape::Radius(500_000.0),
+            Shape::Radius(20_000_000.0),
+            Shape::Box {
+                width: 4_000_000.0,
+                height: 4_000_000.0,
+            },
+            Shape::Polygon {
+                vertices: vec![(-20.0, -20.0), (20.0, -20.0), (20.0, 20.0), (-20.0, 20.0)],
+            },
+        ];
+        for shape in shapes {
+            for sort in [None, Some(Sort::Asc), Some(Sort::Desc)] {
+                for count in [None, Some(10), Some(50)] {
+                    for any in [false, true] {
+                        if any && count.is_none() {
+                            continue;
+                        }
+                        let search = search_shape(shape.clone(), sort, count, any);
+                        let indexed = collect_hits_index(&index, (0.0, 0.0), &search);
+                        let scan = collect_hits_scan(&members, (0.0, 0.0), &search);
+                        assert_eq!(
+                            indexed, scan,
+                            "shape={:?} sort={:?} count={:?} any={any}",
+                            search.shape, search.sort, search.count
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn index_matches_scan_at_edges_poles_and_duplicates() {
+        let collection = geo_collection(&[
+            ("a", 180.0, 0.0),
+            ("b", -180.0, 0.0),
+            ("c", 0.0, 85.05112878),
+            ("d", 0.0, -85.05112878),
+            ("e", 0.0, 0.0),
+            ("f", 0.0, 0.0),
+            ("boundary", 0.0, 45.0),
+        ]);
+        let members = collection.zset_items().unwrap();
+        let index = build_geo_index(&collection).unwrap();
+        for center in [(180.0, 0.0), (0.0, 85.0), (0.0, -85.0), (0.0, 0.0)] {
+            let search = search_shape(
+                Shape::Radius(if center.0 == 0.0 && center.1 == 0.0 {
+                    500_000.0
+                } else {
+                    1_000.0
+                }),
+                Some(Sort::Asc),
+                None,
+                false,
+            );
+            assert_eq!(
+                collect_hits_index(&index, center, &search),
+                collect_hits_scan(&members, center, &search),
+                "center={center:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn sorted_set_mutations_invalidate_the_cached_index() {
+        let store = ShardExecutor::new(4096);
+        assert_eq!(
+            run(
+                &store,
+                &[b"GEOADD", b"g", b"0", b"0", b"origin", b"1", b"0", b"east",],
+            ),
+            b":2\r\n"
+        );
+        let search: &[&[u8]] = &[
+            b"GEOSEARCH",
+            b"g",
+            b"FROMLONLAT",
+            b"0",
+            b"0",
+            b"BYRADIUS",
+            b"500",
+            b"km",
+            b"ASC",
+        ];
+        let first = run(&store, search);
+        assert!(first.starts_with(b"*2\r\n"), "{first:?}");
+        {
+            let data = store.data.borrow();
+            assert_eq!(data.geo_index.len(), 1);
+            assert!(data.geo_index_bytes > 0);
+        }
+
+        // ZPOPMIN removes in place (no put_collection), so the version stamp is
+        // the only invalidation signal for this path.
+        let popped = run(&store, &[b"ZPOPMIN", b"g"]);
+        assert!(popped.starts_with(b"*2\r\n"), "{popped:?}");
+        let after_pop = run(&store, search);
+        assert!(after_pop.starts_with(b"*1\r\n"), "{after_pop:?}");
+
+        // Replacing a score and adding a far member both advance the version.
+        assert_eq!(
+            run(&store, &[b"GEOADD", b"g", b"20", b"20", b"far",],),
+            b":1\r\n"
+        );
+        assert_eq!(run(&store, &[b"ZREM", b"g", b"east"]), b":1\r\n");
+        let after_mutation = run(&store, search);
+        assert!(after_mutation.starts_with(b"*0\r\n"), "{after_mutation:?}");
+    }
+
+    #[test]
+    fn index_skips_builds_that_exceed_the_memory_bound() {
+        // A tiny collection is indexable; a simulated huge member budget is not.
+        let collection = geo_collection(&[("a", 0.0, 0.0), ("b", 1.0, 1.0)]);
+        assert!(build_geo_index(&collection).is_some());
+        let oversized = Collection::ZSetPack(vec![
+            (vec![b'x'; MAX_GEO_INDEX_BYTES / 2 + 1], 0.0),
+            (vec![b'y'; MAX_GEO_INDEX_BYTES / 2 + 1], 1.0),
+        ]);
+        assert!(build_geo_index(&oversized).is_none());
     }
 
     #[test]
