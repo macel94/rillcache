@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "dragonfly": {
-    "version": "2.0.2",
-    "url": "https://github.com/dragonflydb/dragonfly/releases/download/v2.0.2/dragonfly-x86_64.tar.gz",
-    "sha256": "eb9dfe654c69ab190cb3aa329ed3599ebe19c5e9a3a437bb7bc38ef52f665c88",
-    "license_url": "https://raw.githubusercontent.com/dragonflydb/dragonfly/v2.0.2/LICENSE.md",
-    "license_sha256": "6bc246b6ec377f6db8eea1bc4f9701faad37d3a54e2b914241a258cc3cd2f369",
-    "license": "BSL-1.1; non-production benchmark use only"
+    "version": "2.2.0",
+    "url": "https://github.com/dragonflydb/dragonfly/releases/download/v2.2.0/dragonfly-x86_64.tar.gz",
+    "sha256": "532f86e3a6b6ba87bad41a2600640f7b589d627200a074a26da6da558bec11d8",
+    "license_url": "https://raw.githubusercontent.com/dragonflydb/dragonfly/v2.2.0/LICENSE.md",
+    "license_sha256": "2fa40ad2d0c664060cef51fa01d7d6c6651c81a8d46f8942d1dd39b88a24a29a",
+    "license": "DSAL; non-production benchmark use only"
   },
   "garnet": {
     "version": "2.2.5",

@@ -52,7 +52,7 @@ accounting, TYPE, RENAME and deep same-database COPY; byte-oriented KEYS and
 RANDOMKEY inspect that same keyspace. See [keyspace limits](../keyspace.md).
 For ACL users without a literal all-key read grant, `KEYS`, `SCAN`, `RANDOMKEY`
 and `DBSIZE` return an explicit keyspace-wide `NOPERM`; `FLUSHDB` and `FLUSHALL`
-require an all-key write grant. Redis/Valkey 9.1.2 do not apply key patterns to
+require an all-key write grant. The pinned Redis and Valkey references do not apply key patterns to
 these keyless commands (their ACL DRYRUN allows them), so this profile
 intentionally denies them rather than disclose or mutate keys outside a user's
 patterns. Root/all-key users retain the existing behavior. CONFIG GET/SET

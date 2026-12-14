@@ -11,12 +11,12 @@
   },
   "references": {
     "redis": {
-      "version": "8.10.2",
-      "sha256": "541a374b753a8405683dd88560465791acc98cf09445ef10ec1bd286904273e8"
+      "version": "8.12.2",
+      "sha256": "b38d5d37bd6de9310070efa6575af9198b3cbbe89c1f4ebd38661767f0654d55"
     },
     "valkey": {
-      "version": "9.1.2",
-      "sha256": "19c23908e7d57e8d91ef85b41f5646307582f10f4f0fb999bbf89ed24ec9c983"
+      "version": "9.2.2",
+      "sha256": "3f9c5968701a17f16497f77396e2d1ea658c65533a455a0584d7d93fb6c072c8"
     }
   },
   "deployment": {
@@ -71,16 +71,18 @@
           "redis",
           "valkey"
         ],
-        "reason": "Conditional delete shipped after both pinned reference revisions. Published as a candidate extension, not a compatibility row."
+        "reason": "Conditional delete added after the Redis 8.12.2 revision; Redis 8.12.2 does not ship it and Valkey 9.2.2 does. Published as a candidate extension, not a compatibility row."
       },
       {
         "id": "delex-valkey",
         "command": "delex",
-        "field": "presence",
+        "field": "arity",
         "references": [
           "valkey"
         ],
-        "reason": "Redis 8.10.2 conditional delete variant; Valkey 9.1.2 does not ship it. The candidate follows the Redis name."
+        "candidate": -2,
+        "reference": 4,
+        "reason": "Redis 8.12.2 and the candidate expose the original two-argument DELEX; Valkey 9.2.2 now ships a four-argument DELEX. The candidate keeps the Redis name and arity, and DELEX semantics are pinned by tests/conditional_write.rs."
       },
       {
         "id": "sdiffcard-valkey",
@@ -109,6 +111,39 @@
           "valkey"
         ],
         "reason": "Private Rillcache-to-Rillcache full-resynchronisation handshake, advertised by COMMAND only so ACL rules can grant or deny it. No pinned reference reports or serves it; a native peer cannot use it (docs/replication.md, docs/unsupported.md)."
+      },
+      {
+        "id": "exec-valkey-arity",
+        "command": "exec",
+        "field": "arity",
+        "references": [
+          "valkey"
+        ],
+        "candidate": 1,
+        "reference": -1,
+        "reason": "EXEC takes no arguments in the candidate and Redis 8.12.2; Valkey 9.2.2 declares variable arity metadata while still rejecting arguments. Behavior is pinned by the transaction suite."
+      },
+      {
+        "id": "move-valkey-arity",
+        "command": "move",
+        "field": "arity",
+        "references": [
+          "valkey"
+        ],
+        "candidate": 3,
+        "reference": -3,
+        "reason": "MOVE always reports the explicit database-0-only boundary with exactly three arguments; Valkey 9.2.2 declares variable arity metadata. The bounded reply is pinned by tests/boundaries.rs."
+      },
+      {
+        "id": "sismember-valkey-arity",
+        "command": "sismember",
+        "field": "arity",
+        "references": [
+          "valkey"
+        ],
+        "candidate": 3,
+        "reference": -3,
+        "reason": "SISMEMBER takes exactly key and member; Valkey 9.2.2 declares variable arity metadata for a multi-member extension the candidate does not implement. Exact replies are pinned by the set tests."
       }
     ],
     "declared_noops": [

@@ -3,8 +3,8 @@
 Status: research and design note, 4 November 2026. This document compares
 architectural approaches, not feature checklists, benchmark victories or
 production-readiness claims. The reference releases used for source reading and
-the repository's pinned comparisons are Redis 8.10.2, Valkey 9.1.2 and Dragonfly
-2.0.2. Those pins are reproducible snapshots, not an evergreen "latest" claim.
+the repository's pinned comparisons are Redis 8.12.2, Valkey 9.2.2 and Dragonfly
+2.2.0. Those pins are reproducible snapshots, not an evergreen "latest" claim.
 
 The question is deliberately narrow: **where does command execution happen, how
 does I/O reach it, where does data live, and what does each choice cost?** The

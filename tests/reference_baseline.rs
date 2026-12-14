@@ -1902,8 +1902,8 @@ fn run_supported_corpus(address: SocketAddr, suffix: &[u8], kind: &str) {
         Resp::Integer(4_102_444_800_123),
     );
 
-    // Redis 8.10.2 returns null for a missing key before validating this GETEX TTL;
-    // Valkey 9.1.2 reports the invalid TTL. The project deliberately follows Redis.
+    // Redis 8.12.2 returns null for a missing key before validating this GETEX TTL;
+    // Valkey 9.2.2 reports the invalid TTL. The project deliberately follows Redis.
     let getex = client
         .command(&[b"GETEX", &absent_key, b"EX", b"invalid"])
         .unwrap();

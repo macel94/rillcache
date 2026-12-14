@@ -37,7 +37,7 @@ Redis/Valkey compatibility, production readiness, or a universal performance cla
 
 ## Pins, build and cache
 
-`ci/upstream/pins.json` records Rust **1.100.1**, Redis **8.10.2**, Valkey **9.1.2**,
+`ci/upstream/pins.json` records Rust **1.100.1**, Redis **8.12.2**, Valkey **9.2.2**,
 archive SHA-256s and tag commit identities. Version/checksum pins are checked
 against `benchmarks/targets.mk`; Rust must match `rust-toolchain.toml`. The build
 is the existing `rillcache` Cargo binary with default features:
@@ -89,8 +89,8 @@ python3 scripts/upstream/differential.py \\
 ```
 
 `prepare.py` itself refuses to build outside Actions; it checksum-verifies the
-pinned source archives and builds the candidate plus pinned Redis 8.10.2 and
-Valkey 9.1.2 servers. Do not use binaries from another head/run or unverified
+pinned source archives and builds the candidate plus pinned Redis 8.12.2 and
+Valkey 9.2.2 servers. Do not use binaries from another head/run or unverified
 source trees. The runner also defaults `--candidate` to that prepared candidate.
 The output directory retains `result.json`, each owned server's command identity
 and logs, candidate hash, reference versions, exact replies/errors, divergences

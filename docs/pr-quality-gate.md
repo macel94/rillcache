@@ -194,7 +194,7 @@ performance remains Actions-only; mocked/replayed tests are not performance wins
 ### Same-setup Dragonfly comparison
 
 The same required four-CPU job also runs a diagnostic Dragonfly comparison. It
-downloads the official checksum-pinned Dragonfly `v2.0.2` x86_64 release,
+downloads the official checksum-pinned Dragonfly `v2.2.0` x86_64 release,
 verifies the archive SHA-256, and runs the identical five commands at P1/P16 with
 the same official `valkey-benchmark`, 8 clients, 1024 random keys, 64-byte
 values, 8,000 warmups and ten-second samples. All ten Dragonfly medians and every

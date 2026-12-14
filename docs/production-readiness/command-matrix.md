@@ -15,8 +15,8 @@ not recorded in [unsupported surfaces](../unsupported.md) or the
 
 ## Method
 
-- References: Redis `8.10.2` and Valkey
-  `9.1.2`, both pinned in
+- References: Redis `8.12.2` and Valkey
+  `9.2.2`, both pinned in
   [`benchmarks/targets.mk`](../../benchmarks/targets.mk) and queried through
   their own `COMMAND` reply. The committed inventory is
   [`tests/fixtures/upstream-command-inventory.tsv`](../../tests/fixtures/upstream-command-inventory.tsv),
@@ -50,19 +50,19 @@ python3 scripts/command_matrix.py --spawn target/debug/rillcache --write
 
 | Row set | Count |
 | --- | --- |
-| Pinned upstream names | 463 |
+| Pinned upstream names | 500 |
 | Advertised by the tested head | 248 |
 | Advertised and absent from both references | 1 |
-| Upstream top-level commands not advertised | 57 |
-| ... returning the standard unknown-command error | 54 |
+| Upstream top-level commands not advertised | 84 |
+| ... returning the standard unknown-command error | 81 |
 | ... returning a named capability error | 3 |
 | ... returning another argument error | 0 |
-| Subcommands of advertised containers | 139 |
+| Subcommands of advertised containers | 145 |
 | ... answered by the container | 53 |
 | ... rejected with a named capability error | 42 |
-| ... rejected as an unknown/unsupported subcommand | 23 |
+| ... rejected as an unknown/unsupported subcommand | 29 |
 | ... rejected by argument validation | 21 |
-| Subcommands of excluded containers | 20 |
+| Subcommands of excluded containers | 24 |
 
 ## Advertised commands
 
@@ -99,12 +99,12 @@ metadata and whether each pinned reference also reports the name.
 | `decr` | 2 | write, denyoom, fast | 2 | 2 |
 | `decrby` | 3 | write, denyoom, fast | 3 | 3 |
 | `del` | -2 | write | -2 | -2 |
-| `delex` | -2 | write, fast | -2 | absent |
+| `delex` | -2 | write, fast | -2 | 4 |
 | `delifeq` | 3 | write, fast | absent | 3 |
 | `digest` | 2 | readonly, fast | 2 | absent |
 | `discard` | 1 | noscript, loading, stale, fast | 1 | 1 |
 | `echo` | 2 | fast | 2 | 2 |
-| `exec` | 1 | noscript, loading, stale, skip_monitor, skip_slowlog | 1 | 1 |
+| `exec` | 1 | noscript, loading, stale, skip_monitor, skip_slowlog | 1 | -1 |
 | `exists` | -2 | readonly, fast | -2 | -2 |
 | `expire` | -3 | write, fast | -3 | -3 |
 | `expireat` | -3 | write, fast | -3 | -3 |
@@ -183,7 +183,7 @@ metadata and whether each pinned reference also reports the name.
 | `mget` | -2 | readonly, fast | -2 | -2 |
 | `module` | -2 | - | -2 | -2 |
 | `monitor` | 1 | admin, noscript, loading, stale | 1 | 1 |
-| `move` | 3 | write, fast | 3 | 3 |
+| `move` | 3 | write, fast | 3 | -3 |
 | `mset` | -3 | write, denyoom | -3 | -3 |
 | `msetex` | -4 | write, denyoom | -4 | -4 |
 | `msetnx` | -3 | write, denyoom | -3 | -3 |
@@ -239,7 +239,7 @@ metadata and whether each pinned reference also reports the name.
 | `sinter` | -2 | readonly | -2 | -2 |
 | `sintercard` | -3 | readonly | -3 | -3 |
 | `sinterstore` | -3 | write, denyoom | -3 | -3 |
-| `sismember` | 3 | readonly, fast | 3 | 3 |
+| `sismember` | 3 | readonly, fast | 3 | -3 |
 | `slaveof` | 3 | admin, noscript, stale, no_async_loading | 3 | 3 |
 | `slowlog` | -2 | admin, noscript, loading, stale, slow | -2 | -2 |
 | `smembers` | 2 | readonly | 2 | 2 |
@@ -360,7 +360,10 @@ absent command fails explicitly instead of silently succeeding or hanging.
 | `arseek` | 3 | absent | `ERR unknown command` |
 | `arset` | -4 | absent | `ERR unknown command` |
 | `backup` | 2 | absent | `ERR unknown command` |
+| `bitrangeintarray` | -4 | absent | `ERR unknown command` |
+| `bless` | -2 | absent | `ERR unknown command` |
 | `blmovem` | -6 | absent | `ERR unknown command` |
+| `bzmove` | -5 | absent | `ERR unknown command` |
 | `clusterscan` | absent | -2 | `ERR unknown command` |
 | `commandlog` | absent | -2 | `ERR unknown command` |
 | `debug` | -2 | -2 | `ERR unknown command` |
@@ -372,19 +375,43 @@ absent command fails explicitly instead of silently succeeding or hanging.
 | `fcall` | -3 | -3 | `ERR unknown command` |
 | `fcall_ro` | -3 | -3 | `ERR unknown command` |
 | `himport` | -2 | absent | `ERR unknown command` |
-| `hotkeys` | -2 | absent | `ERR unknown command` |
-| `increx` | -2 | absent | `ERR unknown command` |
+| `hotkeys` | -2 | -2 | `ERR unknown command` |
+| `increx` | -2 | -2 | `ERR unknown command` |
 | `lmovem` | -5 | absent | `ERR unknown command` |
 | `lolwut` | -1 | -1 | `ERR unknown command` |
 | `migrate` | -6 | -6 | `ERR DUMP, RESTORE and MIGRATE are not supported by this bounded server; use the append-only journal or rillcache-backup` |
+| `phdel` | absent | -3 | `ERR unknown command` |
+| `phget` | absent | -4 | `ERR unknown command` |
+| `phgetall` | absent | 3 | `ERR unknown command` |
+| `phmget` | absent | -6 | `ERR unknown command` |
+| `phmset` | absent | -7 | `ERR unknown command` |
+| `phpathcount` | absent | -2 | `ERR unknown command` |
+| `phpathdel` | absent | -3 | `ERR unknown command` |
+| `phpathexists` | absent | 3 | `ERR unknown command` |
+| `phpathscan` | absent | -3 | `ERR unknown command` |
+| `phprefixes` | absent | -3 | `ERR unknown command` |
+| `phscan` | absent | -4 | `ERR unknown command` |
+| `phset` | absent | -7 | `ERR unknown command` |
 | `restore` | -4 | -4 | `ERR DUMP, RESTORE and MIGRATE are not supported by this bounded server; use the append-only journal or rillcache-backup` |
 | `restore-asking` | -4 | -4 | `ERR unknown command` |
+| `saddex` | -5 | absent | `ERR unknown command` |
+| `sexpire` | -6 | absent | `ERR unknown command` |
+| `sexpireat` | -6 | absent | `ERR unknown command` |
+| `sexpiretime` | -5 | absent | `ERR unknown command` |
+| `spersist` | -5 | absent | `ERR unknown command` |
+| `spexpire` | -6 | absent | `ERR unknown command` |
+| `spexpireat` | -6 | absent | `ERR unknown command` |
+| `spexpiretime` | -5 | absent | `ERR unknown command` |
+| `spttl` | -5 | absent | `ERR unknown command` |
+| `sttl` | -5 | absent | `ERR unknown command` |
 | `trimslots` | -5 | absent | `ERR unknown command` |
-| `xackdel` | -6 | absent | `ERR unknown command` |
+| `xackdel` | -6 | -6 | `ERR unknown command` |
 | `xcfgset` | -2 | absent | `ERR unknown command` |
-| `xdelex` | -5 | absent | `ERR unknown command` |
+| `xdelex` | -5 | -5 | `ERR unknown command` |
 | `xidmprecord` | 5 | absent | `ERR unknown command` |
 | `xnack` | -7 | absent | `ERR unknown command` |
+| `zmove` | -4 | absent | `ERR unknown command` |
+| `zmovemember` | -6 | absent | `ERR unknown command` |
 
 ## Subcommands of advertised containers
 
@@ -397,15 +424,20 @@ document; every other row returns the recorded error.
 | Subcommand | Redis | Valkey | Reply |
 | --- | --- | --- | --- |
 | `acl\|cat` | -2 | -2 | answered: `array` |
+| `acl\|delrole` | absent | -3 | `ERR unsupported ACL subcommand or invalid arguments` |
 | `acl\|deluser` | -3 | -3 | answered: `integer` |
+| `acl\|digest` | absent | 2 | `ERR unsupported ACL subcommand or invalid arguments` |
 | `acl\|dryrun` | -4 | -4 | `ERR User not found` |
 | `acl\|genpass` | -2 | -2 | answered: `bulk` |
+| `acl\|getrole` | absent | 3 | `ERR unsupported ACL subcommand or invalid arguments` |
 | `acl\|getuser` | 3 | 3 | answered: `null` |
 | `acl\|help` | 2 | 2 | `ERR unsupported ACL subcommand or invalid arguments` |
 | `acl\|list` | 2 | 2 | answered: `array` |
 | `acl\|load` | 2 | 2 | `ERR This instance has no ACL file configured` |
 | `acl\|log` | -2 | -2 | answered: `array` |
+| `acl\|roles` | absent | 2 | `ERR unsupported ACL subcommand or invalid arguments` |
 | `acl\|save` | 2 | 2 | `ERR This instance has no ACL file configured` |
+| `acl\|setrole` | absent | -3 | `ERR unsupported ACL subcommand or invalid arguments` |
 | `acl\|setuser` | -3 | -3 | answered: `status` |
 | `acl\|users` | 2 | 2 | answered: `array` |
 | `acl\|whoami` | 2 | 2 | answered: `bulk` |
@@ -493,6 +525,7 @@ document; every other row returns the recorded error.
 | --- | --- | --- | --- |
 | `config\|get` | -3 | -3 | answered: `array` |
 | `config\|help` | 2 | 2 | `ERR unsupported CONFIG subcommand` |
+| `config\|info` | absent | -3 | `ERR unsupported CONFIG subcommand` |
 | `config\|resetstat` | 2 | 2 | answered: `status` |
 | `config\|rewrite` | 2 | 2 | `ERR CONFIG REWRITE is not supported; startup configuration is read-only` |
 | `config\|set` | -4 | -4 | `ERR CONFIG SET option is unsupported or invalid` |
@@ -620,6 +653,10 @@ container-level row already covers them; they are listed for completeness.
 | `backup\|seal` | 2 | absent | `ERR unknown command` |
 | `backup\|start` | 2 | absent | `ERR unknown command` |
 | `backup\|status` | 2 | absent | `ERR unknown command` |
+| `bless\|clear` | 4 | absent | `ERR unknown command` |
+| `bless\|get` | 3 | absent | `ERR unknown command` |
+| `bless\|scan` | -4 | absent | `ERR unknown command` |
+| `bless\|set` | 4 | absent | `ERR unknown command` |
 | `commandlog\|get` | absent | 4 | `ERR unknown command` |
 | `commandlog\|help` | absent | 2 | `ERR unknown command` |
 | `commandlog\|len` | absent | 3 | `ERR unknown command` |
@@ -628,9 +665,9 @@ container-level row already covers them; they are listed for completeness.
 | `himport\|discardall` | 2 | absent | `ERR unknown command` |
 | `himport\|prepare` | -4 | absent | `ERR unknown command` |
 | `himport\|set` | -5 | absent | `ERR unknown command` |
-| `hotkeys\|get` | 2 | absent | `ERR unknown command` |
-| `hotkeys\|help` | 2 | absent | `ERR unknown command` |
-| `hotkeys\|reset` | 2 | absent | `ERR unknown command` |
+| `hotkeys\|get` | 2 | 2 | `ERR unknown command` |
+| `hotkeys\|help` | 2 | 2 | `ERR unknown command` |
+| `hotkeys\|reset` | 2 | 2 | `ERR unknown command` |
 | `hotkeys\|start` | -2 | absent | `ERR unknown command` |
 | `hotkeys\|stop` | 2 | absent | `ERR unknown command` |
 

@@ -57,7 +57,10 @@ class DifferentialCorpusTests(unittest.TestCase):
                 self.assertTrue(diff.run(root / "out", candidate))
             result = json.loads((root / "out/result.json").read_text())
             self.assertTrue(result["candidate"]["version"])
-            self.assertEqual({"8.10.2", "9.1.2"}, {v["version"] for v in result["references"].values()})
+            self.assertEqual(
+                {diff.common.PINS["upstreams"][name]["version"] for name in ("redis", "valkey")},
+                {v["version"] for v in result["references"].values()},
+            )
             self.assertEqual(["wrong-type"], [d["case"] for d in result["divergences"]])
             wrong_type_seed = manifest["seed"] + next(
                 i for i, case in enumerate(manifest["cases"]) if case["id"] == "wrong-type")

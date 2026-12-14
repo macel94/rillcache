@@ -34,8 +34,8 @@ class ReplyTests(unittest.TestCase):
 
 class EvidenceTests(unittest.TestCase):
     def result(self, **overrides):
-        base = {"schema": 1, "status": "passed", "pins": {"redis": "8.10.2", "valkey": "9.1.2"},
-                "references": {"redis": {"version": "8.10.2", "replica_role": "slave",
+        base = {"schema": 1, "status": "passed", "pins": {"redis": "8.12.2", "valkey": "9.2.2"},
+                "references": {"redis": {"version": "8.12.2", "replica_role": "slave",
                                          "master_link_status": "down", "replica_dbsize": 0,
                                          "full_resync_sent": False,
                                          "candidate_connected_slaves": "0",
@@ -47,7 +47,7 @@ class EvidenceTests(unittest.TestCase):
     def test_summary_reports_every_pin_and_the_exclusion_scope(self):
         text = rex.summary_text(self.result())
         self.assertIn("## Replication exclusion vs pinned replicas: passed", text)
-        self.assertIn("| redis 8.10.2 | slave | down | 0 | False | 0 / 0 |", text)
+        self.assertIn("| redis 8.12.2 | slave | down | 0 | False | 0 / 0 |", text)
         # Native peers cannot attach: mixed-version replication stays excluded,
         # and the separate Rillcache-to-Rillcache link is not claimed here.
         self.assertIn("PSYNC/SYNC are refused", text)

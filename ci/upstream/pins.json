@@ -1,27 +1,55 @@
 {
   "schema": 1,
   "rust": "1.100.1",
-  "candidate_build": ["cargo", "build", "--release", "--locked", "--offline", "--bin", "rillcache"],
-  "native_make_args": ["MALLOC=libc", "BUILD_TLS=no", "OPTIMIZATION=-O3"],
+  "candidate_build": [
+    "cargo",
+    "build",
+    "--release",
+    "--locked",
+    "--offline",
+    "--bin",
+    "rillcache"
+  ],
+  "native_make_args": [
+    "MALLOC=libc",
+    "BUILD_TLS=no",
+    "OPTIMIZATION=-O3"
+  ],
   "upstreams": {
     "redis": {
-      "version": "8.10.2",
-      "revision": "498ecd0d6d007db11ddb3aea9428552598a78622",
-      "url": "https://github.com/redis/redis/archive/refs/tags/8.10.2.tar.gz",
-      "sha256": "541a374b753a8405683dd88560465791acc98cf09445ef10ec1bd286904273e8"
+      "version": "8.12.2",
+      "revision": "048c952b2e2625af56ed152431a18556804a322d",
+      "url": "https://github.com/redis/redis/archive/refs/tags/8.12.2.tar.gz",
+      "sha256": "b38d5d37bd6de9310070efa6575af9198b3cbbe89c1f4ebd38661767f0654d55"
     },
     "valkey": {
-      "version": "9.1.2",
-      "revision": "7f1dffedff6de73058b2c2a389422b6ecd56c8fb",
-      "url": "https://github.com/valkey-io/valkey/archive/refs/tags/9.1.2.tar.gz",
-      "sha256": "19c23908e7d57e8d91ef85b41f5646307582f10f4f0fb999bbf89ed24ec9c983"
+      "version": "9.2.2",
+      "revision": "c949477343c6fcdd984530d905f8b73f35951da8",
+      "url": "https://github.com/valkey-io/valkey/archive/refs/tags/9.2.2.tar.gz",
+      "sha256": "3f9c5968701a17f16497f77396e2d1ea658c65533a455a0584d7d93fb6c072c8"
     }
   },
-  "load_generator": {"upstream": "redis", "binary": "src/redis-benchmark", "protocol": "RESP2"},
+  "load_generator": {
+    "upstream": "redis",
+    "binary": "src/redis-benchmark",
+    "protocol": "RESP2"
+  },
   "actions": {
-    "actions/checkout": {"version": "v7.0.1", "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1"},
-    "actions/cache": {"version": "v6.1.0", "sha": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9"},
-    "actions/upload-artifact": {"version": "v7.0.2", "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9"},
-    "actions/download-artifact": {"version": "v8.0.2", "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333"}
+    "actions/checkout": {
+      "version": "v7.0.1",
+      "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1"
+    },
+    "actions/cache": {
+      "version": "v6.1.0",
+      "sha": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9"
+    },
+    "actions/upload-artifact": {
+      "version": "v7.0.2",
+      "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+    },
+    "actions/download-artifact": {
+      "version": "v8.0.2",
+      "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333"
+    }
   }
 }

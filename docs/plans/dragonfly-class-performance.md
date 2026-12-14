@@ -43,7 +43,7 @@ Rillcache is already competitive at the same core count.
 ## Implemented: same-setup Dragonfly comparison in CI
 
 The required `Valkey 4-CPU performance gate` job now also downloads the official
-checksum-pinned Dragonfly `v2.0.2` x86_64 release and runs the **same** five
+checksum-pinned Dragonfly `v2.2.0` x86_64 release and runs the **same** five
 commands at P1/P16, 8 clients, 1024 keys, 64-byte values, 8,000 warmups and
 official ten-second samples. Rillcache must strictly beat Dragonfly in all ten
 medians. The check name and required-context inventory remain unchanged, so no

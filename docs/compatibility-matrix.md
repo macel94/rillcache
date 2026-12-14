@@ -14,9 +14,9 @@ fails through `tests/documentation.rs`.
 
 | Upstream | Version | Pinned source | Exercised by |
 | --- | --- | --- | --- |
-| Redis | 8.10.2 | `ci/upstream/pins.json` (`revision 498ecd0d`) | `.github/workflows/upstream-compatibility.yml` — Tcl matrix rows and the command matrix |
-| Valkey | 9.1.2 | `ci/upstream/pins.json` (`revision 7f1dffed`) | `.github/workflows/upstream-compatibility.yml` — Tcl matrix rows; `.github/workflows/upstream-performance.yml` and the protected Valkey gates |
-| Dragonfly | 2.0.2 | `ci/daily-pins.json` | `.github/workflows/benchmarks.yml` — daily comparison only, never a gate |
+| Redis | 8.12.2 | `ci/upstream/pins.json` (`revision 048c952b`) | `.github/workflows/upstream-compatibility.yml` — Tcl matrix rows and the command matrix |
+| Valkey | 9.2.2 | `ci/upstream/pins.json` (`revision c9494773`) | `.github/workflows/upstream-compatibility.yml` — Tcl matrix rows; `.github/workflows/upstream-performance.yml` and the protected Valkey gates |
+| Dragonfly | 2.2.0 | `ci/daily-pins.json` (daily comparison) and `benchmarks/targets.mk` (advisory 4-CPU comparison) | `.github/workflows/benchmarks.yml` — daily comparison only, never a gate |
 | Garnet | 2.2.5 | `ci/daily-pins.json` | `.github/workflows/benchmarks.yml` — daily comparison only, never a gate |
 | dotnet | 10.0.14 | `ci/daily-pins.json` | `.github/workflows/benchmarks.yml` — daily comparison only, never a gate |
 | dotnet_sdk | 10.0.404 | `ci/daily-pins.json` | Disposable pilot host only (`ci/pilot-host-cloud-init.yaml`); never a gate or runtime dependency |
