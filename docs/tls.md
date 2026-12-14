@@ -18,12 +18,24 @@ post-quantum key exchange, and `0.23.49` also deprecated the implicit-provider
 builder constructors. In that release line the ring provider constructor is the
 only public way to obtain ring-backed crypto, so moving the pin would require
 either a suppressed deprecation or the `aws-lc-rs` provider (a new vendored
-C/asm dependency). Both are owner dependency-policy decisions, tracked in
-[issue #968](https://github.com/macel94/rillcache/issues/968). The pin stays at
-the reviewed `0.23.47` until that decision is recorded; reopen the hold
-immediately if an upstream advisory affects `0.23.47`. Every TLS configuration
-here is built with `builder_with_provider`, so the explicit-provider half of the
-migration is already in place.
+C/asm dependency).
+
+The recorded [decision](security/rustls-crypto-provider.md) (issue #968) is
+**option A: hold `0.23.47` with the ring provider**, with review date
+**2027-03-15** and an advisory watch on rustls, RustSec and ring. Consequences of
+the hold on this listener: the provider offers the TLS 1.3 suites
+`AES_256_GCM_SHA384`, `AES_128_GCM_SHA256` and `CHACHA20_POLY1305_SHA256`, the
+key-exchange groups `X25519`, `SECP256R1` and `SECP384R1`, and **no
+post-quantum hybrid key exchange**. Adopting `aws-lc-rs` (which enables PQ
+hybrid groups such as `X25519MLKEM768`) requires its own measured prototype and
+owner approval, and changes the vendored dependency, licence and notice set.
+
+The hold is an accepted exception in `scripts/dependency_freshness.py` (it
+reports `ACCEPTED`, not unexplained lag, and fails when the lock drifts from the
+pin or the review date passes) and is asserted by `tests/policy.rs`. Reopen the
+hold immediately if an upstream advisory affects `0.23.47`. Every TLS
+configuration here is built with `builder_with_provider`, so the
+explicit-provider half of the migration is already in place.
 
 ## Protocol scope
 

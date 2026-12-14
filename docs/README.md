@@ -39,6 +39,7 @@ project's front page.
 - [Security](security.md) and [TLS](tls.md): passwords, ACLs, audit tooling and encrypted listeners.
 - [Overload and slow-reader policy](overload-policy.md): enforced thresholds and what clients see when they cross one.
 - [Security threat model](security/threat-model.md) and the [independent review scope](security/independent-review.md): scoped threats, findings, retest evidence and the sign-off registry for the draft profile.
+- [rustls provider decision](security/rustls-crypto-provider.md): the recorded, expiring `0.23.47` ring-provider hold after the upstream deprecation, with its review date, advisory watch and rejected `aws-lc-rs` alternative.
 - [Persistence](persistence.md): the optional journal, replay, compaction and durability boundaries.
 - [Offline AOF migration](migration.md): import a standard Redis/Valkey AOF with checkpoints and an explicit fidelity matrix.
 - [Eviction](eviction.md): payload budgets and memory policies.

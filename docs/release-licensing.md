@@ -49,7 +49,11 @@ retain the license text and notices with source and binary distributions.
 No vendored component is copyleft, so linking it into the BSD-3-Clause binary
 creates no additional source-disclosure obligation. The Apache-2.0 components
 (`ring`, `rustls`, `rustls-pki-types`) require their notice text to travel with
-binary distributions; the files above satisfy that.
+binary distributions; the files above satisfy that. The recorded
+[`rustls 0.23.47` provider hold](security/rustls-crypto-provider.md) keeps this
+set unchanged; replacing `ring` with `aws-lc-rs` would add `aws-lc-rs`/`aws-lc-sys`
+and their C/asm build components, which need a new licence and notice review
+before they could be vendored.
 
 ## Distribution obligations
 

@@ -41,9 +41,13 @@ ordinary implementation PRs have no blanket approving-review quota. See the
    Tokio for async plain-TCP networking, and `core_affinity` for safe best-effort
    affinity, with required transitive crates vendored for offline builds and
    enforced by the dependency-policy test. Tokio uses Mio internally. `rustls`
-   stays pinned to `0.23.47` until the provider decision in
-   [issue #968](https://github.com/macel94/rillcache/issues/968) is recorded; do
-   not bump it behind a deprecation suppression.
+   stays pinned to `0.23.47` with the ring provider until the recorded
+   [provider hold](docs/security/rustls-crypto-provider.md) is re-decided
+   (review date **2027-03-15**). The hold is an expiring, accepted exception in
+   `scripts/dependency_freshness.py` and is asserted by `tests/policy.rs`; do not
+   bump `rustls` behind a deprecation suppression, and do not adopt `aws-lc-rs`
+   or change the provider without an owner-approved decision record, licence and
+   notice update (option B in the record).
 5. Capture the relevant `make bench`/`make compare` evidence. The separate mandatory
    PR gate applies a scoped shared-runner throughput threshold, not a stable-hardware
    SLO or universal win. Preserve uncertainty, CPU/tails and losses; never trade
