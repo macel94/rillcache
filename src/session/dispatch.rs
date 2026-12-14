@@ -319,6 +319,17 @@ impl Session {
             self.unsubscribe_shard(store, &arguments[1..], output);
             return Action::Continue;
         }
+        // A read-only replica rejects client writes here as well: the blocking
+        // and turn-based paths below mutate data without passing through the
+        // dispatch gate. Queued MULTI writes are rejected at EXEC time instead,
+        // so queueing keeps its standard `+QUEUED` reply.
+        if self.multi.is_none()
+            && store.replica_read_only()
+            && crate::engine::is_write_command(command)
+        {
+            output.extend_from_slice(crate::engine::READONLY_REPLY);
+            return Action::Continue;
+        }
         if command.eq_ignore_ascii_case(b"BLPOP") || command.eq_ignore_ascii_case(b"BRPOP") {
             let left = command.eq_ignore_ascii_case(b"BLPOP");
             self.blocking(store, &arguments[1..], left, output);

@@ -125,7 +125,7 @@ pub use bridge::Store;
 pub(crate) use bridge::{BridgeInbox, DeferredCommand, Execution, StoreHandle};
 pub(crate) use partition::OwnerId;
 pub(crate) use replication::{
-    RESYNC_BUSY_REPLY, RESYNC_COMMAND, SNAPSHOT_END_COMMAND, SNAPSHOT_LIMIT_REPLY,
+    READONLY_REPLY, RESYNC_BUSY_REPLY, RESYNC_COMMAND, SNAPSHOT_END_COMMAND, SNAPSHOT_LIMIT_REPLY,
     SNAPSHOT_PUMP_BYTES, SnapshotChunk, spawn_worker as spawn_replication_worker,
     valid_announced_port,
 };

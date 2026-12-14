@@ -277,6 +277,14 @@ fn full_resync_streams_every_type_and_enforces_readonly() {
     ] {
         assert_eq!(reader.command(arguments), READONLY, "{arguments:?}");
     }
+    // Blocking writes are gated too (they bypass normal dispatch).
+    for arguments in [
+        [b"BLPOP".as_slice(), b"list", b"0"].as_slice(),
+        [b"BRPOPLPUSH".as_slice(), b"list", b"other", b"0"].as_slice(),
+        [b"BZPOPMIN".as_slice(), b"zset", b"0"].as_slice(),
+    ] {
+        assert_eq!(reader.command(arguments), READONLY, "{arguments:?}");
+    }
     // INTERNAL: MULTI queues a write and EXEC rejects it as well.
     assert_eq!(reader.command(&[b"MULTI"]), b"+OK\r\n");
     assert_eq!(reader.command(&[b"SET", b"queued", b"1"]), b"+QUEUED\r\n");
