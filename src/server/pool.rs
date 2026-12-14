@@ -194,7 +194,10 @@ impl Client {
                 self.open(progress, config.idle_timeout)
             });
         }
-        if self.session.is_subscribed() || self.session.is_monitoring() {
+        if self.session.is_subscribed()
+            || self.session.is_monitoring()
+            || self.session.is_replicating()
+        {
             let mut pushed = 0;
             while pushed < 64 {
                 match self.pubsub.try_recv() {
@@ -205,11 +208,29 @@ impl Client {
                             break;
                         }
                     }
+                    Err(std::sync::mpsc::TryRecvError::Disconnected)
+                        if self.session.is_replicating() =>
+                    {
+                        // The primary dropped this sink because the replica fell
+                        // behind its bounded queue; close instead of diverging.
+                        self.closing = true;
+                        break;
+                    }
                     Err(_) => break,
                 }
             }
+            if self.session.pump_replication(store, &mut self.output) {
+                pushed += 1;
+            }
             if pushed > 0 {
                 progress |= self.flush()?;
+            }
+            if self.closing {
+                return Ok(if self.output.is_empty() {
+                    None
+                } else {
+                    self.open(progress, config.idle_timeout)
+                });
             }
         }
         if self.session.is_blocked() {
@@ -380,6 +401,7 @@ impl Client {
         if self.session.has_transaction()
             || self.session.is_subscribed()
             || self.session.is_monitoring()
+            || self.session.is_replicating()
             || self.session.is_blocked()
             || self.session.is_paused()
         {

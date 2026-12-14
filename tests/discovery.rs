@@ -93,6 +93,17 @@ fn push_bounded(output: &mut Vec<u8>, remaining: &mut usize, bytes: &[u8]) {
     output.extend_from_slice(bytes);
 }
 
+fn topo_info(client: &mut TcpStream) -> String {
+    let reply = request(client, &[b"INFO", b"replication"]);
+    assert_eq!(reply.first(), Some(&b'$'), "{reply:?}");
+    let header = reply.windows(2).position(|w| w == b"\r\n").unwrap();
+    let length: usize = std::str::from_utf8(&reply[1..header])
+        .unwrap()
+        .parse()
+        .unwrap();
+    String::from_utf8(reply[header + 2..header + 2 + length].to_vec()).unwrap()
+}
+
 fn connect(server: &ServerHandle) -> TcpStream {
     let stream = TcpStream::connect(server.local_addr()).unwrap();
     stream
@@ -172,16 +183,19 @@ fn script_and_function_flush_do_not_imply_execution_support() {
 #[test]
 fn topology_probes_stay_standalone_after_writes_and_rejected_reconfiguration() {
     let role = b"*3\r\n$6\r\nmaster\r\n:0\r\n*0\r\n";
-    let replication = "# Replication\r\nrole:master\r\nconnected_slaves:0\r\nmaster_failover_state:no-failover\r\nmaster_repl_offset:0\r\n";
-    let info = format!("${}\r\n{replication}\r\n", replication.len());
     for mode in [None, Some(1), Some(4)] {
         let server = start(mode);
         let mut client = connect(&server);
         assert_eq!(request(&mut client, &[b"ROLE"]), role);
-        assert_eq!(
-            request(&mut client, &[b"INFO", b"replication"]),
-            info.as_bytes()
+        let info = topo_info(&mut client);
+        assert!(info.starts_with("# Replication\r\nrole:master\r\n"));
+        assert!(info.contains("connected_slaves:0\r\n"), "{info}");
+        assert!(
+            info.contains("master_failover_state:no-failover\r\n"),
+            "{info}"
         );
+        assert!(info.contains("master_repl_offset:0\r\n"), "{info}");
+        assert!(!info.contains("slave0"), "{info}");
         assert_eq!(request(&mut client, &[b"SET", b"key", b"v\0"]), b"+OK\r\n");
         for subcommand in [b"SHARDS".as_slice(), b"SLOTS", b"NODES"] {
             assert_eq!(
@@ -190,19 +204,29 @@ fn topology_probes_stay_standalone_after_writes_and_rejected_reconfiguration() {
                 "{subcommand:?}"
             );
         }
+        // Host/port replication is accepted now; a refused port leaves a down
+        // link, and only the explicit detach restores the writable master.
         assert_eq!(
             request(&mut client, &[b"REPLICAOF", b"127.0.0.1", b"1"]),
-            b"-ERR replication is not supported by this standalone server\r\n"
+            b"+OK\r\n"
         );
+        let info = topo_info(&mut client);
+        assert!(
+            info.starts_with("# Replication\r\nrole:slave\r\n"),
+            "{info}"
+        );
+        assert!(info.contains("master_link_status:down\r\n"), "{info}");
         assert_eq!(
             request(&mut client, &[b"REPLICAOF", b"NO", b"ONE"]),
             b"+OK\r\n"
         );
         assert_eq!(request(&mut client, &[b"ROLE"]), role);
-        assert_eq!(
-            request(&mut client, &[b"INFO", b"replication"]),
-            info.as_bytes()
+        let info = topo_info(&mut client);
+        assert!(
+            info.starts_with("# Replication\r\nrole:master\r\n"),
+            "{info}"
         );
+        assert!(info.contains("master_repl_offset:0\r\n"), "{info}");
         assert_eq!(request(&mut client, &[b"GET", b"key"]), b"$2\r\nv\0\r\n");
         server.shutdown().unwrap();
     }
@@ -213,9 +237,9 @@ fn command_discovery_has_sorted_truthful_resp2_metadata() {
     for mode in [None, Some(1), Some(4)] {
         let server = start(mode);
         let mut client = connect(&server);
-        assert_eq!(request(&mut client, &[b"COMMAND", b"COUNT"]), b":247\r\n");
+        assert_eq!(request(&mut client, &[b"COMMAND", b"COUNT"]), b":248\r\n");
         let all_info = request(&mut client, &[b"COMMAND", b"INFO"]);
-        assert!(all_info.starts_with(b"*247\r\n*6\r\n$3\r\nacl\r\n"));
+        assert!(all_info.starts_with(b"*248\r\n*6\r\n$3\r\nacl\r\n"));
         assert_eq!(
             request(&mut client, &[b"COMMAND", b"INFO", b"MSETEX", b"DIGEST", b"DELIFEQ"]),
             b"*3\r\n*6\r\n$6\r\nmsetex\r\n:-4\r\n*2\r\n+write\r\n+denyoom\r\n:2\r\n:-1\r\n:2\r\n*6\r\n$6\r\ndigest\r\n:2\r\n*2\r\n+readonly\r\n+fast\r\n:1\r\n:1\r\n:1\r\n*6\r\n$7\r\ndelifeq\r\n:3\r\n*2\r\n+write\r\n+fast\r\n:1\r\n:1\r\n:1\r\n"
@@ -374,6 +398,7 @@ fn command_discovery_has_sorted_truthful_resp2_metadata() {
             b"rpoplpush",
             b"rpush",
             b"rpushx",
+            b"rreplsync",
             b"sadd",
             b"save",
             b"scan",

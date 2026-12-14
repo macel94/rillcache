@@ -40,6 +40,14 @@ allowed.
   or `--secure-secret-files=no`; the existing bare flag means `yes`.
 - `aof-hmac-migrate` accepts `yes` (request migration) or `no` (no request;
   does not cancel an earlier request).
+- `masterauth`/`masterauth-file` and `masteruser` configure the outbound
+  replica `AUTH` used by `REPLICAOF` (see [replication](replication.md)). Prefer
+  the file form; the password is never logged. `masteruser` requires
+  `masterauth`. They are startup-only because there is no `CONFIG SET` for
+  credentials.
+- `replica-snapshot-max-bytes` declares the maximum encoded snapshot transfer
+  (1 MiB..=1 GiB). The default is derived: four times the payload budget plus
+  16 MiB, capped at 1 GiB. The replica re-validates the same bound while staging.
 - `aof-anchor-file` names the read-only external rollback anchor created by
   `rillcache-backup anchor`; it requires `appendonly yes` and
   `aof-hmac-key-file`, and a start fails closed when the journal is shorter than
@@ -98,6 +106,9 @@ is in `rillcache --help`.
 | `auth-source-window-ms` | `60000` | startup-only |
 | `appendonly` | `no` | startup-only |
 | `storage-owners` | one owner | startup-only |
+| `masterauth` | unset | startup-only |
+| `masteruser` | unset | startup-only |
+| `replica-snapshot-max-bytes` | `0` (derive 4× payload + 16 MiB) | startup-only |
 
 The optional resident-memory bound is a pair: `memory-bound-bytes` and
 `memory-bound-headroom-bytes` must be given together, the headroom must be

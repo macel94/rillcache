@@ -381,24 +381,29 @@ Part of the [requirements and incremental delivery index](../requirements.md). R
   unknown categories, syntax failures and all worker modes. No module metadata or
   Redis extended command docs are implied.
 
-## Truthful standalone replication status (S79)
+## Truthful replication status (S79)
 
 - **R310 (event-driven):** When `ROLE` is received, the server shall return the
-  three-element master array `["master", 0, []]` because no replication stream or
-  replicas exist, reject extra arguments with the normal arity error, and expose
-  the documented `@admin`/`@fast`/`@dangerous` ACL categories. It shall not claim
-  PSYNC, replica acknowledgement or failover support.
+  truthful master or replica array: `["master", offset, [[ip, port, offset], ...]]`
+  or `["slave", host, port, state, offset]`. It shall reject extra arguments with
+  the normal arity error and expose the documented `@admin`/`@fast`/`@dangerous`
+  ACL categories. It shall not claim PSYNC, replica acknowledgement or failover
+  support.
 - **R311 (event-driven):** When `INFO replication` or `INFO all` is requested,
-  the server shall return a `# Replication` block with `role:master`,
-  `connected_slaves:0`, `master_failover_state:no-failover` and
-  `master_repl_offset:0`. It shall omit `master_replid`, replica rows, link
-  status and backlog fields rather than fabricating them, and `INFO` without
-  arguments shall keep its existing sections.
-- **R312 (ubiquitous):** Tests shall cover the exact `ROLE` shape, arity failure,
+  the server shall return a `# Replication` block with the documented fields: a
+  master reports `role:master`, `connected_slaves`, `slaveN` rows,
+  `master_failover_state:no-failover`, `master_replid`, `master_repl_offset` and
+  zero-valued backlog fields; a replica reports `role:slave`, `master_host`,
+  `master_port`, `master_link_status`, `master_sync_in_progress`,
+  `slave_read_only:1`, `slave_priority:100`, `slave_repl_offset`,
+  `master_replid`/`master_repl_offset` and, while the last attempt failed,
+  `master_sync_last_error`. It shall not fabricate acknowledgement or backlog
+  data, and `INFO` without arguments shall keep its existing sections.
+- **R312 (ubiquitous):** Tests shall cover the `ROLE` shapes, arity failure,
   replication fields, `INFO all` inclusion, ACL category metadata and every
-  worker mode. Documentation shall retain the absence of replication, PSYNC,
-  replica management, Sentinel, cluster routing, failover and mixed-version
-  interoperability.
+  worker mode. Documentation shall retain the absence of mixed-version/partial
+  replication, replica acknowledgement, Sentinel, cluster routing, automatic
+  failover and mixed-version interoperability.
 
 ## Sub-key expiry observability (S81)
 

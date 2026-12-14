@@ -178,16 +178,59 @@ Part of the [requirements and incremental delivery index](../requirements.md). R
   and `CONFIG SET save ""` shall succeed as a no-op because RDB snapshots are
   disabled; non-empty schedules shall be rejected as unsupported. None shall
   mutate data or claim a successful save.
-- **R348 (event-driven):** `REPLICAOF NO ONE` and `SLAVEOF NO ONE` shall return
-  `+OK` because the server is already a standalone master. A host/port form,
-  `PSYNC`, `SYNC`, `REPLCONF` and `FAILOVER` shall return an explicit
+- **R348 (event-driven):** `REPLICAOF NO ONE` and `SLAVEOF NO ONE` shall detach a
+  configured replica, keep its current dataset, restore writable master state and
+  return `+OK`; on a standalone master they shall change nothing and still return
+  `+OK`. `REPLICAOF <host> <port>`/`SLAVEOF <host> <port>` shall return `+OK` and
+  start one authenticated full-resynchronisation link, return
+  `-ERR Invalid master port` for a non-numeric or zero port, and keep the normal
+  arity error. `PSYNC`, `SYNC`, `REPLCONF` and `FAILOVER` shall return an explicit
   replication-unsupported error rather than an unknown-command error, with arity
   checks preserved.
 - **R349 (ubiquitous):** `MOVE` and `SWAPDB` shall return an explicit
   database-0-only error and leave existing keys readable. All-mode tests shall
   cover every boundary response, syntax/arity variants, data preservation and
   every worker mode. Documentation shall retain the absence of RDB persistence,
-  replication/failover, multiple databases, scripts and cluster routing.
+  mixed-version/partial replication, automatic failover, multiple databases,
+  scripts and cluster routing.
+
+## Full-resynchronisation replication (S131)
+
+- **R560 (event-driven):** When `REPLICAOF <host> <port>` is accepted, the server
+  shall establish one outbound connection, optionally `AUTH` with the configured
+  `masterauth`/`masteruser`, request one full snapshot with the private
+  `RREPLSYNC` handshake, stage and validate the whole snapshot before installing
+  it in one owner turn, and only then report `role:slave` with
+  `master_link_status:up` in `INFO replication` and the connected replica state in
+  `ROLE`. Until that point it shall report the replica with a down link.
+- **R561 (event-driven):** While the link is up, every mutation acknowledged on the
+  primary shall be applied on the replica in commit order and become visible to
+  replica readers, and both ends shall report the documented
+  `master_replid`/`master_repl_offset`/`slave_repl_offset` fields. The stream shall
+  be state-based (whole-key records) so replay is idempotent.
+- **R562 (state-driven):** While attached as a replica, the server shall reject
+  every client write, including writes queued in `MULTI`/`EXEC`, with
+  `-READONLY You can't write against a read only replica.`, keep
+  keyspace-neutral session commands available, and never fork or create a second
+  data owner.
+- **R563 (unwanted-behaviour):** If the link drops, the replica shall keep the last
+  consistent dataset readable, report `master_link_status:down`, retry with
+  bounded exponential backoff and perform a fresh full resynchronisation; if the
+  snapshot transfer or replay fails validation or exceeds the declared snapshot
+  limit, it shall discard the staging dataset and never publish a half-loaded
+  dataset.
+- **R564 (state-driven):** While a replica stops consuming its bounded sink, the
+  primary shall disconnect it instead of blocking or silently skipping records,
+  and shutdown shall join the replication worker.
+- **R565 (ubiquitous):** When no replication is configured, `ROLE`, `INFO
+  replication`, `REPLICAOF NO ONE` and `CLUSTER` shall keep their documented
+  standalone behaviour with no write-path capture cost. All-mode two-instance
+  tests shall cover every supported type, live ordering, `READONLY`, detach and
+  re-attach, primary restart and reconnect, append-only replay, oversized
+  snapshots, a non-reading replica, authenticated handshakes and joined shutdown.
+  Documentation shall retain the excluded mixed-version `PSYNC`/`SYNC`, partial
+  resynchronisation/backlog, `WAIT` acknowledgement, chained replicas, outbound
+  TLS and automatic failover.
 
 ## Offline AOF backup and restore (S118)
 

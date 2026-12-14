@@ -7,7 +7,7 @@ the capability row so independent feature increments edit only their own area.
 
 | Capability | Current boundary / evidence required before closing |
 | --- | --- |
-| Availability and topology | Sentinel and automatic failover are excluded by a reviewed decision ([A2 decision](#a2-profile-decision-sentinel-and-automatic-failover-excluded)): every `SENTINEL` form fails closed, `FAILOVER` and host/port promotion are refused, the no-op promotion changes no state, and `INFO replication` reports `master_failover_state:no-failover`. Standalone status only: `ROLE` and `INFO replication` truthfully report `master`, zero replicas and offset 0 without a replid or replica rows; `REPLICAOF`/`SLAVEOF NO ONE` succeed as no-op promotion while host/port forms, `PSYNC`, `SYNC`, `REPLCONF` and `FAILOVER` return explicit replication-unsupported errors (S92). `MOVE`/`SWAPDB` explicitly report that only database 0 exists. Open work (replication, failover, cluster, partition/rejoin and mixed-version evidence) is tracked in the canonical gaps file (A1–A5). Multiple independent servers do not imply replication or clustering. See the [standalone incident runbook](../standalone-incident-runbook.md) for service/node loss, disk-error boundaries, single-node network interruption and reconnect guidance; it is not a promotion, reconciliation, fault-drill or durability guarantee. |
+| Availability and topology | One bounded replication topology is implemented: a single primary with one level of read-only Rillcache replicas, full resynchronisation, a live state-based stream, bounded sinks and manual-only promotion ([A1 record](replication.md#a1-profile-decision-bounded-replication-no-failover)). Sentinel and automatic failover remain excluded by a reviewed decision ([A2 decision](#a2-profile-decision-sentinel-and-automatic-failover-excluded)): every `SENTINEL` form fails closed, `FAILOVER` is refused, a dead primary is never promoted automatically and `INFO replication` reports `master_failover_state:no-failover`. `REPLICAOF`/`SLAVEOF` host/port attaches a replica; `REPLICAOF`/`SLAVEOF NO ONE` detaches and keeps the dataset; mixed-version `PSYNC`, `SYNC`, `REPLCONF` and `FAILOVER` still return explicit replication-unsupported errors. `ROLE`/`INFO` report the truthful master or replica state with the documented fields. `MOVE`/`SWAPDB` explicitly report that only database 0 exists. Open work (failover, cluster, partition/rejoin and mixed-version evidence) is tracked in the canonical gaps file (A2–A5). Multiple independent servers do not imply replication or clustering. See [replication](../replication.md) and the [standalone incident runbook](../standalone-incident-runbook.md) for service/node loss, disk-error boundaries, single-node network interruption and reconnect guidance; a replica is not automatic failover. |
 
 ## A2 profile decision: Sentinel and automatic failover excluded
 
@@ -48,8 +48,8 @@ rediscovery, and the failure drills below can run with both ends pinned.
 | --- | --- |
 | Sentinel protocol | every `SENTINEL` form fails closed on the first call (`ERR unknown command`); no monitoring, election or fencing surface exists |
 | Operator failover request | `FAILOVER` returns the explicit replication-unsupported error |
-| Promotion source | `REPLICAOF host port`/`SLAVEOF host port` are refused; `REPLICAOF NO ONE`/`SLAVEOF NO ONE` are the declared no-ops and change no state |
-| Reported state | `ROLE` is `master`; `INFO replication` stays `master_failover_state:no-failover` with zero replicas, no replid and no replica rows |
+| Promotion source | A dead primary never promotes a replica automatically; `REPLICAOF NO ONE`/`SLAVEOF NO ONE` are the only promotion path, and they are explicit operator steps |
+| Reported state | `INFO replication` keeps `master_failover_state:no-failover` on every server; a dead primary leaves its replica `role:slave` with `master_link_status:down` and no automatic promotion |
 | Detection | operator probes (`--healthcheck`), client connection errors and `aof_last_write_status`/`aof_last_bgrewrite_status`; there is no quorum detector |
 | Recovery | verified archive → isolated restore → validate data/TTLs/accounting → switch clients; RPO is the newest off-host verified archive, RTO is the measured restore plus validation and switch |
 | Split brain | no second writer can exist for one journal (exclusive ownership lock); independent instances serve divergent data and must never be presented as one deployment |
@@ -59,12 +59,12 @@ writers at one keyspace, never front independent instances with one address or
 proxy, keep archives and rollback anchors outside the failure domain, and
 re-measure the restore path on the deployment's own hardware.
 
-Evidence: `tests/failover_boundary.rs` proves the entry-point, no-op and reported
-state above, and runs a two-instance drill in which the primary is killed: its
-address is not served by anything else, the survivor stays a master over its own
-keyspace only, and it does not adopt the primary's keys. The replication link
-itself, including its all-mode protocol surface, is the separate A1 decision and
-is not claimed by this control-plane decision.
+Evidence: `tests/failover_boundary.rs` proves the entry-point and reported state
+above, and runs a two-instance drill in which the primary is killed: its address is
+not served by anything else, the attached survivor stays a read-only replica with
+a down link and never promotes itself, and only the explicit `REPLICAOF NO ONE`
+makes it a writable master. The replication link itself, including its all-mode
+protocol surface, is the separate A1 increment and is not a control plane.
 
 Scope: this decision covers the control plane and promotion only. Upgrades and
 rollback (A4), topology runbooks and failure exercises (A5) and the replication

@@ -168,9 +168,16 @@ fn assert_standalone(stream: &mut TcpStream) {
         "{info}"
     );
     assert!(info.contains("master_repl_offset:0\r\n"), "{info}");
-    for absent in ["sentinel", "slave0", "master_link_status", "master_replid"] {
+    for absent in ["sentinel", "slave0", "master_link_status"] {
         assert!(!info.contains(absent), "{info}");
     }
+    // The standalone replid is truthful self-identity, not a replica claim.
+    let replid = info
+        .lines()
+        .find_map(|line| line.strip_prefix("master_replid:"))
+        .expect("standalone replid");
+    assert_eq!(replid.len(), 40, "{info}");
+    assert!(replid.bytes().all(|byte| byte.is_ascii_hexdigit()));
 }
 
 #[test]
@@ -208,12 +215,11 @@ fn sentinel_and_promotion_entry_points_fail_closed() {
         assert_standalone(&mut stream);
     }
 
-    // Operator-requested failover and replica promotion sources are refused.
+    // Operator-requested failover is refused: there is no election, no fencing
+    // and no automatic promotion.
     for probe in [
         &[b"FAILOVER".as_slice()] as &[&[u8]],
         &[b"FAILOVER", b"TO", b"127.0.0.1", b"1"],
-        &[b"REPLICAOF", b"127.0.0.1", b"1"],
-        &[b"SLAVEOF", b"127.0.0.1", b"1"],
     ] {
         assert_eq!(
             command(&mut stream, probe),
@@ -223,7 +229,37 @@ fn sentinel_and_promotion_entry_points_fail_closed() {
         assert_standalone(&mut stream);
     }
 
-    // The declared no-op promotion form is acknowledged and changes nothing.
+    // A host/port replica source is the supported read-only link; pointing it at
+    // a refused port keeps the link down and the server read-only, and only the
+    // explicit detach restores a writable master.
+    for source in [
+        &[b"REPLICAOF".as_slice(), b"127.0.0.1", b"1"] as &[&[u8]],
+        &[b"SLAVEOF", b"127.0.0.1", b"1"],
+    ] {
+        assert_eq!(command(&mut stream, source), b"+OK\r\n", "{source:?}");
+        let info = bulk_text(&command(&mut stream, &[b"INFO", b"replication"]));
+        assert!(
+            info.starts_with("# Replication\r\nrole:slave\r\n"),
+            "{info}"
+        );
+        assert!(info.contains("master_link_status:down\r\n"), "{info}");
+        assert_eq!(
+            command(&mut stream, &[b"SET", b"blocked", b"x"]),
+            b"-READONLY You can't write against a read only replica.\r\n"
+        );
+        // Reads keep serving the last consistent data set.
+        assert_eq!(
+            command(&mut stream, &[b"GET", b"local"]),
+            b"$5\r\nvalue\r\n"
+        );
+        assert_eq!(
+            command(&mut stream, &[b"REPLICAOF", b"NO", b"ONE"]),
+            b"+OK\r\n"
+        );
+        assert_standalone(&mut stream);
+    }
+
+    // The declared detach/promotion form stays an explicit manual step.
     let noops: [&[&[u8]]; 2] = [&[b"REPLICAOF", b"NO", b"ONE"], &[b"SLAVEOF", b"NO", b"ONE"]];
     for noop in noops {
         assert_eq!(command(&mut stream, noop), b"+OK\r\n", "{noop:?}");
@@ -250,25 +286,39 @@ fn a_dead_primary_is_not_promoted_and_its_address_stays_gone() {
         b"+OK\r\n"
     );
 
-    // The survivor cannot be told to take over the primary's role.
+    // The survivor can attach as a read-only replica, which is the declared
+    // single-primary topology. Its own pre-attach keyspace is replaced by the
+    // primary snapshot, and it never promotes itself.
     let primary_port = primary.port.to_string();
     assert_eq!(
         command(
             &mut survivor_stream,
             &[b"REPLICAOF", b"127.0.0.1", primary_port.as_bytes()]
         ),
-        REPLICATION_DISABLED
+        b"+OK\r\n"
+    );
+    let deadline = std::time::Instant::now() + Duration::from_secs(20);
+    while std::time::Instant::now() < deadline {
+        let info = bulk_text(&command(&mut survivor_stream, &[b"INFO", b"replication"]));
+        if info.contains("master_link_status:up\r\n") {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    let info = bulk_text(&command(&mut survivor_stream, &[b"INFO", b"replication"]));
+    assert!(info.contains("master_link_status:up\r\n"), "{info}");
+    assert_eq!(
+        command(&mut survivor_stream, &[b"GET", b"primary-only"]),
+        b"$3\r\none\r\n"
     );
     assert_eq!(
-        command(
-            &mut survivor_stream,
-            &[b"SLAVEOF", b"127.0.0.1", primary_port.as_bytes()]
-        ),
-        REPLICATION_DISABLED
+        command(&mut survivor_stream, &[b"GET", b"survivor-only"]),
+        b"$-1\r\n"
     );
 
     // Node loss: the primary disappears. Its address must not be answered by
-    // anything else, and the survivor must not adopt its data or role.
+    // anything else, and the survivor must not promote itself: the link goes
+    // down, the last consistent data set stays readable, writes stay rejected.
     primary.crash();
     let refused = TcpStream::connect(("127.0.0.1", primary_port.parse::<u16>().unwrap()));
     assert!(
@@ -281,16 +331,37 @@ fn a_dead_primary_is_not_promoted_and_its_address_stays_gone() {
         },
         "the dead primary address must not be served by another process"
     );
-    assert_standalone(&mut survivor_stream);
+    let deadline = std::time::Instant::now() + Duration::from_secs(20);
+    let mut info = String::new();
+    while std::time::Instant::now() < deadline {
+        info = bulk_text(&command(&mut survivor_stream, &[b"INFO", b"replication"]));
+        if info.contains("master_link_status:down\r\n") {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    assert!(
+        info.starts_with("# Replication\r\nrole:slave\r\n"),
+        "{info}"
+    );
+    assert!(info.contains("master_link_status:down\r\n"), "{info}");
     assert_eq!(
         command(&mut survivor_stream, &[b"GET", b"primary-only"]),
-        b"$-1\r\n"
+        b"$3\r\none\r\n"
     );
     assert_eq!(
-        command(&mut survivor_stream, &[b"GET", b"survivor-only"]),
-        b"$3\r\ntwo\r\n"
+        command(&mut survivor_stream, &[b"SET", b"promote-me", b"x"]),
+        b"-READONLY You can't write against a read only replica.\r\n"
     );
-    // A client of the dead primary sees no failover target: it was never a
-    // replica, so there is nothing to promote and no rediscovery protocol.
+    // A client of the dead primary sees no automatic failover target. The only
+    // promotion path is the explicit, operator-driven detach.
     assert_eq!(command(&mut survivor_stream, &[b"DBSIZE"]), b":1\r\n");
+    assert_eq!(
+        command(&mut survivor_stream, &[b"REPLICAOF", b"NO", b"ONE"]),
+        b"+OK\r\n"
+    );
+    assert_eq!(
+        command(&mut survivor_stream, &[b"SET", b"promote-me", b"x"]),
+        b"+OK\r\n"
+    );
 }

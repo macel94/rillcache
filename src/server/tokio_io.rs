@@ -934,8 +934,18 @@ async fn serve_connection<S: AsyncRead + AsyncWrite + Unpin>(
                     output.extend_from_slice(&frame);
                     pushed += 1;
                 }
+                Err(std::sync::mpsc::TryRecvError::Disconnected) if session.is_replicating() => {
+                    // The primary dropped this sink after the replica fell behind.
+                    return Ok(());
+                }
                 Err(_) => break,
             }
+        }
+        if session.is_replicating() {
+            match &executor {
+                Some(executor) => session.pump_replication(executor.as_ref(), &mut output),
+                None => session.pump_replication(&*context.store, &mut output),
+            };
         }
         if session.is_blocked() {
             if let Some(executor) = &executor {
@@ -1065,6 +1075,7 @@ async fn serve_connection<S: AsyncRead + AsyncWrite + Unpin>(
         }
         let asynchronous = session.is_subscribed()
             || session.is_monitoring()
+            || session.is_replicating()
             || session.is_blocked()
             || session.is_paused();
         let mut wait = if asynchronous {

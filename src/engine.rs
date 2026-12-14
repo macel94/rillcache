@@ -52,6 +52,7 @@ mod owner_actor;
 mod partition;
 pub(crate) mod process_memory;
 mod pubsub;
+mod replication;
 mod router;
 mod scan;
 mod sha256;
@@ -123,6 +124,11 @@ mod bridge;
 pub use bridge::Store;
 pub(crate) use bridge::{BridgeInbox, DeferredCommand, Execution, StoreHandle};
 pub(crate) use partition::OwnerId;
+pub(crate) use replication::{
+    RESYNC_BUSY_REPLY, RESYNC_COMMAND, SNAPSHOT_END_COMMAND, SNAPSHOT_LIMIT_REPLY,
+    SNAPSHOT_PUMP_BYTES, SnapshotChunk, spawn_worker as spawn_replication_worker,
+    valid_announced_port,
+};
 pub(crate) use router::{
     CommandReply, DeferredBatch, DeferredSubmission, MultiOwner, RouterError, RouterSizing,
 };
@@ -368,6 +374,8 @@ pub struct ServerServices {
     /// it instead of forcing every command onto the bridge thread.
     restored_data: std::sync::Mutex<Option<Data>>,
     journal_limits: Limits,
+    /// Replication control plane: replid, offset, replica sinks and upstream.
+    pub(crate) replication: replication::Replication,
     pubsub: RwLock<pubsub::PubSub>,
     clients: RwLock<std::collections::BTreeMap<u64, clients::ClientRecord>>,
     unblock_requests: std::sync::Mutex<std::collections::BTreeMap<u64, clients::UnblockMode>>,
@@ -462,6 +470,9 @@ pub(crate) struct ShardExecutor {
     published_payload: std::cell::Cell<usize>,
     /// Cooperative append-only rewrite state (owner-thread only, like `data`).
     rewrite_job: std::cell::RefCell<Option<crate::engine::journal::RewriteJob>>,
+    /// Set while upstream commands are applied, so the read-only replica gate
+    /// does not reject the replication stream itself.
+    replica_apply: std::cell::Cell<bool>,
     _local: std::marker::PhantomData<std::rc::Rc<()>>,
 }
 
@@ -557,6 +568,9 @@ impl ServerServices {
             journal: None,
             restored_data: std::sync::Mutex::new(None),
             journal_limits: Limits::default(),
+            replication: replication::Replication::new(replication::default_snapshot_limit(
+                max_payload_bytes,
+            )),
             pubsub: RwLock::new(pubsub::PubSub::default()),
             clients: RwLock::new(std::collections::BTreeMap::new()),
             unblock_requests: std::sync::Mutex::new(std::collections::BTreeMap::new()),
@@ -1560,6 +1574,7 @@ impl ShardExecutor {
             data: std::cell::RefCell::new(data),
             published_payload: std::cell::Cell::new(0),
             rewrite_job: std::cell::RefCell::new(None),
+            replica_apply: std::cell::Cell::new(false),
             _local: std::marker::PhantomData,
         }
     }
@@ -1593,6 +1608,7 @@ impl ShardExecutor {
             data: std::cell::RefCell::new(data),
             published_payload: std::cell::Cell::new(0),
             rewrite_job: std::cell::RefCell::new(None),
+            replica_apply: std::cell::Cell::new(false),
             _local: std::marker::PhantomData,
         }
     }
@@ -1606,7 +1622,9 @@ impl ShardExecutor {
             data.clear_lifecycle();
         }
         data.eviction = self.eviction_policy();
-        let collect = self.journal.is_some() || self.notifications_enabled();
+        let collect = self.journal.is_some()
+            || self.notifications_enabled()
+            || self.services.replication_capture();
         self.effects_enabled.set(collect);
         data.set_collect_events(collect);
         // A single local owner enforces the whole budget itself. A multi-owner
@@ -1728,6 +1746,17 @@ impl ShardExecutor {
     /// Dispatch inside an admitted owner turn. EXEC and journal replay use
     /// the same synchronous implementation without routing constituent commands.
     pub(super) fn execute_command(&self, arguments: &[&[u8]], output: &mut Vec<u8>) -> Action {
+        // A read-only replica rejects client mutations before dispatch. The
+        // upstream applier sets `replica_apply` so its own stream is accepted.
+        if !self.replica_apply.get()
+            && self.services.replica_read_only()
+            && arguments
+                .first()
+                .is_some_and(|command| discovery::is_write_command(command))
+        {
+            output.extend_from_slice(replication::READONLY_REPLY);
+            return Action::Continue;
+        }
         // PING is the hottest command and stays ahead of all family routing.
         if let Some(command) = arguments.first() {
             if command.eq_ignore_ascii_case(b"PING") {

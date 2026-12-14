@@ -124,6 +124,7 @@ impl Loan {
                     && !client.session.is_paused()
                     && !client.session.is_subscribed()
                     && !client.session.is_monitoring()
+                    && !client.session.is_replicating()
             })
     }
 

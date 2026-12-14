@@ -35,6 +35,10 @@ MATRIX = Path("docs/production-readiness/command-matrix.md")
 TARGETS = Path("benchmarks/targets.mk")
 UNSUPPORTED = Path("docs/unsupported.md")
 PROFILE = Path("docs/production-profile.md")
+# Private Rillcache-only names advertised by `COMMAND` that no pinned reference
+# can report. Each one must also be documented as a private command in
+# `docs/unsupported.md`; adding a name here is an explicit surface decision.
+PRIVATE_COMMANDS = {"rreplsync"}
 NAME = re.compile(r"^[A-Za-z][A-Za-z0-9|_.-]*$")
 PIN = re.compile(r"^(\w+_VERSION|REDIS_SHA256|VALKEY_SHA256)\s*:=\s*(\S+)$", re.M)
 NAMED_EXCLUSION = re.compile(
@@ -521,11 +525,17 @@ def verify_observations(
     by_name = {row.name: row for row in rows}
     upstream = set(by_name)
     registered = set(advertised)
-    if registered - upstream:
+    private = registered - upstream
+    if private - PRIVATE_COMMANDS:
         errors.append(
             "advertised commands missing from the pinned inventory: "
-            + ", ".join(sorted(registered - upstream))
+            + ", ".join(sorted(private - PRIVATE_COMMANDS))
         )
+    for name in sorted(private & PRIVATE_COMMANDS):
+        if not doc_mentions(root, name):
+            errors.append(
+                f"{name}: private command is not recorded in {UNSUPPORTED}"
+            )
     absent = sorted(upstream - registered)
     for name in absent:
         if name not in observations:

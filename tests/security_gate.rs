@@ -2,12 +2,17 @@
 
 //! Security acceptance gate for excluded distributed/scripted features (S10).
 //!
-//! Scripting, replication, failover and cluster routing are absent. Adding any
-//! of them is a security change: each needs an explicit threat model, an
-//! authentication/authorization path and negative tests before it can be
-//! exposed. This test is the tripwire: while the features are absent, every
-//! entry point must fail explicitly and leave data untouched; if one starts
-//! succeeding, this test fails and the S10 gate must be satisfied first.
+//! Scripting, mixed-version/partial replication, failover and cluster routing
+//! are absent. Adding any of them is a security change: each needs an explicit
+//! threat model, an authentication/authorization path and negative tests before
+//! it can be exposed. This test is the tripwire: while the features are absent,
+//! every entry point must fail explicitly and leave data untouched; if one
+//! starts succeeding, this test fails and the S10 gate must be satisfied first.
+//!
+//! Rillcache-to-Rillcache full-resync replication is implemented (issue #962):
+//! its threat model, authentication path and negative tests are documented in
+//! `docs/replication.md`, so `REPLICAOF host port` is no longer in this list.
+//! Mixed-version `PSYNC`/`SYNC`/`REPLCONF` and `FAILOVER` still are.
 
 use std::io::{Read, Write};
 use std::net::TcpStream;
@@ -125,17 +130,30 @@ fn excluded_distributed_and_scripted_features_stay_behind_the_security_gate() {
             unsupported,
         );
 
-        // Replication/failover: no peer may attach, reconfigure or promote.
+        // Mixed-version replication transfer, acknowledgement and failover: no
+        // native peer may attach and no promotion path exists.
         for args in [
-            &[b"REPLICAOF".as_slice(), b"127.0.0.1", b"6379"][..],
-            &[b"SLAVEOF", b"127.0.0.1", b"6379"],
-            &[b"REPLCONF", b"listening-port", b"6379"],
+            &[b"REPLCONF".as_slice(), b"listening-port", b"6379"][..],
+            &[b"REPLCONF", b"ACK", b"0"],
             &[b"PSYNC", b"?", b"-1"],
             &[b"SYNC"],
             &[b"FAILOVER"],
         ] {
             command(&mut client, args, replication);
         }
+
+        // The private handshake itself is ACL-gated and only accepted on an
+        // idle connection with a valid announced port.
+        command(
+            &mut client,
+            &[b"RREPLSYNC", b"0"],
+            b"-ERR RREPLSYNC requires the replica listening port in 1..=65535\r\n",
+        );
+        command(
+            &mut client,
+            &[b"RREPLSYNC"],
+            b"-ERR wrong number of arguments for 'rreplsync' command\r\n",
+        );
 
         // Cluster routing and module loading stay explicit refusals.
         command(&mut client, &[b"CLUSTER", b"SLOTS"], cluster);

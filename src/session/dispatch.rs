@@ -29,6 +29,7 @@ fn is_connection_command(command: &[u8]) -> bool {
         b"QUIT",
         b"MONITOR",
         b"WAITAOF",
+        b"RREPLSYNC",
         b"SHUTDOWN",
         b"SUBSCRIBE",
         b"PSUBSCRIBE",
@@ -280,6 +281,10 @@ impl Session {
         }
         if command.eq_ignore_ascii_case(b"WAITAOF") {
             self.waitaof(store, arguments, output);
+            return Action::Continue;
+        }
+        if command.eq_ignore_ascii_case(crate::engine::RESYNC_COMMAND) {
+            self.replication_sync(store, &arguments[1..], output);
             return Action::Continue;
         }
         if command.eq_ignore_ascii_case(b"SHUTDOWN") {

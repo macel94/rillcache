@@ -321,6 +321,13 @@ pub struct Config {
     /// Additional exact DNS-name certificates selected from ClientHello SNI.
     pub tls_sni_certificates: Vec<TlsSniCertificate>,
     pub tls_handshake_timeout: Duration,
+    /// Default-user password used for the outbound replica `AUTH`; never logged.
+    pub masterauth: Option<Vec<u8>>,
+    /// Optional ACL user used for the outbound replica `AUTH`.
+    pub masteruser: Option<Vec<u8>>,
+    /// Declared maximum encoded snapshot transfer. Zero derives four times the
+    /// payload budget plus 16 MiB of protocol overhead.
+    pub replica_snapshot_max_bytes: usize,
 }
 
 /// Startup-only certificate identity selected for one exact SNI DNS name.
@@ -408,6 +415,15 @@ impl std::fmt::Debug for Config {
             )
             .field("tls_sni_certificates", &self.tls_sni_certificates)
             .field("tls_handshake_timeout", &self.tls_handshake_timeout)
+            .field(
+                "masterauth",
+                &self.masterauth.as_ref().map(|_| "<redacted>"),
+            )
+            .field("masteruser", &self.masteruser)
+            .field(
+                "replica_snapshot_max_bytes",
+                &self.replica_snapshot_max_bytes,
+            )
             .finish()
     }
 }
@@ -472,6 +488,9 @@ impl Default for Config {
             tls_ocsp_refresh_margin_seconds: 300,
             tls_sni_certificates: Vec::new(),
             tls_handshake_timeout: Duration::from_secs(5),
+            masterauth: None,
+            masteruser: None,
+            replica_snapshot_max_bytes: 0,
         }
     }
 }
@@ -664,6 +683,19 @@ impl Config {
             || self.appendfilename == ".."
             || self.appendfilename.contains(['/', '\\'])
             || self.dir.as_os_str().is_empty()
+            || self
+                .masterauth
+                .as_ref()
+                .is_some_and(|password| password.is_empty() || password.len() > 1024)
+            || (self.masteruser.is_some() && self.masterauth.is_none())
+            || self.masteruser.as_ref().is_some_and(|user| {
+                user.is_empty()
+                    || user.len() > 128
+                    || !user.iter().all(|byte| (b'!'..=b'~').contains(byte))
+            })
+            || self.replica_snapshot_max_bytes > 1024 * 1024 * 1024
+            || (self.replica_snapshot_max_bytes != 0
+                && self.replica_snapshot_max_bytes < 1024 * 1024)
         {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,
@@ -951,6 +983,15 @@ impl Server {
         store.set_command_budget(config.global_command_budget, config.user_command_budget);
         let listener = TcpListener::bind(config.bind_addr)?;
         listener.set_nonblocking(true)?;
+        // Replication identity is fixed at bind time; the announced port is the
+        // plaintext listener that an upstream replica connects back to.
+        store.set_replication_listen_port(listener.local_addr()?.port());
+        if let Some(password) = config.masterauth.clone() {
+            store.set_master_auth(config.masteruser.clone(), password);
+        }
+        if config.replica_snapshot_max_bytes != 0 {
+            store.set_replication_snapshot_limit(config.replica_snapshot_max_bytes);
+        }
         let (metrics_listener, metrics_addr) = match config.metrics_bind_addr {
             Some(address) => {
                 let metrics_listener = TcpListener::bind(address)?;
@@ -1140,6 +1181,20 @@ impl Server {
             thread: metrics_thread,
         };
 
+        // The replica link is driven by one joined worker thread; it exits when
+        // `stopping` is set and never holds the data owner across socket I/O.
+        let replication_thread = match crate::engine::spawn_replication_worker(
+            Arc::clone(&store),
+            store.services_handle(),
+            Arc::clone(&stopping),
+            config.limits,
+        ) {
+            Ok(thread) => Some(thread),
+            Err(error) => {
+                stopping.store(true, Ordering::Release);
+                return Err(error);
+            }
+        };
         #[cfg(unix)]
         let integrated_tls = policy.tokio_transport
             && tls_listener.is_some()
@@ -1204,7 +1259,16 @@ impl Server {
             Some(thread) => join_result(thread),
             None => Ok(()),
         };
-        result.and(tls_result).and(store.owner_status())
+        let replication_result = match replication_thread {
+            Some(thread) => thread
+                .join()
+                .map_err(|_| io::Error::other("replication worker panicked")),
+            None => Ok(()),
+        };
+        result
+            .and(tls_result)
+            .and(replication_result)
+            .and(store.owner_status())
     }
 }
 
@@ -1610,6 +1674,7 @@ fn serve_client(
             // read timeout is a delivery-latency bound, not a busy-poll guarantee.
             let polling = session.is_subscribed()
                 || session.is_monitoring()
+                || session.is_replicating()
                 || session.is_blocked()
                 || session.is_paused();
             if polling != subscriber_timeout {
@@ -1627,8 +1692,21 @@ fn serve_client(
                         stream.write_all_bounded(&frame)?;
                         pushed += 1;
                     }
+                    Err(std::sync::mpsc::TryRecvError::Disconnected)
+                        if session.is_replicating() =>
+                    {
+                        return Ok(());
+                    }
                     Err(_) => break,
                 }
+            }
+            if session.is_replicating() {
+                let mut snapshot = std::mem::take(&mut output);
+                if session.pump_replication(store, &mut snapshot) {
+                    stream.write_all_bounded(&snapshot)?;
+                    snapshot.clear();
+                }
+                output = snapshot;
             }
             if session.is_blocked() {
                 if let Some(reply) = session.poll_blocked(store) {

@@ -48,8 +48,8 @@ fields stay absent.
 `CLIENT KILL` uses intersecting filters: `ID <id>`, `ADDR <ip:port>`,
 `LADDR <ip:port>`, `TYPE normal|pubsub|master|replica|slave`, `USER <name>` and
 `MAXAGE <milliseconds>` (matching connections at least that old), with
-`SKIPME yes` (default) or `SKIPME no`. Standalone servers have no master/replica
-clients, so those types match nothing. `SKIPME yes` always skips the caller;
+`SKIPME yes` (default) or `SKIPME no`. A server has no `master`/`replica` client
+class: replica links are internal streams, so those types match nothing. `SKIPME yes` always skips the caller;
 `SKIPME no` may kill the caller, in which case its socket closes and the reply
 can race with the close. The legacy single-address form returns `+OK`/`No such
 client`, while filtered forms return the killed count. A killed socket is shut
@@ -92,7 +92,7 @@ expiry and eviction, and journal syncing are not paused. For example, expiry
 maintenance can emit an `expired` event while `SET NX` is deferred. The write
 checks whether the key exists when it resumes, not when it was queued.
 This is deliberately a client-command gate, not Redis's full pause surface (which also pauses expiry,
-eviction and replica traffic); replication does not exist here.
+eviction and replica traffic); a replication link is not paused here.
 
 `CLIENT HELP` returns the supported subcommand list and argument hints.
 

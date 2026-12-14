@@ -1,5 +1,7 @@
 services:
-  # Single process, single host: no replication, failover or shared journal.
+  # Single process, single host: no failover or shared journal. Replication is
+  # an explicit runtime REPLICAOF link between Rillcache processes, not a
+  # property of this example.
   rillcache:
     image: ghcr.io/macel94/rillcache:latest
     # Loopback on the host; the image itself listens on its container interface.
@@ -17,4 +19,5 @@ services:
     # command: ["--appendonly", "yes", "--dir", "/data"]
     # volumes: [rillcache-data:/data]
     # and declare `volumes: { rillcache-data: {} }` at the file root.
-    # There is no background/incremental AOF rewrite, backup or replication.
+    # There is no background/incremental AOF rewrite, backup or automatic
+    # failover; replication is never configured by this example.

@@ -72,7 +72,8 @@ or allocator data.
 Byte fields are payload currently held and can still include an expired entry
 awaiting lazy reclamation, so `dataset.bytes` and `keys.count` measure different
 things. There are no allocator active/resident, fragmentation, RSS, Lua or
-replication-buffer fields; they are omitted rather than reported as zero.
+replication-buffer fields (`repl_backlog_size` and friends are reported as zero
+because no backlog exists), and unknown ones are omitted rather than invented.
 
 `MEMORY DOCTOR` returns a bounded plain-text report derived from the same
 snapshot. It distinguishes an empty payload, high pressure at or above 90% with

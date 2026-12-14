@@ -21,7 +21,7 @@ allowed to mutate a keyspace; it is not a product name.
 | Data placement | One keyspace per node | One keyspace per node | Shared-nothing shards in one process | One keyspace default; opt-in owners |
 | Scale-out model | Cluster hash slots | Cluster hash slots | Vertical shards, then cluster data plane | Standalone only |
 | Persistence | RDB snapshots and AOF | RDB snapshots and AOF | Forkless snapshots and AOF/replication | Optional best-effort AOF |
-| Replication | Asynchronous primary-replica | Asynchronous primary-replica | Asynchronous, per-shard backlog | Not implemented |
+| Replication | Asynchronous primary-replica | Asynchronous primary-replica | Asynchronous, per-shard backlog | Single-primary full-resync read-only replicas between Rillcache processes; no partial resync, backlog or failover |
 | Safety boundary | C | C | C++ with custom low-level machinery | Unsafe-free application Rust with reviewed dependencies |
 
 Two distinctions matter throughout:
@@ -298,8 +298,9 @@ client administration) still have their own locks; the claim is narrower than
 
 Persistence is an optional append-only journal with replay, fsync policies and a
 synchronous rewrite. There is no RDB format, no background/incremental rewrite,
-no replication, no failover and no cluster. The server reports that absence
-honestly instead of inventing topology. TLS is a separate native listener; mixed
+one bounded full-resync replication topology between Rillcache processes, no
+automatic failover and no cluster. The server reports exactly that instead of
+inventing topology. TLS is a separate native listener; mixed
 TLS and plaintext use a shared compatibility data owner.
 
 ### Why this shape
@@ -340,8 +341,8 @@ TLS and plaintext use a shared compatibility data owner.
 - **Opt-in multi-owner is not yet a win.** Its own measurements show the
   cross-thread hop still loses to the zero-hop owner at pipeline 16; the default
   remains one owner.
-- **No replication, failover or cluster.** This is a standalone server with an
-  honest standalone status.
+- **Bounded replication, no failover or cluster.** One primary with read-only
+  full-resync replicas; promotion is manual and there is no election or fencing.
 - **Durability is incomplete.** The journal is best-effort; there is no RDB,
   background rewrite, crash/ENOSPC/backup drill or point-in-time recovery.
 - **Command surface is incomplete.** No scripting, modules or multiple logical
@@ -382,7 +383,7 @@ new safe-Rust code with different limits.
 | Segment-based open-addressed table | Dragonfly | **Not adopted** | Would require a custom safe implementation; no measured need at the gate's keyspace size, and hash/allocator policy is security-sensitive |
 | Forkless snapshot | Dragonfly | **Not implemented** | A real gap, not a claimed advantage; current AOF rewrite is synchronous |
 | Cluster hash slots and redirection | Redis, Valkey, Dragonfly | **Not implemented** | Honest standalone boundary; no slot map, `MOVED`/`ASK`, cluster bus or failover |
-| Asynchronous replication and backlog | Redis, Valkey, Dragonfly | **Not implemented** | A major missing capability, not replaced by status text |
+| Asynchronous replication and backlog | Redis, Valkey, Dragonfly | **Partial** | Full-resync primary/read-only replica between Rillcache processes; no partial resync, backlog, acknowledgement or failover |
 | Bounded reply batches and slow-reader backpressure | Redis, Valkey | **Adopted** | Prevents one client from monopolizing a pass; preserves fairness and shutdown |
 | Shared reply objects and reference counting | Redis, Valkey | **Rejected** | Adds ownership/reference complexity; inline formatting and reused buffers are already cheap on the measured path |
 | Custom allocator and unsafe low-level I/O | Dragonfly | **Rejected** | Violates the project's unsafe/FFI/dependency policy; not justified by measured evidence |
@@ -457,9 +458,9 @@ strict safety budget**, not as a copy of any one design:
   costs more than it saves at this scale. It does not copy the Dash table,
   custom allocator, forkless snapshot or io_uring because those conflict with the
   safety/dependency policy or have no measured justification yet.
-- **What remains** - replication, failover, cluster, RDB, background rewrite,
-  scripting and full production hardening - is not hand-waved as "solved by
-  architecture". It is listed as missing work in the
+- **What remains** - failover, cluster, RDB, background rewrite, partial
+  resynchronisation, scripting and full production hardening - is not hand-waved
+  as "solved by architecture". It is listed as missing work in the
   [production-readiness gaps](production-readiness-gaps.md).
 
 The result is a server that is competitive on its recorded small-command scope

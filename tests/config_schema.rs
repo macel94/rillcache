@@ -56,6 +56,9 @@ fn documented_defaults_match_the_binary_defaults() {
         "| `auth-source-window-ms` | `60000` |",
         "| `appendonly` | `no` |",
         "| `storage-owners` | one owner |",
+        "| `masterauth` | unset |",
+        "| `masteruser` | unset |",
+        "| `replica-snapshot-max-bytes` | `0` (derive 4× payload + 16 MiB) |",
     ] {
         assert!(document.contains(row), "documented defaults drifted: {row}");
     }

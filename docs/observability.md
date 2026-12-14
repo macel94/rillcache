@@ -4,7 +4,7 @@ Rillcache exposes a deliberately small set of server counters through
 `INFO stats` (also included by `INFO` and `INFO all`), a bounded per-command
 table through `INFO commandstats`, and bounded reply-code counts through
 `INFO errorstats`. Values are process-local and reset on restart. There is no
-Prometheus endpoint, latency histogram or replication traffic statistics.
+Prometheus endpoint, latency histogram or per-link replication traffic statistics.
 `SLOWLOG` and `LATENCY` provide bounded, process-local timing as described below.
 `MONITOR` provides a bounded live command stream for debugging.
 

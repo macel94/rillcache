@@ -347,7 +347,7 @@ impl Store {
         &self,
         prepare: impl FnOnce() -> F,
     ) -> T {
-        match self.try_submit(prepare) {
+        match self.try_submit(prepare, None) {
             Ok(result) => result,
             Err(error) => {
                 // No further data service can safely continue after owner loss.
@@ -358,9 +358,31 @@ impl Store {
         }
     }
 
+    /// Bounded variant for background workers: a stalled owner turns into a
+    /// `Stopped` error instead of blocking replication shutdown forever.
+    pub(crate) fn call_timeout<T: BridgeFallback + Send + 'static>(
+        &self,
+        operation: impl FnOnce(&ShardExecutor) -> T + Send + 'static,
+        timeout: std::time::Duration,
+    ) -> T {
+        match self.try_submit(|| operation, Some(timeout)) {
+            Ok(result) => result,
+            Err(error) => {
+                // A stalled owner during an already-requested shutdown is the
+                // expected drain window, not a new owner failure.
+                if !self.services.shutdown_requested() {
+                    self.services.owner_failed.store(true, Ordering::Release);
+                    self.request_shutdown();
+                }
+                T::owner_failed(error)
+            }
+        }
+    }
+
     fn try_submit<T: Send + 'static, F: FnOnce(&ShardExecutor) -> T + Send + 'static>(
         &self,
         prepare: impl FnOnce() -> F,
+        wait: Option<std::time::Duration>,
     ) -> Result<T, BridgeError> {
         let _admission = self.admission.lock().map_err(|_| BridgeError::Admission)?;
         // The copy/ownership boundary is strictly inside admission.
@@ -401,7 +423,32 @@ impl Store {
                 let _ = sender.send(result);
             }))
             .map_err(|_| BridgeError::Stopped)?;
-        reply.recv().map_err(|_| BridgeError::Stopped)
+        match wait {
+            None => reply.recv().map_err(|_| BridgeError::Stopped),
+            Some(timeout) => reply
+                .recv_timeout(timeout)
+                .map_err(|_| BridgeError::Stopped),
+        }
+    }
+
+    /// Register a replica sink and open a snapshot job on the data owner.
+    pub(crate) fn open_replication(
+        &self,
+        client_id: u64,
+        sender: std::sync::mpsc::SyncSender<Vec<u8>>,
+        port: u16,
+        peer: String,
+    ) -> Option<super::replication::ResyncStart> {
+        self.call(move |executor| executor.open_replication(client_id, sender, port, peer))
+    }
+
+    /// Encode the next bounded snapshot slice on the data owner.
+    pub(crate) fn replication_snapshot_chunk(
+        &self,
+        job: u64,
+        budget: usize,
+    ) -> Option<super::replication::SnapshotChunk> {
+        self.call(move |executor| executor.replication_snapshot_chunk(job, budget))
     }
 
     pub fn execute(&self, arguments: &[&[u8]], output: &mut Vec<u8>) -> Action {
@@ -563,6 +610,25 @@ pub(crate) trait Execution: std::ops::Deref<Target = ServerServices> {
     fn evict_over_budget(&self) -> usize;
     fn auto_rewrite_if_due(&self) -> bool;
     fn shutdown_command(&self, args: &[&[u8]], output: &mut Vec<u8>);
+    /// Register a replica sink and open a snapshot job for the private
+    /// `RREPLSYNC` handshake. Only a single-owner data boundary can serve it.
+    fn open_replication(
+        &self,
+        _client_id: u64,
+        _sender: std::sync::mpsc::SyncSender<Vec<u8>>,
+        _port: u16,
+        _peer: String,
+    ) -> Option<super::replication::ResyncStart> {
+        None
+    }
+    /// Next bounded snapshot slice for an open resync job.
+    fn replication_snapshot_chunk(
+        &self,
+        _job: u64,
+        _budget: usize,
+    ) -> Option<super::replication::SnapshotChunk> {
+        None
+    }
 }
 
 impl Execution for ShardExecutor {
@@ -639,6 +705,22 @@ impl Execution for ShardExecutor {
     }
     fn shutdown_command(&self, args: &[&[u8]], out: &mut Vec<u8>) {
         ShardExecutor::shutdown_command(self, args, out)
+    }
+    fn open_replication(
+        &self,
+        client_id: u64,
+        sender: std::sync::mpsc::SyncSender<Vec<u8>>,
+        port: u16,
+        peer: String,
+    ) -> Option<super::replication::ResyncStart> {
+        ShardExecutor::open_replication(self, client_id, sender, port, peer)
+    }
+    fn replication_snapshot_chunk(
+        &self,
+        job: u64,
+        budget: usize,
+    ) -> Option<super::replication::SnapshotChunk> {
+        ShardExecutor::replication_snapshot_chunk(self, job, budget)
     }
 }
 
@@ -773,6 +855,22 @@ impl Execution for Store {
         });
         out.extend_from_slice(&reply);
     }
+    fn open_replication(
+        &self,
+        client_id: u64,
+        sender: std::sync::mpsc::SyncSender<Vec<u8>>,
+        port: u16,
+        peer: String,
+    ) -> Option<super::replication::ResyncStart> {
+        Store::open_replication(self, client_id, sender, port, peer)
+    }
+    fn replication_snapshot_chunk(
+        &self,
+        job: u64,
+        budget: usize,
+    ) -> Option<super::replication::SnapshotChunk> {
+        Store::replication_snapshot_chunk(self, job, budget)
+    }
 }
 /// One copied argument frame and ranges, not one allocation per argument.
 /// Preparation occurs only after admission. Direct Store callers retain their
@@ -882,6 +980,22 @@ impl Execution for StoreHandle {
     }
     fn shutdown_command(&self, args: &[&[u8]], output: &mut Vec<u8>) {
         self.0.shutdown_command(args, output)
+    }
+    fn open_replication(
+        &self,
+        client_id: u64,
+        sender: std::sync::mpsc::SyncSender<Vec<u8>>,
+        port: u16,
+        peer: String,
+    ) -> Option<super::replication::ResyncStart> {
+        self.0.open_replication(client_id, sender, port, peer)
+    }
+    fn replication_snapshot_chunk(
+        &self,
+        job: u64,
+        budget: usize,
+    ) -> Option<super::replication::SnapshotChunk> {
+        self.0.replication_snapshot_chunk(job, budget)
     }
 }
 

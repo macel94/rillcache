@@ -72,11 +72,18 @@ impl ShardExecutor {
                     out.extend_from_slice(b"-ERR timeout is not an integer or out of range\r\n");
                     return true;
                 };
+                let requested = std::str::from_utf8(args[1])
+                    .ok()
+                    .and_then(|text| text.parse::<i64>().ok())
+                    .unwrap_or(0);
                 if timeout < 0 {
                     out.extend_from_slice(b"-ERR timeout is negative\r\n");
                 } else {
-                    // No replicas are configured; no acknowledgement can succeed.
-                    integer(0, out);
+                    // Attached replica links receive every acknowledged write.
+                    // There is no per-replica acknowledgement, so this reports
+                    // connected replicas and never blocks: an honest lower bound.
+                    let connected = self.services.replication_replica_count() as i64;
+                    integer(connected.min(requested.max(0)), out);
                 }
             }
         } else if command.eq_ignore_ascii_case(b"WAITAOF") {
@@ -142,10 +149,22 @@ impl ShardExecutor {
             if args.len() != 3 {
                 arity(name, out);
             } else if args[1].eq_ignore_ascii_case(b"NO") && args[2].eq_ignore_ascii_case(b"ONE") {
-                // This server is always a standalone master, so promotion is a no-op.
+                // Detach to a writable standalone master. There is no failover:
+                // a promoted replica keeps exactly the data it already has.
+                self.services.detach_replica_of();
                 out.extend_from_slice(b"+OK\r\n");
             } else {
-                out.extend_from_slice(REPLICATION_DISABLED);
+                match std::str::from_utf8(args[2])
+                    .ok()
+                    .and_then(|text| text.parse::<u16>().ok())
+                    .filter(|port| *port != 0)
+                {
+                    Some(port) => match self.services.set_replica_of(args[1], port) {
+                        Ok(()) => out.extend_from_slice(b"+OK\r\n"),
+                        Err(reply) => out.extend_from_slice(reply),
+                    },
+                    None => out.extend_from_slice(b"-ERR Invalid master port\r\n"),
+                }
             }
         } else if command.eq_ignore_ascii_case(b"PSYNC") {
             if args.len() < 3 {

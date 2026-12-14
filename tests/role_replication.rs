@@ -137,8 +137,17 @@ fn role_and_replication_info_report_truthful_standalone_state_in_all_modes() {
             replication.contains("master_repl_offset:0\r\n"),
             "{replication}"
         );
-        assert!(!replication.contains("replid"), "{replication}");
+        // A standalone master reports its own replication id and an inactive
+        // backlog, but never invents replicas, link state or acknowledgements.
+        let replid = replication
+            .lines()
+            .find_map(|line| line.strip_prefix("master_replid:"))
+            .expect("standalone replid");
+        assert_eq!(replid.len(), 40, "{replication}");
+        assert!(replid.bytes().all(|byte| byte.is_ascii_hexdigit()));
+        assert!(replication.contains("repl_backlog_active:0\r\n"));
         assert!(!replication.contains("slave0"), "{replication}");
+        assert!(!replication.contains("master_link_status"), "{replication}");
 
         let mut request = Vec::new();
         encode_request(&[b"INFO", b"all"], &mut request);

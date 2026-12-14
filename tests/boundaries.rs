@@ -112,21 +112,28 @@ fn standalone_persistence_replica_and_database_boundaries_are_explicit() {
         command(&mut stream, &[b"BGSAVE", b"BAD"], b"-ERR syntax error\r\n");
 
         command(&mut stream, &[b"REPLICAOF", b"NO", b"ONE"], b"+OK\r\n");
+        // Host/port replication is implemented for Rillcache-to-Rillcache full
+        // resynchronisation. Port 1 refuses the link, so the server reports a
+        // down link and read-only writes until it is detached again.
+        command(&mut stream, &[b"REPLICAOF", b"127.0.0.1", b"1"], b"+OK\r\n");
         command(
             &mut stream,
-            &[b"REPLICAOF", b"127.0.0.1", b"6379"],
-            b"-ERR replication is not supported by this standalone server\r\n",
+            &[b"SET", b"read-only", b"x"],
+            b"-READONLY You can't write against a read only replica.\r\n",
         );
+        command(&mut stream, &[b"REPLICAOF", b"NO", b"ONE"], b"+OK\r\n");
         command(
             &mut stream,
             &[b"REPLICAOF", b"NO"],
             b"-ERR wrong number of arguments for 'replicaof' command\r\n",
         );
         command(&mut stream, &[b"SLAVEOF", b"NO", b"ONE"], b"+OK\r\n");
+        command(&mut stream, &[b"SLAVEOF", b"127.0.0.1", b"1"], b"+OK\r\n");
+        command(&mut stream, &[b"REPLICAOF", b"NO", b"ONE"], b"+OK\r\n");
         command(
             &mut stream,
-            &[b"SLAVEOF", b"127.0.0.1", b"6379"],
-            b"-ERR replication is not supported by this standalone server\r\n",
+            &[b"SLAVEOF", b"127.0.0.1", b"not-a-port"],
+            b"-ERR Invalid master port\r\n",
         );
         command(
             &mut stream,
