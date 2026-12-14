@@ -371,7 +371,7 @@
       "statement": "TLS reload publishes the TLS identities and client-certificate mapping as one generation; established sessions retain their handshake-time identity and a rejected candidate leaves the previous valid generation active, with the rejected token not retried until a different trigger token is published.",
       "evidence": [
         {
-          "resource": "repo://docs/tls.md#L116-L153",
+          "resource": "repo://docs/tls.md#L131-L168",
           "version": "repo-lines-v1:sha256:16ed706807291ce4051e7bce30465781ef1c122af1a8410c97e9d77b28a7e96f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxMTI5MzY3NzkzYWYzODU5ZGJhOTdkZTZlNWQzNjk5NTRiYjE0ZTc5ZjQ4NjJkMTQyZjBhMTU5YTE3OGJjYmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3YjcyNzFlOTA1NDgwMWQyYWJlZGY1ZDdkNDMyYzkwMjNhM2U0MWVhNjExNTE2ZDdlOWJlMDkyMjU0NzZhOWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyMmViZTBkMDUxOWFmYzZlNjlhMzZmYTUwOGFkNzU0YzcwNjI2ZDc0ODBjOTg3NDc5MmQwNzMzZjI0ODU3MzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY5Zjk5NWEyNGVjOGEyNTllYjE1ZGUyMGY3NGYxZjdhYmMzZjZjMzQ1M2RhOGFlNDRjYmU2NjVkNmZjNDdjMTkifQ"
         },
         {
@@ -469,7 +469,7 @@
       "statement": "TLS material can be reloaded independently through an operator-controlled bounded trigger: a changed token causes validated TLS identities, OCSP staples, client-verification material and client-certificate mappings to publish as one generation, while rejected candidates leave the last valid generation active; other startup configuration still requires restart.",
       "evidence": [
         {
-          "resource": "repo://docs/tls.md#L112-L149",
+          "resource": "repo://docs/tls.md#L127-L164",
           "version": "repo-lines-v1:sha256:2011d54954278e83d47f09bf15bd058dfba11ecf7ff947ace9bc91744b85d75b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjNDNmYjg5ZGQ3MTM5MTcwNmJiNjU1MzM3MTM5YWU2NmFjMTBmYWNjNDI2MmJjZDI0OGMyMjljZjBlMjVkMDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhNDQwZjMyZjNkOWFkZTk4MDc5MjgzOGI0MDE3MTYxYjVkMjY4NWIxZTUzYjg2N2ExNzJkNzc2MTc5MTFjZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3Mjc3NThmOTAyNTA3NjBhNjVhNDIzYjA3N2UyMGU1NWQ4OTY0NWNjY2MxYjYyYzY0OTJhNDdkNDM5OTU1NjgifQ"
         },
         {
