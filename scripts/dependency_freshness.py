@@ -6,15 +6,20 @@ build, so a lock-only Cargo PR cannot pass.  This script queries crates.io for
 the current registry packages and reports lagging or yanked versions.  It never
 changes ``Cargo.lock`` or ``vendor/`` and never needs a write credential.
 
-``--check`` exits non-zero only for a yanked locked version (an actionable
-supply-chain issue).  ``--strict`` also exits non-zero for a lagging version;
-expected transitive pins such as ``wasi`` are therefore visible without making a
-weekly scheduled run permanently red.  Network failure exits 2.
+``--check`` exits non-zero for a yanked locked version (an actionable
+supply-chain issue) and for a stale accepted hold.  ``--strict`` also exits
+non-zero for a lagging version; expected transitive pins such as ``wasi`` are
+therefore visible without making a weekly scheduled run permanently red.  A
+reviewed hold (``ACCEPTED_PINS``, e.g. ``rustls``) reports ``ACCEPTED`` instead
+of ``BEHIND`` and never fails ``--strict``, but it fails ``--check`` when the
+lock no longer matches the accepted pin or its review date has passed.  Network
+failure exits 2.
 """
 
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import re
 import sys
@@ -29,6 +34,34 @@ REGISTRY = "registry+https://github.com/rust-lang/crates.io-index"
 USER_AGENT = "rillcache-dependency-freshness/1.0 (+https://github.com/macel94/rillcache)"
 API = "https://crates.io/api/v1/crates"
 
+# Reviewed holds: a crate intentionally pinned below the latest registry release
+# for a recorded reason. ``pin`` must match Cargo.lock exactly; the hold fails
+# ``--check`` once the lock drifts from it or ``review`` passes. The matching
+# decision record is listed in the reason so the exception is auditable.
+ACCEPTED_PINS: dict[str, dict[str, str]] = {
+    "rustls": {
+        "pin": "0.23.47",
+        "review": "2027-03-15",
+        "issue": "968",
+        "reason": (
+            "ring CryptoProvider hold: 0.23.48 deprecated the only public ring "
+            "provider constructor (no post-quantum support) and 0.23.49 deprecated "
+            "the implicit-provider builders, so moving the pin needs an owner "
+            "provider decision (docs/security/rustls-crypto-provider.md)"
+        ),
+    },
+}
+
+
+def accepted_for(name: str) -> dict[str, str] | None:
+    return ACCEPTED_PINS.get(name)
+
+
+def review_overdue(review: str, today: datetime.date | None = None) -> bool:
+    """True when an accepted hold's review date is today or already past."""
+    today = today or datetime.date.today()
+    return datetime.date.fromisoformat(review) <= today
+
 
 def version_key(value: str) -> tuple[int, ...]:
     """Return a stable numeric comparison key for the versions in Cargo.lock."""
@@ -42,9 +75,12 @@ def version_key(value: str) -> tuple[int, ...]:
     return tuple(parts[:3])
 
 
-def evaluate(current: str, latest: str | None, yanked: bool) -> str:
+def evaluate(current: str, latest: str | None, yanked: bool,
+             accepted: dict[str, str] | None = None) -> str:
     if yanked:
         return "YANKED"
+    if accepted is not None and accepted.get("pin") == current:
+        return "ACCEPTED"
     if latest is None:
         return "UNKNOWN"
     if version_key(current) < version_key(latest):
@@ -103,7 +139,8 @@ def collect(lock: Path, *, delay: float = 1.0) -> list[dict]:
             except urllib.error.HTTPError as error:
                 if error.code != 404:
                     raise
-        status = evaluate(package["version"], latest, current_yanked)
+        status = evaluate(package["version"], latest, current_yanked,
+                          accepted_for(package["name"]))
         rows.append({
             "name": package["name"],
             "locked": package["version"],
@@ -114,6 +151,28 @@ def collect(lock: Path, *, delay: float = 1.0) -> list[dict]:
         if delay:
             time.sleep(delay)
     return rows
+
+
+def stale_holds(rows: list[dict], today: datetime.date | None = None) -> list[str]:
+    """Problems with the reviewed holds: lock drift or an expired review date."""
+    locked = {row["name"]: row["locked"] for row in rows}
+    problems = []
+    for name, accepted in sorted(ACCEPTED_PINS.items()):
+        if name not in locked:
+            problems.append(f"{name}: accepted hold is not in Cargo.lock")
+            continue
+        if locked[name] != accepted["pin"]:
+            problems.append(
+                f"{name}: Cargo.lock has {locked[name]} but the accepted hold is "
+                f"{accepted['pin']} (issue #{accepted['issue']}); update the hold "
+                "and its decision record"
+            )
+        if review_overdue(accepted["review"], today):
+            problems.append(
+                f"{name}: accepted hold review date {accepted['review']} has "
+                "passed; re-decide the hold (docs/security/rustls-crypto-provider.md)"
+            )
+    return problems
 
 
 def render(rows: list[dict]) -> str:
@@ -135,6 +194,13 @@ def render(rows: list[dict]) -> str:
         "YANKED is actionable; BEHIND is reported but only fails with --strict so",
         "expected transitive pins (for example wasi) do not make the weekly run red.",
     ]
+    if ACCEPTED_PINS:
+        lines += ["", "Accepted holds (reviewed, expiring exceptions):"]
+        for name, accepted in sorted(ACCEPTED_PINS.items()):
+            lines.append(
+                f"- {name} {accepted['pin']} until {accepted['review']} "
+                f"(issue #{accepted['issue']}): {accepted['reason']}"
+            )
     return "\n".join(lines) + "\n"
 
 
@@ -146,6 +212,28 @@ def self_test() -> None:
     assert evaluate("1.2.3", "1.2.3", False) == "current"
     assert evaluate("1.2.3", "1.2.4", True) == "YANKED"
     assert evaluate("1.2.3", None, False) == "UNKNOWN"
+    hold = {"pin": "1.2.3", "review": "2027-01-01", "issue": "0", "reason": "test"}
+    assert evaluate("1.2.3", "1.2.9", False, hold) == "ACCEPTED"
+    assert evaluate("1.2.4", "1.2.9", False, hold) == "BEHIND"
+    assert evaluate("1.2.3", "1.2.9", True, hold) == "YANKED"
+    assert not review_overdue("2027-01-01", datetime.date(2026, 12, 14))
+    assert review_overdue("2026-12-14", datetime.date(2026, 12, 14))
+    assert review_overdue("2026-12-13", datetime.date(2026, 12, 14))
+    assert stale_holds([{"name": "rustls", "locked": "0.23.47", "latest": "0.23.49",
+                         "status": "ACCEPTED", "yanked": False}],
+                       datetime.date(2026, 12, 14)) == []
+    drift = stale_holds([{"name": "rustls", "locked": "0.23.46", "latest": "0.23.49",
+                          "status": "ACCEPTED", "yanked": False}],
+                        datetime.date(2026, 12, 14))
+    assert len(drift) == 1 and "0.23.46" in drift[0] and "0.23.47" in drift[0], drift
+    expired = stale_holds([{"name": "rustls", "locked": "0.23.47", "latest": "0.23.49",
+                            "status": "ACCEPTED", "yanked": False}],
+                          datetime.date(2027, 3, 15))
+    assert len(expired) == 1 and "review date" in expired[0], expired
+    assert "Accepted holds" in render([
+        {"name": "rustls", "locked": "0.23.47", "latest": "0.23.49",
+         "status": "ACCEPTED", "yanked": False}
+    ])
     assert "| bytes | 1.12.2 | 1.12.2 | current |" in render([
         {"name": "bytes", "locked": "1.12.2", "latest": "1.12.2", "status": "current", "yanked": False}
     ])
@@ -176,8 +264,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.check or args.strict:
         yanked = [row for row in rows if row["status"] == "YANKED"]
         behind = [row for row in rows if row["status"] == "BEHIND"]
+        holds = stale_holds(rows)
         if yanked:
             print("Yanked locked crates: " + ", ".join(row["name"] for row in yanked), file=sys.stderr)
+            return 1
+        if holds:
+            print("Stale accepted holds: " + "; ".join(holds), file=sys.stderr)
             return 1
         if args.strict and behind:
             print("Crates behind latest: " + ", ".join(row["name"] for row in behind), file=sys.stderr)
