@@ -31,6 +31,9 @@ impl ShardExecutor {
             config(self, args, out);
             return true;
         }
+        if self.execute_rdb(args, out) {
+            return true;
+        }
         if self.execute_slowlog(args, out) || self.execute_latency(args, out) {
             return true;
         }
@@ -361,6 +364,9 @@ impl ShardExecutor {
         }
         if abort {
             out.extend_from_slice(b"-ERR No shutdown in progress.\r\n");
+            return;
+        }
+        if save && !self.shutdown_save_rdb(out) {
             return;
         }
         if self.journal_flush().is_err() {

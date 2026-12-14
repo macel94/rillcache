@@ -75,9 +75,13 @@ boundary is real: `tests/failover_boundary.rs`
 The following surfaces return a named capability error instead of pretending to
 work or falling through to an unqualified unknown-command reply:
 
-- `DUMP`, `RESTORE` and `MIGRATE` report that the private append-only journal and
-  the offline `rillcache-backup` tool are the supported durability path; there is
-  no RDB payload or migration stream.
+- `DUMP`, `RESTORE` and `MIGRATE` report that there is no per-key serialization
+  payload or migration stream. Whole-database backup is available through
+  `SAVE`/`BGSAVE` and the offline `rillcache-backup` AOF archive; neither makes
+  `DUMP`/`RESTORE` compatible.
+- `SAVE`/`BGSAVE` write a standard RDB snapshot, but the export is database 0,
+  legacy-type only, and refuses stream values and hash field expiration. Rillcache
+  never imports RDB, and `SHUTDOWN SAVE` with multiple storage owners fails closed.
 - `COMMAND DOCS` points at `COMMAND INFO`/`COMMAND LIST`; the full documentation
   payload is not implemented.
 - `CONFIG REWRITE` reports that startup configuration is read-only; there is no

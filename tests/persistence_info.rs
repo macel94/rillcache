@@ -142,7 +142,14 @@ fn persistence_info_reports_disabled_state_in_all_modes() {
             "{text}"
         );
         assert!(field(&text, "aof_current_size").is_none(), "{text}");
-        assert!(field(&text, "rdb_last_save_time").is_none(), "{text}");
+        assert!(field(&text, "rdb_last_save_time").is_some(), "{text}");
+        assert_eq!(field(&text, "rdb_bgsave_in_progress"), Some("0"), "{text}");
+        assert_eq!(field(&text, "rdb_last_bgsave_status"), Some("ok"), "{text}");
+        assert_eq!(
+            field(&text, "rdb_current_bgsave_time_sec"),
+            Some("-1"),
+            "{text}"
+        );
         server.shutdown().unwrap();
     }
 }

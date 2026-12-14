@@ -554,6 +554,16 @@ impl<T: RetainedBytes> RetainedBytes for Option<T> {
         self.as_ref().and_then(RetainedBytes::retained_bytes)
     }
 }
+impl RetainedBytes for Vec<(Vec<u8>, super::data::Entry)> {
+    fn retained_bytes(&self) -> Option<usize> {
+        self.iter().try_fold(0usize, |total, (key, entry)| {
+            total
+                .checked_add(key.len())?
+                .checked_add(entry.payload_len())
+        })
+    }
+}
+
 impl RetainedBytes for std::io::Error {
     fn retained_bytes(&self) -> Option<usize> {
         Some(0)

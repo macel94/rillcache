@@ -48,6 +48,9 @@ allowed.
 - `replica-snapshot-max-bytes` declares the maximum encoded snapshot transfer
   (1 MiB..=1 GiB). The default is derived: four times the payload budget plus
   16 MiB, capped at 1 GiB. The replica re-validates the same bound while staging.
+- `dbfilename` selects the RDB snapshot basename inside `dir` (default
+  `dump.rdb`); `SAVE`/`BGSAVE` write that file. It is startup-only at runtime.
+  See [persistence](persistence.md#standard-rdb-snapshot-export).
 - `aof-anchor-file` names the read-only external rollback anchor created by
   `rillcache-backup anchor`; it requires `appendonly yes` and
   `aof-hmac-key-file`, and a start fails closed when the journal is shorter than
@@ -70,6 +73,7 @@ appendonly yes
 appendfilename appendonly.aof
 appendfsync everysec
 dir /var/lib/rillcache
+dbfilename dump.rdb
 requirepass-file /run/secrets/rillcache-password
 ```
 
@@ -91,6 +95,7 @@ is in `rillcache --help`.
 | `memory-bound-bytes` | unset | startup-only |
 | `memory-bound-headroom-bytes` | unset | startup-only |
 | `appendfsync` | `everysec` | mutable (`CONFIG SET appendfsync`) |
+| `dbfilename` | `dump.rdb` | startup-only |
 | `max-bulk-bytes` | `1048576` (1 MiB) | startup-only |
 | `max-frame-bytes` | `2097152` (2 MiB) | startup-only |
 | `idle-timeout-ms` | `30000` | startup-only |

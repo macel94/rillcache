@@ -6,7 +6,8 @@
 //! private representation. This test pins the observable consequences on the
 //! wire: PFADD/PFCOUNT/PFMERGE work with bounded accuracy, PFDEBUG reports the
 //! private `exact`→`dense` encodings with 2^14 registers, PFSELFTEST passes,
-//! and the payload cannot be exported through DUMP/RESTORE/SAVE.
+//! and the payload cannot be exported through DUMP/RESTORE/MIGRATE. Standard
+//! SAVE/BGSAVE RDB export is covered by the persistence suite.
 
 use std::io::{Read, Write};
 use std::net::TcpStream;
@@ -135,10 +136,6 @@ fn private_hll_representation_and_excluded_interchange_are_pinned() {
         assert_eq!(
             reply(&mut client, &[b"RESTORE", b"copy", b"0", b"payload"]),
             serialization
-        );
-        assert_eq!(
-            reply(&mut client, &[b"SAVE"]),
-            b"-ERR RDB persistence is not supported by this server\r\n"
         );
         server.shutdown().unwrap();
     }

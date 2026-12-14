@@ -19,7 +19,7 @@ actually uses and check their reference pages below.
 | Memory and inspection | [Eviction policies](eviction.md), [observability](observability.md), [runtime introspection](introspection.md) |
 | Clients and discovery | Connection metadata/control, `HELLO`, database zero and discovery: [sessions](client-sessions.md), [discovery](discovery.md) |
 | Access control | Passwords, users, ACL rules and audit tools: [security](security.md); native TLS 1.3: [TLS](tls.md) |
-| Restart recovery | Optional append-only journal, fsync policies and synchronous compaction: [persistence](persistence.md) |
+| Restart recovery and backup | Optional append-only journal with fsync policies and compaction, plus standard `SAVE`/`BGSAVE` RDB export: [persistence](persistence.md) |
 
 Each reference describes command options, error behavior, atomicity and bounds.
 A listed family does not imply every command or every Redis behavior in that family.
@@ -87,17 +87,21 @@ show what has actually been checked, including exclusions and failures.
   state does not survive a server restart. Recovery beyond the process or host
   needs an external durable transport. Neither path is replicated.
   See [Pub/Sub](pubsub.md) and [streams](streams.md#reliable-delivery-across-client-disconnects).
-- **No RDB/DUMP interchange; migrate offline.** `SAVE`/`BGSAVE` are explicit RDB
-  errors, `DUMP`/`RESTORE`/`MIGRATE` return one capability error, and `LASTSAVE`
-  is `0`. Use the bounded offline DB 0 string import, backup create/verify and a
+- **No RDB import or DUMP interchange; migrate offline.** `SAVE`/`BGSAVE` export
+  a standard database-0 RDB snapshot for the declared types and pinned reference
+  versions, but Rillcache never loads RDB, `DUMP`/`RESTORE`/`MIGRATE` return one
+  capability error, and `LASTSAVE` reports only this server's completed save.
+  Use the bounded offline DB 0 string import, backup create/verify and a
   controlled first start described in
   [migration and interchange](production-profile.md#migration-and-interchange)
   before allowing traffic. Live cutover and native format conversion are not
   supported.
 - **Rebuildable data, not a system of record.** The journal supports replay and
-  synchronous compaction, but there is no Redis RDB interoperability,
-  background/incremental rewrite or validated crash/backup/restore guarantee.
-  Stream consumer pending state does not survive restart.
+  compaction. `SAVE`/`BGSAVE` write a Redis/Valkey-loadable RDB export for the
+  declared types and pinned versions, but Rillcache does not import RDB, does not
+  compress or fork, and does not claim a validated crash/backup/restore or
+  point-in-time guarantee. Stream values and hash field expiration are refused
+  rather than written lossily.
 - **Explicit resource bounds.** Payload budgets are not RSS limits; large atomic
   replies and process overhead have separate costs. See [startup defaults](getting-started.md#configure-only-what-you-need)
   and each command's limits. `MGET` replies are capped to prevent duplicate-key amplification.
@@ -144,8 +148,8 @@ show what has actually been checked, including exclusions and failures.
 - **HyperLogLog uses a private payload.** `PFADD`/`PFCOUNT`/`PFMERGE` work with an
   exact set up to 4,096 members and then a 2^14-register sketch (~0.81 % standard
   error). Redis/Valkey payloads are not interchangeable: `DUMP`/`RESTORE`/
-  `MIGRATE` and RDB are unsupported, and the offline import accepts only `SET`
-  records. `PFDEBUG`/`PFSELFTEST` are private diagnostics. See
+  `MIGRATE` and RDB import are unsupported, `SAVE` exports the private bytes as an
+  ordinary string, and the offline import accepts only `SET` records. `PFDEBUG`/`PFSELFTEST` are private diagnostics. See
   [HyperLogLog](production-profile.md#hyperloglog-representation-and-interchange).
 - **RESP3 is a bounded, tested subset.** `HELLO 3` returns a map and Pub/Sub
   uses push frames; supported data commands keep RESP2-compatible types (for

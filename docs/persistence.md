@@ -1,16 +1,18 @@
 # Append-only persistence and recovery
 
 > **Current scope:** durability completeness is explicitly deferred. The journal
-> remains implemented and tested as best-effort, but there is no RDB, authenticated
-> journal records, background fork/COW rewrite, ENOSPC/soak validation, backup drill,
-> point-in-time recovery or signal-driven drain. Do not treat it as a durable
-> system of record.
+> remains implemented and tested as best-effort, and `SAVE`/`BGSAVE` now write a
+> standard RDB snapshot for external backup/loading. Rillcache never imports RDB,
+> and there are no authenticated journal records, background fork/COW rewrite,
+> ENOSPC/soak validation, backup drill, point-in-time recovery or signal-driven
+> drain. Do not treat it as a durable system of record.
 
-Rillcache can persist supported keyspace mutations to an append-only command log.
-This is a real recovery path with explicit failure semantics, but it is **not** a
-complete Redis durability implementation: there is no RDB format, no
-background/forked AOF rewrite, no shared-filesystem ownership, no redis.conf
-integration, and stream consumer activity is restored only for keyspaces where the server tracks wall-clock activity.
+Rillcache can persist supported keyspace mutations to an append-only command log
+and export a standard RDB snapshot on demand. The journal is a real recovery path
+with explicit failure semantics. Neither mechanism is a complete Redis durability
+implementation: there is no RDB import, no background/forked AOF rewrite, no
+shared-filesystem ownership, no redis.conf integration, and stream consumer
+activity is restored only for keyspaces where the server tracks wall-clock activity.
 
 ## Configuration
 
@@ -28,13 +30,15 @@ rillcache \
 | `--dir` | Existing directory | `.` |
 | `--appendfilename` | Basename without `/` or `\` | `appendonly.aof` |
 | `--appendfsync` | `always`, `everysec`, `no` | `everysec` |
+| `--dbfilename` | RDB basename without `/` or `\` | `dump.rdb` |
 
 The log is created with mode `0600` on Unix. The process must be able to read,
 write and truncate it at startup. Pointing two server processes at the same file
 is protected by a local ownership lock; shared/network filesystem coordination
 is unsupported.
-The scratch container's root filesystem is read-only, so mount a writable volume
-at `/data` and add `--appendonly yes --dir /data` when persistence is required.
+`--dir` is also the RDB destination. The scratch container's root filesystem is
+read-only, so mount a writable volume at `/data` and add `--dir /data` when
+persistence or snapshots are required.
 
 ## Runtime configuration visibility
 
@@ -70,6 +74,166 @@ but retains the old policy and does not apply any other settings in the same
 runtime `appendonly yes`/`no` toggle: restart with the desired flags to open,
 close or rename the journal. When append-only persistence is disabled the
 reported policy is still updated, but it has no effect because no journal exists.
+
+## Standard RDB snapshot export
+
+`SAVE` writes one synchronous snapshot of the live database 0. `BGSAVE` captures
+the same point-in-time state, replies `+Background saving started`, and encodes it
+on a joined `rillcache-rdb` thread while clients continue to read and write.
+`BGSAVE SCHEDULE` may queue one additional snapshot captured by that command and
+replies `+Background saving scheduled`; a plain `SAVE` or `BGSAVE` while a
+background save is active returns `-ERR Background save already in progress`.
+`LASTSAVE` reports the Unix epoch seconds of the last completed save. It starts at
+the process start epoch, matching Redis, and is published only after a successful
+file replacement.
+
+The destination is `--dir`/`--dbfilename` (`dump.rdb` by default):
+
+```sh
+rillcache --dir /data --dbfilename dump.rdb
+SAVE
+CONFIG GET dir
+CONFIG GET dbfilename
+```
+
+`CONFIG GET` reports both settings. `CONFIG SET dir|dbfilename` is rejected as
+startup-only, and a basename containing `/`, `\`, or equal to `.`/`..` fails
+startup validation. The configured directory may be any directory the service
+account can write; Rillcache does not create it. `--dir` is shared with the
+append-only journal.
+
+### Format and fidelity
+
+The writer declares RDB version **9** (`REDIS0009`, nine header bytes, no newline)
+and deliberately uses the long-lived load paths accepted by the pinned Redis
+`8.10.2` and Valkey `9.1.2` binaries in `benchmarks/targets.mk`:
+
+| Record | Encoding | Preserved |
+| --- | --- | --- |
+| Header/data | `SELECTDB 0`, type/opcode bytes, RDB 6/14/32-bit lengths | Database 0 only |
+| Strings | `RDB_TYPE_STRING` (0), raw bytes | Binary keys/values, empty strings, integer-looking bytes; no integer- or LZF-encoded rewriting |
+| Lists | `RDB_TYPE_LIST` (1), element strings in order | Exact order and empty elements |
+| Sets | `RDB_TYPE_SET` (2), members sorted by bytes | Exact members; integer set members are written as their canonical decimal bytes |
+| Hashes | `RDB_TYPE_HASH` (4), field/value strings sorted by field | Exact field/value bytes |
+| Sorted sets | `RDB_TYPE_ZSET` (3), member plus ASCII score (`254`/`255` for ±infinity) | Members, finite scores round-tripped through shortest decimal text, and infinities |
+| Expiry | `EXPIRETIME_MS` (`0xFC`) plus 8-byte little-endian absolute milliseconds | Absolute deadline; keys already expired at capture are omitted |
+| Footer | `EOF` (`0xFF`) plus CRC64/Jones of every preceding byte | Fixed-size checksum; no trailing bytes |
+
+The encoder sorts keys and collection members deterministically, so the same live
+state produces the same bytes. It does **not** encode streams, stream groups or
+pending entries, hash field expiration, modules, functions, ACLs, configuration,
+cluster metadata, multiple databases, idle/frequency metadata, LZF compression or
+a Redis AOF preamble. When a live value needs an unsupported capability, the whole
+command fails closed with a named error and does not publish a lossy file:
+
+```text
+-ERR SAVE failed: RDB export does not support stream values; no snapshot was written
+-ERR SAVE failed: RDB export does not support hash field expiration; no snapshot was written
+-ERR SAVE failed: RDB export does not support NaN sorted-set scores; no snapshot was written
+```
+
+This is an export/backup claim only. Rillcache does not load an RDB at startup, so
+an RDB file cannot be a second recovery source inside the server. The private
+append-only journal remains the server's restart path; a restart replays the
+journal independently and may contain a newer value than an earlier external RDB
+file. `DUMP`, `RESTORE` and `MIGRATE` remain unsupported and do not reuse this
+format.
+
+### Publication and failure behavior
+
+A save never encodes directly over the previous dump:
+
+1. All live entries and absolute expiries are captured under one data borrow.
+2. The encoder streams to a mode-`0600` sibling file named
+   `dbfilename.tmp.<pid>.<counter>` in the configured directory. The writer
+   rejects a snapshot above **4 GiB**, uses checked byte accounting, and never
+   allocates from an on-disk length.
+3. The file is flushed and `sync_all`-ed, then re-opened and verified for the
+   nine-byte header, `EOF` byte, CRC64 and absence of trailing bytes.
+4. `rename` publishes the verified file; on Unix a best-effort directory sync
+   follows. Only then is `rdb_last_save_time` advanced and
+   `rdb_last_bgsave_status` set to `ok`.
+
+If encoding, validation, file creation, write, sync, verification or rename fails,
+the temporary file is removed where the filesystem permits, the previous dump is
+left untouched, `rdb_last_bgsave_status` becomes `err` for a background attempt,
+and the command returns a bounded error. A stale partial temporary file from a
+killed process is never loaded or replayed. Concurrent snapshots are serialized
+behind one writer lock; only one `SAVE` and at most one scheduled `BGSAVE` writer
+may be active. Background writers are tracked and joined during server shutdown.
+
+`BGSAVE` does not fork and does not use copy-on-write. The capture clones live
+entries into the writer request, so peak memory is bounded by the live dataset
+(which is already bounded by the configured payload budget) plus one snapshot
+copy. Duration and throughput scale with that copy and the storage device; the
+server serves other clients between those steps, not during the capture borrow.
+
+### INFO persistence
+
+`INFO persistence` reports the RDB state in every mode:
+
+```text
+rdb_bgsave_in_progress:0
+rdb_last_save_time:1797225600
+rdb_last_bgsave_status:ok
+rdb_last_bgsave_time_sec:0
+rdb_current_bgsave_time_sec:-1
+```
+
+`rdb_last_bgsave_status` describes the last background attempt (`ok` by default
+before any attempt). `rdb_last_bgsave_time_sec` is omitted before a completed
+background attempt; `rdb_current_bgsave_time_sec` is `-1` while idle. These
+fields are process-local, use the same wall clock as `LASTSAVE`, and do not claim
+a filesystem-to-media durability guarantee.
+
+### Acknowledgment, AOF interaction and multi-owner mode
+
+`SAVE` is synchronous: `+OK` means the temporary file was written, synced,
+verified and renamed, but not that the storage device or controller honored its
+caches. `BGSAVE` acknowledges only that a background writer started; completion is
+visible through `LASTSAVE` and `INFO persistence`. A file is a valid backup only
+after a completed status and an independent restore check.
+
+With `appendonly yes`, the snapshot is captured while the same command path holds
+the data borrow used for journal capture, so a snapshot cannot contain a
+half-applied mutation. The journal remains authoritative for restart and continues
+to append after the snapshot; the RDB file is a point-in-time external artifact.
+There is no manifest, generation pointer or guarantee that the RDB and AOF end at
+the same logical write.
+
+`SHUTDOWN SAVE` performs one synchronous snapshot before flushing the journal and
+requesting shutdown on a single-owner deployment. With `--storage-owners` greater
+than one, `SAVE`/`BGSAVE` fan out under one fence and gather every owner's live
+entries before writing, while `SHUTDOWN SAVE` fails closed with
+`-ERR SHUTDOWN SAVE requires one storage owner; run SAVE then SHUTDOWN NOSAVE`
+because a per-owner executor cannot safely gather all owners. `BGSAVE` is allowed
+inside `MULTI` and runs at `EXEC`; `SAVE` is rejected at queue time with
+`-ERR SAVE is not allowed in transactions`.
+
+### Native interoperability
+
+`tests/rdb.rs` writes a snapshot using the server itself, starts the checksum-pinned
+Redis and Valkey servers from `benchmarks/targets.mk` with that file as their
+dataset, compares `DBSIZE`, sampled `TYPE`/`GET`/`LRANGE`/`HGET`/`ZSCORE` and
+`PTTL`, asks the reference to `SAVE`, restarts it from its own dump and compares
+again. Hosted `Tests and offline CI` skips the native test when the pinned servers
+are absent; the `Build pinned TCP compatibility tools` job in
+`upstream-compatibility.yml` builds them and runs the same test with
+`RILLCACHE_RDB_INTEROP=require`. A local run can select prebuilt binaries:
+
+```sh
+RILLCACHE_RDB_INTEROP=require \
+RILLCACHE_REDIS_SERVER=target/competitors/redis-8.10.2/src/redis-server \
+RILLCACHE_VALKEY_SERVER=target/competitors/valkey-9.1.2/src/valkey-server \
+cargo test --locked --offline --test rdb pinned_reference_servers
+```
+
+This evidence covers the declared types and versions. It is not a claim that
+arbitrary Redis RDB files, newer type encodings, modules/functions, streams or
+multiple databases are accepted. Real `ENOSPC`, a read-only mount, storage-device
+`EIO`, power loss and crash injection during rename are not exercised here; the
+tested failure paths are a missing directory, a destination that cannot be
+replaced, and unsupported-value refusals that leave the previous dump intact.
 
 ## Format
 
@@ -739,8 +903,10 @@ activity (for consumers that were deleted or renamed) is not retained.
 
 ## Deliberate gaps
 
-- No RDB import/export, manifest/multi-part AOF, application-level encryption at
-  rest, live key rotation/keyring or replication of the log. New RESP transactions
+- No RDB import, manifest/multi-part AOF, application-level encryption at rest,
+  live key rotation/keyring or replication of the log. RDB **export** exists but
+  is limited to the fidelity table above, has no fork/COW, and is never loaded at
+  startup. New RESP transactions
   have CRC32 checksums, an optional HMAC-SHA256 chain authenticates transaction
   content/order when a key is configured, and an optional key-authenticated
   external rollback anchor detects a whole-journal rollback or a removed durable
@@ -781,3 +947,12 @@ compact a live log with `BGREWRITEAOF`, exercise maintenance-triggered automatic
 rewrite, recover legacy and checksummed truncated tails, upgrade legacy logs,
 detect valid-RESP byte corruption, persist stream consumers/PEL, and reject corrupt
 logs at bind time.
+
+RDB tests cover header/footer/CRC64, 6/14/32-bit length boundaries, binary and
+empty values, all exported collection types and order, absolute expiry,
+expired-at-capture omission, checksum/truncation/trailing-byte rejection, named
+stream/hash-field-expiration refusals, failed rename preserving the previous
+output, `SAVE`/`BGSAVE`/`SCHEDULE` state and replies, `SAVE` rejection in `MULTI`,
+`SHUTDOWN SAVE` on one owner, multi-owner fan-out, and pinned Redis/Valkey
+load/restart comparison. The unverified items are listed in the interop section
+above rather than implied by those tests.

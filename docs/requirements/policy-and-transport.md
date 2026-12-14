@@ -247,7 +247,9 @@ platforms retain timeout-based fallback admission.
 - **R297 (state-driven):** Before stopping, SHUTDOWN shall force a journal flush
   when append-only persistence is enabled and only then request process stop. A
   flush failure shall return a bounded error and leave the server running.
-  `NOSAVE`/`SAVE` shall not write an RDB file; `NOW`/`FORCE` shall be accepted
+  `NOSAVE` shall not write an RDB file. `SAVE` shall write one synchronous
+  snapshot before the flush on a single-owner deployment and fail closed with the
+  documented error on multi-owner deployments. `NOW`/`FORCE` shall be accepted
   no-ops because shutdown is immediate.
 - **R298 (event-driven):** A shutdown request shall stop accepting clients, wake
   and join existing workers, close paused/blocked connections, and return success

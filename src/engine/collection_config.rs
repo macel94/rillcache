@@ -267,6 +267,22 @@ impl ShardExecutor {
             if wants_appendfsync {
                 matches.push((b"appendfsync", aof.policy.as_str().to_string()));
             }
+            let wants_dir = if wildcard {
+                glob_match(&folded_pattern, b"dir")
+            } else {
+                pattern.eq_ignore_ascii_case(b"dir")
+            };
+            if wants_dir {
+                matches.push((b"dir", self.rdb.dir().to_string_lossy().into_owned()));
+            }
+            let wants_dbfilename = if wildcard {
+                glob_match(&folded_pattern, b"dbfilename")
+            } else {
+                pattern.eq_ignore_ascii_case(b"dbfilename")
+            };
+            if wants_dbfilename {
+                matches.push((b"dbfilename", self.rdb.dbfilename()));
+            }
             let wants_maxclients = if wildcard {
                 glob_match(&folded_pattern, b"maxclients")
             } else {
@@ -481,7 +497,9 @@ impl ShardExecutor {
                 maxclients = Some(value);
             } else if pair[0].eq_ignore_ascii_case(b"save") {
                 if !pair[1].is_empty() {
-                    out.extend_from_slice(b"-ERR RDB snapshots are unsupported\r\n");
+                    out.extend_from_slice(
+                        b"-ERR periodic RDB save points are unsupported; use SAVE or BGSAVE\r\n",
+                    );
                     return;
                 }
             } else if pair[0].eq_ignore_ascii_case(b"appendonly")
@@ -489,6 +507,13 @@ impl ShardExecutor {
             {
                 out.extend_from_slice(
                     b"-ERR appendonly and appendfilename are startup-only; restart with the desired options\r\n",
+                );
+                return;
+            } else if pair[0].eq_ignore_ascii_case(b"dir")
+                || pair[0].eq_ignore_ascii_case(b"dbfilename")
+            {
+                out.extend_from_slice(
+                    b"-ERR dir and dbfilename are startup-only; restart with the desired options\r\n",
                 );
                 return;
             } else if pair[0].eq_ignore_ascii_case(b"requirepass") {
@@ -745,7 +770,7 @@ mod tests {
             run(&store, &[b"CONFIG", b"GET", b"list-max-*", b"list-max-ziplist-size"]),
             b"*4\r\n$22\r\nlist-max-listpack-size\r\n$2\r\n-2\r\n$21\r\nlist-max-ziplist-size\r\n$2\r\n-2\r\n"
         );
-        assert!(run(&store, &[b"CONFIG", b"GET", b"*"]).starts_with(b"*56\r\n"));
+        assert!(run(&store, &[b"CONFIG", b"GET", b"*"]).starts_with(b"*60\r\n"));
     }
 
     #[test]
@@ -863,7 +888,7 @@ mod tests {
     }
 
     #[test]
-    fn rdb_save_config_only_accepts_disabled_snapshots() {
+    fn save_config_rejects_periodic_save_points_and_keeps_the_value_empty() {
         let store = ShardExecutor::new(1024);
         let empty_save = b"*2\r\n$4\r\nsave\r\n$0\r\n\r\n";
         assert_eq!(run(&store, &[b"CONFIG", b"GET", b"save"]), empty_save);
@@ -871,7 +896,7 @@ mod tests {
         assert_eq!(run(&store, &[b"CONFIG", b"GET", b"save"]), empty_save);
         assert!(
             run(&store, &[b"CONFIG", b"SET", b"save", b"900 1"])
-                .starts_with(b"-ERR RDB snapshots are unsupported")
+                .starts_with(b"-ERR periodic RDB save points are unsupported")
         );
         assert_eq!(run(&store, &[b"CONFIG", b"GET", b"save"]), empty_save);
         assert!(

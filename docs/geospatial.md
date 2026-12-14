@@ -92,9 +92,9 @@ source references and scans up to nine ranges (O(N log N) worst-case).
 Scores written by ordinary `ZADD` are decoded best-effort: non-finite or negative
 scores are treated as non-geographic, while arbitrary finite scores may map to
 clamped coordinates. Geo keys are still sorted sets, so `ZREM`/`ZADD` can change
-them outside the geo API. Replication, native RDB interchange and cross-process
-durability retain their general project limits; the append-only journal rebuilds
-geo keys as `ZADD` records.
+them outside the geo API. Replication, RDB import and cross-process durability retain their general
+project limits; `SAVE`/`BGSAVE` export geo keys as ordinary sorted sets, and the
+append-only journal rebuilds them as `ZADD` records.
 
 Reference research: pinned Redis `src/geo.c`, `src/geohash.c`,
 `src/geohash_helper.c` and the Redis command metadata for `GEOADD`, `GEOPOS`,

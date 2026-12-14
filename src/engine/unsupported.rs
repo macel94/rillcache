@@ -12,7 +12,6 @@ use std::io::Write as _;
 
 const CLUSTER_DISABLED: &[u8] = b"-ERR This instance has cluster support disabled\r\n";
 const MODULE_DISABLED: &[u8] = b"-ERR MODULE loading is not supported by this server\r\n";
-const RDB_DISABLED: &[u8] = b"-ERR RDB persistence is not supported by this server\r\n";
 const REPLICATION_DISABLED: &[u8] =
     b"-ERR replication is not supported by this standalone server\r\n";
 const MULTI_DB_DISABLED: &[u8] = b"-ERR this server supports only database 0\r\n";
@@ -117,27 +116,6 @@ impl ShardExecutor {
             // Top-level MONITOR is handled by the session; this path only sees a
             // queued copy executed by EXEC, which cannot change session mode.
             out.extend_from_slice(b"-ERR MONITOR is not allowed inside MULTI\r\n");
-        } else if command.eq_ignore_ascii_case(b"LASTSAVE") {
-            if args.len() != 1 {
-                arity("lastsave", out);
-            } else {
-                // No RDB save has ever completed because RDB persistence is absent.
-                integer(0, out);
-            }
-        } else if command.eq_ignore_ascii_case(b"SAVE") {
-            if args.len() != 1 {
-                arity("save", out);
-            } else {
-                out.extend_from_slice(RDB_DISABLED);
-            }
-        } else if command.eq_ignore_ascii_case(b"BGSAVE") {
-            if args.len() == 1 || (args.len() == 2 && args[1].eq_ignore_ascii_case(b"SCHEDULE")) {
-                out.extend_from_slice(RDB_DISABLED);
-            } else if args.len() == 2 {
-                out.extend_from_slice(b"-ERR syntax error\r\n");
-            } else {
-                arity("bgsave", out);
-            }
         } else if command.eq_ignore_ascii_case(b"REPLICAOF")
             || command.eq_ignore_ascii_case(b"SLAVEOF")
         {

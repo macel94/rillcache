@@ -42,6 +42,7 @@ fn documented_defaults_match_the_binary_defaults() {
         "| `max-clients` | `128` |",
         "| `max-data-bytes` | `67108864` (64 MiB) |",
         "| `appendfsync` | `everysec` |",
+        "| `dbfilename` | `dump.rdb` |",
         "| `max-bulk-bytes` | `1048576` (1 MiB) |",
         "| `max-frame-bytes` | `2097152` (2 MiB) |",
         "| `idle-timeout-ms` | `30000` |",
@@ -67,6 +68,7 @@ fn documented_defaults_match_the_binary_defaults() {
     assert_eq!(declared.max_clients, 128);
     assert_eq!(declared.max_data_bytes, 67_108_864);
     assert_eq!(declared.appendfsync, FsyncPolicy::EverySec);
+    assert_eq!(declared.dbfilename, "dump.rdb");
     assert_eq!(declared.limits.max_bulk_bytes, 1_048_576);
     assert_eq!(declared.limits.max_frame_bytes, 2_097_152);
     assert_eq!(declared.idle_timeout, Duration::from_secs(30));

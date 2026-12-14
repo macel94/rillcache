@@ -2,20 +2,37 @@
 
 use std::io::{Read, Write};
 use std::net::TcpStream;
+use std::path::PathBuf;
 use std::time::Duration;
 
 use rillcache::protocol::encode_request;
 use rillcache::{Config, Server, ServerHandle};
 
 fn start(workers: Option<usize>) -> ServerHandle {
+    start_in(workers, PathBuf::from("."))
+}
+
+fn start_in(workers: Option<usize>, dir: PathBuf) -> ServerHandle {
     Server::bind(Config {
         bind_addr: "127.0.0.1:0".parse().unwrap(),
         worker_threads: workers,
+        dir,
         ..Config::default()
     })
     .unwrap()
     .spawn()
     .unwrap()
+}
+
+fn temp_dir(label: &str) -> PathBuf {
+    let path = std::env::temp_dir().join(format!(
+        "rillcache-boundaries-{label}-{}-{:?}",
+        std::process::id(),
+        std::thread::current().id()
+    ));
+    let _ = std::fs::remove_dir_all(&path);
+    std::fs::create_dir_all(&path).unwrap();
+    path
 }
 
 fn connect(server: &ServerHandle) -> TcpStream {
@@ -75,6 +92,13 @@ fn read_line_value(stream: &mut TcpStream, output: &mut Vec<u8>) -> String {
     }
 }
 
+fn reply(stream: &mut TcpStream, args: &[&[u8]]) -> Vec<u8> {
+    let mut request = Vec::new();
+    encode_request(args, &mut request);
+    stream.write_all(&request).unwrap();
+    read_frame(stream, 0)
+}
+
 fn command(stream: &mut TcpStream, args: &[&[u8]], expected: &[u8]) {
     let mut request = Vec::new();
     encode_request(args, &mut request);
@@ -85,29 +109,37 @@ fn command(stream: &mut TcpStream, args: &[&[u8]], expected: &[u8]) {
 #[test]
 fn standalone_persistence_replica_and_database_boundaries_are_explicit() {
     for workers in [None, Some(1), Some(4)] {
-        let server = start(workers);
+        let dir = temp_dir("persistence");
+        let server = start_in(workers, dir.clone());
         let mut stream = connect(&server);
 
-        command(&mut stream, &[b"LASTSAVE"], b":0\r\n");
-        command(
-            &mut stream,
-            &[b"SAVE"],
-            b"-ERR RDB persistence is not supported by this server\r\n",
+        let lastsave = reply(&mut stream, &[b"LASTSAVE"]);
+        assert!(lastsave.starts_with(b":"), "{lastsave:?}");
+        assert!(
+            std::str::from_utf8(&lastsave[1..lastsave.len() - 2])
+                .unwrap()
+                .parse::<i64>()
+                .unwrap()
+                > 0
         );
+        command(&mut stream, &[b"SAVE"], b"+OK\r\n");
         command(
             &mut stream,
             &[b"SAVE", b"extra"],
             b"-ERR wrong number of arguments for 'save' command\r\n",
         );
-        command(
-            &mut stream,
-            &[b"BGSAVE"],
-            b"-ERR RDB persistence is not supported by this server\r\n",
+        assert!(dir.join("dump.rdb").exists());
+        let first_bgsave = reply(&mut stream, &[b"BGSAVE"]);
+        assert!(
+            first_bgsave == b"+Background saving started\r\n"
+                || first_bgsave == b"-ERR Background save already in progress\r\n",
+            "{first_bgsave:?}"
         );
-        command(
-            &mut stream,
-            &[b"BGSAVE", b"SCHEDULE"],
-            b"-ERR RDB persistence is not supported by this server\r\n",
+        let scheduled = reply(&mut stream, &[b"BGSAVE".as_slice(), b"SCHEDULE".as_slice()]);
+        assert!(
+            scheduled == b"+Background saving scheduled\r\n"
+                || scheduled == b"+Background saving started\r\n",
+            "{scheduled:?}"
         );
         command(&mut stream, &[b"BGSAVE", b"BAD"], b"-ERR syntax error\r\n");
 
@@ -186,6 +218,7 @@ fn standalone_persistence_replica_and_database_boundaries_are_explicit() {
         command(&mut stream, &[b"PING"], b"+PONG\r\n");
 
         server.shutdown().unwrap();
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }
 

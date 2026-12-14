@@ -166,6 +166,11 @@ impl Session {
             output.extend_from_slice(b"-ERR SHUTDOWN is not allowed in transactions\r\n");
             return;
         }
+        if command.eq_ignore_ascii_case(b"SAVE") {
+            multi.dirty = true;
+            output.extend_from_slice(b"-ERR SAVE is not allowed in transactions\r\n");
+            return;
+        }
         if is_session_command(command) {
             multi.dirty = true;
             output.extend_from_slice(b"-ERR session commands are not supported inside MULTI\r\n");

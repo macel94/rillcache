@@ -20,7 +20,7 @@ allowed to mutate a keyspace; it is not a product name.
 | Network parallelism | Optional I/O threads | Concurrent I/O worker pool | Fiber-based per-thread event loops | Kernel readiness; optional connection-local socket workers |
 | Data placement | One keyspace per node | One keyspace per node | Shared-nothing shards in one process | One keyspace default; opt-in owners |
 | Scale-out model | Cluster hash slots | Cluster hash slots | Vertical shards, then cluster data plane | Standalone only |
-| Persistence | RDB snapshots and AOF | RDB snapshots and AOF | Forkless snapshots and AOF/replication | Optional best-effort AOF |
+| Persistence | RDB snapshots and AOF | RDB snapshots and AOF | Forkless snapshots and AOF/replication | Optional best-effort AOF plus one-way RDB export |
 | Replication | Asynchronous primary-replica | Asynchronous primary-replica | Asynchronous, per-shard backlog | Single-primary full-resync read-only replicas between Rillcache processes; no partial resync, backlog or failover |
 | Safety boundary | C | C | C++ with custom low-level machinery | Unsafe-free application Rust with reviewed dependencies |
 
@@ -297,9 +297,10 @@ client administration) still have their own locks; the claim is narrower than
 "the whole server is lock-free".
 
 Persistence is an optional append-only journal with replay, fsync policies and a
-synchronous rewrite. There is no RDB format, no background/incremental rewrite,
-one bounded full-resync replication topology between Rillcache processes, no
-automatic failover and no cluster. The server reports exactly that instead of
+cooperative rewrite, plus standard `SAVE`/`BGSAVE` RDB export for the declared
+types. There is no RDB import, no background/forked rewrite, one bounded
+full-resync replication topology between Rillcache processes, no automatic
+failover and no cluster. The server reports exactly that instead of
 inventing topology. TLS is a separate native listener; mixed
 TLS and plaintext use a shared compatibility data owner.
 
@@ -343,8 +344,9 @@ TLS and plaintext use a shared compatibility data owner.
   remains one owner.
 - **Bounded replication, no failover or cluster.** One primary with read-only
   full-resync replicas; promotion is manual and there is no election or fencing.
-- **Durability is incomplete.** The journal is best-effort; there is no RDB,
-  background rewrite, crash/ENOSPC/backup drill or point-in-time recovery.
+- **Durability is incomplete.** The journal is best-effort and RDB export is
+  one-way; there is no background/forked rewrite, crash/ENOSPC/backup drill or
+  point-in-time recovery.
 - **Command surface is incomplete.** No scripting, modules or multiple logical
   databases; many command options and families remain partial.
 - **No custom allocator or Dash-style table.** The safe standard-library map is
@@ -364,7 +366,7 @@ multi-core data scaling or a complete HA topology.
 | Add I/O threads/workers | More network throughput without data races | Fibers hide blocking work | Kernel readiness plus optional connection-local workers; data still migrates to the owner |
 | Shard the keyspace | Horizontal scale through a cluster | Vertical scale inside one process | Opt-in multi-owner only; default remains one owner |
 | Custom low-level memory layout | Mature incremental rehash in C | Dash table, custom allocator, io_uring | Standard-library data structures; no custom allocator or FFI |
-| Fork for snapshots | Compact RDB and AOF rewrite via copy-on-write | Forkless per-shard snapshots | Not implemented; AOF only, synchronous rewrite |
+| Fork for snapshots | Compact RDB and AOF rewrite via copy-on-write | Forkless per-shard snapshots | Not implemented; cooperative AOF rewrite plus one-way RDB export |
 | Cluster and failover | Mature slot-based cluster and Sentinel | Cluster data plane plus external control | Not implemented; truthful standalone status |
 
 ## What Rillcache borrowed, adapted or rejected
@@ -458,7 +460,7 @@ strict safety budget**, not as a copy of any one design:
   costs more than it saves at this scale. It does not copy the Dash table,
   custom allocator, forkless snapshot or io_uring because those conflict with the
   safety/dependency policy or have no measured justification yet.
-- **What remains** - failover, cluster, RDB, background rewrite, partial
+- **What remains** - failover, cluster, RDB import, background rewrite, partial
   resynchronisation, scripting and full production hardening - is not hand-waved
   as "solved by architecture". It is listed as missing work in the
   [production-readiness gaps](production-readiness-gaps.md).

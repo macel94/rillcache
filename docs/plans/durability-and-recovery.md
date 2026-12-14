@@ -1,11 +1,13 @@
 # Durability and recovery: design plan (not implemented)
 
-**Status: MIXED. D01/D05/D06/D07/D09/D10 have an implemented append-only subset (S29);
-RDB/AOF rewrite, online backup, multi-process/file-locking, stream-pending recovery and
+**Status: MIXED. D01/D05/D06/D07/D09/D10 have an implemented append-only subset
+(S29), D04 now has a one-way RDB version 9 **export** (S128), and AOF rewrite,
+online backup, multi-process/file-locking, stream-pending recovery and
 fault-injection drills remain unimplemented.** Rillcache can now opt into a RESP-command
 append-only journal with fsync policies, startup replay, partial-tail recovery and
-joined-shutdown sync. This is not full Redis durability, RDB compatibility, a backup
-solution or a production-readiness claim. See [persistence](../persistence.md).
+joined-shutdown sync. RDB export now interoperates one way with the pinned
+loaders for the declared types, but this is not full Redis durability, RDB
+import compatibility, a backup solution or a production-readiness claim. See [persistence](../persistence.md).
 
 ## Scope and compatibility boundary
 
@@ -93,7 +95,8 @@ by this plan).
 ## Proposed INVEST stories and EARS acceptance
 
 All IDs below are **NOT FULLY IMPLEMENTED**. S29 closes the append-only subset of
-D01/D05/D06/D07/D09/D10 only; D02/D03/D04/D08 remain unimplemented. Sizes are relative
+D01/D05/D06/D07/D09/D10 only; D02/D03/D08 and the RDB import half of D04 remain
+unimplemented. Sizes are relative
 estimates, not delivery commitments. Confirm remaining format/platform policy with a
 human before starting those stories.
 
@@ -102,7 +105,7 @@ human before starting those stories.
 | D01 — PARTIAL (S29 flags/defaults/path/replay-before-serve) | Define durability/configuration contract; XS | **When** persistence is enabled, the operator shall select a documented format/path and acknowledgment policy; **if** configuration is invalid, path aliases the wrong object, or an unsupported platform/format is selected, startup shall fail before serving writes. Unit/CLI tests cover defaults (off), parse errors, paths and no silent fallback. |
 | D02 — UNIMPLEMENTED | Consistent bounded checkpoint export/import in a private versioned format; S | **When** export runs, it shall encode one lock-consistent view of live binary keys/values and absolute expiries with validated counts/lengths/checksum; **if** import sees truncation, trailing bytes, duplicate/invalid records, unsupported version, overflow, expired records, or a limit violation, it shall reject without changing live Store state. Tests cover empty/binary/empty-value/persistent/expiring data, exact accounting/index reconstruction and all malformed boundaries. Explicitly does not close RDB gate. |
 | D03 — UNIMPLEMENTED | Crash-safe checkpoint publication and restore; S | **When** a checkpoint is published, it shall use same-directory temporary output, complete writes, file sync, verified atomic replacement where supported, and preserve/recover the last valid generation; **if** any create/write/flush/sync/rename/cleanup step fails, then no success is acknowledged and the previous valid file remains recoverable. Fault-injection tests at each step, subprocess crash points, checksum/old-generation recovery and filesystem matrix. |
-| D04 — UNIMPLEMENTED | Pinned Redis RDB string-subset import/export; M | **When** an explicitly supported RDB version is imported/exported, it shall interoperate byte-for-byte semantically with declared Redis/Valkey reference versions for binary strings, empty values, absolute expiry, and dataset metadata; **if** RDB version, opcode/type, checksum, database, module/function metadata, or record is unsupported/corrupt, then loading fails closed before live state replacement. Include bidirectional native tests and version matrix; publish no broader compatibility claim than tested. Human review of format-version policy required. |
+| D04 — PARTIAL (S128: one-way export only; no import) | Pinned Redis RDB string-subset import/export; M | **When** an explicitly supported RDB version is imported/exported, it shall interoperate byte-for-byte semantically with declared Redis/Valkey reference versions for binary strings, empty values, absolute expiry, and dataset metadata; **if** RDB version, opcode/type, checksum, database, module/function metadata, or record is unsupported/corrupt, then loading fails closed before live state replacement. Include bidirectional native tests and version matrix; publish no broader compatibility claim than tested. Human review of format-version policy required. |
 | D05 — PARTIAL (S29 final-state records; no all-or-nothing failure latch) | Serialized AOF mutation journal and recovery; M | **When** a supported successful mutation is committed, the journal shall contain exactly one complete, ordered, replay-safe command/record reflecting that mutation and absolute expiry; **if** validation, condition, payload admission, append or synchronization fails, then it shall not report success or permit a later write to leapfrog the failure. Test SET/NX/XX/GET/TTL, GETEX, DEL, PERSIST, expiration and counters (as supported), concurrent same-key and different-key writers, pipelines and failure atomicity. |
 | D06 — PARTIAL (S29 streaming replay/tail truncation; no temp candidate state or explicit warning) | AOF replay validation and tail policy; S | **When** replay starts, it shall be bounded by configured file, frame, argument, key/value and record limits and build a temporary candidate state; **if** a final incomplete record matches the documented tail policy, only that tail may be discarded with an explicit warning/repair result; if corruption occurs in the middle, an unsupported command/version appears, or any bound is exceeded, startup shall fail without exposing partial data. Test byte-by-byte truncation, malformed RESP, valid prefix + corrupt interior, duplicate/unknown options, late relative TTL replay and malicious length arithmetic. |
 | D07 — PARTIAL (S29 policies + visible errors; no ENOSPC injection/queue latch) | Acknowledgment/fsync contract and disk-full behavior; S | **When** policy is `always`, `everysec`, or `no` (if supported), replies and documented loss window shall match the actual append/sync state; **if** storage fills, write/sync fails, or the writer queue is full, then the server shall stop accepting affected mutations, return a clear error where possible, latch/fail storage health, and never claim durability. Inject short writes/ENOSPC/sync errors; assert response ordering, no applied-but-unlogged writes, queue bounds, restart replay and failure visibility. Choose policy names only after human agreement; do not describe every-second fsync as zero loss. |
@@ -213,11 +216,11 @@ expectations only if a future implementation genuinely adds those commands.
 
 ## Commands deliberately not implemented / not promised
 
-No command or persistence mode is implemented here. In particular, `SAVE`, `BGSAVE`,
-`LASTSAVE`, `BGREWRITEAOF`, `INFO persistence`, `CONFIG GET/SET`, `SHUTDOWN SAVE/ NOSAVE`,
-Redis backup command-family operations, RDB import/export commands, Redis 7+ multipart
-AOF manifests, arbitrary AOF replay, replication/PSYNC, `WAIT`, transactions and all
-unsupported data types remain unimplemented. Even a future internal persistence
+`SAVE`, `BGSAVE`, `LASTSAVE`, `BGREWRITEAOF`, `INFO persistence` and the
+`CONFIG GET/SET` settings documented in [persistence](../persistence.md) exist.
+`DUMP`/`RESTORE`/`MIGRATE`, RDB import, Redis 7+ multipart AOF manifests,
+arbitrary AOF replay, replication/PSYNC, `WAIT` and all unsupported data types
+remain unimplemented. Even a future internal persistence
 configuration does not imply command compatibility. Each public command requires its
 own reviewed grammar, state/error/authorization semantics, reference tests and
 compatibility declaration.
