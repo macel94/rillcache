@@ -34,7 +34,10 @@ Redis behavior.
   `ZUNIONSTORE`, `ZINTER`, `ZINTERSTORE`, `ZDIFF`, `ZDIFFSTORE`,
   `ZINTERCARD` and `ZMPOP`. Geospatial
 `GEOADD`/`GEOSEARCH`/`GEOSEARCHSTORE` use the same sorted-set representation and
-publish `zadd`/`geosearchstore` events; see [geospatial limits](geospatial.md).
+publish `zadd`/`geosearchstore` events. Searches use a lazy per-key score index
+that is rebuilt after mutations, capped at 16 MiB per key and 32 MiB total
+(derived cache, excluded from payload accounting), and falls back to the bounded
+full scan above those caps; see [geospatial limits](geospatial.md).
 
 `HRANDFIELD key [count [WITHVALUES]]` returns a random field or, with count,
 distinct fields for positive counts and duplicate-capable fields for negative

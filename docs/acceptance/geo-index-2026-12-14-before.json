@@ -1,0 +1,174 @@
+{
+  "server": "target/release/rillcache",
+  "members": [
+    1000,
+    10000,
+    100000
+  ],
+  "repetitions": 10,
+  "rss_baseline_bytes": 4739072,
+  "rows": [
+    {
+      "members": 1000,
+      "shape": "radius-small-count10",
+      "median_ms": 0.21873647347092628,
+      "max_ms": 8.454664144665003,
+      "matches": 0,
+      "samples": 10,
+      "rss_bytes": 5918720
+    },
+    {
+      "members": 1000,
+      "shape": "radius-all-count10",
+      "median_ms": 0.8012254256755114,
+      "max_ms": 4.296691156923771,
+      "matches": 10,
+      "samples": 10,
+      "rss_bytes": 5918720
+    },
+    {
+      "members": 1000,
+      "shape": "radius-all-full",
+      "median_ms": 2.7946329209953547,
+      "max_ms": 4.529003985226154,
+      "matches": 1000,
+      "samples": 10,
+      "rss_bytes": 5918720
+    },
+    {
+      "members": 1000,
+      "shape": "box-all-count10",
+      "median_ms": 1.0146819986402988,
+      "max_ms": 3.4089190885424614,
+      "matches": 10,
+      "samples": 10,
+      "rss_bytes": 5918720
+    },
+    {
+      "members": 1000,
+      "shape": "polygon-all-count10",
+      "median_ms": 0.9634422603994608,
+      "max_ms": 6.078455131500959,
+      "matches": 10,
+      "samples": 10,
+      "rss_bytes": 5918720
+    },
+    {
+      "members": 1000,
+      "shape": "legacy-radius-count10",
+      "median_ms": 1.4186135958880186,
+      "max_ms": 3.6502592265605927,
+      "matches": 10,
+      "samples": 10,
+      "rss_bytes": 5918720
+    },
+    {
+      "members": 10000,
+      "shape": "radius-small-count10",
+      "median_ms": 1.2937765568494797,
+      "max_ms": 1.7818640917539597,
+      "matches": 0,
+      "samples": 10,
+      "rss_bytes": 7819264
+    },
+    {
+      "members": 10000,
+      "shape": "radius-all-count10",
+      "median_ms": 6.852690363302827,
+      "max_ms": 13.528513256460428,
+      "matches": 10,
+      "samples": 10,
+      "rss_bytes": 7819264
+    },
+    {
+      "members": 10000,
+      "shape": "radius-all-full",
+      "median_ms": 28.403287520632148,
+      "max_ms": 82.08991028368473,
+      "matches": 10000,
+      "samples": 10,
+      "rss_bytes": 7819264
+    },
+    {
+      "members": 10000,
+      "shape": "box-all-count10",
+      "median_ms": 5.040229298174381,
+      "max_ms": 11.713515967130661,
+      "matches": 10,
+      "samples": 10,
+      "rss_bytes": 7819264
+    },
+    {
+      "members": 10000,
+      "shape": "polygon-all-count10",
+      "median_ms": 5.735436687245965,
+      "max_ms": 7.186426315456629,
+      "matches": 10,
+      "samples": 10,
+      "rss_bytes": 7819264
+    },
+    {
+      "members": 10000,
+      "shape": "legacy-radius-count10",
+      "median_ms": 5.402618320658803,
+      "max_ms": 11.501161847263575,
+      "matches": 10,
+      "samples": 10,
+      "rss_bytes": 7819264
+    },
+    {
+      "members": 100000,
+      "shape": "radius-small-count10",
+      "median_ms": 11.579041369259357,
+      "max_ms": 22.00063830241561,
+      "matches": 1,
+      "samples": 10,
+      "rss_bytes": 28065792
+    },
+    {
+      "members": 100000,
+      "shape": "radius-all-count10",
+      "median_ms": 70.101278135553,
+      "max_ms": 151.09371207654476,
+      "matches": 10,
+      "samples": 10,
+      "rss_bytes": 28065792
+    },
+    {
+      "members": 100000,
+      "shape": "radius-all-full",
+      "median_ms": 325.54416242055595,
+      "max_ms": 452.10130373016,
+      "matches": 100000,
+      "samples": 10,
+      "rss_bytes": 28065792
+    },
+    {
+      "members": 100000,
+      "shape": "box-all-count10",
+      "median_ms": 80.66112850792706,
+      "max_ms": 152.29957504197955,
+      "matches": 10,
+      "samples": 10,
+      "rss_bytes": 28065792
+    },
+    {
+      "members": 100000,
+      "shape": "polygon-all-count10",
+      "median_ms": 66.26316509209573,
+      "max_ms": 72.10945803672075,
+      "matches": 10,
+      "samples": 10,
+      "rss_bytes": 28065792
+    },
+    {
+      "members": 100000,
+      "shape": "legacy-radius-count10",
+      "median_ms": 63.94627038389444,
+      "max_ms": 78.02204508334398,
+      "matches": 10,
+      "samples": 10,
+      "rss_bytes": 28065792
+    }
+  ]
+}

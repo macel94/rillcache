@@ -126,8 +126,37 @@ Part of the [requirements and incremental delivery index](../requirements.md). R
   `GEOSEARCHSTORE` shall publish `zadd`/`geosearchstore`/`del` events, expose
   truthful `@geo` metadata and two ordered keys for the store command, and be
   covered by unit and all-mode wire tests. Legacy `GEORADIUS*` aliases are
-  delivered in S55; native sorted-set range indexes and RDB import shall remain
-  documented as unsupported.
+  delivered in S55; RDB import and a native skiplist range-index format shall
+  remain documented as unsupported (the derived geo cache is specified below).
+
+## Geospatial ordered search index (S132)
+
+- **R566 (event-driven):** When `GEOSEARCH`, `GEOSEARCHSTORE`, `GEORADIUS`,
+  `GEORADIUSBYMEMBER` or their `_RO` forms read a geo sorted set, the server
+  shall iterate only the candidate geohash cell score ranges through a per-key
+  ordered index rather than copying and sorting the full member set, and shall
+  preserve the existing result ordering, `ANY`/`COUNT`/`ASC`/`DESC` semantics,
+  `WITHCOORD`/`WITHDIST`/`WITHHASH` replies and stored ordering byte-for-byte.
+- **R567 (state-driven):** While a sorted-set value is mutated by `ZADD`,
+  `ZINCRBY`, `ZREM`, `ZREMRANGEBY*`, `ZPOP*`, set algebra/`STORE`, `RENAME`,
+  `COPY`, `DEL`, expiry, eviction or journal replay, the index shall be dropped
+  or rebuilt lazily through the key's mutation version/epoch so no query observes
+  a stale index; conversion between compact and full zset representations shall
+  follow the same atomic replacement.
+- **R568 (unwanted behavior):** If the derived index would exceed its documented
+  bounds (16 MiB per key or 32 MiB total), cannot be built, or is absent, the
+  command shall still answer correctly through the bounded full-scan fallback and
+  shall not corrupt the value. The index memory shall be excluded from
+  `max_data_bytes` payload accounting with the separate caps and documented
+  reasoning rather than silently charged as user payload.
+- **R569 (ubiquitous):** Unit tests shall compare indexed and scan hits for every
+  shape/sort/count/ANY combination and edge cells/poles/duplicates; wire tests
+  shall cover index invalidation after sorted-set mutations, rename/copy and
+  expiry in default, fixed-one and four-worker modes. The same-host before/after
+  `scripts/geo_complexity.py` run shall be recorded with raw JSON/Markdown and
+  satisfy the 25% `COUNT 10` and +10% full/box/polygon bounds at 100,000 members,
+  while keeping the pinned geo differential rows and both Valkey performance
+  gates green.
 
 ## Sorted-set range and selection completion (S50)
 
