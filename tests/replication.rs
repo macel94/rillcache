@@ -589,9 +589,11 @@ fn a_replica_that_stops_reading_is_disconnected_within_the_declared_bound() {
         "{}",
         String::from_utf8_lossy(&line)
     );
-    // Fill the bounded sink beyond its 16 MiB declared queue.
+    // Fill the bounded sink (16 MiB of queued stream chunks) and the socket
+    // buffers. 4,000 x 8 KiB writes are ~33 MiB of stream, so the primary cannot
+    // absorb the backlog no matter how large the loopback buffers are.
     let payload = vec![b'y'; 8 * 1024];
-    for index in 0..2400 {
+    for index in 0..4000 {
         let key = format!("slow-{index}");
         assert_eq!(
             writer.command(&[b"SET", key.as_bytes(), &payload]),
@@ -601,12 +603,29 @@ fn a_replica_that_stops_reading_is_disconnected_within_the_declared_bound() {
     let mut sink = Vec::new();
     let mut buffer = [0u8; 64 * 1024];
     slow.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+    // A read timeout only means the primary has not written more yet; the
+    // connection must close (overflow, or the 500 ms write-stall deadline) well
+    // inside this generous CI deadline.
+    let deadline = Instant::now() + Duration::from_secs(30);
     let closed = loop {
         match slow.read(&mut buffer) {
             Ok(0) => break true,
             Ok(size) => {
                 sink.extend_from_slice(&buffer[..size]);
                 assert!(sink.len() < 128 * 1024 * 1024, "primary never closed");
+            }
+            Err(error)
+                if matches!(
+                    error.kind(),
+                    std::io::ErrorKind::WouldBlock
+                        | std::io::ErrorKind::TimedOut
+                        | std::io::ErrorKind::Interrupted
+                ) =>
+            {
+                assert!(
+                    Instant::now() < deadline,
+                    "primary kept a non-reading replica link open"
+                );
             }
             Err(error) => panic!("read failed before close: {error}"),
         }
