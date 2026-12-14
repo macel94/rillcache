@@ -52,6 +52,7 @@ mod owner_actor;
 mod partition;
 pub(crate) mod process_memory;
 mod pubsub;
+mod rdb;
 mod replication;
 mod router;
 mod scan;
@@ -376,6 +377,8 @@ pub struct ServerServices {
     journal_limits: Limits,
     /// Replication control plane: replid, offset, replica sinks and upstream.
     pub(crate) replication: replication::Replication,
+    /// Standard RDB snapshot status and background writer bookkeeping.
+    rdb: Arc<rdb::RdbState>,
     pubsub: RwLock<pubsub::PubSub>,
     clients: RwLock<std::collections::BTreeMap<u64, clients::ClientRecord>>,
     unblock_requests: std::sync::Mutex<std::collections::BTreeMap<u64, clients::UnblockMode>>,
@@ -558,7 +561,7 @@ impl ServerServices {
             memory_bound: std::sync::RwLock::new(None),
             error_dialect: RwLock::new(ErrorDialect::default()),
             collection_config: RwLock::new(CollectionConfig::default()),
-            clock,
+            clock: Arc::clone(&clock),
             auth_required: AtomicBool::new(auth.required()),
             security_word: std::sync::atomic::AtomicU32::new(
                 (if auth.required() { 1 } else { 0 }) | (if auth.restricted() { 2 } else { 0 }),
@@ -571,6 +574,7 @@ impl ServerServices {
             replication: replication::Replication::new(replication::default_snapshot_limit(
                 max_payload_bytes,
             )),
+            rdb: Arc::new(rdb::RdbState::new(Arc::clone(&clock))),
             pubsub: RwLock::new(pubsub::PubSub::default()),
             clients: RwLock::new(std::collections::BTreeMap::new()),
             unblock_requests: std::sync::Mutex::new(std::collections::BTreeMap::new()),

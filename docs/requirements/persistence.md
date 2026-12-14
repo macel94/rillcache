@@ -19,7 +19,9 @@ Part of the [requirements and incremental delivery index](../requirements.md). R
   `everysec` shall bound expected loss to the maintenance interval, and `no` shall
   only write without an explicit sync. Append/sync failure shall replace the reply
   with a clear error and latch the journal; orderly shutdown shall sync and flush.
-  The format shall be RESP commands, not an RDB or byte-compatible multipart-AOF claim.
+  The journal format shall be RESP commands, not an RDB or byte-compatible
+  multipart-AOF claim; the separate `SAVE`/`BGSAVE` export shall not change the
+  journal format.
 - **R120 (ubiquitous):** Persistence tests shall run offline in all execution modes
   and cover strings/binary values, all supported collections, streams/groups, TTLs,
   transactions, concurrent writers, flushes, partial tails, mid-file corruption and
@@ -27,9 +29,9 @@ Part of the [requirements and incremental delivery index](../requirements.md). R
   system-clock step, and documentation shall state that timezone/daylight-saving
   changes do not affect Unix-epoch deadlines while a backward system-clock step
   before persisted deletion can make a key live again. Documentation shall retain
-  missing RDB/AOF-rewrite, compaction, checksums, encryption, multi-process
-  ownership, backup drills, signal drain, stream-pending durability and
-  disk-fault/soak guarantees.
+  missing RDB import, AOF-rewrite fork/COW, compaction, checksums, encryption,
+  multi-process ownership, backup drills, signal drain, stream-pending durability
+  and disk-fault/soak guarantees.
 
 ## Journal compaction (S32)
 
@@ -79,8 +81,9 @@ Part of the [requirements and incremental delivery index](../requirements.md). R
   server shall return a `# Persistence` block with `loading:0` and `aof_enabled`.
   While the journal is enabled it shall also report whether a cooperative
   rewrite is in progress, the last rewrite and write statuses and the current
-  file size when known. It shall omit RDB, backlog, bio and other unmeasured
-  persistence fields rather than fabricating them.
+  file size when known. It shall report the measured RDB status fields and omit
+  backlog, bio, fork/COW and other unmeasured persistence fields rather than
+  fabricating them.
 - **R314 (state-driven):** The reported write status shall reflect the journal's
   latched failure state, the rewrite status shall reflect the last completed
   rewrite attempt, and the current size shall come from the open live journal.
@@ -161,23 +164,65 @@ Part of the [requirements and incremental delivery index](../requirements.md). R
 - **R355 (ubiquitous):** All-mode tests shall cover both AOF states, argument and
   arity errors, absent-replica timeout duration, transaction non-blocking
   behavior and every worker mode. Documentation shall retain that this is a
-  local-journal acknowledgement only, not replication, failover, RDB or a
-  strong-consistency guarantee.
+  local-journal acknowledgement only, not replication, failover, RDB durability
+  or a strong-consistency guarantee.
 - **R478 (state-driven):** After `WAITAOF 1 0 0` reports `[1, 0]`, a
   same-host process kill and restart shall recover the prior values under
   `appendfsync no` and `everysec`, without a graceful shutdown flush. That
   regression does not assert a power-loss or real storage-fault guarantee.
 
-## Explicit RDB, replication and database boundaries (S92)
+## Standard RDB snapshot export (S128)
 
-- **R347 (event-driven):** `LASTSAVE` shall return `0` because no successful RDB
-  save exists. `SAVE` shall reject with an explicit RDB-unsupported error;
-  `BGSAVE` shall accept the documented `SCHEDULE` token syntactically and reject
-  with the same error, while malformed extra tokens and wrong arity shall keep
-  their syntax/arity errors. `CONFIG GET save` shall report an empty schedule,
-  and `CONFIG SET save ""` shall succeed as a no-op because RDB snapshots are
-  disabled; non-empty schedules shall be rejected as unsupported. None shall
-  mutate data or claim a successful save.
+- **R530 (event-driven):** When `SAVE` runs, the server shall write one
+  consistent snapshot of live database 0 to `<dir>/<dbfilename>` with the
+  documented RDB version and encodings: binary strings (including empty and
+  integer-looking values), ordered lists, sets, hashes, sorted sets with exact
+  finite/infinite scores, and absolute millisecond expiries. Keys already past
+  their deadline at capture shall be omitted. If a live value is a stream, has
+  hash field expiration, carries a NaN sorted-set score, or otherwise cannot be
+  encoded losslessly, the command shall fail closed with a named unsupported
+  error rather than write a lossy file.
+- **R531 (state-driven):** While `BGSAVE` runs, the server shall keep serving
+  reads and writes, capture one point-in-time dataset, encode on a bounded
+  background writer, write a same-directory temporary file, flush/sync it,
+  verify its header/footer/CRC, rename it into place, join the writer on
+  shutdown, and only then publish the completed save epoch and `ok` status. A
+  plain `SAVE`/`BGSAVE` while one is active shall return the documented
+  in-progress error; `BGSAVE SCHEDULE` may queue at most one extra snapshot and
+  shall reply `scheduled`; `SAVE` shall be rejected in `MULTI` and `BGSAVE` may
+  run at `EXEC`.
+- **R532 (unwanted behavior):** If encoding, destination creation, write, sync,
+  verification or rename fails, or the snapshot would exceed the documented
+  4 GiB bound, the server shall return a bounded error, remove the temporary file
+  where possible, and leave the previous dump intact. Encoding shall use checked
+  arithmetic and shall not allocate from an on-disk length. `SHUTDOWN SAVE` shall
+  write a synchronous snapshot before flush/shutdown on one storage owner and
+  fail closed with the documented error on multi-owner deployments.
+- **R533 (event-driven):** After a completed save, `LASTSAVE` shall report the
+  completed Unix epoch, `INFO persistence` shall report
+  `rdb_bgsave_in_progress`, `rdb_last_save_time`, `rdb_last_bgsave_status`,
+  `rdb_last_bgsave_time_sec` and `rdb_current_bgsave_time_sec` truthfully, and
+  `CONFIG GET dir|dbfilename` shall report the configured destination. Runtime
+  `CONFIG SET dir|dbfilename` shall be rejected as startup-only, and a basename
+  with `/`, `\`, or `.`/`..` shall fail startup validation.
+- **R534 (state-driven):** While `appendonly yes` is active, the snapshot shall be
+  captured at one logical point without a half-applied mutation. The journal
+  shall remain the server's restart path; Rillcache shall not import RDB and
+  shall not claim that an external RDB and the journal end at the same write.
+  HLL private payloads shall be documented as exported raw strings rather than
+  Redis-compatible HLL payloads.
+- **R535 (ubiquitous):** Unit tests shall cover the header, every length boundary,
+  collection encodings, absolute expiry, CRC/footer, truncation, checksum
+  mismatch, trailing bytes and named refusals. Wire tests shall cover all worker
+  modes, failed publication retaining the previous dump, `SAVE`/`BGSAVE`/
+  `SCHEDULE`, `SAVE` in `MULTI`, `SHUTDOWN SAVE`, multi-owner fan-out and pinned
+  Redis/Valkey load and restart comparison. Documentation shall publish the exact
+  version/fidelity table and shall not claim RDB import, compression, fork/COW,
+  online backup/PITR, `DUMP`/`RESTORE`/`MIGRATE`, or broader version/type
+  compatibility.
+
+## Explicit replication and database boundaries (S92)
+
 - **R348 (event-driven):** `REPLICAOF NO ONE` and `SLAVEOF NO ONE` shall detach a
   configured replica, keep its current dataset, restore writable master state and
   return `+OK`; on a standalone master they shall change nothing and still return
@@ -190,7 +235,7 @@ Part of the [requirements and incremental delivery index](../requirements.md). R
 - **R349 (ubiquitous):** `MOVE` and `SWAPDB` shall return an explicit
   database-0-only error and leave existing keys readable. All-mode tests shall
   cover every boundary response, syntax/arity variants, data preservation and
-  every worker mode. Documentation shall retain the absence of RDB persistence,
+  every worker mode. Documentation shall retain the absence of RDB import,
   mixed-version/partial replication, automatic failover, multiple databases,
   scripts and cluster routing.
 

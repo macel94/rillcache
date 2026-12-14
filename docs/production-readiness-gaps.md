@@ -64,7 +64,7 @@ This is checklist state, not a production claim.
 | Gate | State | Open items |
 | --- | --- | --- |
 | Compatibility and command surface | No open items; C11 accepted at 100k | None. The 100k scan limit is measured and linked; larger geosets are explicitly unqualified |
-| Durability and recovery | No open items; exclusions recorded | None. The exclusions (no RDB or interoperable AOF, no device-level fault or power-loss evidence, cross-platform recovery) are profile decisions, not unchecked work |
+| Durability and recovery | No open items; exclusions recorded | None. The exclusions (no RDB import or interoperable AOF, no device-level fault or power-loss evidence, cross-platform recovery) are profile decisions, not unchecked work; standard RDB export is implemented |
 | Availability and topology | No open items; exclusions recorded | None. Replication, cluster and failover remain excluded by reviewed decision; recorded-pair upgrades/rollback are complete |
 | Security and transport | No open items; maintainer-accepted | None. The maintainer accepted the published security and TLS evidence on 2026-11-30; no independent third-party review is claimed |
 | Observability and operations | No open items | None. Payload-only accounting and the absence of an external collector contract remain stated limits |
@@ -351,7 +351,8 @@ This is checklist state, not a production claim.
   error; Redis/Valkey sparse encoding, register layout and sparse thresholds are
   absent. The profile states that the payload is not interchangeable: `DUMP`,
   `RESTORE` and `MIGRATE` return the bounded capability error, `SAVE`/`BGSAVE`
-  return the RDB-unsupported error, and the supported offline migration imports
+  export the private bytes as an ordinary string (not a Redis HLL payload), and
+  the supported offline migration imports
   only supported database-0 write commands and does not convert Redis-internal
   HLL payloads, so HLL values cannot be moved byte-for-byte;
   `PFDEBUG ENCODING|GETREG` and `PFSELFTEST` are private diagnostics. Evidence:
@@ -436,11 +437,16 @@ This is checklist state, not a production claim.
 - [x] **D1. RDB, DUMP/RESTORE and migration interoperability are missing.** [P0]
   **Complete (2026-11-26) by the exclusion branch: the profile excludes RDB/AOF
   interchange and specifies a supported migration tool, which is now exercised
-  end-to-end.** `SAVE`/`BGSAVE` return explicit RDB-unsupported errors,
-  `LASTSAVE` is `0`, and `DUMP`/`RESTORE`/`MIGRATE` return one capability error
-  naming the journal/backup alternatives; these are asserted in default,
-  fixed-one and four-worker modes by `tests/boundaries.rs` and
-  `tests/unsupported_surface.rs`. The supported migration path is the bounded
+  end-to-end.** `SAVE`/`BGSAVE` now write a standard RDB version 9 export for
+  database 0 (strings, lists, sets, hashes, sorted sets, absolute expiries;
+  streams and hash field expiration fail closed), `LASTSAVE` reports the
+  completed epoch, and `CONFIG GET dir|dbfilename` reports the destination.
+  Rillcache still does not import RDB, and `DUMP`/`RESTORE`/`MIGRATE` return one
+  capability error naming the journal/backup alternatives. The export is asserted
+  in default, fixed-one and four-worker modes by `tests/rdb.rs`, including pinned
+  Redis/Valkey load/restart comparison, while `tests/boundaries.rs` and
+  `tests/unsupported_surface.rs` retain the serialization boundary. The supported
+  migration path is the bounded
   offline DB 0 string import documented in
   [offline migration](migration.md), [persistence](persistence.md#import-a-standard-aof-or-a-bounded-string-journal)
   and [the profile](production-profile.md#migration-and-interchange):
@@ -500,8 +506,9 @@ This is checklist state, not a production claim.
   Limits that remain: no fork or copy-on-write page sharing, so pause and memory
   scale with the live key count; completion time still scales with the dataset; a
   sustained write storm lengthens reconciliation rounds, so byte progress has no
-  fixed total and cannot report a percentage. RDB, online backup and
-  point-in-time recovery remain D1 and D5 items.
+  fixed total and cannot report a percentage. RDB import, online backup and
+  point-in-time recovery remain D1/D5 items; standard RDB export is documented
+  separately in [persistence](../persistence.md#standard-rdb-snapshot-export).
   **Closes when (criterion):** the start pause is bounded independently of key
   count or an accepted SLO is recorded, and progress reporting covers bytes/keys
   completed.
@@ -1827,7 +1834,7 @@ This is checklist state, not a production claim.
   `ci/upstream/profile-v1.json` rows for the supported families, including
   lists, sorted sets, streams, HyperLogLog and transactions, and compares the
   complete `COMMAND LIST` presence/arity surface on both pins. Its reviewed
-  exclusions (scripting, modules, multiple databases, RDB, serialization,
+  exclusions (scripting, modules, multiple databases, RDB import, serialization,
   replication, client tracking, idle/frequency stats, latency graph and config
   rewrite) are each tied to a canonical gap. The family-to-Tcl/differential map
   is published in [upstream CI](upstream-ci.md#supported-family-coverage-map);
@@ -1893,10 +1900,10 @@ This is checklist state, not a production claim.
   **Complete (2026-11-28): every advertised name is covered or dispositioned, with the named edges in the corpus.**
   `ci/differential/coverage.json` records 201 of 248 advertised names carrying at
   least one differential assertion and an explicit disposition for each remaining
-  name: 19 excluded by the declared profile (scripting/functions, mixed-version
-  replication, private `RREPLSYNC`, failover, cluster connection commands, RDB
-  save/bgsave, multi-DB and `SELECT`, `MONITOR`, `SHUTDOWN`), 3 published
-  extensions absent from both references
+  name: 17 excluded by the declared profile (scripting/functions, mixed-version
+  replication, private `RREPLSYNC`, failover, cluster connection commands,
+  multi-DB and `SELECT`, `MONITOR`, `SHUTDOWN`), 3 published extensions absent
+  from both references
   (`DIGEST`, `DELEX`, `DELIFEQ`; behavior pinned by the Rust tests), and 25
   nondeterministic or implementation-specific replies (random selection,
   wall-clock, cursor/`KEYS` ordering, allocator/encoding/`MEMORY`/`OBJECT`

@@ -43,6 +43,14 @@ jobs:
           key: upstream-source-v1-${{ hashFiles('ci/upstream/pins.json') }}
       - name: Release locked candidate and fresh native core builds
         run: python3 scripts/upstream/prepare.py --bundle
+      - name: Native RDB snapshot interop with both pinned reference builds
+        run: |
+          redis_version=$(python3 -c 'import json; print(json.load(open("ci/upstream/pins.json"))["upstreams"]["redis"]["version"])')
+          valkey_version=$(python3 -c 'import json; print(json.load(open("ci/upstream/pins.json"))["upstreams"]["valkey"]["version"])')
+          RILLCACHE_RDB_INTEROP=require \
+          RILLCACHE_REDIS_SERVER="$PWD/target/upstream/redis-$redis_version/src/redis-server" \
+          RILLCACHE_VALKEY_SERVER="$PWD/target/upstream/valkey-$valkey_version/src/valkey-server" \
+          cargo test --locked --offline --test rdb pinned_reference_servers_load_and_round_trip_the_snapshot -- --nocapture
       - name: Preserve build evidence even on failure
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

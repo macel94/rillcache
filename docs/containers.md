@@ -1,11 +1,12 @@
 # Thin Docker and Kubernetes delivery
 
 Rillcache's image is ready for local evaluation, with optional passwords/ACLs,
-native TLS 1.3 and an append-only journal. Full production compatibility is still
-in progress: there is no RDB format, background/incremental rewrite, automatic
-failover or full client-draining shutdown. A manual `REPLICAOF` link between two
-Rillcache processes is supported (see [replication](replication.md)) but is not
-part of these example manifests. Keep the plaintext listener private even when
+native TLS 1.3, an append-only journal and standard `SAVE`/`BGSAVE` RDB export.
+Full production compatibility is still in progress: there is no RDB import,
+background/forked rewrite, automatic failover or full client-draining shutdown.
+A manual `REPLICAOF` link between two Rillcache processes is supported (see
+[replication](replication.md)) but is not part of these example manifests. Keep
+the plaintext listener private even when
 TLS is enabled. [Production readiness](production-readiness.md) tracks the
 remaining work; the [canonical gap checklist](production-readiness-gaps.md) is the
 authoritative list.

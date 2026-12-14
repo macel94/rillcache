@@ -100,6 +100,13 @@ failed candidate unchanged to seek a preferred outcome. This is an opt-in hosted
 study; existing required workflows remain unchanged and no differential pass is
 claimed until it executes on the exact candidate.
 
+The same build job now also runs `tests/rdb.rs` against those two freshly built
+reference servers with `RILLCACHE_RDB_INTEROP=require`. The test loads Rillcache's
+`SAVE` output, compares values/TTLs, asks each reference to `SAVE`, restarts it
+from its own dump and compares again. This is a required-step failure in the
+existing `Build pinned TCP compatibility tools` check, not a new check identity
+and not a broader RDB compatibility claim.
+
 ## Pinned language-client matrix
 
 The `Pinned language-client matrix` job runs on every PR after the build job and
@@ -239,7 +246,7 @@ counted as passes, and exhaustive per-command/per-edge corpus work remains
 The profile matrix also compares the complete `COMMAND LIST` surface by presence
 and arity on both pinned references, so a supported command cannot be silently
 absent from the corpus. Its declared exclusions are the reviewed out-of-profile
-surfaces (scripting, modules, multiple databases, RDB, serialization,
+surfaces (scripting, modules, multiple databases, RDB import/serialization,
 replication, client tracking, idle/frequency stats, latency graph and config
 rewrite). Together the mandatory Tcl files, those rows and those exclusions are
 the coverage evidence for V1; they are not a claim that every upstream assertion

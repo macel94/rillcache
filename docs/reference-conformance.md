@@ -139,12 +139,12 @@ Coverage is machine-checked so the gap cannot hide:
 
 Current accounting: 201 of 248 advertised names have at least one corpus
 assertion; the remaining 47 are dispositioned explicitly in the committed file —
-19 excluded by the declared profile (scripting, mixed-version replication, private
-`RREPLSYNC`, failover, cluster connection commands, RDB, multi-DB, MONITOR,
-shutdown), 3 published extensions absent from both references (`DIGEST`, `DELEX`,
-`DELIFEQ`) and 25 nondeterministic/implementation-specific replies (random
-selection, clock, iteration order, allocator/encoding introspection, dynamic
-client state). A name
+17 excluded by the declared profile (scripting, mixed-version replication, private
+`RREPLSYNC`, failover, cluster connection commands, multi-DB, MONITOR, shutdown),
+3 published extensions absent from both references
+(`DIGEST`, `DELEX`, `DELIFEQ`) and 27 nondeterministic/implementation-specific
+replies (random selection, clock, iteration order, allocator/encoding
+introspection, dynamic client state, filesystem RDB export). A name
 without a disposition fails the check, and `--require-complete` fails while any
 disposition is still `pending`. The criterion stays
 open until that list is empty and reviewed, so coverage cannot be claimed from a

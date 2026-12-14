@@ -318,8 +318,22 @@ aof_rewrite_bytes_written:0
 aof_current_size:1234
 ```
 
-With persistence disabled only `loading:0` and `aof_enabled:0` are returned.
-`aof_last_write_status` reflects the journal's latched failure state and
+With persistence disabled only `loading:0` and `aof_enabled:0` plus the RDB
+fields are returned. RDB export status is reported in every mode:
+
+```text
+rdb_bgsave_in_progress:0
+rdb_last_save_time:1797225600
+rdb_last_bgsave_status:ok
+rdb_last_bgsave_time_sec:0
+rdb_current_bgsave_time_sec:-1
+```
+
+`rdb_last_save_time` is the epoch published after a verified `rename`; it starts
+at the process start epoch and is not a file timestamp or a durability proof.
+`rdb_last_bgsave_status` is `ok` before any attempt and reflects the last
+background attempt. The duration fields are omitted/`-1` when no corresponding
+attempt is known. `aof_last_write_status` reflects the journal's latched failure state and
 `aof_last_bgrewrite_status` the last completed `BGREWRITEAOF`. Since the
 cooperative rewrite change, `aof_rewrite_in_progress` reports whether a rewrite is
 currently running, `aof_rewrite_phase` reports the bounded phase, and
@@ -337,8 +351,8 @@ successful finalization under exclusive data access, including tail
 reconciliation and publication. It is absent before the first successful
 completion, and a failed rewrite does not replace it. Both timings are
 process-local and not persisted.
-RDB, backlog, bio and fork fields are omitted because they are not implemented or
-measured.
+Backlog, bio, fork and copy-on-write fields are omitted because they are not
+implemented or measured; the RDB status above is the complete RDB subset.
 
 
 ## OpenMetrics endpoint
@@ -424,8 +438,8 @@ so they are not a high-frequency distributed telemetry pipeline.
   per-command-name series are exported.
 - Error statistics are a bounded per-code count, not a full error log or message
   history.
-- No persistence/ACL/auth telemetry. Journal replay and rewrite durations are not
-  reported. A future observability increment must preserve the same no-fabrication
+- No persistence/ACL/auth telemetry beyond the journal and RDB fields above.
+  Journal replay durations are not reported. A future observability increment must preserve the same no-fabrication
   rule instead of filling Redis-shaped fields with guesses.
 
 ## Evidence

@@ -46,6 +46,7 @@ const SUPPORTED: &[&str] = &[
     "audit-hmac-keyring-file",
     "appendonly",
     "appendfilename",
+    "dbfilename",
     "appendfsync",
     "aof-hmac-key-file",
     "aof-hmac-migrate",

@@ -23,7 +23,7 @@
     "topology": "one standalone process, one owner-local data path, no replication or cluster",
     "owners": 1,
     "logical_databases": 1,
-    "persistence": "private append-only journal only (appendfsync always|everysec|no); RDB, online backup and PITR excluded",
+    "persistence": "private append-only journal (appendfsync always|everysec|no) plus one-way RDB export from SAVE/BGSAVE; RDB import, online backup and PITR excluded",
     "transport": [
       "plain TCP",
       "native TLS 1.3"
@@ -2642,27 +2642,6 @@
             "{p}copy"
           ],
           "candidate": "ok",
-          "reference": "success"
-        }
-      ]
-    },
-    {
-      "id": "rdb-persistence",
-      "gap": "C5",
-      "reason": "RDB snapshots are excluded; the private append-only journal is the only persistence mechanism.",
-      "commands": [
-        {
-          "argv": [
-            "SAVE"
-          ],
-          "candidate": "error",
-          "reference": "success"
-        },
-        {
-          "argv": [
-            "BGSAVE"
-          ],
-          "candidate": "error",
           "reference": "success"
         }
       ]
