@@ -28,12 +28,15 @@ type SniFiles = (
 const HELP: &str = "rillcache — safe Rust Redis-compatible server\n\nUsage: rillcache [OPTIONS]\n\n  --bind ADDRESS           Plaintext socket address (default 127.0.0.1:6379)\n  --max-clients N          Maximum simultaneous clients (default 128)\n  --auth-failure-limit N  Failed AUTH attempts per connection before close (default 10; 0 off)\n  --auth-source-limit N   Failed AUTH attempts per peer IP before lockout (default 0; 0 off)\n  --auth-global-limit N   Failed AUTH attempts process-wide before lockout (default 0; 0 off)\n  --auth-source-window-ms N  Source/global failure window and lockout duration (default 60000)\n  --threads N              Fixed I/O/execution workers, 1..64 (default: Unix readiness; managed clients elsewhere)\n  --io-mode NAME           Plain-TCP engine: mio (default) or tokio (opt-in async)\n  --storage-owners N       Opt-in multi-owner data execution, 1..64 (default 1: one local owner)
   --socket-workers N       Plain-TCP reactors, 1..16 (default: 1 owner-local reactor; 2..=16 spread connection-local commands and migrate data connections to the owner)\n  --max-data-bytes N       Key/value payload budget (default 67108864)\n  --memory-bound-bytes N   Declared resident-memory bound; caps the payload budget and requires --memory-bound-headroom-bytes\n  --memory-bound-headroom-bytes N  RSS headroom inside the bound for stacks, allocator, sockets and fragmentation\n  --max-bulk-bytes N       Maximum request argument bytes (default 1048576; max 536870912)\n  --max-frame-bytes N      Maximum request frame bytes (default 2097152; max 536870912); the argument cap follows frame/4, clamped to 1024..1048576\n  --idle-timeout-ms N      Socket inactivity timeout (default 30000)
   --maintenance-interval-ms N  Owner maintenance tick for expiry, eviction and journal sync (default 100; 10..=600000)
-  --shutdown-deadline-ms N  Grace period to join workers after SIGTERM/SIGINT before forcing exit (default 25000; max 600000)\n  --frame-assembly-timeout-ms N  Incomplete plaintext frame deadline (default 60000; 0 disables)\n  --write-stall-timeout-ms N  Pending-reply write-stall deadline (default 30000; 0 disables)\n  --global-command-budget N  Process-wide command budget per second (default 0: off)\n  --user-command-budget N   Per-authenticated-user command budget per second (default 0: off)\n  --requirepass PASSWORD   Default-user password; empty disables (visible in process args)\n  --requirepass-file PATH  Read the password from a file; one trailing newline is stripped\n  --secure-secret-files[=yes|no]  Opt in to owner-only secret file permissions (Unix); bare flag means yes\n  --aclfile PATH           Load users/rules from a Redis-style ACL file (instead of --requirepass)\n  --audit-log PATH         Append ACL denials to a bounded audit file (default off)\n  --audit-log-max-bytes N  One-generation audit rotation bound (default 8388608)\n  --audit-syslog ADDRESS   Best-effort UDP destination for denial lines (default off)\n  --audit-hmac-key-file PATH  Optional 16..=1024-byte key for per-line HMAC (default off)\n  --audit-hmac-keyring-file PATH  Hex keyring; first key signs, all verify (default off)\n  --appendonly yes|no      Append-only persistence (default no)\n  --appendfilename NAME    Journal basename inside --dir (default appendonly.aof)\n  --dbfilename NAME        RDB snapshot basename inside --dir (default dump.rdb)\n  --appendfsync POLICY     always, everysec or no (default everysec)\n  --masterauth PASSWORD    Password for the outbound replica AUTH (default off; visible in process args)
+  --shutdown-deadline-ms N  Grace period to join workers after SIGTERM/SIGINT before forcing exit (default 25000; max 600000)\n  --frame-assembly-timeout-ms N  Incomplete plaintext frame deadline (default 60000; 0 disables)\n  --write-stall-timeout-ms N  Pending-reply write-stall deadline (default 30000; 0 disables)\n  --unixsocket PATH        Optional plaintext Unix-domain socket listener (Unix only)
+  --unixsocketperm MODE    Exact octal mode for the Unix socket file (default 0700)
+  --global-command-budget N  Process-wide command budget per second (default 0: off)\n  --user-command-budget N   Per-authenticated-user command budget per second (default 0: off)\n  --requirepass PASSWORD   Default-user password; empty disables (visible in process args)\n  --requirepass-file PATH  Read the password from a file; one trailing newline is stripped\n  --secure-secret-files[=yes|no]  Opt in to owner-only secret file permissions (Unix); bare flag means yes\n  --aclfile PATH           Load users/rules from a Redis-style ACL file (instead of --requirepass)\n  --audit-log PATH         Append ACL denials to a bounded audit file (default off)\n  --audit-log-max-bytes N  One-generation audit rotation bound (default 8388608)\n  --audit-syslog ADDRESS   Best-effort UDP destination for denial lines (default off)\n  --audit-hmac-key-file PATH  Optional 16..=1024-byte key for per-line HMAC (default off)\n  --audit-hmac-keyring-file PATH  Hex keyring; first key signs, all verify (default off)\n  --appendonly yes|no      Append-only persistence (default no)\n  --appendfilename NAME    Journal basename inside --dir (default appendonly.aof)\n  --dbfilename NAME        RDB snapshot basename inside --dir (default dump.rdb)\n  --appendfsync POLICY     always, everysec or no (default everysec)\n  --masterauth PASSWORD    Password for the outbound replica AUTH (default off; visible in process args)
   --masterauth-file PATH   Read the outbound replica password from a file
   --masteruser USER        ACL user for the outbound replica AUTH (requires --masterauth)
   --replica-snapshot-max-bytes N  Declared maximum encoded snapshot transfer (default: 4x payload + 16 MiB)
   --aof-hmac-key-file PATH  HMAC-SHA256 authenticate journal transactions (default off)\n  --aof-hmac-migrate      One-time seal of an existing journal; requires the key
-  --aof-anchor-file PATH  Read-only rollback/truncation anchor required for authenticated startup\n  --dir PATH               Directory for the journal and RDB snapshot (default .)\n  --maxmemory-policy NAME  noeviction, allkeys-lru/random or volatile-lru/random/ttl\n  --notify-keyspace-events FLAGS  K/E/g/$/l/s/h/z/t/m/n/A notification classes\n  --error-dialect NAME     redis or valkey error wording (default valkey; selected MSETEX/HGETDEL errors)\n  --tls-bind ADDRESS       Optional native TLS 1.3 listener (distinct from --bind)\n  --tls-cert-file PATH     PEM server certificate chain (required with --tls-bind)\n  --tls-key-file PATH      PEM server private key (required with --tls-bind)\n  --tls-ocsp-file PATH     Optional DER OCSP response stapled with the default identity\n  --tls-ocsp-fetch URL     Opt-in periodic OCSP refresh for the default identity (http:// only;\n                           requires --tls-ocsp-file and --tls-reload-trigger)\n  --tls-ocsp-fetch-timeout-ms N  Per-attempt fetch deadline (default 2000; 100..=10000)\n  --tls-ocsp-fetch-attempts N  Attempts per fetch pass (default 3; 1..=5)\n  --tls-ocsp-refresh-margin-seconds N  Refresh within this margin of expiry (default 300; max 86400)\n  --tls-require-ocsp[=yes|no]  Require a staple for the default and each SNI TLS identity\n  --tls-client-ca-file PATH  Optional PEM client CA; requires client certificates\n  --tls-client-crl-file PATH  DER client CRL; unknown or expired status fails closed (requires CA)\n  --tls-client-cert-user SHA256=USER  Map a verified leaf fingerprint to an ACL user (repeatable)\n  --tls-client-cert-users-file PATH  Bounded SHA256=ACL-user mapping file, atomically reloaded with TLS generation\n  --tls-reload-trigger PATH  Reload TLS files when this file's token changes\n  --tls-sni-cert-file NAME=PATH  Additional exact SNI certificate chain (repeatable)\n  --tls-sni-key-file NAME=PATH   Private key for the matching SNI name (repeatable)\n  --tls-sni-ocsp-file NAME=PATH  Optional DER OCSP response for that SNI identity (repeatable)\n  --tls-handshake-timeout-ms N  TLS handshake deadline (default 5000)\n  --metrics-bind ADDRESS   Optional loopback-only OpenMetrics HTTP listener (default off)\n  --healthcheck IP:PORT    Read-only PING probe, one-second deadline; exit 0/1\n  --healthcheck-password-file PATH  After --healthcheck: AUTH with password from this file\n  --healthcheck-user NAME  After --healthcheck: ACL user (requires password file)\n  --healthcheck-require-aof  After --healthcheck: require healthy reported journal status\n  --healthcheck-min-payload-headroom BYTES  After --healthcheck: require logical payload headroom\n  --healthcheck-aof-write-probe DIR  With require-aof: test one-byte write/sync/remove in this directory\n  --healthcheck-tls-ca-file PATH  After --healthcheck: TLS 1.3 with explicit PEM trust roots\n  --healthcheck-server-name NAME  TLS certificate identity (default: probe IP)\n  --config PATH            Read startup directives from a bounded file; later CLI options override\n  --check-config           First argument only: validate startup options without binding\n  --help                   Show this help\n  --version                Show version\n\nExperimental: password/ACL-file AUTH, native TLS 1.3 via rustls, eviction, an\nappend-only journal and standard RDB export; no RDB import, replication or HTTP\nprotocol. The standalone binary binds to loopback by default.";
+  --aof-anchor-file PATH  Read-only rollback/truncation anchor required for authenticated startup\n  --dir PATH               Directory for the journal and RDB snapshot (default .)\n  --maxmemory-policy NAME  noeviction, allkeys-lru/random or volatile-lru/random/ttl\n  --notify-keyspace-events FLAGS  K/E/g/$/l/s/h/z/t/m/n/A notification classes\n  --error-dialect NAME     redis or valkey error wording (default valkey; selected MSETEX/HGETDEL errors)\n  --tls-bind ADDRESS       Optional native TLS 1.3 listener (distinct from --bind)\n  --tls-cert-file PATH     PEM server certificate chain (required with --tls-bind)\n  --tls-key-file PATH      PEM server private key (required with --tls-bind)\n  --tls-ocsp-file PATH     Optional DER OCSP response stapled with the default identity\n  --tls-ocsp-fetch URL     Opt-in periodic OCSP refresh for the default identity (http:// only;\n                           requires --tls-ocsp-file and --tls-reload-trigger)\n  --tls-ocsp-fetch-timeout-ms N  Per-attempt fetch deadline (default 2000; 100..=10000)\n  --tls-ocsp-fetch-attempts N  Attempts per fetch pass (default 3; 1..=5)\n  --tls-ocsp-refresh-margin-seconds N  Refresh within this margin of expiry (default 300; max 86400)\n  --tls-require-ocsp[=yes|no]  Require a staple for the default and each SNI TLS identity\n  --tls-client-ca-file PATH  Optional PEM client CA; requires client certificates\n  --tls-client-crl-file PATH  DER client CRL; unknown or expired status fails closed (requires CA)\n  --tls-client-cert-user SHA256=USER  Map a verified leaf fingerprint to an ACL user (repeatable)\n  --tls-client-cert-users-file PATH  Bounded SHA256=ACL-user mapping file, atomically reloaded with TLS generation\n  --tls-reload-trigger PATH  Reload TLS files when this file's token changes\n  --tls-sni-cert-file NAME=PATH  Additional exact SNI certificate chain (repeatable)\n  --tls-sni-key-file NAME=PATH   Private key for the matching SNI name (repeatable)\n  --tls-sni-ocsp-file NAME=PATH  Optional DER OCSP response for that SNI identity (repeatable)\n  --tls-handshake-timeout-ms N  TLS handshake deadline (default 5000)\n  --metrics-bind ADDRESS   Optional loopback-only OpenMetrics HTTP listener (default off)\n  --healthcheck IP:PORT    Read-only PING probe, one-second deadline; exit 0/1
+  --healthcheck-unixsocket PATH  Read-only PING probe over a Unix socket (Unix only)\n  --healthcheck-password-file PATH  After --healthcheck: AUTH with password from this file\n  --healthcheck-user NAME  After --healthcheck: ACL user (requires password file)\n  --healthcheck-require-aof  After --healthcheck: require healthy reported journal status\n  --healthcheck-min-payload-headroom BYTES  After --healthcheck: require logical payload headroom\n  --healthcheck-aof-write-probe DIR  With require-aof: test one-byte write/sync/remove in this directory\n  --healthcheck-tls-ca-file PATH  After --healthcheck: TLS 1.3 with explicit PEM trust roots\n  --healthcheck-server-name NAME  TLS certificate identity (default: probe IP)\n  --config PATH            Read startup directives from a bounded file; later CLI options override\n  --check-config           First argument only: validate startup options without binding\n  --help                   Show this help\n  --version                Show version\n\nExperimental: password/ACL-file AUTH, native TLS 1.3 via rustls, eviction, an\nappend-only journal and standard RDB export; no RDB import, replication or HTTP\nprotocol. The standalone binary binds to loopback by default.";
 
 #[allow(clippy::large_enum_variant)]
 enum Options {
@@ -41,7 +44,7 @@ enum Options {
     Help,
     Version,
     Healthcheck {
-        address: SocketAddr,
+        target: HealthcheckTarget,
         username: Option<Vec<u8>>,
         password: Option<Vec<u8>>,
         require_aof: bool,
@@ -49,6 +52,13 @@ enum Options {
         min_payload_headroom: Option<u64>,
         tls: Option<healthcheck::TlsSettings>,
     },
+}
+
+/// Where `--healthcheck` / `--healthcheck-unixsocket` probes.
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum HealthcheckTarget {
+    Tcp(SocketAddr),
+    Unix(std::path::PathBuf),
 }
 
 fn parse_tls_client_cert_user(value: &str) -> Result<([u8; 32], Vec<u8>), String> {
@@ -94,14 +104,30 @@ fn options(arguments: impl IntoIterator<Item = String>) -> Result<Options, Strin
         match option.as_str() {
             "--help" | "-h" => return Ok(Options::Help),
             "--version" | "-V" => return Ok(Options::Version),
-            "--healthcheck" => {
-                let address = arguments
-                    .pop_front()
-                    .ok_or("missing value for --healthcheck")?
-                    .parse::<SocketAddr>()
-                    .ok()
-                    .filter(|address| address.port() != 0)
-                    .ok_or("--healthcheck requires a numeric IP:port with a nonzero port")?;
+            "--healthcheck" | "--healthcheck-unixsocket" => {
+                let target = if option == "--healthcheck" {
+                    let address = arguments
+                        .pop_front()
+                        .ok_or("missing value for --healthcheck")?
+                        .parse::<SocketAddr>()
+                        .ok()
+                        .filter(|address| address.port() != 0)
+                        .ok_or("--healthcheck requires a numeric IP:port with a nonzero port")?;
+                    HealthcheckTarget::Tcp(address)
+                } else {
+                    let path = arguments
+                        .pop_front()
+                        .ok_or("missing value for --healthcheck-unixsocket")?;
+                    if path.is_empty() {
+                        return Err("--healthcheck-unixsocket requires a nonempty path".into());
+                    }
+                    HealthcheckTarget::Unix(path.into())
+                };
+                let probe_name = if option == "--healthcheck" {
+                    "--healthcheck"
+                } else {
+                    "--healthcheck-unixsocket"
+                };
                 let mut password = None;
                 let mut username = None;
                 let mut require_aof = false;
@@ -166,9 +192,9 @@ fn options(arguments: impl IntoIterator<Item = String>) -> Result<Options, Strin
                             username = Some(value.into_bytes());
                         }
                         _ => {
-                            return Err(
-                                "unexpected or duplicate arguments after --healthcheck".into()
-                            );
+                            return Err(format!(
+                                "unexpected or duplicate arguments after {probe_name}"
+                            ));
                         }
                     }
                 }
@@ -185,11 +211,21 @@ fn options(arguments: impl IntoIterator<Item = String>) -> Result<Options, Strin
                         "--healthcheck-server-name requires --healthcheck-tls-ca-file".into(),
                     );
                 }
-                let tls = ca_file
-                    .map(|path| healthcheck::TlsSettings::from_ca_file(&path, server_name, address))
-                    .transpose()?;
+                if matches!(target, HealthcheckTarget::Unix(_))
+                    && (ca_file.is_some() || server_name.is_some())
+                {
+                    return Err("TLS health checks are not supported over a Unix socket".into());
+                }
+                let tls = match &target {
+                    HealthcheckTarget::Tcp(address) => ca_file
+                        .map(|path| {
+                            healthcheck::TlsSettings::from_ca_file(&path, server_name, *address)
+                        })
+                        .transpose()?,
+                    HealthcheckTarget::Unix(_) => None,
+                };
                 return Ok(Options::Healthcheck {
-                    address,
+                    target,
                     username,
                     password,
                     require_aof,
@@ -266,7 +302,9 @@ fn options(arguments: impl IntoIterator<Item = String>) -> Result<Options, Strin
             | "--tls-sni-cert-file"
             | "--tls-sni-key-file"
             | "--tls-sni-ocsp-file"
-            | "--tls-handshake-timeout-ms" => {
+            | "--tls-handshake-timeout-ms"
+            | "--unixsocket"
+            | "--unixsocketperm" => {
                 let value = arguments
                     .pop_front()
                     .ok_or_else(|| format!("missing value for {option}"))?;
@@ -478,6 +516,28 @@ fn options(arguments: impl IntoIterator<Item = String>) -> Result<Options, Strin
                             return Err("--appendfilename requires a nonempty basename".into());
                         }
                         config.appendfilename = value;
+                    }
+                    "--unixsocket" => {
+                        if value.is_empty() {
+                            return Err("--unixsocket requires a nonempty path".into());
+                        }
+                        config.unixsocket = Some(std::path::PathBuf::from(value));
+                    }
+                    "--unixsocketperm" => {
+                        if !matches!(value.len(), 3 | 4)
+                            || !value.bytes().all(|byte| (b'0'..=b'7').contains(&byte))
+                        {
+                            return Err(
+                                "--unixsocketperm requires an octal mode such as 0700 or 660"
+                                    .into(),
+                            );
+                        }
+                        let mode = u32::from_str_radix(&value, 8)
+                            .map_err(|_| "--unixsocketperm requires an octal mode")?;
+                        if mode > 0o777 {
+                            return Err("--unixsocketperm must be in 000..=777".into());
+                        }
+                        config.unixsocketperm = mode;
                     }
                     "--masterauth" => {
                         config.masterauth = (!value.is_empty()).then(|| value.into_bytes());
@@ -944,7 +1004,7 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         Ok(Options::Healthcheck {
-            address,
+            target,
             username,
             password,
             require_aof,
@@ -957,13 +1017,28 @@ fn main() -> ExitCode {
                 aof_write_probe_directory: aof_write_probe_directory.as_deref(),
                 min_payload_headroom,
             };
-            match healthcheck::check_with_status(
-                address,
-                username.as_deref(),
-                password.as_deref(),
-                status,
-                tls,
-            ) {
+            let result = match &target {
+                HealthcheckTarget::Tcp(address) => healthcheck::check_with_status(
+                    *address,
+                    username.as_deref(),
+                    password.as_deref(),
+                    status,
+                    tls,
+                ),
+                #[cfg(unix)]
+                HealthcheckTarget::Unix(path) => healthcheck::check_unix_with_status(
+                    path,
+                    username.as_deref(),
+                    password.as_deref(),
+                    status,
+                ),
+                #[cfg(not(unix))]
+                HealthcheckTarget::Unix(_) => Err(std::io::Error::new(
+                    std::io::ErrorKind::InvalidInput,
+                    "--healthcheck-unixsocket is supported on Unix only",
+                )),
+            };
+            match result {
                 Ok(()) => ExitCode::SUCCESS,
                 Err(error) => {
                     eprintln!("rillcache: health check failed: {error}");
@@ -1313,7 +1388,7 @@ mod tests {
         };
         assert_eq!(overridden.bind_addr, "127.0.0.1:26379".parse().unwrap());
         let Options::Healthcheck {
-            address,
+            target,
             username,
             password,
             require_aof,
@@ -1325,7 +1400,10 @@ mod tests {
         else {
             panic!("expected health check");
         };
-        assert_eq!(address, "[::1]:6379".parse().unwrap());
+        assert_eq!(
+            target,
+            HealthcheckTarget::Tcp("[::1]:6379".parse().unwrap())
+        );
         assert!(password.is_none());
         assert!(username.is_none());
         assert!(!require_aof);
@@ -1680,7 +1758,7 @@ mod tests {
     #[test]
     fn healthcheck_tls_name_is_separate_from_the_numeric_socket_address() {
         let ca = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/tls/ca.crt");
-        let Options::Healthcheck { address, tls, .. } = options(
+        let Options::Healthcheck { target, tls, .. } = options(
             [
                 "--healthcheck",
                 "127.0.0.1:6379",
@@ -1694,7 +1772,10 @@ mod tests {
         .unwrap() else {
             panic!("expected healthcheck");
         };
-        assert_eq!(address, "127.0.0.1:6379".parse().unwrap());
+        assert_eq!(
+            target,
+            HealthcheckTarget::Tcp("127.0.0.1:6379".parse().unwrap())
+        );
         assert!(tls.is_some());
     }
 

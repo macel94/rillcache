@@ -60,6 +60,8 @@ fn documented_defaults_match_the_binary_defaults() {
         "| `masterauth` | unset |",
         "| `masteruser` | unset |",
         "| `replica-snapshot-max-bytes` | `0` (derive 4× payload + 16 MiB) |",
+        "| `unixsocket` | unset |",
+        "| `unixsocketperm` | `0700` |",
     ] {
         assert!(document.contains(row), "documented defaults drifted: {row}");
     }

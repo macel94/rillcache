@@ -1,7 +1,9 @@
 services:
   # Single process, single host: no failover or shared journal. Replication is
   # an explicit runtime REPLICAOF link between Rillcache processes, not a
-  # property of this example.
+  # property of this example. An optional Unix-domain socket listener is enabled
+  # with `--unixsocket /run/rillcache/rillcache.sock --unixsocketperm 0660` plus
+  # a writable bind mount of that directory (the container runs non-root).
   rillcache:
     image: ghcr.io/macel94/rillcache:latest
     # Loopback on the host; the image itself listens on its container interface.

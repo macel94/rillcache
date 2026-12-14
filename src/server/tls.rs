@@ -14,6 +14,8 @@ use std::collections::{BTreeMap, HashMap};
 use std::fs::File;
 use std::io::{self, Read, Write};
 use std::net::{Shutdown, TcpStream};
+#[cfg(unix)]
+use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
 use std::pin::Pin;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -708,6 +710,9 @@ fn parse_client_cert_user(value: &str) -> io::Result<([u8; 32], Vec<u8>)> {
 /// either without changing session or protocol code.
 pub(crate) enum Connection {
     Plain(TcpStream),
+    /// Plaintext over a Unix domain socket. TLS over a Unix socket is excluded.
+    #[cfg(unix)]
+    Unix(UnixStream),
     Tls(Box<StreamOwned<ServerConnection, DeadlineSocket>>),
 }
 
@@ -1059,6 +1064,10 @@ impl Connection {
             Self::Plain(_) => Err(invalid(
                 "cannot convert a plaintext connection to async TLS",
             )),
+            #[cfg(unix)]
+            Self::Unix(_) => Err(invalid(
+                "cannot convert a plaintext connection to async TLS",
+            )),
         }
     }
 
@@ -1066,9 +1075,16 @@ impl Connection {
         Self::Plain(stream)
     }
 
+    #[cfg(unix)]
+    pub(crate) fn unix(stream: UnixStream) -> Self {
+        Self::Unix(stream)
+    }
+
     pub(crate) fn set_read_timeout(&mut self, timeout: Option<Duration>) -> io::Result<()> {
         match self {
             Self::Plain(stream) => stream.set_read_timeout(timeout),
+            #[cfg(unix)]
+            Self::Unix(stream) => stream.set_read_timeout(timeout),
             Self::Tls(stream) => {
                 stream.sock.baseline_read_timeout = timeout;
                 stream.sock.stream.set_read_timeout(timeout)
@@ -1085,6 +1101,8 @@ impl Connection {
     pub(crate) fn shutdown(&mut self, how: Shutdown) -> io::Result<()> {
         match self {
             Self::Plain(stream) => stream.shutdown(how),
+            #[cfg(unix)]
+            Self::Unix(stream) => stream.shutdown(how),
             Self::Tls(stream) => {
                 stream.conn.send_close_notify();
                 let _ = stream.conn.write_tls(&mut stream.sock);
@@ -1102,6 +1120,8 @@ impl Connection {
     pub(crate) fn write_all_bounded(&mut self, bytes: &[u8]) -> io::Result<()> {
         match self {
             Self::Plain(stream) => stream.write_all(bytes),
+            #[cfg(unix)]
+            Self::Unix(stream) => stream.write_all(bytes),
             Self::Tls(stream) => {
                 let mut rest = bytes;
                 while !rest.is_empty() {
@@ -1140,6 +1160,8 @@ impl Connection {
     pub(crate) fn plain_mut(&mut self) -> Option<&mut TcpStream> {
         match self {
             Self::Plain(stream) => Some(stream),
+            #[cfg(unix)]
+            Self::Unix(_) => None,
             Self::Tls(_) => None,
         }
     }
@@ -1149,6 +1171,8 @@ impl Read for Connection {
     fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
         match self {
             Self::Plain(stream) => stream.read(buffer),
+            #[cfg(unix)]
+            Self::Unix(stream) => stream.read(buffer),
             Self::Tls(stream) => {
                 let result = stream.read(buffer);
                 if result.as_ref().is_ok_and(|&size| size > 0) {
@@ -1164,6 +1188,8 @@ impl Write for Connection {
     fn write(&mut self, buffer: &[u8]) -> io::Result<usize> {
         match self {
             Self::Plain(stream) => stream.write(buffer),
+            #[cfg(unix)]
+            Self::Unix(stream) => stream.write(buffer),
             Self::Tls(stream) => stream.write(buffer),
         }
     }
@@ -1171,6 +1197,8 @@ impl Write for Connection {
     fn flush(&mut self) -> io::Result<()> {
         match self {
             Self::Plain(stream) => stream.flush(),
+            #[cfg(unix)]
+            Self::Unix(stream) => stream.flush(),
             Self::Tls(stream) => stream.flush(),
         }
     }

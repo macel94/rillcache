@@ -71,6 +71,28 @@ secret. Native TLS 1.3 is available with `--tls-bind`, `--tls-cert-file` and
 `--tls-key-file`; mount certificates read-only and keep the plaintext listener on
 loopback/private space. See [native TLS](tls.md) and [security](security.md).
 
+### Unix-domain socket in a container
+
+The image runs as a non-root user, so mount a host directory that this uid may
+write and bind the socket inside it; the process creates the socket file with
+`--unixsocketperm` (default `0700`) and removes it on shutdown:
+
+```sh
+mkdir -p /run/rillcache-sock && sudo chown 10001:10001 /run/rillcache-sock
+docker run --rm --init -v /run/rillcache-sock:/run/rillcache   ghcr.io/macel94/rillcache:latest   --unixsocket /run/rillcache/rillcache.sock --unixsocketperm 0660
+redis-cli -s /run/rillcache-sock/rillcache.sock -2 PING
+docker exec rillcache /rillcache --healthcheck-unixsocket /run/rillcache/rillcache.sock
+```
+
+Choose the uid the image actually runs as (the published image uses uid `10001`)
+and a group mode that matches the local clients. The socket directory is
+independent of `--dir`: the journal/RDB volume never needs to hold the socket.
+An existing path inside the mounted directory is refused rather than unlinked, so
+a stale socket from a killed container must be removed by the operator. The
+socket is plaintext: TLS, abstract sockets and systemd socket activation are not
+supported. The Kubernetes example's `readOnlyRootFilesystem` is compatible when
+the socket directory is a writable volume mount.
+
 [`compose.yaml`](../compose.yaml) adds a read-only root filesystem, dropped Linux
 capabilities, no-new-privileges, a 256-PID limit, 1 CPU and 256 MiB memory limit.
 These are example isolation/resource bounds, not a guaranteed capacity/SLO.

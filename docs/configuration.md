@@ -48,6 +48,24 @@ allowed.
 - `replica-snapshot-max-bytes` declares the maximum encoded snapshot transfer
   (1 MiB..=1 GiB). The default is derived: four times the payload budget plus
   16 MiB, capped at 1 GiB. The replica re-validates the same bound while staging.
+- `unixsocket PATH` adds an optional plaintext Unix-domain socket listener beside
+  the TCP listener (Unix only). It never replaces `bind`, the default bind
+  behavior is unchanged when the directive is absent, and the path must not
+  already exist: an existing file, directory, live socket or stale socket is
+  refused rather than unlinked. The socket file this process creates is removed
+  on shutdown or startup failure. `unixsocketperm MODE` sets its exact octal
+  mode (default `0700`; `000`..=`777`). Every accepted Unix client uses the same
+  authentication, ACL, command, expiry, eviction, journal and shutdown path as a
+  TCP client, counts against `max-clients`, appears in `CLIENT LIST` with
+  `addr=<path>:0`/`laddr=<path>:0`, and can be closed with `CLIENT KILL`.
+  `--unixsocket` is not available with `--storage-owners` greater than 1 (it
+  fails startup); abstract sockets, systemd socket activation, TLS over a Unix
+  socket and multiple socket paths are excluded. See
+  [getting started](getting-started.md#connect-over-a-unix-domain-socket).
+- `--healthcheck-unixsocket PATH` performs the same read-only PING/AUTH/headroom/
+  journal-status probe as `--healthcheck IP:PORT` over a Unix socket with the
+  one-second deadline, and exits 0/1. It accepts the same `--healthcheck-*`
+  trailing options except the TLS options, which are rejected for a Unix socket.
 - `dbfilename` selects the RDB snapshot basename inside `dir` (default
   `dump.rdb`); `SAVE`/`BGSAVE` write that file. It is startup-only at runtime.
   See [persistence](persistence.md#standard-rdb-snapshot-export).
@@ -75,6 +93,8 @@ appendfsync everysec
 dir /var/lib/rillcache
 dbfilename dump.rdb
 requirepass-file /run/secrets/rillcache-password
+unixsocket /run/rillcache/rillcache.sock
+unixsocketperm 0660
 ```
 
 ```sh
@@ -114,6 +134,8 @@ is in `rillcache --help`.
 | `masterauth` | unset | startup-only |
 | `masteruser` | unset | startup-only |
 | `replica-snapshot-max-bytes` | `0` (derive 4× payload + 16 MiB) | startup-only |
+| `unixsocket` | unset | startup-only |
+| `unixsocketperm` | `0700` | startup-only |
 
 The optional resident-memory bound is a pair: `memory-bound-bytes` and
 `memory-bound-headroom-bytes` must be given together, the headroom must be
