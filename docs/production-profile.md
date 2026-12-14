@@ -24,7 +24,7 @@ per-row evidence for that head; it is never release acceptance.
 | Manifest | [`ci/upstream/profile-v1.json`](../ci/upstream/profile-v1.json) |
 | Status | `draft` — not a support commitment or compatibility approval |
 | Application version | `0.1.0` (unreleased) |
-| Pinned references | Redis `8.10.2` (sha256 `541a374b…273e8`), Valkey `9.1.2` (sha256 `19c23908…c983`), also pinned in [`ci/upstream/pins.json`](../ci/upstream/pins.json) and `benchmarks/targets.mk` |
+| Pinned references | Redis `8.12.2` (sha256 `b38d5d37…654d55`), Valkey `9.2.2` (sha256 `3f9c5968…072c8`), also pinned in [`ci/upstream/pins.json`](../ci/upstream/pins.json) and `benchmarks/targets.mk` |
 | Topology | One owner-local data path per process with an optional single-primary/one-level read-only replica link ([A1 record](replication.md#a1-profile-decision-bounded-replication-no-failover)); failover, Sentinel and cluster are excluded, with the [single-node availability statement](replication.md#single-node-availability-and-data-loss-statement) |
 | Logical databases | Database `0` only |
 | Clients requiring several databases | Excluded; startup with `db` other than `0`, `SELECT` other than `0`, `MOVE`, `SWAPDB` and `COPY ... DB n` are rejected |
@@ -139,11 +139,15 @@ Only these reviewed divergences may differ; anything else fails the job.
 | Command | Field | Divergence | Reason |
 | --- | --- | --- | --- |
 | `PFDEBUG` | arity | candidate `-3`, both references `3` | Bounded variable-argument form; PFDEBUG payload interchange stays excluded (C10) |
-| `DIGEST` | presence | absent from Valkey | Private keyspace digest following the Redis 8.10.2 name |
+| `DIGEST` | presence | absent from Valkey | Private keyspace digest following the Redis 8.12.2 name |
 | `DELIFEQ` | presence | absent from both references | Conditional delete added after both pinned revisions; published extension |
-| `DELEX` | presence | absent from Valkey | Redis 8.10.2 conditional delete variant |
-| `SDIFFCARD` | presence | absent from Valkey | Redis 8.10.2 set-cardinality command |
-| `SUNIONCARD` | presence | absent from Valkey | Redis 8.10.2 set-cardinality command |
+| `DELEX` | arity | candidate `-2`, Valkey `4` (Redis matches `-2`) | Candidate follows Redis optional conditional form; Valkey 9.2.2 exposes a fixed 4-argument form |
+| `SDIFFCARD` | presence | absent from Valkey | Redis 8.12.2 set-cardinality command |
+| `SUNIONCARD` | presence | absent from Valkey | Redis 8.12.2 set-cardinality command |
+| `RREPLSYNC` | presence | absent from both references | Private Rillcache-to-Rillcache full-resync handshake, not a reference command |
+| `EXEC` | arity | candidate `1`, Valkey `-1` (Redis matches `1`) | Valkey 9.2.2 optional conditional EXEC arguments are not implemented by the pin bump |
+| `MOVE` | arity | candidate `3`, Valkey `-3` (Redis matches `3`) | Valkey 9.2.2 optional extra MOVE arguments; multi-database moves remain rejected |
+| `SISMEMBER` | arity | candidate `3`, Valkey `-3` (Redis matches `3`) | Valkey 9.2.2 variadic SISMEMBER metadata; candidate keeps the Redis single-member form |
 
 `SLAVEOF NO ONE` detaches a replica and returns `+OK`; on a standalone master it
 changes nothing. `REPLICAOF <host> <port>` attaches a read-only replica to a
@@ -844,8 +848,8 @@ visible in process arguments.
 
 | Client | Declared version | Status | Evidence |
 | --- | --- | --- | --- |
-| `redis-cli` | `8.10.2` pinned build | Tested | RESP2/RESP3 client rows in the C1 matrix plus the pinned Tcl matrix |
-| `valkey-benchmark` | `9.1.2` pinned build | Tested | Official workload generator used by the protected performance gates |
+| `redis-cli` | `8.12.2` pinned build | Tested | RESP2/RESP3 client rows in the C1 matrix plus the pinned Tcl matrix |
+| `valkey-benchmark` | `9.2.2` pinned build | Tested | Official workload generator used by the protected performance gates |
 | `redis-py` | `5.2.1` | Tested (C7) | [Pinned language-client matrix](language-clients.md): 14 declared cases including AUTH/ACL, RESP2/RESP3, pipeline, transaction, Pub/Sub, TLS and error paths |
 | `node-redis` | `6.4.0` | Tested (C7) | [Pinned language-client matrix](language-clients.md): the same 14 declared cases |
 | `go-redis` | `v9.14.0` | Tested (C7) | [Pinned language-client matrix](language-clients.md): the same 14 declared cases |

@@ -106,7 +106,7 @@ append-only journal.
 
 The writer declares RDB version **9** (`REDIS0009`, nine header bytes, no newline)
 and deliberately uses the long-lived load paths accepted by the pinned Redis
-`8.10.2` and Valkey `9.1.2` binaries in `benchmarks/targets.mk`:
+`8.12.2` and Valkey `9.2.2` binaries in `benchmarks/targets.mk`:
 
 | Record | Encoding | Preserved |
 | --- | --- | --- |
@@ -223,8 +223,8 @@ are absent; the `Build pinned TCP compatibility tools` job in
 
 ```sh
 RILLCACHE_RDB_INTEROP=require \
-RILLCACHE_REDIS_SERVER=target/competitors/redis-8.10.2/src/redis-server \
-RILLCACHE_VALKEY_SERVER=target/competitors/valkey-9.1.2/src/valkey-server \
+RILLCACHE_REDIS_SERVER=target/competitors/redis-8.12.2/src/redis-server \
+RILLCACHE_VALKEY_SERVER=target/competitors/valkey-9.2.2/src/valkey-server \
 cargo test --locked --offline --test rdb pinned_reference_servers
 ```
 

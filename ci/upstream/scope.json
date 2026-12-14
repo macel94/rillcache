@@ -47,6 +47,30 @@
       {
         "name": "Hash ziplist of various encodings - sanitize dump",
         "reason": "Same DUMP/RESTORE dependency as 'Hash ziplist of various encodings'; skipped identically in both runs because RDB serialization is outside the standalone profile."
+      },
+      {
+        "name": "DELEX frees like DEL under lazyfree-lazy-user-del",
+        "reason": "Redis 8.12.2 added this unchanged case using CONFIG SET lazyfree-lazy-user-del/lazyfree-lazy-server-del and INFO lazyfreed_objects. Rillcache does not implement the lazyfree configuration/statistics surface; the case is skipped identically in the native control and candidate rather than rewriting the assertion or emulating allocator-specific background frees. DELEX value/digest semantics remain covered by tests and the command matrix."
+      },
+      {
+        "name": "/^INCREX",
+        "reason": "Valkey 9.2.2 adds the new INCREX command and its large test block. INCREX is not in the standalone command surface (the command matrix records it as an absent upstream name returning the bounded unknown-command error); this pin bump does not implement a new engine command. The regex skip is applied identically to the native control and candidate so no assertion is rewritten."
+      },
+      {
+        "name": "/^increx ",
+        "reason": "Lower-case INCREX encoding-row test from the same Valkey 9.2.2 block; the command is absent from the standalone surface and the skip matches the reviewed /^INCREX exclusion above."
+      },
+      {
+        "name": "INCRBYFLOAT rejects a NaN increment",
+        "reason": "Valkey 9.2.2 changed the rejection wording for a literal NaN increment to 'value is not a valid float'; Rillcache retains its existing 'increment would produce NaN or Infinity' error. This is a wording-only divergence outside the pin bump, declared rather than rewriting the upstream assertion."
+      },
+      {
+        "name": "KEYS on a flushed DB does not leak a rehashing pause",
+        "reason": "The Valkey 9.2.2 case drives the server through server-side Lua with `r eval ... server.call('keys', '*')`. Scripting is explicitly excluded from the standalone profile; the case is skipped identically in the native control and candidate rather than adding a Lua runtime or rewriting the assertion."
+      },
+      {
+        "name": "DELEX existing key, non-string key",
+        "reason": "Valkey 9.2.2 adds DELEX and expects its WRONGTYPE wording for a conditional delete on a non-string key; the candidate follows the Redis 8.12.2 DELEX wording ('Key should be of string type if conditions are specified'). This is a declared vendor error-wording divergence, not a value or deletion-semantic change; the exception is symmetric and no assertion is rewritten."
       }
     ],
     "harness_prerequisites": {

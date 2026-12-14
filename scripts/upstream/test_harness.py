@@ -64,13 +64,20 @@ class ScopeTests(unittest.TestCase):
         self.assertEqual(common.SCOPE["compatibility"]["diagnostic_suites"], [])
         self.assertIn("unit/type/hash", common.SCOPE["compatibility"]["suites"])
         exclusions = common.SCOPE["compatibility"]["named_test_exclusions"]
-        self.assertEqual(
-            [item["name"] for item in exclusions],
-            ["Hash ziplist of various encodings", "Hash ziplist of various encodings - sanitize dump"],
+        names = [item["name"] for item in exclusions]
+        self.assertTrue(
+            {
+                "Hash ziplist of various encodings",
+                "Hash ziplist of various encodings - sanitize dump",
+            }.issubset(names)
         )
+        self.assertIn("DELEX frees like DEL under lazyfree-lazy-user-del", names)
+        self.assertIn("/^INCREX", names)
         for exclusion in exclusions:
-            self.assertIn("DUMP/RESTORE", exclusion["reason"])
-            self.assertIn("RDB", exclusion["reason"])
+            self.assertTrue(exclusion["reason"])
+            if exclusion["name"].startswith("Hash ziplist"):
+                self.assertIn("DUMP/RESTORE", exclusion["reason"])
+                self.assertIn("RDB", exclusion["reason"])
         self.assertIn("--skiptest", (common.ROOT / "scripts/upstream/compatibility.py").read_text())
         self.assertNotIn("path: unit/type/hash}", text)
         self.assertNotIn("hash_diagnostic", text)

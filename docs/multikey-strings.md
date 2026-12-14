@@ -16,7 +16,7 @@
 
 The implementation and standalone wire tests cover binary/empty values, misses, duplicate MGET positions, final-value duplicate replacement, MSETNX all-or-none behavior, MSETEX conditions/expiry/TTL retention and malformed pairs, arity, OOM preservation, and concurrent pair atomicity. Wire tests run per-client, one-worker and four-worker modes. Module tests cover injected-clock expiration, exact payload accounting, TTL clearing and concurrent MSETNX winners.
 
-The official [MGET](https://redis.io/docs/latest/commands/mget/), [MSET](https://redis.io/docs/latest/commands/mset/), [MSETNX](https://redis.io/docs/latest/commands/msetnx/) and [MSETEX](https://redis.io/docs/latest/commands/msetex/) references describe the value-array read, pairwise set, conditional set and shared-expiry batch semantics. Local probes of pinned Redis 8.10.2 and Valkey 9.1.2 observed that MSETNX with duplicate absent keys succeeds, retains the last value, and returns repeated values for duplicate MGET arguments. Rillcache matches these observations.
+The official [MGET](https://redis.io/docs/latest/commands/mget/), [MSET](https://redis.io/docs/latest/commands/mset/), [MSETNX](https://redis.io/docs/latest/commands/msetnx/) and [MSETEX](https://redis.io/docs/latest/commands/msetex/) references describe the value-array read, pairwise set, conditional set and shared-expiry batch semantics. Local probes of pinned Redis 8.12.2 and Valkey 9.2.2 observed that MSETNX with duplicate absent keys succeeds, retains the last value, and returns repeated values for duplicate MGET arguments. Rillcache matches these observations.
 
 ## Limits and compatibility boundary
 

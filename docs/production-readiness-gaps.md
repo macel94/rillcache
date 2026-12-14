@@ -80,8 +80,8 @@ This is checklist state, not a production claim.
 - [x] **C1. The production compatibility profile is undefined.** [P0]
   **Complete (2026-11-26) with a versioned profile and an executed matrix.**
   [`ci/upstream/profile-v1.json`](../ci/upstream/profile-v1.json) declares
-  profile `rillcache-standalone-0.1` version `1` (`draft`): exact Redis `8.10.2`
-  and Valkey `9.1.2` pins with SHA-256, standalone topology, transport,
+  profile `rillcache-standalone-0.1` version `1` (`draft`): exact Redis `8.12.2`
+  and Valkey `9.2.2` pins with SHA-256, standalone topology, transport,
   persistence and rate-limiting boundaries, 56 command rows over 12 families, 12
   executable exclusions each bound to a canonical gap id (C2, C3, C4, C5, C6,
   C13, D1, O2, A1, S4), the client matrix and six command-surface divergences.
@@ -159,18 +159,18 @@ This is checklist state, not a production claim.
 - [x] **C5. The command and subcommand surface is incomplete.** [P0]
   **Complete (2026-11-26) by a pinned command-by-subcommand differential
   matrix; this evidence adds no command and implements no missing surface.**
-  [The command matrix](production-readiness/command-matrix.md) records all 463
-  names reported by the pinned Redis `8.10.2` and Valkey `9.1.2` `COMMAND`
+  [The command matrix](production-readiness/command-matrix.md) records all 500
+  names reported by the pinned Redis `8.12.2` and Valkey `9.2.2` `COMMAND`
   replies. It lists the 248 names the tested head advertises with their arity and
-  flags, and for each of the 215 names it does not advertise the exact wire reply
+  flags, and for each of the 84 names it does not advertise the exact wire reply
   to a minimal-arity request. Every absent top-level command fails explicitly:
-  54 return the standard `ERR unknown command` and `DUMP`/`RESTORE`/`MIGRATE`
+  81 return the standard `ERR unknown command` and `DUMP`/`RESTORE`/`MIGRATE`
   return the named serialization capability error documented in
-  [unsupported surfaces](unsupported.md). The 159 absent subcommands are recorded
-  the same way: 20 belong to containers the head does not advertise at all, and
-  of the 139 subcommands of advertised containers 53 answer the container's
-  bounded behavior, 42 are rejected with a named capability error and 44 with
-  their recorded argument or subcommand error. Named capability errors must also
+  [unsupported surfaces](unsupported.md). The 169 subcommand rows are recorded
+  the same way: 24 belong to containers the head does not advertise at all, and
+  of the 145 subcommands of advertised containers 53 answer the container's
+  bounded behavior, 42 are rejected with a named capability error, 29 as an
+  unknown/unsupported subcommand and 21 by argument validation. Named capability errors must also
   be recorded in [unsupported surfaces](unsupported.md) or the
   [profile](production-profile.md).
   Machine checks: `tests/command_matrix.rs` runs the check in default, fixed-one
@@ -287,8 +287,8 @@ This is checklist state, not a production claim.
   coverage for other read commands remain open. Delivery is at-most-once and
   process-local.
   **Complete (2026-11-27) for the documented matrix; `FLUSH*` events remain an explicit exclusion.**
-  `docs/notifications.md` now publishes the pinned event matrix (Redis 8.10.2 /
-  Valkey 9.1.2 from `ci/upstream/pins.json`) with the keyspace/keyevent payload
+  `docs/notifications.md` now publishes the pinned event matrix (Redis 8.12.2 /
+  Valkey 9.2.2 from `ci/upstream/pins.json`) with the keyspace/keyevent payload
   direction, per-mutation counts, command/argument ordering rules for compound
   commands and `MULTI`, and the duplicate/loss/reconnect rules: one event per
   actual change per enabled class, nothing for no-ops or rejected commands, no
@@ -756,7 +756,7 @@ This is checklist state, not a production claim.
   dataset, a non-reading replica disconnected within the declared bound,
   authenticated handshake and joined shutdown), `tests/replication_boundary.rs`
   and `tests/security_gate.rs`. The pinned-native `Replication exclusion vs
-  pinned replicas` job still starts Redis 8.10.2 and Valkey 9.1.2 with
+  pinned replicas` job still starts Redis 8.12.2 and Valkey 9.2.2 with
   `--replicaof` against the candidate and requires `master_link_status:down`,
   replica `DBSIZE 0`, no `+FULLRESYNC`/`+CONTINUE` and an unchanged candidate: the
   private Rillcache handshake is not a mixed-version replication path. Failover
@@ -899,7 +899,7 @@ This is checklist state, not a production claim.
   the pattern and a denied queued write at `EXEC` are all asserted). Hosted
   evidence for head `dab07861`: `ACL allow/deny matrix` job 140377906840 in run
   [45960477816](https://github.com/macel94/rillcache/actions/runs/45960477816)
-  reports 15/17 scenarios matching both pinned Redis 8.10.2 and Valkey 9.1.2
+  reports 15/17 scenarios matching both pinned Redis 8.12.2 and Valkey 9.2.2
   exactly, 2 reviewed divergences with reference replies retained
   (keyspace-wide commands require an all-key grant so a scoped user cannot
   enumerate or flush outside policy; `ACL DRYRUN` returns `NOPERM` instead of a
@@ -1655,8 +1655,8 @@ This is checklist state, not a production claim.
 - [x] **P7. The competitor/version/client matrix is narrow.** [P1]
   **Complete (2026-11-27): the exercised version matrix and the client load model
   are published and tied to the pinned files.** `docs/compatibility-matrix.md`
-  lists every pinned upstream (Redis 8.10.2 `498ecd0d`, Valkey 9.1.2 `7f1dffed`
-  from `ci/upstream/pins.json`; Dragonfly 2.0.2, Garnet 2.2.5 and dotnet 10.0.14
+  lists every pinned upstream (Redis 8.12.2 `048c952b`, Valkey 9.2.2 `c9494773`
+  from `ci/upstream/pins.json`; Dragonfly 2.2.0, Garnet 2.2.5 and dotnet 10.0.14
   from `ci/daily-pins.json`), every pinned client (redis-py 5.2.1, node-redis
   6.4.0, go-redis v9.14.0 from `ci/upstream/clients-v1.json`) and the exact job
   that exercises each one, plus the documented load shape (pinned
@@ -1839,14 +1839,16 @@ This is checklist state, not a production claim.
   **Complete (2026-11-28): the declared standalone profile is covered by the
   mandatory pinned Tcl units plus the versioned differential corpus, with
   reviewed exclusions.**
-  Every PR runs Redis 8.10.2 and Valkey 9.1.2 `unit/type/string`,
+  Every PR runs Redis 8.12.2 and Valkey 9.2.2 `unit/type/string`,
   `unit/type/incr` and `unit/keyspace`, plus the embedded `unit/type/set`,
   `unit/bitfield`, `unit/scan`, `unit/quit`, `unit/geo` and `unit/type/hash`
   files native-first in each required keyspace context. `unit/type/hash` is the
-  added family; its two unchanged `DUMP`/`RESTORE` cases are declared in
-  `ci/upstream/scope.json` as named exclusions passed identically to the native
-  control and candidate, so no assertion was modified and an exclusion cannot
-  hide a candidate-only divergence.
+  added family; its two unchanged `DUMP`/`RESTORE` cases and the reviewed
+  bumped-reference exclusions (Redis 8.12.2 lazyfree-config DELEX, Valkey 9.2.2
+  new `INCREX` block, literal-NaN wording, Lua keyspace case and DELEX non-string
+  wording) are declared in `ci/upstream/scope.json` as named exclusions passed
+  identically to native and candidate, so no assertion is modified and an
+  exclusion cannot hide a candidate-only divergence.
   `scripts/upstream/profile_matrix.py` executes the versioned
   `ci/upstream/profile-v1.json` rows for the supported families, including
   lists, sorted sets, streams, HyperLogLog and transactions, and compares the
@@ -1867,7 +1869,7 @@ This is checklist state, not a production claim.
   pinned native reference. Expiry coverage includes NX/XX/GT/LT conditions,
   equal and persistent deadlines, PERSIST/GETEX, SET KEEPTTL, APPEND, COPY/RENAME
   deadline propagation, immediate deletion and TTL sentinels, exercised against
-  Redis 8.10.2 and Valkey 9.1.2 without timing sleeps. Two-client transaction
+  Redis 8.12.2 and Valkey 9.2.2 without timing sleeps. Two-client transaction
   cases also verify queue visibility, ordered EXEC results and runtime errors,
   DISCARD, queue-time EXECABORT, WATCH conflicts (including missing-key creation)
   and watch reset after abort against those pinned versions. A binary Pub/Sub

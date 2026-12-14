@@ -178,7 +178,7 @@ relative to other connections is therefore not a global happens-before guarantee
 ## Pinned event matrix
 
 The supported mutation matrix is pinned against the CI references
-(`ci/upstream/pins.json`: Redis 8.10.2 and Valkey 9.1.2). Reply-level event
+(`ci/upstream/pins.json`: Redis 8.12.2 and Valkey 9.2.2). Reply-level event
 names, payload direction and per-mutation counts are:
 
 | Mutation | Keyspace message (`__keyspace@0__:<key>`) | Keyevent message (`__keyevent@0__:<event>`) | Count |

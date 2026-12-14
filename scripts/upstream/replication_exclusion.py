@@ -266,9 +266,9 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--server", type=Path, default=ROOT / "target/upstream/rillcache")
     parser.add_argument("--redis", type=Path,
-                        default=ROOT / "target/upstream/redis-8.10.2/src/redis-server")
+                        default=ROOT / f"target/upstream/redis-{PINS['upstreams']['redis']['version']}/src/redis-server")
     parser.add_argument("--valkey", type=Path,
-                        default=ROOT / "target/upstream/valkey-9.1.2/src/valkey-server")
+                        default=ROOT / f"target/upstream/valkey-{PINS['upstreams']['valkey']['version']}/src/valkey-server")
     parser.add_argument("--output", type=Path, default=ROOT / "target/upstream/evidence/replication-exclusion")
     args = parser.parse_args(argv)
     try:

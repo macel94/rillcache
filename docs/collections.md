@@ -76,8 +76,8 @@ ceiling. Arbitrary unknown option bytes are omitted from errors. All-mode wire
 tests cover WATCH/MULTI, hash ACL categories and journal restart; injected-clock
 regressions cover exact deadlines, OOM, FNX races and reply amplification.
 The semantic reference is pinned Redis
-[`t_hash.c`](https://github.com/redis/redis/blob/498ecd0d6d007db11ddb3aea9428552598a78622/src/t_hash.c)
-and [`ebuckets.h`](https://github.com/redis/redis/blob/498ecd0d6d007db11ddb3aea9428552598a78622/src/ebuckets.h).
+[`t_hash.c`](https://github.com/redis/redis/blob/048c952b2e2625af56ed152431a18556804a322d/src/t_hash.c)
+and [`ebuckets.h`](https://github.com/redis/redis/blob/048c952b2e2625af56ed152431a18556804a322d/src/ebuckets.h).
 Successful HSETEX emits the existing hash-key `hset` notification only for its
 supplied target. Rejected writes and unrelated keys reaped for admission receive
 no synthetic `hset`; genuine key lifecycle events remain separate. Field-level

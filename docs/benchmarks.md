@@ -109,8 +109,8 @@ outside-repository no-index diff fallback from changing generated version metada
 on every build. Archive identity comes from the pinned SHA-256, not this synthetic
 metadata. CI verifies unchanged reference binary digests across all profiles.
 
-Pins are in [`benchmarks/targets.mk`](../benchmarks/targets.mk): Redis 8.10.2,
-Valkey 9.1.2 and the optional CI Dragonfly 2.0.2 x86_64 release, checked against
+Pins are in [`benchmarks/targets.mk`](../benchmarks/targets.mk): Redis 8.12.2,
+Valkey 9.2.2 and the optional CI Dragonfly 2.2.0 x86_64 release, checked against
 upstream latest stable releases during bootstrap. They are reproducible pins, not
 a promise to remain “latest” forever. Before a published performance claim, check
 upstream releases again, update version and archive SHA-256 together, and preserve
