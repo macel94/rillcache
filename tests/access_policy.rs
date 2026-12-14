@@ -2,11 +2,11 @@
 
 //! Eviction and access-statistics policy (O2).
 //!
-//! The selected policies are the documented LRU/random/TTL approximations and
-//! `noeviction`. LFU and read-idle statistics are not implemented: `OBJECT FREQ`
-//! and `OBJECT IDLETIME` stay explicit exclusions rather than returning invented
-//! values, and the selected policy is observable through `CONFIG GET` and
-//! `INFO memory`.
+//! The selected policies are the documented LRU/random/TTL approximations,
+//! `noeviction` and the LFU policies (`allkeys-lfu`, `volatile-lfu`). Read-idle
+//! statistics stay excluded (`OBJECT IDLETIME` returns an explicit error) and
+//! `OBJECT FREQ` returns the LFU counter only while an LFU policy is active; the
+//! selected policy is observable through `CONFIG GET` and `INFO memory`.
 
 use std::io::{Read, Write};
 use std::net::TcpStream;
@@ -97,8 +97,9 @@ fn access_statistics_are_explicit_exclusions_and_the_policy_is_observable() {
         let mut client = connect(&server);
         command(&mut client, &[b"SET", b"key", b"value"], b"+OK\r\n");
 
-        // LFU and read-idle time are not tracked, and the server says so instead
-        // of inventing a frequency or idle value.
+        // Read-idle time is not tracked and no LFU policy is active yet, so
+        // both subcommands report their explicit boundary instead of inventing a
+        // value.
         command(
             &mut client,
             &[b"OBJECT", b"IDLETIME", b"key"],
@@ -126,14 +127,55 @@ fn access_statistics_are_explicit_exclusions_and_the_policy_is_observable() {
             "INFO memory did not expose the policy"
         );
 
-        // LFU is not a selectable policy; the error is explicit.
+        // LFU is selectable, and OBJECT FREQ reports the counter only under an
+        // LFU policy. Unknown policy names still keep the previous policy.
         command(
             &mut client,
             &[b"CONFIG", b"SET", b"maxmemory-policy", b"allkeys-lfu"],
+            b"+OK\r\n",
+        );
+        let memory = reply(&mut client, &[b"INFO", b"memory"]);
+        assert!(
+            contains(&memory, b"maxmemory_policy:allkeys-lfu\r\n"),
+            "INFO memory did not expose the LFU policy"
+        );
+        let freq = reply(&mut client, &[b"OBJECT", b"FREQ", b"key"]);
+        assert!(
+            freq.starts_with(b":") && freq.ends_with(b"\r\n"),
+            "{freq:?}"
+        );
+        let value: i64 = std::str::from_utf8(&freq[1..freq.len() - 2])
+            .unwrap()
+            .parse()
+            .unwrap();
+        assert!((5..=255).contains(&value), "{value}");
+        command(
+            &mut client,
+            &[b"CONFIG", b"SET", b"maxmemory-policy", b"volatile-lfu"],
+            b"+OK\r\n",
+        );
+        let memory = reply(&mut client, &[b"INFO", b"memory"]);
+        assert!(
+            contains(&memory, b"maxmemory_policy:volatile-lfu\r\n"),
+            "INFO memory did not expose the volatile LFU policy"
+        );
+        command(
+            &mut client,
+            &[b"CONFIG", b"SET", b"maxmemory-policy", b"allkeys-bogus"],
             b"-ERR invalid maxmemory-policy\r\n",
         );
         let retained = reply(&mut client, &[b"CONFIG", b"GET", b"maxmemory-policy"]);
-        assert!(contains(&retained, b"\r\nallkeys-lru\r\n"), "{retained:?}");
+        assert!(contains(&retained, b"\r\nvolatile-lfu\r\n"), "{retained:?}");
+        command(
+            &mut client,
+            &[b"CONFIG", b"SET", b"maxmemory-policy", b"allkeys-lru"],
+            b"+OK\r\n",
+        );
+        command(
+            &mut client,
+            &[b"OBJECT", b"FREQ", b"key"],
+            b"-ERR An LFU maxmemory policy is not selected, access frequency not tracked. Please note that when switching between maxmemory policies at runtime LFU and LRU data will take some time to adjust.\r\n",
+        );
         server.shutdown().unwrap();
     }
 }

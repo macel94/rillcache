@@ -1,9 +1,9 @@
 //! Bounded runtime clock and object introspection.
 //!
 //! TIME exposes the wall clock. OBJECT exposes the actual storage encoding
-//! selected for a key, a refcount of one for the server's owned values, and
-//! explicit unsupported errors for idle-time/LFU frequency rather than invented
-//! metrics.
+//! selected for a key, a refcount of one for the server's owned values, the
+//! decayed LFU access frequency while an LFU policy is active, and an explicit
+//! unsupported error for idle time rather than an invented metric.
 
 use super::data::Collection;
 use super::{ShardExecutor, arity, internal_error};
@@ -20,8 +20,8 @@ const OBJECT_HELP: &[&[u8]] = &[
     b"    Return the kind of internal representation used in order to store the value",
     b"    associated with a <key>.",
     b"FREQ <key>",
-    b"    Return the access frequency index of the <key>. This is not tracked without",
-    b"    an LFU maxmemory policy.",
+    b"    Return the access frequency index of the <key>. This is only tracked while",
+    b"    an LFU maxmemory policy (allkeys-lfu or volatile-lfu) is selected.",
     b"IDLETIME <key>",
     b"    Idle time is not tracked by this bounded server; the command returns an",
     b"    explicit unsupported error.",
@@ -89,15 +89,32 @@ impl ShardExecutor {
         data.expire_key(args[2], now);
         let encoding_subcommand = subcommand.eq_ignore_ascii_case(b"ENCODING");
         let refcount_subcommand = subcommand.eq_ignore_ascii_case(b"REFCOUNT");
-        if !encoding_subcommand && !refcount_subcommand {
-            // IDLETIME/FREQ report a capability error and unknown subcommands a
+        let freq_subcommand = subcommand.eq_ignore_ascii_case(b"FREQ");
+        if !encoding_subcommand && !refcount_subcommand && !freq_subcommand {
+            // IDLETIME reports a capability error and unknown subcommands a
             // syntax error before Redis would consult the keyspace.
             if subcommand.eq_ignore_ascii_case(b"IDLETIME") {
                 out.extend_from_slice(IDLETIME_ERROR);
-            } else if subcommand.eq_ignore_ascii_case(b"FREQ") {
-                out.extend_from_slice(FREQ_ERROR);
             } else {
                 object_syntax_error(subcommand, out);
+            }
+            return;
+        }
+        if freq_subcommand {
+            // Without an LFU policy the counter is not maintained; keep the
+            // existing capability error before consulting the keyspace.
+            if !data.eviction.lfu() {
+                out.extend_from_slice(FREQ_ERROR);
+                return;
+            }
+            // The missing-key reply matches OBJECT ENCODING here: a null bulk /
+            // null RESP3 value, and a recorded key miss, never a fabricated 0.
+            match data.lfu_frequency(args[2], now) {
+                Some(freq) => super::integer(i64::from(freq), out),
+                None => {
+                    data.record_key_miss(args[2]);
+                    encode_bulk(None, out);
+                }
             }
             return;
         }

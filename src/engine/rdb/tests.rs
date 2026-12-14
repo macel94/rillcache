@@ -33,6 +33,8 @@ fn string_entry(value: &[u8], expires: Option<i64>) -> Entry {
         field_ttl: BTreeMap::new(),
         last_access: 0,
         journaled_version: 0,
+        lfu_freq: 0,
+        lfu_minute: crate::engine::eviction::LFU_UNSET_MINUTE,
     }
 }
 
@@ -48,6 +50,8 @@ fn list_entry(values: &[&[u8]]) -> Entry {
         field_ttl: BTreeMap::new(),
         last_access: 0,
         journaled_version: 0,
+        lfu_freq: 0,
+        lfu_minute: crate::engine::eviction::LFU_UNSET_MINUTE,
     }
 }
 
@@ -63,6 +67,8 @@ fn set_entry(values: &[&[u8]]) -> Entry {
         field_ttl: BTreeMap::new(),
         last_access: 0,
         journaled_version: 0,
+        lfu_freq: 0,
+        lfu_minute: crate::engine::eviction::LFU_UNSET_MINUTE,
     }
 }
 
@@ -86,6 +92,8 @@ fn hash_entry(fields: &[(&[u8], &[u8])]) -> Entry {
         field_ttl: BTreeMap::new(),
         last_access: 0,
         journaled_version: 0,
+        lfu_freq: 0,
+        lfu_minute: crate::engine::eviction::LFU_UNSET_MINUTE,
     }
 }
 
@@ -106,6 +114,8 @@ fn zset_entry(members: &[(&[u8], f64)]) -> Entry {
         field_ttl: BTreeMap::new(),
         last_access: 0,
         journaled_version: 0,
+        lfu_freq: 0,
+        lfu_minute: crate::engine::eviction::LFU_UNSET_MINUTE,
     }
 }
 

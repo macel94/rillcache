@@ -1184,21 +1184,27 @@ This is checklist state, not a production claim.
   (cgroup/RSS/allocator) with headroom guidance, and OOM behavior is tested.
 
 - [x] **O2. LFU and read-idle statistics are missing.** [P1]
-  **Complete (2026-11-27) by the criterion's exclusion branch: `OBJECT FREQ` and
-  `OBJECT IDLETIME` remain explicit exclusions in the profile, and the selected
-  eviction policy is implemented and observable.** The profile documents
-  `noeviction`, `allkeys-lru`, `allkeys-random`, `volatile-lru`,
-  `volatile-random` and `volatile-ttl`, states that the LRU is a mutation-order
-  approximation rather than read-order, exposes the active policy through
-  `CONFIG GET maxmemory-policy` and `INFO memory`, and excludes LFU/idle
-  statistics with the exact errors (`OBJECT FREQ` -> `An LFU maxmemory policy is
-  not selected...`, `OBJECT IDLETIME` -> `... read-idle time is not tracked`,
-  `allkeys-lfu`/`volatile-lfu` -> `invalid maxmemory-policy`). Evidence:
-  `tests/access_policy.rs` pins both `OBJECT` exclusions, the `noeviction`
-  default, a runtime switch to `allkeys-lru` visible in `CONFIG GET` and
-  `INFO memory`, and the rejection of `allkeys-lfu` with the previous policy
-  retained, in default, fixed-one and four-worker modes. Not claimed: LFU,
-  read-idle tracking, exact LRU or frequency-based eviction.
+  **Complete (2026-12-14, issue #967): LFU eviction and `OBJECT FREQ` are
+  implemented; read-idle tracking remains excluded.** The profile documents
+  `noeviction`, `allkeys/volatile-lru`, `allkeys/volatile-random`,
+  `volatile-ttl` and the new `allkeys-lfu`/`volatile-lfu`: a Redis-compatible
+  eight-bit logarithmic access counter (fixed `LFU_INIT_VAL = 5`,
+  `lfu-log-factor = 10`, `lfu-decay-time = 1` minute), refreshed by successful
+  data reads at most once per command, decayed lazily, reset by value writes and
+  maintained only while an LFU policy is active. Eviction ranks by decayed
+  frequency with a deterministic oldest-mutation/key tie-break, never evicts the
+  key being written and keeps `volatile-lfu` to TTL keys. `OBJECT FREQ key`
+  returns the decayed counter under an LFU policy, a null bulk for a missing key
+  and the unchanged not-selected error otherwise; `OBJECT IDLETIME` keeps its
+  explicit unsupported error. The active policy stays visible through
+  `CONFIG GET maxmemory-policy` and `INFO memory`. Evidence:
+  `tests/access_policy.rs`, `tests/eviction.rs` and the `eviction_tests` unit
+  suite cover policy configuration, counter probability/saturation/decay, reset
+  and COPY/RENAME semantics, metadata-only no-touch lookups, lowest-frequency
+  and volatile eligibility, runtime switching, `OBJECT FREQ` and a bounded
+  LFU-vs-LRU hit-rate comparison (24,644 vs 22,179 of 30,000) recorded in
+  [eviction](eviction.md). Not claimed: read-idle tracking, exact read-recency
+  LRU, runtime `lfu-log-factor`/`lfu-decay-time` settings or persisted counters.
 - [x] **O3. Latency distribution and per-client observability are missing.** [P1]
   `INFO` has aggregate command stats but no exact histograms, complete
   per-client resource fields or a cross-process latency view. `LATENCY` exposes

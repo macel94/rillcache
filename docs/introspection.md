@@ -32,8 +32,11 @@ OBJECT HELP
   encodings, so all strings report `raw`.
 - `REFCOUNT` returns `1`: values are uniquely owned rather than shared by Redis's
   integer-object cache.
-- `FREQ` returns the same LFU-not-selected error as Redis because Rillcache has no
-  LFU policy or access-frequency counter.
+- `FREQ` returns the decayed eight-bit access-frequency counter while an LFU
+  policy (`allkeys-lfu`/`volatile-lfu`) is active, with the same increments,
+  decay and reset rules as [eviction](eviction.md). Under any other policy it
+  returns the Redis-compatible `ERR An LFU maxmemory policy is not selected, ...`
+  error.
 - `IDLETIME` returns an explicit unsupported error. Rillcache's eviction LRU is
   mutation recency, not a read-idle clock, so a numeric idle time would be
   fabricated.
@@ -85,8 +88,9 @@ that the report is payload accounting rather than RSS or allocator health.
 
 TIME is a wall-clock observation, not a latency/CPU measurement. OBJECT reports
 Rillcache's own representation names and does not expose allocator, RSS, radix
-tree or shared-reference statistics. LFU frequency, true per-key read-idle time
-and Redis-internal encoding labels remain unsupported and are reported as errors
-or documented differences rather than fabricated values. MEMORY reports payload
+tree or shared-reference statistics. The LFU frequency is only meaningful while
+an LFU policy is active, true per-key read-idle time remains unsupported, and
+Redis-internal encoding labels are reported as documented differences rather
+than fabricated values. MEMORY reports payload
 accounting only; it is not an RSS, allocator-fragmentation, background-eviction or
 production memory-admission claim.

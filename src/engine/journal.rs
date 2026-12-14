@@ -1869,7 +1869,7 @@ impl ShardExecutor {
                 return 0;
             }
             let before = data.evicted_keys;
-            data.enforce_budget(limit);
+            data.enforce_budget(limit, now);
             let count = data.evicted_keys.saturating_sub(before) as usize;
             let lifecycle = data.drain_lifecycle();
             let mut records = Vec::new();

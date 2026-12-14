@@ -15,6 +15,8 @@ make the process memory-safe or provide an RSS limit.
 | `volatile-random` | keys with a TTL only |
 | `volatile-lru` | TTL keys, approximate least-recently-mutated |
 | `volatile-ttl` | TTL key with the nearest absolute deadline |
+| `allkeys-lfu` | any key except the key being written, lowest access frequency |
+| `volatile-lfu` | TTL keys, lowest access frequency |
 
 `CONFIG GET maxmemory-policy` reports the live policy and authenticated
 `CONFIG SET maxmemory-policy <name>` changes it atomically with other supported
@@ -73,15 +75,85 @@ latency or fairness guarantee.
   implemented. Renames/copies receive a fresh mutation rank.
 - `volatile-ttl` compares absolute deadlines, so expired keys are removed by the
   prior reaping step rather than counted as evictions.
+- `allkeys-lfu`/`volatile-lfu` rank candidates by the lazily decayed 8-bit access
+  frequency, then by the **oldest mutation** (`last_access`) and finally by the
+  lexicographically smallest key, so the choice is deterministic. The key being
+  written is never a candidate and `volatile-lfu` skips keys without a TTL.
 - Selection scans the eligible key set, so a near-full keyspace can make an
   over-budget write O(number of keys) before admission. There is no sampled-LRU
-  approximation or LFU.
+  approximation.
+
+## LFU access-frequency counter
+
+`allkeys-lfu` and `volatile-lfu` maintain a per-entry eight-bit logarithmic
+counter, matching Redis's `LFU_INIT_VAL`, `lfu-log-factor` and `lfu-decay-time`
+defaults as **fixed constants** for this increment (there is no `CONFIG SET` for
+`lfu-log-factor`/`lfu-decay-time`):
+
+| Constant | Value | Meaning |
+| --- | --- | --- |
+| `LFU_INIT_VAL` | `5` | counter of a written/unset key |
+| `LFU_LOG_FACTOR` | `10` | increment probability `1 / ((counter - 5) * 10 + 1)` for `counter > 5`; at or below 5 the probability is 1 |
+| `LFU_DECAY_MINUTES` | `1` | one decrement per minute without an access, saturating at 0 |
+
+- **Cost when inactive:** the counter is only touched while an LFU policy is
+  active. The command fast path checks one cached `Cell<bool>` per command; in
+  every other policy no per-entry counter is read, written, decayed or reset.
+- **Reads:** a successful data-reading command refreshes the counter of each
+  existing named key at most once per command (`GET`, `MGET`, `HGET`, `LRANGE`,
+  `SMEMBERS`, `ZSCORE`, `XREAD`, `TOUCH`, ...). Commands that fail with an error
+  reply do not refresh it. Metadata-only lookups do **not** refresh LRU/LFU in
+  Redis (`LOOKUP_NOTOUCH`) and are excluded here too: `OBJECT`, `TYPE`, `TTL`,
+  `PTTL`, `EXPIRETIME`, `PEXPIRETIME`, `EXISTS`, `MEMORY`, `DUMP`.
+- **Decay:** a read (or `OBJECT FREQ`/eviction ranking) first subtracts one per
+  minute elapsed since the counter was last refreshed, saturating at 0, then the
+  read applies the logarithmic increment from that decayed value. A counter never
+  wraps: it saturates at 255. A deterministic splitmix64 sequence drives the
+  increment decision, so the same access sequence produces the same counters.
+- **Writes:** any command with write (or read-write) access to a key resets that
+  key's counter to `LFU_INIT_VAL` at the current minute: creating, overwriting,
+  appending, incrementing, `COPY` destination and `RENAME` destination. `DEL`,
+  expiry, eviction and re-creation drop the entry (and its counter) entirely;
+  journal replay re-creates the counter from the replayed writes. TTL-only
+  commands (`EXPIRE`, `PEXPIRE`, `EXPIREAT`, `PEXPIREAT`, `PERSIST`) leave the
+  counter untouched. `CONFIG RESETSTAT` resets statistics only, never counters.
+- **Runtime policy changes:** switching to or from an LFU policy needs no sweep.
+  Keys written before LFU was enabled have no counter state and are treated as
+  `LFU_INIT_VAL` the first time they are read, written, ranked for eviction or
+  queried; switching away leaves the stored value unused and switching back
+  reports the retained counter. This is the documented warm-up behavior.
+- **`OBJECT FREQ key`:** under an LFU policy returns the decayed counter as an
+  integer, or a **null bulk reply** (`$-1` in RESP2, null in RESP3) for a missing
+  or expired key (matching this server's `OBJECT ENCODING` missing-key reply, not
+  a fabricated 0). Under any other policy it keeps the Redis-compatible error
+  `ERR An LFU maxmemory policy is not selected, access frequency not tracked. ...`.
+- **Depth:** the counter lives on each entry (`lfu_freq` + `lfu_minute`, eight
+  bytes) and is ignored by value equality, RDB snapshots and the journal; it is
+  not persisted, matching an LFU approximation rather than a durable statistic.
+
+### Measured eviction quality (bounded, deterministic)
+
+`src/engine/eviction_tests.rs::lfu_beats_lru_hit_rate_on_a_bounded_skewed_workload`
+runs 600 keys against a budget that holds about 150, using a deterministic
+Zipf-like distribution (exponent 1.1) over 30,000 cache accesses where a miss
+loads the key:
+
+| Policy | Read hits (of 30,000) | Hit rate |
+| --- | ---: | ---: |
+| `allkeys-lru` (mutation order) | 22,179 | 73.9% |
+| `allkeys-lfu` | 24,644 | 82.1% |
+
+This compares eviction quality on that workload only; it is not a throughput
+claim and `allkeys-lru` remains the mutation-order approximation documented
+above.
 
 ## Deliberate gaps
 
 - No true RSS/allocator accounting, memory fragmentation control, active
-  defragmentation, object-size sampling, LFU, eviction pools, replica-aware
-  eviction or durable/replayed eviction notifications. The runtime `maxmemory`
+  defragmentation, object-size sampling, eviction pools, replica-aware eviction
+  or durable/replayed eviction notifications. LFU's `lfu-log-factor` and
+  `lfu-decay-time` are fixed constants, not runtime settings, and counters are
+  not persisted in RDB snapshots or the journal. The runtime `maxmemory`
   value is the payload byte budget described above, not an RSS limit. An `evicted` keyspace event is published at-most-once to current
   subscribers when the `e` class is enabled.
 - Eviction is process-local; cluster policies and persistence of eviction policy
@@ -95,6 +167,12 @@ latency or fairness guarantee.
 
 Unit tests cover noeviction atomic OOM, allkeys random success, volatile policies
 refusing to remove persistent keys, nearest-TTL selection, mutation-LRU selection
-and journal replay with the same survivors. All-mode wire tests cover policy
-configuration, eviction counting, `INFO memory`/`INFO stats`, `CONFIG RESETSTAT`,
-runtime switching to noeviction and persistent-key protection.
+and journal replay with the same survivors. LFU tests cover the increment
+probability at a fixed counter, saturation without wrap, decay with the injected
+clock, reset on writes, at-most-once per-command increments, metadata-only
+no-touch commands, `OBJECT FREQ` replies under LFU and non-LFU policies, lowest-
+frequency eviction with its deterministic tie-break, `volatile-lfu` eligibility,
+runtime policy switching and the bounded hit-rate comparison above. All-mode wire
+tests cover policy configuration, eviction counting, `INFO memory`/`INFO stats`,
+`CONFIG RESETSTAT`, runtime switching to noeviction, LFU configuration with
+`OBJECT FREQ` and persistent-key protection.

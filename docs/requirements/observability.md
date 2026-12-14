@@ -189,16 +189,19 @@ Part of the [requirements and incremental delivery index](../requirements.md). R
   one, respectively, or a null bulk for a missing/expired key. Encoding names
   shall reflect the selected list/set/hash/zset/stream representation rather than
   fabricated Redis encodings.
-- **R243 (event-driven):** `OBJECT IDLETIME` and `OBJECT FREQ` shall return
-  explicit unsupported/not-selected errors because read-idle time and LFU
-  frequency are not tracked. `OBJECT HELP` shall return bounded help rows, and
-  unknown subcommands or wrong arities shall return the Redis-shaped OBJECT error.
+- **R243 (event-driven):** `OBJECT IDLETIME` shall return an explicit
+  unsupported error because read-idle time is not tracked. `OBJECT FREQ key`
+  shall return the decayed LFU counter for an existing key while an LFU policy
+  is active, a null bulk reply for a missing or expired key, and the
+  Redis-compatible not-selected error under any other policy. `OBJECT HELP`
+  shall return bounded help rows, and unknown subcommands or wrong arities shall
+  return the Redis-shaped OBJECT error.
 - **R244 (ubiquitous):** Discovery/ACL metadata shall expose TIME and OBJECT with
   truthful arity, category, readonly/fast flags and key position; tests shall
   cover time shape, encoding transitions, missing/expired keys, refcount,
   unsupported cases, help, malformed subcommands, MULTI and all worker modes.
-  Allocator/RSS, LFU, radix-tree and true read-idle statistics remain documented
-  as unsupported.
+  Allocator/RSS, radix-tree, true read-idle statistics and persisted LFU
+  counters remain documented as unsupported.
 
 ## Command key introspection (S66)
 
