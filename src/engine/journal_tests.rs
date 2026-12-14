@@ -3215,3 +3215,47 @@ fn idle_eviction_reclaims_the_bound_and_replays_the_same_survivors() {
     }
     let _ = std::fs::remove_file(&path);
 }
+
+#[test]
+fn lfu_counters_are_rebuilt_from_initial_values_after_journal_replay() {
+    use crate::engine::Clock;
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicI64, Ordering};
+    struct TestClock(AtomicI64);
+    impl Clock for TestClock {
+        fn now_ms(&self) -> i64 {
+            self.0.load(Ordering::SeqCst)
+        }
+    }
+    let path = aof_path("lfu-replay");
+    let clock = Arc::new(TestClock(AtomicI64::new(1_000)));
+    {
+        let store =
+            Store::with_clock_and_journal(&path, FsyncPolicy::Always, clock.clone()).unwrap();
+        store.set_eviction_policy(crate::engine::EvictionPolicy::AllKeysLfu);
+        assert_eq!(run(&store, &[b"SET", b"hot", b"value"]), b"+OK\r\n");
+        for _ in 0..20 {
+            assert_eq!(run(&store, &[b"GET", b"hot"]), b"$5\r\nvalue\r\n");
+        }
+        assert_ne!(run(&store, &[b"OBJECT", b"FREQ", b"hot"]), b":5\r\n");
+        // A key with a deadline that is expired by the time the journal replays.
+        assert_eq!(
+            run(&store, &[b"SET", b"gone", b"v", b"PX", b"1000"]),
+            b"+OK\r\n"
+        );
+    }
+    // Replay happens at the original clock, then the LFU policy is attached like
+    // startup does: counters start at the documented initial value again.
+    let store = Store::with_clock_and_journal(&path, FsyncPolicy::Always, clock.clone()).unwrap();
+    store.set_eviction_policy(crate::engine::EvictionPolicy::AllKeysLfu);
+    assert_eq!(run(&store, &[b"OBJECT", b"FREQ", b"hot"]), b":5\r\n");
+    assert_eq!(run(&store, &[b"GET", b"hot"]), b"$5\r\nvalue\r\n");
+    assert_eq!(run(&store, &[b"OBJECT", b"FREQ", b"hot"]), b":6\r\n");
+    // Advance past the replayed key's deadline: it expires, and re-creating it
+    // starts from the initial counter instead of inheriting anything.
+    clock.0.store(5_000, Ordering::SeqCst);
+    assert_eq!(run(&store, &[b"GET", b"gone"]), b"$-1\r\n");
+    assert_eq!(run(&store, &[b"SET", b"gone", b"v2"]), b"+OK\r\n");
+    assert_eq!(run(&store, &[b"OBJECT", b"FREQ", b"gone"]), b":5\r\n");
+    let _ = std::fs::remove_file(&path);
+}

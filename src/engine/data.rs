@@ -1,4 +1,7 @@
-use super::eviction::EvictionPolicy;
+use super::eviction::{
+    EvictionPolicy, LFU_INIT_VAL, LFU_UNSET_MINUTE, lfu_effective, lfu_log_incr, lfu_minutes,
+    lfu_random,
+};
 use super::options::parse_integer;
 use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 
@@ -354,6 +357,11 @@ pub(crate) struct Entry {
     pub last_access: u64,
     /// Per-key WATCH version last encoded in the active journal; zero means unknown.
     pub(super) journaled_version: u64,
+    /// Eight-bit logarithmic LFU access counter. Only maintained while an LFU
+    /// eviction policy is active; `LFU_UNSET_MINUTE` means "not yet touched".
+    pub lfu_freq: u8,
+    /// Minute bucket of the last LFU counter refresh, or `LFU_UNSET_MINUTE`.
+    pub lfu_minute: u32,
 }
 
 impl PartialEq for Entry {
@@ -430,6 +438,9 @@ pub(crate) struct Data {
     ttl_deadline_sum: i128,
     eviction_seq: u64,
     access_seq: u64,
+    /// Deterministic increment-decision sequence for the LFU policies. Untouched
+    /// while no LFU policy is active.
+    lfu_seq: u64,
 }
 const MAX_LIFECYCLE_EVENTS: usize = 1024;
 
@@ -1007,7 +1018,7 @@ impl Data {
             if let Some(bytes) = size(self) {
                 return Some(bytes);
             }
-            if !self.evict_one(Some(key)) {
+            if !self.evict_one(Some(key), now) {
                 return None;
             }
         }
@@ -1025,9 +1036,9 @@ impl Data {
 
     /// Evict down to `maximum` using the active policy. A noeviction or volatile
     /// policy can stop above the budget when no eligible key remains.
-    pub fn enforce_budget(&mut self, maximum: usize) {
+    pub fn enforce_budget(&mut self, maximum: usize, now: i64) {
         while self.payload_bytes > maximum {
-            if !self.evict_one(None) {
+            if !self.evict_one(None, now) {
                 break;
             }
         }
@@ -1035,8 +1046,10 @@ impl Data {
 
     /// Choose and remove one bounded candidate. Returns false when no eligible
     /// key exists, so a volatile policy can still fail without deleting persistent
-    /// data. LRU is approximate mutation recency, not read recency.
-    fn evict_one(&mut self, target: Option<&[u8]>) -> bool {
+    /// data. LRU is approximate mutation recency, not read recency; LFU ranks by
+    /// the lazily decayed access frequency and breaks ties by least mutation
+    /// recency and then the lexicographically smallest key.
+    fn evict_one(&mut self, target: Option<&[u8]>, now: i64) -> bool {
         let volatile = self.eviction.volatile();
         let random = matches!(
             self.eviction,
@@ -1063,14 +1076,23 @@ impl Data {
                 .nth(target_index)
                 .cloned()
         } else {
-            let mut best: Option<(&[u8], i128)> = None;
+            let now_minute = lfu_minutes(now);
+            type Rank<'a> = (i128, i128, &'a [u8]);
+            let mut best: Option<(&[u8], Rank<'_>)> = None;
             for (key, entry) in &self.entries {
                 if target == Some(key.as_slice()) || (volatile && entry.expires.is_none()) {
                     continue;
                 }
                 let rank = match self.eviction {
-                    EvictionPolicy::VolatileTtl => entry.expires.unwrap_or(i64::MAX) as i128,
-                    _ => entry.last_access as i128,
+                    EvictionPolicy::VolatileTtl => {
+                        (i128::from(entry.expires.unwrap_or(i64::MAX)), 0, &[][..])
+                    }
+                    EvictionPolicy::AllKeysLfu | EvictionPolicy::VolatileLfu => (
+                        i128::from(lfu_effective(entry.lfu_freq, entry.lfu_minute, now_minute)),
+                        i128::from(entry.last_access),
+                        key.as_slice(),
+                    ),
+                    _ => (i128::from(entry.last_access), 0, &[][..]),
                 };
                 if best.is_none_or(|(_, current)| rank < current) {
                     best = Some((key.as_slice(), rank));
@@ -1088,6 +1110,44 @@ impl Data {
         } else {
             false
         }
+    }
+
+    /// Refresh one existing live key's LFU counter with the Redis logarithmic
+    /// increment probability. Never creates a key and is a no-op for a missing or
+    /// logically expired entry. Called at most once per read command per key.
+    pub(crate) fn lfu_reinforce(&mut self, key: &[u8], now: i64) {
+        let now_minute = lfu_minutes(now);
+        let Some(entry) = self.entries.get_mut(key) else {
+            return;
+        };
+        if !entry.alive(now) {
+            return;
+        }
+        let effective = lfu_effective(entry.lfu_freq, entry.lfu_minute, now_minute);
+        let incremented = lfu_log_incr(effective, lfu_random(self.lfu_seq));
+        self.lfu_seq = self.lfu_seq.wrapping_add(1);
+        entry.lfu_freq = incremented;
+        entry.lfu_minute = now_minute;
+    }
+
+    /// Reset one existing live key's LFU counter to the documented initial value
+    /// at `now` (any value write). Missing or expired keys are ignored.
+    pub(crate) fn lfu_reset(&mut self, key: &[u8], now: i64) {
+        if let Some(entry) = self.entries.get_mut(key)
+            && entry.alive(now)
+        {
+            entry.lfu_freq = LFU_INIT_VAL;
+            entry.lfu_minute = lfu_minutes(now);
+        }
+    }
+
+    /// Current decayed LFU counter for a live key, or `None` for a missing or
+    /// logically expired key. `OBJECT FREQ` reports this value without mutating.
+    pub(crate) fn lfu_frequency(&self, key: &[u8], now: i64) -> Option<u8> {
+        self.entries
+            .get(key)
+            .filter(|entry| entry.alive(now))
+            .map(|entry| lfu_effective(entry.lfu_freq, entry.lfu_minute, lfu_minutes(now)))
     }
 
     pub fn put(
@@ -1134,6 +1194,8 @@ impl Data {
                     field_ttl: Default::default(),
                     last_access: access,
                     journaled_version: 0,
+                    lfu_freq: 0,
+                    lfu_minute: LFU_UNSET_MINUTE,
                 },
             );
             self.record_new_key(key);
@@ -1195,6 +1257,8 @@ impl Data {
                     field_ttl: Default::default(),
                     last_access: access,
                     journaled_version: 0,
+                    lfu_freq: 0,
+                    lfu_minute: LFU_UNSET_MINUTE,
                 },
             );
             self.record_new_key(key);
@@ -1270,6 +1334,8 @@ impl Data {
                     field_ttl: Default::default(),
                     last_access: access,
                     journaled_version: 0,
+                    lfu_freq: 0,
+                    lfu_minute: LFU_UNSET_MINUTE,
                 },
             );
             self.record_new_key(key);
@@ -1320,6 +1386,8 @@ impl Data {
                     field_ttl: Default::default(),
                     last_access: access,
                     journaled_version: 0,
+                    lfu_freq: 0,
+                    lfu_minute: LFU_UNSET_MINUTE,
                 },
             );
             self.record_new_key(key);

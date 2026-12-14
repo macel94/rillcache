@@ -94,7 +94,10 @@ impl ShardExecutor {
     }
 
     pub(super) fn now(&self, data: &Data) -> i64 {
-        if data.expirations.is_empty() && data.field_ttls == 0 {
+        // The fast path skips the clock read when no key or field can expire,
+        // except under an LFU policy where eviction and OBJECT FREQ need the
+        // wall-clock minute for counter decay.
+        if data.expirations.is_empty() && data.field_ttls == 0 && !data.eviction.lfu() {
             0
         } else {
             self.clock.now_ms().max(0)

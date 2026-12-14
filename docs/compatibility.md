@@ -131,11 +131,14 @@ show what has actually been checked, including exclusions and failures.
   capped at 2 MiB with an explicit error. There are no configurable slow-client
   thresholds, kill policy, fair-share guarantees or per-tenant quotas. See
   [queue policy](production-profile.md#slow-client-and-queue-policy).
-- **Eviction is LRU-approximate; LFU and idle stats are excluded.** `maxmemory`
-  applies to logical key/value bytes with `noeviction`, `allkeys/volatile-lru`,
-  `allkeys/volatile-random` or `volatile-ttl`. "LRU" tracks mutation order, not
-  reads; `OBJECT FREQ`/`IDLETIME` and `allkeys-lfu`/`volatile-lfu` are explicit
-  errors, and the policy is visible in `CONFIG GET` and `INFO memory`. See
+- **Eviction is LRU-approximate; LFU is logarithmic and idle stats are excluded.**
+  `maxmemory` applies to logical key/value bytes with `noeviction`,
+  `allkeys/volatile-lru`, `allkeys/volatile-random`, `volatile-ttl` or
+  `allkeys/volatile-lfu`. "LRU" tracks mutation order, not reads; LFU uses a
+  Redis-compatible eight-bit counter refreshed by reads and reset by writes, with
+  fixed log-factor/decay constants, and `OBJECT FREQ` reports it only under an LFU
+  policy. `OBJECT IDLETIME` remains an explicit error, and the policy is visible
+  in `CONFIG GET` and `INFO memory`. See
   [eviction policy](production-profile.md#eviction-and-access-statistics-policy).
 - **One process is one tenant.** Multi-tenant deployment is excluded: ACL users
   share the keyspace, payload budget, connection/CPU budget, Pub/Sub namespace,

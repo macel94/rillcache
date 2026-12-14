@@ -477,6 +477,10 @@ pub(crate) struct ShardExecutor {
     /// Set while upstream commands are applied, so the read-only replica gate
     /// does not reject the replication stream itself.
     replica_apply: std::cell::Cell<bool>,
+    /// Cached from the configuration epoch: whether the active eviction policy
+    /// is an LFU policy, so the command fast path pays one Cell read and never
+    /// touches a per-entry counter when LFU is inactive.
+    lfu_active: std::cell::Cell<bool>,
     _local: std::marker::PhantomData<std::rc::Rc<()>>,
 }
 
@@ -1356,6 +1360,8 @@ impl ServerServices {
             3 => EvictionPolicy::VolatileRandom,
             4 => EvictionPolicy::VolatileLru,
             5 => EvictionPolicy::VolatileTtl,
+            6 => EvictionPolicy::AllKeysLfu,
+            7 => EvictionPolicy::VolatileLfu,
             _ => EvictionPolicy::NoEviction,
         }
     }
@@ -1580,6 +1586,7 @@ impl ShardExecutor {
             published_payload: std::cell::Cell::new(0),
             rewrite_job: std::cell::RefCell::new(None),
             replica_apply: std::cell::Cell::new(false),
+            lfu_active: std::cell::Cell::new(false),
             _local: std::marker::PhantomData,
         }
     }
@@ -1614,6 +1621,7 @@ impl ShardExecutor {
             published_payload: std::cell::Cell::new(0),
             rewrite_job: std::cell::RefCell::new(None),
             replica_apply: std::cell::Cell::new(false),
+            lfu_active: std::cell::Cell::new(false),
             _local: std::marker::PhantomData,
         }
     }
@@ -1627,6 +1635,7 @@ impl ShardExecutor {
             data.clear_lifecycle();
         }
         data.eviction = self.eviction_policy();
+        self.lfu_active.set(data.eviction.lfu());
         let collect = self.journal.is_some()
             || self.notifications_enabled()
             || self.services.replication_capture();
@@ -1638,7 +1647,8 @@ impl ShardExecutor {
         if !self.services.multi_owner.load(Ordering::Acquire) {
             let limit = self.max_payload_bytes.load(Ordering::Relaxed);
             if limit > 0 && data.payload_bytes > limit {
-                data.enforce_budget(limit);
+                let now = self.clock.now_ms().max(0);
+                data.enforce_budget(limit, now);
             }
         }
     }
@@ -1772,14 +1782,90 @@ impl ShardExecutor {
                 }
                 return Action::Continue;
             }
+            let lfu_active = self.lfu_active.get();
             // GET/SET/ECHO are the measured hot path. Keep the single string
             // implementation, but call its small inlined entry directly so the
             // one-CPU pipeline-1 path does not pay for a family router call.
-            if let Some(action) = dispatch::hot_string(self, command, arguments, output) {
-                return action;
+            let reply_start = output.len();
+            let action =
+                if let Some(action) = dispatch::hot_string(self, command, arguments, output) {
+                    action
+                } else {
+                    dispatch::route(self, arguments, output)
+                };
+            // LFU counters are only touched while an LFU policy is active; the
+            // inactive path pays one Cell read and a predictable branch.
+            if lfu_active {
+                self.lfu_touch(command, arguments, &output[reply_start..]);
             }
+            return action;
         }
         dispatch::route(self, arguments, output)
+    }
+
+    /// Update per-key LFU counters after one successful command. Read access
+    /// refreshes the counter with the Redis logarithmic probability; any write
+    /// access resets it to the documented initial value, except TTL-only
+    /// commands, which leave the counter untouched. Each key is touched at most
+    /// once per command because the key spec yields each argument position once.
+    fn lfu_touch(&self, command: &[u8], arguments: &[&[u8]], reply: &[u8]) {
+        // A failed command did not complete a successful read or write.
+        if reply.first() == Some(&b'-') {
+            return;
+        }
+        let accesses = discovery::key_accesses(command, arguments);
+        if accesses.is_empty() {
+            return;
+        }
+        // Metadata-only lookups never refresh LRU/LFU in Redis (LOOKUP_NOTOUCH).
+        let metadata_only = [
+            b"OBJECT".as_slice(),
+            b"TYPE",
+            b"TTL",
+            b"PTTL",
+            b"EXPIRETIME",
+            b"PEXPIRETIME",
+            b"EXISTS",
+            b"MEMORY",
+            b"DUMP",
+        ]
+        .iter()
+        .any(|name| command.eq_ignore_ascii_case(name));
+        if metadata_only {
+            return;
+        }
+        // TTL-only changes leave the access counter untouched.
+        let ttl_only = [
+            b"EXPIRE".as_slice(),
+            b"PEXPIRE",
+            b"EXPIREAT",
+            b"PEXPIREAT",
+            b"PERSIST",
+        ]
+        .iter()
+        .any(|name| command.eq_ignore_ascii_case(name));
+        let now = self.clock.now_ms().max(0);
+        let Ok(mut data) = self.data.try_borrow_mut() else {
+            return;
+        };
+        // Each distinct key is touched at most once per command, even when a
+        // command names the same key several times (`MGET k k k`).
+        let mut seen: Vec<&[u8]> = Vec::with_capacity(accesses.len());
+        for (key, access) in accesses {
+            if seen.contains(&key) {
+                continue;
+            }
+            seen.push(key);
+            match access {
+                crate::engine::discovery::KeyAccess::Read => data.lfu_reinforce(key, now),
+                crate::engine::discovery::KeyAccess::Write
+                | crate::engine::discovery::KeyAccess::ReadWrite => {
+                    if !ttl_only {
+                        data.lfu_reset(key, now);
+                    }
+                }
+            }
+        }
     }
 
     pub fn stats(&self) -> Stats {

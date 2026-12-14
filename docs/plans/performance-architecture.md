@@ -3774,7 +3774,8 @@ only by unit/durability tests. Their shapes still differ:
   ([`Data::reap`](../../src/engine/data.rs#L599)), so 128 reaps are 128 real
   removals, not 128 random samples. Eviction uses bounded candidate scans and
   approximates LRU by **mutation** time because reads do not take the write lock
-  ([`eviction.rs`](../../src/engine/eviction.rs)); there is no LFU.
+  ([`eviction.rs`](../../src/engine/eviction.rs)); LFU policies (`allkeys-lfu`,
+  `volatile-lfu`) with an eight-bit counter were added later for issue #967.
 - Arithmetic: our fixed cap is 128 × 10 = **1,280 due removals/s** at a bounded
   ~0.1–0.3% CPU and a short lock hold. Redis/Valkey's slow cycle samples 20 keys
   per active DB per 100 ms (200/s for a single active DB; 3,200/s aggregate over

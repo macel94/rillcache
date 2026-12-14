@@ -335,18 +335,27 @@ is observable through `CONFIG GET maxmemory-policy` and
 `INFO stats` (`evicted_keys`). `maxmemory` bounds logical key/value bytes, not
 RSS (see O1).
 
-LFU and read-idle statistics are **excluded**: `OBJECT FREQ` returns
-`ERR An LFU maxmemory policy is not selected, access frequency not tracked. ...`
-and `OBJECT IDLETIME` returns `ERR OBJECT IDLETIME is not supported by this
-bounded server: read-idle time is not tracked`; `allkeys-lfu`/`volatile-lfu` are
-rejected as `ERR invalid maxmemory-policy` and no frequency or idle value is
-invented. Clients that need true LRU/LFU semantics, `OBJECT FREQ`/`IDLETIME`, or
-frequency-based eviction are incompatible with this profile.
+`allkeys-lfu` and `volatile-lfu` add Redis-compatible LFU eviction: a per-key
+eight-bit logarithmic access counter (maintained only while an LFU policy is
+active), read increments with the Redis probability, decay of one per minute,
+and reset to `LFU_INIT_VAL` (5) on value writes. `OBJECT FREQ key` returns the
+decayed counter under an LFU policy and otherwise keeps
+`ERR An LFU maxmemory policy is not selected, access frequency not tracked. ...`.
+The log factor and decay time are fixed constants (documented in
+[eviction](eviction.md)), eviction ranks by decayed frequency with a
+deterministic oldest-mutation/key tie-break, and a runtime policy switch needs no
+keyspace sweep. Read-idle statistics remain **excluded**: `OBJECT IDLETIME`
+returns `ERR OBJECT IDLETIME is not supported by this bounded server: read-idle
+time is not tracked`. True read-recency LRU remains the mutation-order
+approximation, and clients that need per-key read-idle time are incompatible
+with this profile.
 
-`tests/access_policy.rs` pins the boundary in default, fixed-one and four-worker
-modes: both `OBJECT` exclusions, the `noeviction` default, a runtime switch to
-`allkeys-lru` reflected in `CONFIG GET` and `INFO memory`, and the rejection of
-`allkeys-lfu` with the previous policy retained.
+`tests/access_policy.rs` and `tests/eviction.rs` pin the boundary in default,
+fixed-one and four-worker modes: the `OBJECT IDLETIME` exclusion, the
+`noeviction` default, runtime switches to `allkeys-lru`, `allkeys-lfu` and
+`volatile-lfu` reflected in `CONFIG GET` and `INFO memory`, `OBJECT FREQ`
+replies under LFU and non-LFU policies, invalid policy rejection and
+frequency-based eviction.
 
 ## Expiry, eviction and pause interaction matrix
 

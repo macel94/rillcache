@@ -205,9 +205,9 @@ platforms retain timeout-based fallback admission.
   `--maxmemory-policy` shall expose the policies; `INFO memory` shall report the
   live policy and `INFO stats` the evicted count, reset by `CONFIG RESETSTAT`.
   All-mode tests shall cover noeviction, allkeys/volatile behavior, persistent-key
-  protection, TTL/LRU selection, journal replay and stats. Documentation shall
-  retain the payload-not-RSS, mutation-LRU, O(N) scan, no-LFU/background
-  eviction/notification and replication gaps.
+  protection, TTL/LRU/LFU selection, journal replay and stats. Documentation
+  shall retain the payload-not-RSS, mutation-LRU, O(N) scan, fixed LFU
+  constants, no-background-eviction/notification and replication gaps.
 
 ## Runtime payload budget (S96)
 
