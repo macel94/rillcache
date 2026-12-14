@@ -2716,20 +2716,20 @@
     {
       "id": "replication-and-failover",
       "gap": "A1",
-      "reason": "Mixed-version PSYNC/SYNC RDB transfer, partial resynchronisation and replica acknowledgements are excluded (the dedicated pinned-native replication-exclusion harness proves a native replica cannot attach), and automatic failover is excluded: FAILOVER is refused and promotion is the manual REPLICAOF NO ONE step. Invalid master-port forms keep their explicit error.",
+      "reason": "Mixed-version PSYNC/SYNC RDB transfer, partial resynchronisation and replica acknowledgements are excluded (the dedicated pinned-native replication-exclusion harness proves a native replica cannot attach), and automatic failover is excluded: FAILOVER is refused, a dead primary never promotes a replica automatically and promotion is the manual REPLICAOF NO ONE step. Invalid master-port forms keep their explicit error.",
       "commands": [
         {
           "argv": [
-            "REPLCONF",
-            "ACK",
-            "0"
+            "REPLICAOF",
+            "127.0.0.1",
+            "not-a-port"
           ],
           "candidate": "error",
           "reference": "any"
         },
         {
           "argv": [
-            "REPLICAOF",
+            "SLAVEOF",
             "127.0.0.1",
             "not-a-port"
           ],
