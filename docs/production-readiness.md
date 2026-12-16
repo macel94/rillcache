@@ -17,8 +17,10 @@ Optional external interoperability tools remain outside the application dependen
 Durability completeness is **explicitly deferred** for this phase. The existing
 append-only journal, fsync policies, restart replay, compaction and `SHUTDOWN`
 flush remain implemented and covered, but they are best-effort. `SAVE`/`BGSAVE`
-export a standard RDB snapshot for the declared types, but there is no RDB import,
-background/forked rewrite, journal checksum or encryption, ENOSPC/power-loss/soak
+export a standard RDB snapshot for the declared types; only the explicit offline
+`rillcache-migrate import-rdb` converts the writer's own v9 subset, with no
+automatic startup loading or general Redis RDB import, background/forked rewrite,
+journal checksum or encryption, ENOSPC/power-loss/soak
 validation, backup/restore drill, point-in-time recovery or signal-driven drain.
 Do not treat this server as a durable system of record or as fulfilling the
 durability gates below. This is a scope decision, not a production-readiness

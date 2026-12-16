@@ -2,15 +2,19 @@
 
 > **Current scope:** durability completeness is explicitly deferred. The journal
 > remains implemented and tested as best-effort, and `SAVE`/`BGSAVE` now write a
-> standard RDB snapshot for external backup/loading. Rillcache never imports RDB,
-> and there are no authenticated journal records, background fork/COW rewrite,
+> standard RDB snapshot for external backup/loading. Rillcache never loads RDB at
+> startup; an explicit offline `rillcache-migrate import-rdb` converts its own
+> writer's version 9 export without claiming general Redis RDB compatibility, and
+> there are no authenticated journal records, background fork/COW rewrite,
 > ENOSPC/soak validation, backup drill, point-in-time recovery or signal-driven
 > drain. Do not treat it as a durable system of record.
 
 Rillcache can persist supported keyspace mutations to an append-only command log
 and export a standard RDB snapshot on demand. The journal is a real recovery path
 with explicit failure semantics. Neither mechanism is a complete Redis durability
-implementation: there is no RDB import, no background/forked AOF rewrite, no
+implementation: there is no automatic RDB startup loading or general Redis RDB
+import (only the explicit offline `import-rdb` writer-subset conversion), no
+background/forked AOF rewrite, no
 shared-filesystem ownership, no redis.conf integration, and stream consumer
 activity is restored only for keyspaces where the server tracks wall-clock activity.
 
@@ -609,7 +613,7 @@ before switching traffic, and retain verified archives per the rule above. The
 drill asserts the refusal of an online copy so the exclusion cannot silently
 regress into an unsafe partial feature.
 
-## Import a standard AOF or a bounded string journal
+## Import a standard AOF, the writer's RDB v9 export or a bounded string journal
 
 `rillcache-migrate import` is the supported offline path for a standard
 Redis/Valkey single-file AOF. It replays supported database-0 write commands
@@ -626,6 +630,15 @@ rillcache-backup create --dir /isolated --output /checkpoints/import.rcb
 rillcache-backup verify --input /checkpoints/import.rcb
 ```
 
+For a native Rillcache RDB v9 `SAVE`/`BGSAVE` file, the explicit offline
+`rillcache-migrate import-rdb --input dump.rdb --dir /isolated` converts only the
+writer's DB 0 subset (raw strings, lists, sets, hashes, sorted sets and absolute
+millisecond key expiries), skips expired keys, validates header/types/lengths/
+duplicates/EOF/CRC64/trailing data, stages a fresh journal and publishes it only
+after full validation. It is not an automatic startup path and makes no general
+Redis RDB compatibility claim; see
+[offline migration](migration.md#convert-a-native-rillcache-rdb-v9-export).
+
 For a deliberately exported DB 0 string dataset only, the legacy
 `scripts/import_string_journal.py` converts RESP arrays of bulk strings to a
 legacy Rillcache journal. Supply one `SET key value` or
@@ -640,8 +653,9 @@ For either path, use a stopped, empty, trusted staging directory and a local
 filesystem that supports the required operations. Keep the source and verified
 checkpoint, compare exact keys, values, expirations and counts with the source,
 and test recovery before allowing traffic. The destination must not be started
-until validation succeeds. Full RDB conversion, live cutover and power-loss
-durability of publication are not established by these tools.
+until validation succeeds. Automatic RDB startup loading, general Redis RDB
+conversion, live cutover and power-loss durability of publication are not
+established by these tools.
 
 ## Offline backup and restore
 
@@ -903,10 +917,12 @@ activity (for consumers that were deleted or renamed) is not retained.
 
 ## Deliberate gaps
 
-- No RDB import, manifest/multi-part AOF, application-level encryption at rest,
-  live key rotation/keyring or replication of the log. RDB **export** exists but
-  is limited to the fidelity table above, has no fork/COW, and is never loaded at
-  startup. New RESP transactions
+- No automatic RDB import/loading or general Redis RDB compatibility,
+  manifest/multi-part AOF, application-level encryption at rest, live key
+  rotation/keyring or replication of the log. RDB **export** exists with the
+  fidelity table above and no fork/COW; only the explicit offline
+  `rillcache-migrate import-rdb` converts the writer's own v9 export into a fresh
+  journal, and RDB is never selected automatically at startup. New RESP transactions
   have CRC32 checksums, an optional HMAC-SHA256 chain authenticates transaction
   content/order when a key is configured, and an optional key-authenticated
   external rollback anchor detects a whole-journal rollback or a removed durable

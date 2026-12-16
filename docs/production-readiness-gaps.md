@@ -64,7 +64,7 @@ This is checklist state, not a production claim.
 | Gate | State | Open items |
 | --- | --- | --- |
 | Compatibility and command surface | No open items; C11 accepted at 100k | None. The 100k scan limit is measured and linked; the bounded ordered geo index landed on 2026-12-14 and larger/over-cap geosets remain explicitly unqualified |
-| Durability and recovery | No open items; exclusions recorded | None. The exclusions (no RDB import or interoperable AOF, no device-level fault or power-loss evidence, cross-platform recovery) are profile decisions, not unchecked work; standard RDB export is implemented |
+| Durability and recovery | No open items; exclusions recorded | None. The exclusions (no automatic/general RDB import or interoperable AOF, no device-level fault or power-loss evidence, cross-platform recovery) are profile decisions, not unchecked work; standard RDB export and explicit offline `import-rdb` for the writer's v9 subset are implemented |
 | Availability and topology | No open items; exclusions recorded | None. Replication, cluster and failover remain excluded by reviewed decision; recorded-pair upgrades/rollback are complete |
 | Security and transport | No open items; maintainer-accepted | None. The maintainer accepted the published security and TLS evidence on 2026-11-30; no independent third-party review is claimed |
 | Observability and operations | No open items | None. Payload-only accounting and the absence of an external collector contract remain stated limits |
@@ -452,8 +452,13 @@ This is checklist state, not a production claim.
   database 0 (strings, lists, sets, hashes, sorted sets, absolute expiries;
   streams and hash field expiration fail closed), `LASTSAVE` reports the
   completed epoch, and `CONFIG GET dir|dbfilename` reports the destination.
-  Rillcache still does not import RDB, and `DUMP`/`RESTORE`/`MIGRATE` return one
-  capability error naming the journal/backup alternatives. The export is asserted
+  Rillcache still does not load RDB at startup or claim general Redis RDB
+  interoperability, and `DUMP`/`RESTORE`/`MIGRATE` return one capability error
+  naming the journal/backup alternatives. The explicit offline
+  `rillcache-migrate import-rdb` conversion for the writer's v9 DB 0 subset
+  (strings, lists, sets, hashes, sorted sets, absolute expiries) validates
+  header/types/lengths/duplicates/EOF/CRC64/trailing data, skips expired keys
+  and publishes a fresh journal only after replay validation. The export is asserted
   in default, fixed-one and four-worker modes by `tests/rdb.rs`, including pinned
   Redis/Valkey load/restart comparison, while `tests/boundaries.rs` and
   `tests/unsupported_surface.rs` retain the serialization boundary. The supported
@@ -469,9 +474,14 @@ This is checklist state, not a production claim.
   that exact sequence with the real tools and asserts a binary value, an absolute
   expiry and the key count on the booted server, while
   `unsupported_records_and_existing_targets_fail_closed` proves a non-`SET`
-  record and an occupied target are refused without publishing. Not claimed:
-  native RDB/multipart-AOF conversion, live cutover, non-string or non-DB-0
-  data.
+  record and an occupied target are refused without publishing. `tests/migration.rs`
+  also round-trips real `SAVE` and `BGSAVE` output through `import-rdb` and
+  server restart, compares binary values, collections, scores and absolute
+  deadlines, and covers expired-key skipping, corruption, truncation, oversized
+  lengths/counts, unsupported types/encodings, duplicate keys, existing targets
+  and interrupted conversion without a usable partial restore. Not claimed:
+  automatic/general RDB import, multipart AOF with RDB preamble, live cutover or
+  non-DB-0 data.
 
 - [x] **D2. AOF rewrite is synchronous and blocks command service.** [P0]
   **Complete (2026-11-26) by the accepted start-pause SLO and the concurrent
