@@ -1209,9 +1209,11 @@ impl ShardExecutor {
                 let stats = self.stats_from_counters(lifecycle);
                 let _ = writeln!(
                     text,
-                    "# Stats\r\ntotal_connections_received:{}\r\ntotal_commands_processed:{}\r\nrejected_connections:{}\r\nexpired_keys:{}\r\nexpired_subkeys:{}\r\nevicted_keys:{}\r\npubsub_channels:{}\r\npubsub_patterns:{}\r\npubsub_queue_full_drops:{}\r\ncommand_budget_rejections:{}\r\naudit_log_write_failures:{}\r\naudit_syslog_write_failures:{}\r\nocsp_refresh_attempts:{}\r\nocsp_refresh_successes:{}\r\nocsp_refresh_failures:{}\r\nocsp_staple_expires_at:{}\r",
+                    "# Stats\r\ntotal_connections_received:{}\r\ntotal_commands_processed:{}\r\ntotal_net_input_bytes:{}\r\ntotal_net_output_bytes:{}\r\nrejected_connections:{}\r\nexpired_keys:{}\r\nexpired_subkeys:{}\r\nevicted_keys:{}\r\npubsub_channels:{}\r\npubsub_patterns:{}\r\npubsub_queue_full_drops:{}\r\ncommand_budget_rejections:{}\r\naudit_log_write_failures:{}\r\naudit_syslog_write_failures:{}\r\nocsp_refresh_attempts:{}\r\nocsp_refresh_successes:{}\r\nocsp_refresh_failures:{}\r\nocsp_staple_expires_at:{}\r",
                     stats.total_connections_received,
                     stats.total_commands_processed,
+                    stats.total_net_input_bytes,
+                    stats.total_net_output_bytes,
                     stats.rejected_connections,
                     stats.expired_keys,
                     stats.expired_subkeys,

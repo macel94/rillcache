@@ -1474,7 +1474,11 @@ fn serve_plain(
             ))?;
             if store.connected_clients() >= store.max_clients() {
                 store.record_rejected_connection();
-                let _ = (&stream).write_all(b"-ERR max number of clients reached\r\n");
+                let _ = tls::write_stream_counted(
+                    &mut &stream,
+                    b"-ERR max number of clients reached\r\n",
+                    &store,
+                );
                 let _ = stream.shutdown(Shutdown::Both);
                 continue;
             }
@@ -1797,7 +1801,7 @@ fn serve_client(
             while pushed < 64 {
                 match receiver.try_recv() {
                     Ok(frame) => {
-                        stream.write_all_bounded(&frame)?;
+                        stream.write_all_bounded(&frame, store)?;
                         pushed += 1;
                     }
                     Err(std::sync::mpsc::TryRecvError::Disconnected)
@@ -1811,7 +1815,7 @@ fn serve_client(
             if session.is_replicating() {
                 let mut snapshot = std::mem::take(&mut output);
                 if session.pump_replication(store, &mut snapshot) {
-                    stream.write_all_bounded(&snapshot)?;
+                    stream.write_all_bounded(&snapshot, store)?;
                     snapshot.clear();
                 }
                 output = snapshot;
@@ -1821,13 +1825,13 @@ fn serve_client(
                     output.extend_from_slice(&reply);
                 }
                 if !output.is_empty() {
-                    stream.write_all_bounded(&output)?;
+                    stream.write_all_bounded(&output, store)?;
                     output.clear();
                 }
                 if session.is_blocked() {
                     let room = (limits.max_frame_bytes - input.len()).min(chunk.len());
                     if room > 0 {
-                        match stream.read(&mut chunk[..room]) {
+                        match stream.read_counted(&mut chunk[..room], store) {
                             Ok(0) => return Ok(()),
                             Ok(size) => input.extend_from_slice(&chunk[..size]),
                             Err(error) if error.kind() == io::ErrorKind::Interrupted => {}
@@ -1848,7 +1852,7 @@ fn serve_client(
                 if let Some((reply, action)) = session.poll_paused(store) {
                     output.extend_from_slice(&reply);
                     if !output.is_empty() {
-                        stream.write_all_bounded(&output)?;
+                        stream.write_all_bounded(&output, store)?;
                         output.clear();
                     }
                     if action == Action::Close {
@@ -1858,7 +1862,7 @@ fn serve_client(
                 if session.is_paused() || session.is_blocked() {
                     let room = (limits.max_frame_bytes - input.len()).min(chunk.len());
                     if room > 0 {
-                        match stream.read(&mut chunk[..room]) {
+                        match stream.read_counted(&mut chunk[..room], store) {
                             Ok(0) => return Ok(()),
                             Ok(size) => input.extend_from_slice(&chunk[..size]),
                             Err(error) if error.kind() == io::ErrorKind::Interrupted => {}
@@ -1889,14 +1893,14 @@ fn serve_client(
                     Ok(None) => break,
                     Err(error) => {
                         write!(output, "-ERR Protocol error: {error}\r\n")?;
-                        stream.write_all_bounded(&output)?;
+                        stream.write_all_bounded(&output, store)?;
                         return Ok(());
                     }
                 };
                 consumed += used;
                 commands += 1;
                 if output.len() >= 64 * 1024 || action == Action::Close {
-                    stream.write_all_bounded(&output)?;
+                    stream.write_all_bounded(&output, store)?;
                     output.clear();
                     if action != Action::Close && policy.yield_reply(commands, permit) {
                         thread::yield_now();
@@ -1936,13 +1940,13 @@ fn serve_client(
                 // The handshake flips this flag during dispatch; loop back so the
                 // polling read timeout is installed before pumping snapshot slices.
                 if !output.is_empty() {
-                    stream.write_all_bounded(&output)?;
+                    stream.write_all_bounded(&output, store)?;
                     output.clear();
                 }
                 continue;
             }
             if !output.is_empty() {
-                stream.write_all_bounded(&output)?;
+                stream.write_all_bounded(&output, store)?;
                 output.clear();
                 if let Some(sharing) = sharing.as_ref().filter(|sharing| {
                     // Several clients can form a busy burst even when each
@@ -1989,8 +1993,10 @@ fn serve_client(
                 subscriber_timeout = polling;
             }
             if room == 0 {
-                stream
-                    .write_all_bounded(b"-ERR Protocol error: request frame limit exceeded\r\n")?;
+                stream.write_all_bounded(
+                    b"-ERR Protocol error: request frame limit exceeded\r\n",
+                    store,
+                )?;
                 return Ok(());
             }
             let desired_read_timeout = if polling {
@@ -2004,11 +2010,12 @@ fn serve_client(
                 stream.set_read_timeout(Some(desired_read_timeout))?;
                 installed_read_timeout = desired_read_timeout;
             }
-            match stream.read(&mut chunk[..room]) {
+            match stream.read_counted(&mut chunk[..room], store) {
                 Ok(0) => {
                     if !input.is_empty() && !context.stopping.load(Ordering::Acquire) {
                         stream.write_all_bounded(
                             b"-ERR Protocol error: unexpected end of stream\r\n",
+                            store,
                         )?;
                     }
                     return Ok(());

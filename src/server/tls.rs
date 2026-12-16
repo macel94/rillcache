@@ -4,7 +4,7 @@
 //! PEM files; clients speak ordinary RESP over the TLS stream. ALPN is left
 //! empty because Redis clients do not use HTTP/2 or HTTP/3.
 
-use crate::engine::OcspRefreshOutcome;
+use crate::engine::{OcspRefreshOutcome, ServerServices};
 use rustls::pki_types::pem::{Error as PemError, PemObject};
 use rustls::pki_types::{CertificateDer, CertificateRevocationListDer, PrivateKeyDer};
 use rustls::server::{ClientHello, ResolvesServerCert, WebPkiClientVerifier};
@@ -1050,6 +1050,26 @@ impl DeadlineSocket {
     }
 }
 
+pub(super) fn write_stream_counted(
+    stream: &mut impl Write,
+    bytes: &[u8],
+    services: &ServerServices,
+) -> io::Result<()> {
+    let mut rest = bytes;
+    while !rest.is_empty() {
+        match stream.write(rest) {
+            Ok(0) => return Err(io::ErrorKind::WriteZero.into()),
+            Ok(size) => {
+                services.record_net_output(size as u64);
+                rest = &rest[size..];
+            }
+            Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+            Err(error) => return Err(error),
+        }
+    }
+    Ok(())
+}
+
 impl Connection {
     pub(crate) fn into_async_parts(self) -> io::Result<(ServerConnection, TcpStream)> {
         match self {
@@ -1117,11 +1137,15 @@ impl Connection {
     /// the write-stall deadline. This drains TLS output after every bounded
     /// chunk and treats a socket write timeout (SO_SNDTIMEO already waited the
     /// configured stall deadline) as no progress.
-    pub(crate) fn write_all_bounded(&mut self, bytes: &[u8]) -> io::Result<()> {
+    pub(crate) fn write_all_bounded(
+        &mut self,
+        bytes: &[u8],
+        services: &ServerServices,
+    ) -> io::Result<()> {
         match self {
-            Self::Plain(stream) => stream.write_all(bytes),
+            Self::Plain(stream) => write_stream_counted(stream, bytes, services),
             #[cfg(unix)]
-            Self::Unix(stream) => stream.write_all(bytes),
+            Self::Unix(stream) => write_stream_counted(stream, bytes, services),
             Self::Tls(stream) => {
                 let mut rest = bytes;
                 while !rest.is_empty() {
@@ -1130,6 +1154,7 @@ impl Connection {
                     if written == 0 {
                         return Err(io::ErrorKind::WriteZero.into());
                     }
+                    services.record_net_output(written as u64);
                     rest = &rest[written..];
                     while stream.conn.wants_write() {
                         match stream.conn.write_tls(&mut stream.sock) {
@@ -1155,6 +1180,18 @@ impl Connection {
                 Ok(())
             }
         }
+    }
+
+    pub(crate) fn read_counted(
+        &mut self,
+        buffer: &mut [u8],
+        services: &ServerServices,
+    ) -> io::Result<usize> {
+        let read = self.read(buffer)?;
+        if read > 0 {
+            services.record_net_input(read as u64);
+        }
+        Ok(read)
     }
 
     pub(crate) fn plain_mut(&mut self) -> Option<&mut TcpStream> {

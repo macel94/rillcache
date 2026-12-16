@@ -256,6 +256,8 @@ fn latency_percentile(counts: &[u64], total: u64, per_mille: u64) -> u64 {
 pub struct Stats {
     pub total_connections_received: u64,
     pub total_commands_processed: u64,
+    pub total_net_input_bytes: u64,
+    pub total_net_output_bytes: u64,
     pub rejected_connections: u64,
     pub expired_keys: u64,
     pub expired_subkeys: u64,
@@ -409,6 +411,8 @@ pub struct ServerServices {
     audit_syslog_write_failures: std::sync::atomic::AtomicU64,
     connections_received: std::sync::atomic::AtomicU64,
     commands_processed: [CommandCounter; COMMAND_COUNTER_SHARDS],
+    total_net_input_bytes: std::sync::atomic::AtomicU64,
+    total_net_output_bytes: std::sync::atomic::AtomicU64,
     rejected_connections: std::sync::atomic::AtomicU64,
     /// Packed per-second command admission budgets (high half global, low half
     /// per-user); zero disables the window entirely with one relaxed load.
@@ -606,6 +610,8 @@ impl ServerServices {
             audit_syslog_write_failures: std::sync::atomic::AtomicU64::new(0),
             connections_received: std::sync::atomic::AtomicU64::new(0),
             commands_processed: std::array::from_fn(|_| CommandCounter::default()),
+            total_net_input_bytes: std::sync::atomic::AtomicU64::new(0),
+            total_net_output_bytes: std::sync::atomic::AtomicU64::new(0),
             rejected_connections: std::sync::atomic::AtomicU64::new(0),
             command_budget: std::sync::atomic::AtomicU64::new(0),
             command_budget_window: std::sync::Mutex::new(CommandBudgetWindow::default()),
@@ -871,6 +877,21 @@ impl ServerServices {
 
     pub fn record_rejected_connection(&self) {
         self.rejected_connections.fetch_add(1, Ordering::Relaxed);
+    }
+
+    /// Count RESP connection bytes read or written at the application boundary.
+    pub(crate) fn record_net_input(&self, bytes: u64) {
+        if bytes != 0 {
+            self.total_net_input_bytes
+                .fetch_add(bytes, Ordering::Relaxed);
+        }
+    }
+
+    pub(crate) fn record_net_output(&self, bytes: u64) {
+        if bytes != 0 {
+            self.total_net_output_bytes
+                .fetch_add(bytes, Ordering::Relaxed);
+        }
     }
 
     /// Install the startup fixed-window command budgets (commands per second).
@@ -1200,6 +1221,8 @@ impl ServerServices {
                 .iter()
                 .map(|counter| counter.0.load(Ordering::Relaxed))
                 .sum(),
+            total_net_input_bytes: self.total_net_input_bytes.load(Ordering::Relaxed),
+            total_net_output_bytes: self.total_net_output_bytes.load(Ordering::Relaxed),
             rejected_connections: self.rejected_connections.load(Ordering::Relaxed),
             command_budget_rejections: self.command_budget_rejections.load(Ordering::Relaxed),
             expired_keys,
@@ -1934,6 +1957,8 @@ impl ShardExecutor {
         for counter in &self.commands_processed {
             counter.0.store(0, Ordering::Relaxed);
         }
+        self.total_net_input_bytes.store(0, Ordering::Relaxed);
+        self.total_net_output_bytes.store(0, Ordering::Relaxed);
         self.rejected_connections.store(0, Ordering::Relaxed);
         self.command_budget_rejections.store(0, Ordering::Relaxed);
         for bucket in &self.metrics_latency_buckets {
