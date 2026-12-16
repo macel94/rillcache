@@ -3,9 +3,11 @@
 
 //! End-to-end evidence for the supported migration path (D1).
 //!
-//! Rillcache deliberately does not implement RDB or `DUMP`/`RESTORE`/`MIGRATE`
-//! interchange. The supported alternative is a bounded offline DB 0 string
-//! import followed by a verified backup, as documented in `docs/persistence.md`.
+//! Rillcache deliberately does not automatically load RDB or implement general
+//! Redis RDB or `DUMP`/`RESTORE`/`MIGRATE` interchange. The supported alternative
+//! here is a bounded offline DB 0 string import followed by a verified backup, as
+//! documented in `docs/persistence.md` (the native writer RDB v9 export has its
+//! own explicit offline `import-rdb` drill in `tests/migration.rs`).
 //! This test runs that documented sequence with the real tools and then boots a
 //! server on the produced journal, so the migration claim is bound to behaviour
 //! rather than prose.

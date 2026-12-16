@@ -2,8 +2,10 @@
 
 Rillcache's image is ready for local evaluation, with optional passwords/ACLs,
 native TLS 1.3, an append-only journal and standard `SAVE`/`BGSAVE` RDB export.
-Full production compatibility is still in progress: there is no RDB import,
-background/forked rewrite, automatic failover or full client-draining shutdown.
+Full production compatibility is still in progress: there is no automatic/general
+RDB import (only the explicit offline `rillcache-migrate import-rdb` for the
+writer's own v9 subset), background/forked rewrite, automatic failover or full
+client-draining shutdown.
 A manual `REPLICAOF` link between two Rillcache processes is supported (see
 [replication](replication.md)) but is not part of these example manifests. Keep
 the plaintext listener private even when

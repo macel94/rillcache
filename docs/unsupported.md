@@ -92,7 +92,9 @@ work or falling through to an unqualified unknown-command reply:
   `DUMP`/`RESTORE` compatible.
 - `SAVE`/`BGSAVE` write a standard RDB snapshot, but the export is database 0,
   legacy-type only, and refuses stream values and hash field expiration. Rillcache
-  never imports RDB, and `SHUTDOWN SAVE` with multiple storage owners fails closed.
+  never loads RDB at startup or claims general Redis RDB compatibility (only the
+  explicit offline `rillcache-migrate import-rdb` writer-v9 subset conversion),
+  and `SHUTDOWN SAVE` with multiple storage owners fails closed.
 - `COMMAND DOCS` points at `COMMAND INFO`/`COMMAND LIST`; the full documentation
   payload is not implemented.
 - `CONFIG REWRITE` reports that startup configuration is read-only; there is no

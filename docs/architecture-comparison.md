@@ -298,7 +298,9 @@ client administration) still have their own locks; the claim is narrower than
 
 Persistence is an optional append-only journal with replay, fsync policies and a
 cooperative rewrite, plus standard `SAVE`/`BGSAVE` RDB export for the declared
-types. There is no RDB import, no background/forked rewrite, one bounded
+types. There is no automatic/general RDB import (only the explicit offline
+`rillcache-migrate import-rdb` writer-v9 subset conversion), no background/forked
+rewrite, one bounded
 full-resync replication topology between Rillcache processes, no automatic
 failover and no cluster. The server reports exactly that instead of
 inventing topology. TLS is a separate native listener; mixed
@@ -460,7 +462,7 @@ strict safety budget**, not as a copy of any one design:
   costs more than it saves at this scale. It does not copy the Dash table,
   custom allocator, forkless snapshot or io_uring because those conflict with the
   safety/dependency policy or have no measured justification yet.
-- **What remains** - failover, cluster, RDB import, background rewrite, partial
+- **What remains** - failover, cluster, automatic/general RDB import, background rewrite, partial
   resynchronisation, scripting and full production hardening - is not hand-waved
   as "solved by architecture". It is listed as missing work in the
   [production-readiness gaps](production-readiness-gaps.md).
