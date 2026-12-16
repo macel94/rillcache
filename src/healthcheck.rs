@@ -187,6 +187,7 @@ pub fn check(
 #[derive(Default)]
 pub struct StatusChecks<'a> {
     pub require_aof: bool,
+    pub require_replica: bool,
     pub aof_write_probe_directory: Option<&'a Path>,
     pub min_payload_headroom: Option<u64>,
 }
@@ -338,6 +339,9 @@ fn probe(
     exchange(&mut stream, b"*1\r\n$4\r\nPING\r\n", b"+PONG\r\n", deadline)?;
     if status.require_aof {
         check_persistence(&mut stream, deadline)?;
+    }
+    if status.require_replica {
+        check_replica_readiness(&mut stream, deadline)?;
     }
     if let Some(minimum) = status.min_payload_headroom {
         let body = read_info(
@@ -495,6 +499,90 @@ fn read_info(
     }
     body.truncate(length);
     Ok(body)
+}
+
+fn invalid_replica_status() -> io::Error {
+    io::Error::new(
+        io::ErrorKind::InvalidData,
+        "invalid or unavailable replication status; the probe needs a read-only replica and a user allowed INFO replication",
+    )
+}
+
+/// Require the bounded `INFO replication` reply to describe a connected,
+/// read-only replica whose initial full synchronization has completed. Extra
+/// unrelated fields are ignored; only the three readiness fields are required.
+fn check_replica_readiness(stream: &mut ProbeStream, deadline: Instant) -> io::Result<()> {
+    let body = match read_info(
+        stream,
+        b"*2\r\n$4\r\nINFO\r\n$11\r\nreplication\r\n",
+        deadline,
+        invalid_replica_status,
+    ) {
+        Ok(body) => body,
+        Err(error)
+            if matches!(
+                error.kind(),
+                io::ErrorKind::InvalidData | io::ErrorKind::UnexpectedEof
+            ) =>
+        {
+            return Err(invalid_replica_status());
+        }
+        Err(error) => return Err(error),
+    };
+    validate_replica_readiness(&body)
+}
+
+fn validate_replica_readiness(body: &[u8]) -> io::Result<()> {
+    let text = std::str::from_utf8(body).map_err(|_| invalid_replica_status())?;
+    let mut role = None;
+    let mut link = None;
+    let mut sync = None;
+    for line in text.split("\r\n") {
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let (name, value) = line.split_once(':').ok_or_else(invalid_replica_status)?;
+        let field = match name {
+            "role" => &mut role,
+            "master_link_status" => &mut link,
+            "master_sync_in_progress" => &mut sync,
+            _ => continue,
+        };
+        if field.replace(value).is_some() {
+            return Err(invalid_replica_status());
+        }
+    }
+    match role {
+        Some("slave") => {}
+        Some(_) => {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "health probe target is not a read-only replica",
+            ));
+        }
+        None => return Err(invalid_replica_status()),
+    }
+    match sync {
+        Some("0") => {}
+        Some(_) => {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "replica full synchronization is still in progress",
+            ));
+        }
+        None => return Err(invalid_replica_status()),
+    }
+    match link {
+        Some("up") => {}
+        Some(_) => {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "replica link to the primary is not up",
+            ));
+        }
+        None => return Err(invalid_replica_status()),
+    }
+    Ok(())
 }
 
 fn invalid_payload_headroom() -> io::Error {
@@ -949,6 +1037,172 @@ mod tests {
             assert!(
                 check_with_timeout(address, None, None, false, None, Duration::from_millis(100))
                     .is_err()
+            );
+            assert!(started.elapsed() < Duration::from_secs(3));
+            release.send(()).unwrap();
+        });
+    }
+
+    const REPLICA_UP: &str = "# Replication\r\nrole:slave\r\nmaster_host:127.0.0.1\r\nmaster_port:6379\r\nmaster_link_status:up\r\nmaster_sync_in_progress:0\r\nslave_read_only:1\r\nslave_repl_offset:7\r\n";
+
+    #[test]
+    fn replica_readiness_requires_slave_link_up_and_completed_sync() {
+        assert!(validate_replica_readiness(REPLICA_UP.as_bytes()).is_ok());
+        let invalid = "invalid or unavailable replication status; the probe needs a read-only replica and a user allowed INFO replication";
+        assert_eq!(
+            validate_replica_readiness(REPLICA_UP.replace("role:slave", "role:master").as_bytes())
+                .unwrap_err()
+                .to_string(),
+            "health probe target is not a read-only replica"
+        );
+        assert_eq!(
+            validate_replica_readiness(
+                REPLICA_UP
+                    .replace("master_link_status:up", "master_link_status:down")
+                    .as_bytes()
+            )
+            .unwrap_err()
+            .to_string(),
+            "replica link to the primary is not up"
+        );
+        assert_eq!(
+            validate_replica_readiness(
+                REPLICA_UP
+                    .replace("master_sync_in_progress:0", "master_sync_in_progress:1")
+                    .as_bytes()
+            )
+            .unwrap_err()
+            .to_string(),
+            "replica full synchronization is still in progress"
+        );
+        for body in [
+            REPLICA_UP.replace("role:slave\r\n", ""),
+            REPLICA_UP.replace("master_link_status:up\r\n", ""),
+            REPLICA_UP.replace("master_sync_in_progress:0\r\n", ""),
+            format!("{REPLICA_UP}role:master\r\n"),
+            format!("{REPLICA_UP}role:slave\r\n"),
+            format!("{REPLICA_UP}master_link_status:up\r\n"),
+            format!("{REPLICA_UP}master_sync_in_progress:0\r\n"),
+            format!("{REPLICA_UP}malformed-line\r\n"),
+            "# comment only\r\n".into(),
+            String::new(),
+        ] {
+            let error = validate_replica_readiness(body.as_bytes()).unwrap_err();
+            assert_eq!(error.to_string(), invalid, "{body:?}");
+        }
+        let non_utf8 = [0xff, 0xfe];
+        assert_eq!(
+            validate_replica_readiness(&non_utf8)
+                .unwrap_err()
+                .to_string(),
+            invalid
+        );
+        let arbitrary =
+            "role:slave-value-secret\r\nmaster_link_status:up\r\nmaster_sync_in_progress:0\r\n";
+        let error = validate_replica_readiness(arbitrary.as_bytes()).unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            "health probe target is not a read-only replica"
+        );
+        assert!(!error.to_string().contains("slave-value-secret"));
+    }
+
+    #[test]
+    fn replica_probe_queries_bounded_info_and_fails_closed_on_denial_or_stall() {
+        let up = format!("${}\r\n{}\r\n", REPLICA_UP.len(), REPLICA_UP);
+        let cases: [(&[u8], bool, &str, &str); 4] = [
+            (up.as_bytes(), true, "", ""),
+            (
+                b"-NOPERM this user has no permissions to run 'info' secret-server-text\r\n",
+                false,
+                "invalid or unavailable replication status",
+                "secret-server-text",
+            ),
+            (
+                b"$5\r\nrole\r\n",
+                false,
+                "invalid or unavailable replication status",
+                "",
+            ),
+            (
+                b"$100000\r\n",
+                false,
+                "invalid or unavailable replication status",
+                "",
+            ),
+        ];
+        for (reply, accepted, needle, secret) in cases {
+            let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+            let address = listener.local_addr().unwrap();
+            std::thread::scope(|scope| {
+                scope.spawn(|| {
+                    let (mut stream, _) = listener.accept().unwrap();
+                    stream
+                        .set_read_timeout(Some(Duration::from_secs(3)))
+                        .unwrap();
+                    let mut ping = [0; 14];
+                    stream.read_exact(&mut ping).unwrap();
+                    stream.write_all(b"+PONG\r\n").unwrap();
+                    let expected = b"*2\r\n$4\r\nINFO\r\n$11\r\nreplication\r\n";
+                    let mut request = vec![0; expected.len()];
+                    stream.read_exact(&mut request).unwrap();
+                    assert_eq!(request, expected);
+                    let _ = stream.write_all(reply);
+                });
+                let result = check_with_status(
+                    address,
+                    None,
+                    None,
+                    StatusChecks {
+                        require_replica: true,
+                        ..StatusChecks::default()
+                    },
+                    None,
+                );
+                assert_eq!(result.is_ok(), accepted, "{reply:?}");
+                if let Err(error) = result {
+                    assert!(error.to_string().contains(needle), "{error}");
+                    if !secret.is_empty() {
+                        assert!(!error.to_string().contains(secret));
+                    }
+                }
+            });
+        }
+
+        // A peer that stalls after PONG cannot extend the shared one-second deadline.
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        let (release, wait) = std::sync::mpsc::channel();
+        std::thread::scope(|scope| {
+            scope.spawn(move || {
+                let (mut stream, _) = listener.accept().unwrap();
+                stream
+                    .set_read_timeout(Some(Duration::from_secs(3)))
+                    .unwrap();
+                let mut ping = [0; 14];
+                stream.read_exact(&mut ping).unwrap();
+                stream.write_all(b"+PONG\r\n").unwrap();
+                let mut request = [0; 36];
+                let _ = stream.read_exact(&mut request);
+                wait.recv_timeout(Duration::from_secs(5)).unwrap();
+            });
+            let started = Instant::now();
+            let result = check_with_status(
+                address,
+                None,
+                None,
+                StatusChecks {
+                    require_replica: true,
+                    ..StatusChecks::default()
+                },
+                None,
+            );
+            assert!(
+                matches!(
+                    result.unwrap_err().kind(),
+                    io::ErrorKind::TimedOut | io::ErrorKind::WouldBlock
+                ),
+                "stalled replica status must hit the bounded deadline"
             );
             assert!(started.elapsed() < Duration::from_secs(3));
             release.send(()).unwrap();

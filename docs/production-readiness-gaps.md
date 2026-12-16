@@ -161,10 +161,10 @@ This is checklist state, not a production claim.
   matrix; this evidence adds no command and implements no missing surface.**
   [The command matrix](production-readiness/command-matrix.md) records all 500
   names reported by the pinned Redis `8.12.2` and Valkey `9.2.2` `COMMAND`
-  replies. It lists the 248 names the tested head advertises with their arity and
-  flags, and for each of the 84 names it does not advertise the exact wire reply
+  replies. It lists the 249 names the tested head advertises with their arity and
+  flags, and for each of the 83 names it does not advertise the exact wire reply
   to a minimal-arity request. Every absent top-level command fails explicitly:
-  81 return the standard `ERR unknown command` and `DUMP`/`RESTORE`/`MIGRATE`
+  80 return the standard `ERR unknown command` and `DUMP`/`RESTORE`/`MIGRATE`
   return the named serialization capability error documented in
   [unsupported surfaces](unsupported.md). The 169 subcommand rows are recorded
   the same way: 24 belong to containers the head does not advertise at all, and
@@ -1917,7 +1917,7 @@ This is checklist state, not a production claim.
   `docs/reference-conformance.md` documents the accounting. This makes the
   remaining corpus work measurable; it does not close the criterion.
   **Complete (2026-11-28): every advertised name is covered or dispositioned, with the named edges in the corpus.**
-  `ci/differential/coverage.json` records 201 of 248 advertised names carrying at
+  `ci/differential/coverage.json` records 202 of 249 advertised names carrying at
   least one differential assertion and an explicit disposition for each remaining
   name: 17 excluded by the declared profile (scripting/functions, mixed-version
   replication, private `RREPLSYNC`, failover, cluster connection commands,

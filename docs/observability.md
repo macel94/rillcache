@@ -266,20 +266,28 @@ messages are bounded and avoid echoing secrets.
 
 `--healthcheck ADDR [--healthcheck-user U --healthcheck-password-file P]
 [--healthcheck-tls-ca-file CA --healthcheck-server-name NAME]
-[--healthcheck-require-aof] [--healthcheck-min-payload-headroom BYTES]
+[--healthcheck-require-aof] [--healthcheck-require-replica]
+[--healthcheck-min-payload-headroom BYTES]
 [--healthcheck-aof-write-probe DIR]` returns exit 0 on success and nonzero on
 any failure within a one-second deadline. It fails closed when the server cannot
 admit the probe (overload), when authentication or ACL denies it, when
 `--healthcheck-require-aof` sees `aof_enabled:0` or a non-`ok` write/rewrite
-status, when the payload headroom is below the requested minimum, and when the
-optional temporary write probe cannot publish and fsync. It does **not** prove
-durability, recovery from a torn journal, or full storage capacity.
+status, when `--healthcheck-require-replica` sees a non-replica role, an
+incomplete full synchronization, a down link or malformed/duplicate status, when
+the payload headroom is below the requested minimum, and when the optional
+temporary write probe cannot publish and fsync. Replica readiness requires
+`+ping` and `+info|replication` for the probe user (or `+info`) and reports
+constants that do not echo peer values or credentials. It does **not** prove
+durability, recovery from a torn journal, full storage capacity, zero
+replication lag or read-your-writes.
 
 Evidence: `tests/observability_contract.rs` proves the probe fails under
 admission saturation and recovers after capacity is released, fails when a
 journal is required but disabled, and rejects an impossible headroom
 requirement; `tests/cli.rs` covers authenticated/ACL-denied probes and redacted
-password-file handling; the signal suites cover shutdown logging.
+password-file handling; `tests/healthcheck_replica.rs` covers standalone,
+syncing, connected, disconnected and reconnected replicas plus the minimum ACL;
+the signal suites cover shutdown logging.
 
 ## Scope and reset
 

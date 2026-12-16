@@ -162,6 +162,14 @@ Part of the [requirements and incremental delivery index](../requirements.md). R
   minimum and exactly one `key_and_value_bytes_not_RSS` scope. Missing, invalid
   or duplicate required fields shall fail without echoing peer values. The
   default PING-only probe shall be unchanged.
+- **R570 (event-driven):** With `--healthcheck-require-replica`, after PING query
+  `INFO replication` under the existing deadline and bounded RESP2 bulk limits,
+  and succeed only when the reply contains exactly one `role:slave`,
+  `master_sync_in_progress:0` and `master_link_status:up`. Missing, duplicate,
+  conflicting, malformed, truncated, oversized or ACL-denied status shall fail
+  closed with a fixed diagnostic that does not echo peer values or credentials,
+  leaving the default PING-only probe unchanged; a replica link reported `up`
+  shall not be documented as zero lag, read-your-writes or promotion readiness.
 - **R496 (event-driven):** With named ACL authentication, grant only the INFO
   sections used by the selected readiness checks. Each section must be
   authorized independently when both checks are enabled. If denied, fail

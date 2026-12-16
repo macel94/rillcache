@@ -247,6 +247,25 @@ Opt in only where this small filesystem side effect is acceptable.
 The default container probe does not require a journal; opt in explicitly only
 for deployments that expect persistence.
 
+### Require a connected read-only replica
+
+Append `--healthcheck-require-replica` to query `INFO replication` after PING and
+require exactly one `role:slave`, `master_sync_in_progress:0` and
+`master_link_status:up`; malformed, duplicate or ACL-denied status fails closed
+with a fixed diagnostic that does not echo peer text or credentials.
+
+```sh
+/rillcache --healthcheck 127.0.0.1:6379 --healthcheck-require-replica \
+  --healthcheck-user probe --healthcheck-password-file /run/secrets/probe-password
+```
+
+Grant the probe user `+ping +info|replication` (or `+info`); if
+`--healthcheck-require-aof` is also set, it needs `+info|persistence` (or
+`+info`). A standalone or disconnected replica still passes the default PING
+probe, so only a replica-only read pool should enable this check. `up` does not
+guarantee zero lag or read-your-writes, and the probe is not a restart trigger;
+see [replica readiness](replication.md#replica-readiness-probe).
+
 ## Kubernetes
 
 ```sh
