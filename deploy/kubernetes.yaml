@@ -1,8 +1,8 @@
-# Single instance, not replication/HA. Authentication is opt-in: add a read-only
+# Single instance, not HA/failover. Authentication is opt-in: add a read-only
 # --requirepass-file or --aclfile secret mount before exposing this beyond a
 # trusted private network. Append-only persistence needs an operator-supplied
 # writable volume and --appendonly/--dir; no PVC is included here. Native TLS,
-# AOF rewrite/compaction and replication remain absent.
+# AOF rewrite/compaction remain absent; optional replication is not configured here.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
