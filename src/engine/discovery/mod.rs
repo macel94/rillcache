@@ -968,10 +968,9 @@ fn command_group(name: &str) -> Option<&'static str> {
         | "zrangebyscore" | "zrangestore" | "zrank" | "zrem" | "zremrangebylex"
         | "zremrangebyrank" | "zremrangebyscore" | "zrevrange" | "zrevrangebylex"
         | "zrevrangebyscore" | "zrevrank" | "zscan" | "zscore" | "zunion" | "zunionstore" => "zset",
-        "xack" | "xadd" | "xautoclaim" | "xclaim" | "xdel" | "xgroup" | "xinfo" | "xlen"
-        | "xpending" | "xrange" | "xread" | "xreadgroup" | "xrevrange" | "xsetid" | "xtrim" => {
-            "stream"
-        }
+        "xack" | "xadd" | "xautoclaim" | "xclaim" | "xdel" | "xdelex" | "xgroup" | "xinfo"
+        | "xlen" | "xpending" | "xrange" | "xread" | "xreadgroup" | "xrevrange" | "xsetid"
+        | "xtrim" => "stream",
         "asking" | "auth" | "client" | "echo" | "hello" | "ping" | "quit" | "readonly"
         | "readwrite" | "reset" | "select" | "wait" | "waitaof" => "connection",
         "discard" | "exec" | "multi" | "unwatch" | "watch" => "transaction",

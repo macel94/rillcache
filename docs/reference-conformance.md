@@ -137,7 +137,7 @@ Coverage is machine-checked so the gap cannot hide:
 - `tests/documentation.rs::differential_corpus_coverage_is_machine_checked` runs
   the check and its negative controls in the required offline suite.
 
-Current accounting: 201 of 248 advertised names have at least one corpus
+Current accounting: 202 of 249 advertised names have at least one corpus
 assertion; the remaining 47 are dispositioned explicitly in the committed file —
 17 excluded by the declared profile (scripting, mixed-version replication, private
 `RREPLSYNC`, failover, cluster connection commands, multi-DB, MONITOR, shutdown),
