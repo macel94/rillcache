@@ -140,6 +140,42 @@ A replica never forks, starts a second data owner, or opens the primary's journa
   `REPLICAOF NO ONE` operator decision; there is no election, no fencing and no
   split-brain protection beyond the single-writer rule.
 
+## Replica readiness probe
+
+A disconnecting or restarting replica keeps answering `PING` and keeps serving
+its last dataset to clients that are still connected; after a restart it starts
+as a standalone primary until `REPLICAOF` is reissued. A PING-only probe
+therefore cannot distinguish a writable standalone master, a replica still
+loading its first snapshot and a replica whose link dropped from a healthy
+replica-only read pool.
+
+`--healthcheck HOST:PORT` (or `--healthcheck-unixsocket PATH` on Unix) with
+`--healthcheck-require-replica` performs the ordinary PING probe and then
+queries `INFO replication` under the same one-second deadline and 16 KiB / 32
+byte RESP2 bulk bounds. It succeeds only when the reply reports exactly one
+each of `role:slave`, `master_sync_in_progress:0` and
+`master_link_status:up`. Missing, duplicate, conflicting, malformed, truncated,
+oversized or ACL-denied status fails closed with a fixed diagnostic that never
+echoes peer text or credentials. The default PING-only probe is unchanged.
+
+The minimum ACL for a named probe user is:
+
+```text
+user probe on >PASSWORD -@all +ping +info|replication
+```
+
+```sh
+rillcache --healthcheck 127.0.0.1:6379 --healthcheck-user probe \
+  --healthcheck-password-file /run/secrets/probe-password \
+  --healthcheck-require-replica
+```
+
+With `--healthcheck-require-aof` as well, the probe user also needs
+`+info|persistence` (or `+info`). `up` reports an established stream, not zero
+replication lag, read-your-writes or promotion readiness: use this probe to
+route a replica-only read pool, never as a restart trigger or a failover
+mechanism. See the single-node availability statement below.
+
 ## Bounds
 
 - **Snapshot limit:** encoding a full snapshot stops when it exceeds the declared
@@ -277,7 +313,8 @@ operator-driven recovery, not automatic high availability.
   unsupported (no distributed lease).
 
 Operational requirements that follow: liveness/readiness probes
-(`--healthcheck`), monitoring of `master_link_status`/`slave_repl_offset` and
+(`--healthcheck`; use `--healthcheck-require-replica` for a replica-only read
+pool), monitoring of `master_link_status`/`slave_repl_offset` and
 `aof_last_write_status`/`aof_last_bgrewrite_status`, off-host retention of
 verified archives and their rollback anchors, and a tested restore or promotion
 on the deployment's own hardware.
