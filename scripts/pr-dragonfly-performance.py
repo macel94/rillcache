@@ -44,6 +44,11 @@ RUNTIME_ENV = {"PATH": os.environ["PATH"], "LANG": "C", "LC_ALL": "C"}
 SHA = r"[0-9a-f]{40}"
 CSV_HEADER = ["test", "rps", "avg_latency_ms", "min_latency_ms", "p50_latency_ms",
               "p95_latency_ms", "p99_latency_ms", "max_latency_ms"]
+# Valkey 9.2.2's official valkey-benchmark inserts p999_latency_ms between p99 and
+# max. Accept exactly that pinned shape or the legacy 8-column header; reject
+# missing, duplicate, reordered or unknown columns.
+CSV_HEADER_P999 = ["test", "rps", "avg_latency_ms", "min_latency_ms", "p50_latency_ms",
+                   "p95_latency_ms", "p99_latency_ms", "p999_latency_ms", "max_latency_ms"]
 RAW_FILES = ("server.json", "server.log", "sample.json",
              "warmup/command.json", "warmup/stdout.log", "warmup/stderr.log",
              "measured/command.json", "measured/stdout.log", "measured/stderr.log")
@@ -200,10 +205,19 @@ def read_generator(directory, workload, argv):
     text = (directory / "stdout.log").read_text()
     # Require the complete command title, including NX/XX, not just SET.
     reader = csv.DictReader(io.StringIO(text))
-    ensure(reader.fieldnames == CSV_HEADER, "missing/duplicate/unexpected CSV column")
+    ensure(reader.fieldnames in (CSV_HEADER, CSV_HEADER_P999),
+           "missing/duplicate/unexpected CSV column")
     rows = list(reader)
     ensure(len(rows) == 1 and rows[0].get("test") == " ".join(workload_command(workload)), "wrong benchmark command")
-    return parse_csv(text, workload)
+    metrics = parse_csv(text, workload)
+    if reader.fieldnames == CSV_HEADER_P999:
+        try:
+            p999 = float(rows[0]["p999_latency_ms"])
+        except (KeyError, TypeError, ValueError) as error:
+            raise ValueError("missing or malformed p999 latency") from error
+        ensure(math.isfinite(p999) and metrics["p99_latency_ms"] <= p999 <= metrics["max_latency_ms"],
+               "non-monotonic or invalid p999 latency")
+    return metrics
 
 
 def sample(binaries, variant, workload, pipeline, cpus, client_cpus, directory):
