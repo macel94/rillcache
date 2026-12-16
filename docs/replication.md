@@ -23,15 +23,21 @@ explicitly excluded and still fail closed.
 | Data model | Same single database 0, same commands, same expiration and accounting rules |
 | Durability | Primary journal applies unchanged; replicated writes are not appended to a replica's own journal |
 | Promotion | Manual only; no election, fencing or automatic promotion |
-| Transport | Plaintext RESP2 on the primary's `--bind` listener with optional `AUTH`; outbound TLS is not implemented |
+| Transport | Plaintext RESP2 on the primary's `--bind` listener by default, or opt-in TLS 1.3 to the primary's `--tls-bind` listener with explicit trust roots and verified identity; optional `AUTH` |
 
 ## Handshake and stream
 
 The wire protocol between two Rillcache processes is private and versioned:
 
-1. The replica opens one outbound TCP connection to the primary.
-2. If the primary requires authentication, the replica sends `AUTH [user]
-   password` using `--masterauth`/`--masterauth-file` and `--masteruser`.
+1. The replica opens one outbound TCP connection to the primary. With
+   `--replica-tls-ca-file PATH`, it first completes a TLS 1.3 handshake using
+   those explicit PEM trust roots and verifies the server identity
+   (`--replica-tls-server-name`, defaulting to the `REPLICAOF` host). Plaintext
+   remains the default when no CA file is configured; a TLS failure never falls
+   back to plaintext or sends credentials.
+2. After transport verification, if the primary requires authentication, the
+   replica sends `AUTH [user] password` using `--masterauth`/`--masterauth-file`
+   and `--masteruser`.
 3. The replica sends `RREPLSYNC <its-listen-port>`. The command is registered in
    the command table, so normal `NOAUTH`/ACL authorization applies before any
    data is exposed.
@@ -208,6 +214,13 @@ mechanism. See the single-node availability statement below.
   still serving the previous one, so a replica can hold up to twice its payload
   budget plus the bounded stream buffers during that window. Size
   `--memory-bound-bytes`/headroom for that peak on a replica.
+- **Outbound TLS handshake:** a 2-second bound covers connect and the TLS 1.3
+  handshake, which must complete before `AUTH` or `RREPLSYNC`. The handshake is
+  polled in 20 ms slices so shutdown or `REPLICAOF NO ONE` interrupts it. A
+  configured trust-root file is a bounded PEM bundle (at most 1 MiB and 128
+  certificates); invalid or unreadable files fail startup and `--check-config`.
+  TLS 1.2, client certificates, SNI selection beyond the verified upstream name
+  and plaintext fallback are excluded.
 - **Cost when unused:** no write-path capture, sink bookkeeping or thread work is
   performed until a replica attaches or an upstream is configured.
 
@@ -220,10 +233,14 @@ mechanism. See the single-node availability statement below.
   primary that requires authentication will never serve a snapshot to an
   unauthenticated connection; the replica reports the `NOAUTH` failure and keeps
   retrying with backoff.
-- **Transport verification:** outbound TLS is not implemented in this increment.
-  A TLS-only primary cannot be used as an upstream; the link fails with an
-  explicit error. Do not expose the plaintext listener outside a trusted network
-  while replication is configured.
+- **Transport verification:** `--replica-tls-ca-file PATH` enables TLS 1.3 with
+  explicit PEM trust roots; `--replica-tls-server-name NAME` overrides the
+  verified identity, otherwise the `REPLICAOF` host is used. Verification
+  completes before `AUTH`/`RREPLSYNC`, errors and reconnects never downgrade to
+  plaintext, and diagnostics never include credentials. The primary must expose
+  its TLS listener (`--tls-bind`); the plaintext listener, if any, is never used
+  by a TLS-configured replica. Client-certificate (mTLS) authentication to the
+  primary and TLS 1.2 remain excluded.
 - **Replica read-only:** the replica rejects client writes, so an operator cannot
   accidentally create a diverging second writer through a normal client.
 - **Staleness:** a replica can serve stale data after a link failure. Clients that
@@ -257,7 +274,10 @@ modes and covers: full snapshot of every supported type, live stream ordering,
 detach/re-attach, reconnect and full resync after a primary restart, an
 append-only primary restarted from its journal, an oversized snapshot that must
 not publish a half-loaded dataset, a replica that stops reading and is
-disconnected, authenticated handshakes, and joined shutdown.
+disconnected, authenticated handshakes, joined shutdown, authenticated full sync
+and reconnect over a TLS-only primary listener, wrong-name and untrusted-CA
+failures that keep the previous dataset, a stalled handshake bound, no premature
+credentials or plaintext retry, and startup/`--check-config` validation.
 
 `tests/replication_boundary.rs` keeps the excluded mixed-version surface closed
 and proves an unconfigured server has no replication state.
@@ -285,9 +305,10 @@ would require an RDB writer); a partial-resynchronisation backlog (an unbounded
 acknowledgement/offset contract without `REPLCONF ACK`); and a fork-based
 snapshot (explicitly forbidden: no second data owner).
 
-Revisit partial resync, backlog, `WAIT` acknowledgement, chained replicas and
-outbound TLS when a deployment requires them, with a reviewed design and pinned
-two-end evidence.
+Revisit partial resync, backlog, `WAIT` acknowledgement and chained replicas when
+a deployment requires them, with a reviewed design and pinned two-end evidence.
+Outbound verified TLS 1.3 for the replica link was added separately (issue #984)
+without changing the replication protocol.
 
 ## Single-node availability and data-loss statement
 

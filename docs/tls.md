@@ -186,8 +186,11 @@ test keys.
 
 ## Operational limits
 
-- TLS does not cover replication or cluster links because those features do not
-  exist in this server.
+- TLS covers client listeners and opt-in outbound replica links configured with
+  `--replica-tls-ca-file` (TLS 1.3, explicit PEM roots, verified server identity
+  from `--replica-tls-server-name` or the `REPLICAOF` host, no plaintext
+  fallback). Cluster links do not exist. Client certificates are not supported
+  for outbound replica links.
 - SNI mappings are startup-only, exact DNS names, bounded to 128 identities and
   require a matching certificate/key pair for each name. Duplicate, malformed,
   missing or mismatched identities fail startup. If mappings are configured,

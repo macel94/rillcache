@@ -45,6 +45,12 @@ allowed.
   the file form; the password is never logged. `masteruser` requires
   `masterauth`. They are startup-only because there is no `CONFIG SET` for
   credentials.
+- `replica-tls-ca-file PATH` enables TLS 1.3 for outbound replica connections
+  using the bounded PEM trust-root bundle (max 1 MiB, 1..=128 certificates); it
+  is startup-only and plaintext remains the default. `replica-tls-server-name
+  NAME` overrides the verified certificate identity for all replica links
+  (default: the `REPLICAOF` host). A server name requires the CA file, and an
+  invalid CA file or name fails `--check-config` and startup.
 - `replica-snapshot-max-bytes` declares the maximum encoded snapshot transfer
   (1 MiB..=1 GiB). The default is derived: four times the payload budget plus
   16 MiB, capped at 1 GiB. The replica re-validates the same bound while staging.
@@ -141,6 +147,8 @@ is in `rillcache --help`.
 | `storage-owners` | one owner | startup-only |
 | `masterauth` | unset | startup-only |
 | `masteruser` | unset | startup-only |
+| `replica-tls-ca-file` | unset | startup-only; outbound replica TLS 1.3 trust roots |
+| `replica-tls-server-name` | unset | startup-only; defaults to the `REPLICAOF` host |
 | `replica-snapshot-max-bytes` | `0` (derive 4× payload + 16 MiB) | startup-only |
 | `unixsocket` | unset | startup-only |
 | `unixsocketperm` | `0700` | startup-only |

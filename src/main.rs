@@ -284,6 +284,8 @@ fn options(arguments: impl IntoIterator<Item = String>) -> Result<Options, Strin
             | "--masterauth"
             | "--masterauth-file"
             | "--masteruser"
+            | "--replica-tls-ca-file"
+            | "--replica-tls-server-name"
             | "--replica-snapshot-max-bytes"
             | "--aof-hmac-key-file"
             | "--aof-anchor-file"
@@ -556,6 +558,21 @@ fn options(arguments: impl IntoIterator<Item = String>) -> Result<Options, Strin
                             return Err("--masteruser requires 1..=128 bytes".into());
                         }
                         config.masteruser = Some(value.into_bytes());
+                    }
+                    "--replica-tls-ca-file" => {
+                        if value.is_empty() {
+                            return Err("--replica-tls-ca-file requires a nonempty path".into());
+                        }
+                        config.replica_tls_ca_file = Some(std::path::PathBuf::from(value));
+                    }
+                    "--replica-tls-server-name" => {
+                        if value.is_empty() || value.len() > 253 || !value.is_ascii() {
+                            return Err(
+                                "--replica-tls-server-name requires a 1..=253-byte DNS name or IP address"
+                                    .into(),
+                            );
+                        }
+                        config.replica_tls_server_name = Some(value);
                     }
                     "--replica-snapshot-max-bytes" => {
                         let bytes = positive("--replica-snapshot-max-bytes", &value)?;

@@ -5,8 +5,10 @@
 //! durability replay, bounded sinks and joined shutdown.
 
 use std::io::{Read, Write};
-use std::net::TcpStream;
-use std::path::PathBuf;
+use std::net::{SocketAddr, TcpListener, TcpStream};
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
 use rillcache::engine::FsyncPolicy;
@@ -32,6 +34,30 @@ fn start_with(mut config: Config) -> ServerHandle {
 
 fn start() -> ServerHandle {
     start_with(Config::default())
+}
+
+fn fixture(name: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures/tls")
+        .join(name)
+}
+
+fn start_tls_with(mut config: Config) -> ServerHandle {
+    config.bind_addr = "127.0.0.1:0".parse().unwrap();
+    config.tls_bind_addr = Some("127.0.0.1:0".parse().unwrap());
+    config.tls_cert_file = Some(fixture("server.crt"));
+    config.tls_key_file = Some(fixture("server.key"));
+    config.worker_threads = workers();
+    Server::bind(config).unwrap().spawn().unwrap()
+}
+
+fn attach_to(replica: &mut Client, address: SocketAddr) {
+    let reply = replica.command(&[
+        b"REPLICAOF",
+        address.ip().to_string().as_bytes(),
+        address.port().to_string().as_bytes(),
+    ]);
+    assert_eq!(reply, b"+OK\r\n");
 }
 
 fn temp_dir(label: &str) -> PathBuf {
@@ -170,11 +196,16 @@ fn attach(replica: &mut Client, primary: &ServerHandle) {
 }
 
 fn wait_until_up(replica: &mut Client) {
+    let deadline = Instant::now() + Duration::from_secs(20);
     let mut info = String::new();
-    wait_for("master_link_status:up", || {
+    while Instant::now() < deadline {
         info = replica.info_replication();
-        info.contains("master_link_status:up\r\n")
-    });
+        if info.contains("master_link_status:up\r\n") {
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    panic!("timed out waiting for master_link_status:up; last INFO replication:\n{info}");
 }
 
 fn wait_until_down(replica: &mut Client) {
@@ -701,4 +732,308 @@ impl Client {
     fn shutdown_connections_only(self) {
         let _ = self.stream.shutdown(std::net::Shutdown::Both);
     }
+}
+
+#[test]
+fn tls_replica_full_sync_live_stream_and_reconnect() {
+    let secret = b"tls-replica-secret";
+    let primary = start_tls_with(Config {
+        requirepass: Some(secret.to_vec()),
+        ..Config::default()
+    });
+    let mut writer = Client::connect(&primary);
+    assert_eq!(writer.command(&[b"AUTH", secret]), b"+OK\r\n");
+    assert_eq!(writer.command(&[b"SET", b"before", b"tls"]), b"+OK\r\n");
+    assert_eq!(writer.command(&[b"RPUSH", b"list", b"a", b"b"]), b":2\r\n");
+
+    let replica = start_with(Config {
+        masterauth: Some(secret.to_vec()),
+        replica_tls_ca_file: Some(fixture("ca.crt")),
+        ..Config::default()
+    });
+    let mut reader = Client::connect(&replica);
+    attach_to(&mut reader, primary.tls_local_addr().unwrap());
+    wait_until_up(&mut reader);
+    assert_eq!(reader.bulk(&[b"GET", b"before"]), "tls");
+    assert_eq!(reader.command(&[b"LLEN", b"list"]), b":2\r\n");
+    assert_eq!(reader.command(&[b"SET", b"local", b"no"]), READONLY);
+
+    assert_eq!(writer.command(&[b"SET", b"live", b"1"]), b"+OK\r\n");
+    wait_for("TLS live write", || {
+        reader.command(&[b"GET", b"live"]) == b"$1\r\n1\r\n"
+    });
+
+    primary.shutdown().unwrap();
+    wait_until_down(&mut reader);
+    assert_eq!(reader.bulk(&[b"GET", b"before"]), "tls");
+
+    let second = start_tls_with(Config {
+        requirepass: Some(secret.to_vec()),
+        ..Config::default()
+    });
+    let mut second_writer = Client::connect(&second);
+    assert_eq!(second_writer.command(&[b"AUTH", secret]), b"+OK\r\n");
+    assert_eq!(
+        second_writer.command(&[b"SET", b"second", b"primary"]),
+        b"+OK\r\n"
+    );
+    attach_to(&mut reader, second.tls_local_addr().unwrap());
+    wait_until_up(&mut reader);
+    assert_eq!(reader.command(&[b"GET", b"before"]), b"$-1\r\n");
+    assert_eq!(reader.bulk(&[b"GET", b"second"]), "primary");
+    assert_eq!(
+        second_writer.command(&[b"SET", b"continued", b"1"]),
+        b"+OK\r\n"
+    );
+    wait_for("TLS reconnected live stream", || {
+        reader.command(&[b"GET", b"continued"]) == b"$1\r\n1\r\n"
+    });
+
+    replica.shutdown().unwrap();
+    second.shutdown().unwrap();
+}
+
+#[test]
+fn tls_replica_rejects_wrong_name_and_untrusted_ca_without_publishing() {
+    let primary = start_tls_with(Config::default());
+    let mut writer = Client::connect(&primary);
+    assert_eq!(writer.command(&[b"SET", b"remote", b"secret"]), b"+OK\r\n");
+    let address = primary.tls_local_addr().unwrap();
+
+    let wrong_name = start_with(Config {
+        replica_tls_ca_file: Some(fixture("ca.crt")),
+        replica_tls_server_name: Some("alt.test".into()),
+        ..Config::default()
+    });
+    let mut wrong_reader = Client::connect(&wrong_name);
+    assert_eq!(
+        wrong_reader.command(&[b"SET", b"local", b"kept"]),
+        b"+OK\r\n"
+    );
+    attach_to(&mut wrong_reader, address);
+    let error = wait_for_sync_error(&mut wrong_reader);
+    assert!(error.contains("TLS handshake failed"), "{error}");
+    assert!(error.contains("master_link_status:down\r\n"), "{error}");
+    assert_eq!(wrong_reader.bulk(&[b"GET", b"local"]), "kept");
+    assert_eq!(wrong_reader.command(&[b"EXISTS", b"remote"]), b":0\r\n");
+    wrong_name.shutdown().unwrap();
+
+    let untrusted = start_with(Config {
+        replica_tls_ca_file: Some(fixture("untrusted-ca.crt")),
+        replica_tls_server_name: Some("localhost".into()),
+        ..Config::default()
+    });
+    let mut untrusted_reader = Client::connect(&untrusted);
+    assert_eq!(
+        untrusted_reader.command(&[b"SET", b"local", b"kept"]),
+        b"+OK\r\n"
+    );
+    attach_to(&mut untrusted_reader, address);
+    let error = wait_for_sync_error(&mut untrusted_reader);
+    assert!(error.contains("TLS handshake failed"), "{error}");
+    assert!(error.contains("master_link_status:down\r\n"), "{error}");
+    assert_eq!(untrusted_reader.bulk(&[b"GET", b"local"]), "kept");
+    assert_eq!(untrusted_reader.command(&[b"EXISTS", b"remote"]), b":0\r\n");
+    untrusted.shutdown().unwrap();
+    primary.shutdown().unwrap();
+}
+
+#[test]
+fn tls_replica_never_sends_credentials_before_verification_or_retries_plaintext() {
+    let secret = b"top-secret-replica-credential";
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = listener.local_addr().unwrap();
+    let (sender, receiver) = mpsc::channel();
+    let server = std::thread::spawn(move || {
+        for index in 0..2 {
+            let (mut stream, _) = listener.accept().unwrap();
+            stream
+                .set_read_timeout(Some(Duration::from_secs(3)))
+                .unwrap();
+            let mut bytes = vec![0u8; 2048];
+            let read = stream.read(&mut bytes).unwrap_or(0);
+            sender.send((index, bytes[..read].to_vec())).unwrap();
+        }
+    });
+    let replica = start_with(Config {
+        masterauth: Some(secret.to_vec()),
+        replica_tls_ca_file: Some(fixture("ca.crt")),
+        replica_tls_server_name: Some("localhost".into()),
+        ..Config::default()
+    });
+    let mut reader = Client::connect(&replica);
+    attach_to(&mut reader, address);
+    for index in 0..2 {
+        let (got, bytes) = receiver
+            .recv_timeout(Duration::from_secs(10))
+            .expect("worker must retry");
+        assert_eq!(got, index);
+        assert_eq!(bytes.first(), Some(&0x16), "expected TLS record: {bytes:?}");
+        assert!(!bytes.windows(4).any(|part| part == b"AUTH"), "{bytes:?}");
+        assert!(
+            !bytes.windows(8).any(|part| part == b"RREPLSYNC"),
+            "{bytes:?}"
+        );
+        assert!(
+            !bytes
+                .windows(secret.len())
+                .any(|part| part == secret.as_slice()),
+            "credentials leaked before TLS verification"
+        );
+    }
+    let info = wait_for_sync_error(&mut reader);
+    assert!(info.contains("TLS handshake failed"), "{info}");
+    assert!(
+        !info.contains(std::str::from_utf8(secret).unwrap()),
+        "{info}"
+    );
+    replica.shutdown().unwrap();
+    server.join().unwrap();
+}
+
+#[test]
+fn tls_replica_stalled_handshake_is_bounded_and_keeps_previous_data() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = listener.local_addr().unwrap();
+    let (sender, receiver) = mpsc::channel();
+    let server = std::thread::spawn(move || {
+        let (mut stream, _) = listener.accept().unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_millis(100)))
+            .unwrap();
+        let mut bytes = [0u8; 2048];
+        let read = stream.read(&mut bytes).unwrap_or(0);
+        sender.send(bytes[..read].to_vec()).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(6);
+        loop {
+            let mut discard = [0u8; 1024];
+            match stream.read(&mut discard) {
+                Ok(0) => break,
+                Ok(_) => {}
+                Err(error)
+                    if matches!(
+                        error.kind(),
+                        std::io::ErrorKind::WouldBlock
+                            | std::io::ErrorKind::TimedOut
+                            | std::io::ErrorKind::Interrupted
+                    ) =>
+                {
+                    if Instant::now() >= deadline {
+                        break;
+                    }
+                }
+                Err(_) => break,
+            }
+        }
+    });
+    let replica = start_with(Config {
+        replica_tls_ca_file: Some(fixture("ca.crt")),
+        replica_tls_server_name: Some("localhost".into()),
+        ..Config::default()
+    });
+    let mut reader = Client::connect(&replica);
+    assert_eq!(reader.command(&[b"SET", b"local", b"kept"]), b"+OK\r\n");
+    let started = Instant::now();
+    attach_to(&mut reader, address);
+    let error = wait_for_sync_error(&mut reader);
+    let elapsed = started.elapsed();
+    assert!(error.contains("TLS handshake timed out"), "{error}");
+    assert!(error.contains("master_link_status:down\r\n"), "{error}");
+    assert!(
+        elapsed >= Duration::from_millis(1200) && elapsed < Duration::from_secs(5),
+        "stalled handshake was not bounded: {elapsed:?}"
+    );
+    let hello = receiver
+        .recv_timeout(Duration::from_secs(3))
+        .expect("ClientHello");
+    assert_eq!(hello.first(), Some(&0x16), "{hello:?}");
+    assert_eq!(reader.bulk(&[b"GET", b"local"]), "kept");
+    assert_eq!(reader.command(&[b"EXISTS", b"remote"]), b":0\r\n");
+    replica.shutdown().unwrap();
+    server.join().unwrap();
+}
+
+#[test]
+fn replication_tls_configuration_is_validated_before_bind() {
+    let valid = Config {
+        replica_tls_ca_file: Some(fixture("ca.crt")),
+        replica_tls_server_name: Some("localhost".into()),
+        ..Config::default()
+    };
+    valid.validate().unwrap();
+    assert!(
+        Config {
+            replica_tls_server_name: Some("localhost".into()),
+            ..Config::default()
+        }
+        .validate()
+        .is_err()
+    );
+    assert!(
+        Config {
+            replica_tls_ca_file: Some(PathBuf::new()),
+            ..Config::default()
+        }
+        .validate()
+        .is_err()
+    );
+    assert!(
+        Config {
+            replica_tls_ca_file: Some(fixture("ca.crt")),
+            replica_tls_server_name: Some("not a name".into()),
+            ..Config::default()
+        }
+        .validate()
+        .is_err()
+    );
+    assert!(
+        Config {
+            replica_tls_ca_file: Some(fixture("missing-ca.crt")),
+            ..Config::default()
+        }
+        .validate()
+        .is_err()
+    );
+    let directory = temp_dir("tls-config");
+    let empty = directory.join("empty.crt");
+    std::fs::write(&empty, b"").unwrap();
+    assert!(
+        Config {
+            replica_tls_ca_file: Some(empty),
+            ..Config::default()
+        }
+        .validate()
+        .is_err()
+    );
+    let binary = env!("CARGO_BIN_EXE_rillcache");
+    let accepted = Command::new(binary)
+        .args(["--check-config", "--replica-tls-ca-file"])
+        .arg(fixture("ca.crt"))
+        .args(["--replica-tls-server-name", "127.0.0.1"])
+        .output()
+        .unwrap();
+    assert!(accepted.status.success(), "{accepted:?}");
+    for arguments in [
+        vec![
+            "--check-config".to_string(),
+            "--replica-tls-server-name".into(),
+            "localhost".into(),
+        ],
+        vec![
+            "--check-config".to_string(),
+            "--replica-tls-ca-file".into(),
+            directory.join("missing.crt").to_string_lossy().into_owned(),
+        ],
+        vec![
+            "--check-config".to_string(),
+            "--replica-tls-ca-file".into(),
+            fixture("untrusted-ca.crt").to_string_lossy().into_owned(),
+            "--replica-tls-server-name".into(),
+            "bad name!".into(),
+        ],
+    ] {
+        let output = Command::new(binary).args(arguments).output().unwrap();
+        assert!(!output.status.success(), "{output:?}");
+    }
+    let _ = std::fs::remove_dir_all(&directory);
 }
