@@ -36,7 +36,7 @@ const HELP: &str = "rillcache — safe Rust Redis-compatible server\n\nUsage: ri
   --replica-snapshot-max-bytes N  Declared maximum encoded snapshot transfer (default: 4x payload + 16 MiB)
   --aof-hmac-key-file PATH  HMAC-SHA256 authenticate journal transactions (default off)\n  --aof-hmac-migrate      One-time seal of an existing journal; requires the key
   --aof-anchor-file PATH  Read-only rollback/truncation anchor required for authenticated startup\n  --dir PATH               Directory for the journal and RDB snapshot (default .)\n  --maxmemory-policy NAME  noeviction, allkeys-lru/random/lfu or volatile-lru/random/ttl/lfu\n  --notify-keyspace-events FLAGS  K/E/g/$/l/s/h/z/t/m/n/A notification classes\n  --error-dialect NAME     redis or valkey error wording (default valkey; selected MSETEX/HGETDEL errors)\n  --tls-bind ADDRESS       Optional native TLS 1.3 listener (distinct from --bind)\n  --tls-cert-file PATH     PEM server certificate chain (required with --tls-bind)\n  --tls-key-file PATH      PEM server private key (required with --tls-bind)\n  --tls-ocsp-file PATH     Optional DER OCSP response stapled with the default identity\n  --tls-ocsp-fetch URL     Opt-in periodic OCSP refresh for the default identity (http:// only;\n                           requires --tls-ocsp-file and --tls-reload-trigger)\n  --tls-ocsp-fetch-timeout-ms N  Per-attempt fetch deadline (default 2000; 100..=10000)\n  --tls-ocsp-fetch-attempts N  Attempts per fetch pass (default 3; 1..=5)\n  --tls-ocsp-refresh-margin-seconds N  Refresh within this margin of expiry (default 300; max 86400)\n  --tls-require-ocsp[=yes|no]  Require a staple for the default and each SNI TLS identity\n  --tls-client-ca-file PATH  Optional PEM client CA; requires client certificates\n  --tls-client-crl-file PATH  DER client CRL; unknown or expired status fails closed (requires CA)\n  --tls-client-cert-user SHA256=USER  Map a verified leaf fingerprint to an ACL user (repeatable)\n  --tls-client-cert-users-file PATH  Bounded SHA256=ACL-user mapping file, atomically reloaded with TLS generation\n  --tls-reload-trigger PATH  Reload TLS files when this file's token changes\n  --tls-sni-cert-file NAME=PATH  Additional exact SNI certificate chain (repeatable)\n  --tls-sni-key-file NAME=PATH   Private key for the matching SNI name (repeatable)\n  --tls-sni-ocsp-file NAME=PATH  Optional DER OCSP response for that SNI identity (repeatable)\n  --tls-handshake-timeout-ms N  TLS handshake deadline (default 5000)\n  --metrics-bind ADDRESS   Optional loopback-only OpenMetrics HTTP listener (default off)\n  --healthcheck IP:PORT    Read-only PING probe, one-second deadline; exit 0/1
-  --healthcheck-unixsocket PATH  Read-only PING probe over a Unix socket (Unix only)\n  --healthcheck-password-file PATH  After --healthcheck: AUTH with password from this file\n  --healthcheck-user NAME  After --healthcheck: ACL user (requires password file)\n  --healthcheck-require-aof  After --healthcheck: require healthy reported journal status\n  --healthcheck-min-payload-headroom BYTES  After --healthcheck: require logical payload headroom\n  --healthcheck-aof-write-probe DIR  With require-aof: test one-byte write/sync/remove in this directory\n  --healthcheck-tls-ca-file PATH  After --healthcheck: TLS 1.3 with explicit PEM trust roots\n  --healthcheck-server-name NAME  TLS certificate identity (default: probe IP)\n  --config PATH            Read startup directives from a bounded file; later CLI options override\n  --check-config           First argument only: validate startup options without binding\n  --help                   Show this help\n  --version                Show version\n\nExperimental: password/ACL-file AUTH, native TLS 1.3 via rustls, eviction, an\nappend-only journal and standard RDB export; no RDB import, replication or HTTP\nprotocol. The standalone binary binds to loopback by default.";
+  --healthcheck-unixsocket PATH  Read-only PING probe over a Unix socket (Unix only)\n  --healthcheck-password-file PATH  After --healthcheck: AUTH with password from this file\n  --healthcheck-user NAME  After --healthcheck: ACL user (requires password file)\n  --healthcheck-require-aof  After --healthcheck: require healthy reported journal status\n  --healthcheck-require-replica  After --healthcheck: require role:slave, link up, sync 0\n  --healthcheck-min-payload-headroom BYTES  After --healthcheck: require logical payload headroom\n  --healthcheck-aof-write-probe DIR  With require-aof: test one-byte write/sync/remove in this directory\n  --healthcheck-tls-ca-file PATH  After --healthcheck: TLS 1.3 with explicit PEM trust roots\n  --healthcheck-server-name NAME  TLS certificate identity (default: probe IP)\n  --config PATH            Read startup directives from a bounded file; later CLI options override\n  --check-config           First argument only: validate startup options without binding\n  --help                   Show this help\n  --version                Show version\n\nExperimental: password/ACL-file AUTH, native TLS 1.3 via rustls, eviction, an\nappend-only journal and standard RDB export; no RDB import, replication or HTTP\nprotocol. The standalone binary binds to loopback by default.";
 
 #[allow(clippy::large_enum_variant)]
 enum Options {
@@ -48,6 +48,7 @@ enum Options {
         username: Option<Vec<u8>>,
         password: Option<Vec<u8>>,
         require_aof: bool,
+        require_replica: bool,
         aof_write_probe_directory: Option<std::path::PathBuf>,
         min_payload_headroom: Option<u64>,
         tls: Option<healthcheck::TlsSettings>,
@@ -131,6 +132,7 @@ fn options(arguments: impl IntoIterator<Item = String>) -> Result<Options, Strin
                 let mut password = None;
                 let mut username = None;
                 let mut require_aof = false;
+                let mut require_replica = false;
                 let mut aof_write_probe_directory = None;
                 let mut min_payload_headroom = None;
                 let mut ca_file = None;
@@ -152,6 +154,9 @@ fn options(arguments: impl IntoIterator<Item = String>) -> Result<Options, Strin
                             );
                         }
                         "--healthcheck-require-aof" if !require_aof => require_aof = true,
+                        "--healthcheck-require-replica" if !require_replica => {
+                            require_replica = true
+                        }
                         "--healthcheck-min-payload-headroom" if min_payload_headroom.is_none() => {
                             let value = arguments
                                 .pop_front()
@@ -229,6 +234,7 @@ fn options(arguments: impl IntoIterator<Item = String>) -> Result<Options, Strin
                     username,
                     password,
                     require_aof,
+                    require_replica,
                     aof_write_probe_directory,
                     min_payload_headroom,
                     tls,
@@ -1008,12 +1014,14 @@ fn main() -> ExitCode {
             username,
             password,
             require_aof,
+            require_replica,
             aof_write_probe_directory,
             min_payload_headroom,
             tls,
         }) => {
             let status = healthcheck::StatusChecks {
                 require_aof,
+                require_replica,
                 aof_write_probe_directory: aof_write_probe_directory.as_deref(),
                 min_payload_headroom,
             };
@@ -1392,6 +1400,7 @@ mod tests {
             username,
             password,
             require_aof,
+            require_replica,
             aof_write_probe_directory,
             min_payload_headroom,
             tls,
@@ -1400,6 +1409,7 @@ mod tests {
         else {
             panic!("expected health check");
         };
+        assert!(!require_aof && !require_replica);
         assert_eq!(
             target,
             HealthcheckTarget::Tcp("[::1]:6379".parse().unwrap())
@@ -1700,6 +1710,48 @@ mod tests {
             assert!(
                 options(arguments.clone().into_iter().map(str::to_owned)).is_err(),
                 "{arguments:?} must be rejected"
+            );
+        }
+    }
+
+    #[test]
+    fn healthcheck_replica_readiness_requires_exactly_one_flag() {
+        let Options::Healthcheck {
+            require_replica,
+            require_aof,
+            ..
+        } = options(
+            [
+                "--healthcheck",
+                "127.0.0.1:6379",
+                "--healthcheck-require-replica",
+            ]
+            .map(str::to_owned),
+        )
+        .unwrap()
+        else {
+            panic!("expected health check");
+        };
+        assert!(require_replica);
+        assert!(!require_aof);
+        for duplicate in [
+            vec![
+                "--healthcheck",
+                "127.0.0.1:6379",
+                "--healthcheck-require-replica",
+                "--healthcheck-require-replica",
+            ],
+            vec![
+                "--healthcheck",
+                "127.0.0.1:6379",
+                "--healthcheck-require-replica",
+                "--healthcheck-require-replica=yes",
+            ],
+            vec!["--healthcheck-require-replica"],
+        ] {
+            assert!(
+                options(duplicate.clone().into_iter().map(str::to_owned)).is_err(),
+                "{duplicate:?} must be rejected"
             );
         }
     }

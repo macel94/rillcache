@@ -66,6 +66,14 @@ allowed.
   journal-status probe as `--healthcheck IP:PORT` over a Unix socket with the
   one-second deadline, and exits 0/1. It accepts the same `--healthcheck-*`
   trailing options except the TLS options, which are rejected for a Unix socket.
+- `--healthcheck-require-replica` makes either probe query `INFO replication`
+  after PING and require exactly one `role:slave`, `master_sync_in_progress:0`
+  and `master_link_status:up`; missing, duplicate, malformed or denied status
+  fails closed with a fixed diagnostic. Grant a named probe user `+ping` and
+  `+info|replication` (or `+info`), plus `+info|persistence` when
+  `--healthcheck-require-aof` is also set. The default PING-only probe is
+  unchanged; link `up` does not mean zero lag or read-your-writes and is not a
+  restart trigger. See [replica readiness](replication.md#replica-readiness-probe).
 - `dbfilename` selects the RDB snapshot basename inside `dir` (default
   `dump.rdb`); `SAVE`/`BGSAVE` write that file. It is startup-only at runtime.
   See [persistence](persistence.md#standard-rdb-snapshot-export).
