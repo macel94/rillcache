@@ -170,7 +170,11 @@ The protected base supplies the orchestration wrapper and shared process/CSV
 helpers, not candidate replacements. Only installation against exact protected
 base `d94bd4e97906e517c30d056ddd2be24c0714f315` may bootstrap the new wrapper;
 future missing base wrappers fail closed. The same official generator binary is
-hashed and used for every sample. `--check` independently reloads raw CSV, validates
+hashed and used for every sample. Pinned Valkey 9.2.2's generator emits a ninth
+CSV column, `p999_latency_ms`, between `p99_latency_ms` and `max_latency_ms`;
+both four-CPU harnesses accept exactly the legacy eight-column header or that
+pinned nine-column header (missing, duplicate, reordered and unknown columns
+still fail) and validate `p99 <= p999 <= max` when present. `--check` independently reloads raw CSV, validates
 exact argv/CPU/source/process identity, statuses, hashes, dataset checks and the
 regenerated table. Complete losses remain complete numeric evidence but fail.
 The initial request-count experiment on head `d429e62` is retained in Actions run
@@ -226,7 +230,14 @@ expects `gate_passed`, which its Dragonfly harness lacks. The aggregation job
 verifies both Dragonfly source hashes and uses the repaired file only to merge
 the diagnostic cohort. Row producers, the merger itself, Valkey verification,
 all evidence completeness requirements, and published losses are unchanged.
-Every other base uses its own Dragonfly harness.
+Every other base uses its own Dragonfly harness. A second exact-base repair
+covers `8128f2feacc9fdc89c462ea058b81c01c8991bfa` (#987): that base pinned
+Valkey 9.2.2 while keeping the eight-column parser, so every row failed before
+timing. For that base only, rows and aggregation install the candidate
+harnesses after SHA-256 verification (`4f6fb981…2cac4b0d` for
+`pr-multicpu-performance.py`, `26fa53d3…a6670b2` for
+`pr-dragonfly-performance.py`); workloads, pipelines, thresholds, verdicts and
+evidence checks are unchanged.
 
 Dragonfly is an optional external benchmark target under BSL 1.1, not a Cargo
 dependency, vendored source, release-archive file or container component. CI

@@ -18,6 +18,40 @@ gate = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(gate)
 
 
+def historical_dragonfly_repair():
+    """Reconstruct the pre-9.2.2 Dragonfly harness bytes pinned for base be55."""
+    text = (ROOT / "scripts/pr-dragonfly-performance.py").read_text()
+    p999_constants = """# Valkey 9.2.2's official valkey-benchmark inserts p999_latency_ms between p99 and
+# max. Accept exactly that pinned shape or the legacy 8-column header; reject
+# missing, duplicate, reordered or unknown columns.
+CSV_HEADER_P999 = ["test", "rps", "avg_latency_ms", "min_latency_ms", "p50_latency_ms",
+                   "p95_latency_ms", "p99_latency_ms", "p999_latency_ms", "max_latency_ms"]
+"""
+    assert text.count(p999_constants) == 1
+    text = text.replace(p999_constants, "", 1)
+    p999_reader = """    reader = csv.DictReader(io.StringIO(text))
+    ensure(reader.fieldnames in (CSV_HEADER, CSV_HEADER_P999),
+           "missing/duplicate/unexpected CSV column")
+    rows = list(reader)
+    ensure(len(rows) == 1 and rows[0].get("test") == " ".join(workload_command(workload)), "wrong benchmark command")
+    metrics = parse_csv(text, workload)
+    if reader.fieldnames == CSV_HEADER_P999:
+        try:
+            p999 = float(rows[0]["p999_latency_ms"])
+        except (KeyError, TypeError, ValueError) as error:
+            raise ValueError("missing or malformed p999 latency") from error
+        ensure(math.isfinite(p999) and metrics["p99_latency_ms"] <= p999 <= metrics["max_latency_ms"],
+               "non-monotonic or invalid p999 latency")
+    return metrics"""
+    legacy_reader = """    reader = csv.DictReader(io.StringIO(text))
+    ensure(reader.fieldnames == CSV_HEADER, "missing/duplicate/unexpected CSV column")
+    rows = list(reader)
+    ensure(len(rows) == 1 and rows[0].get("test") == " ".join(workload_command(workload)), "wrong benchmark command")
+    return parse_csv(text, workload)"""
+    assert text.count(p999_reader) == 1
+    return text.replace(p999_reader, legacy_reader, 1).encode()
+
+
 class FakeAPI:
     def __init__(self):
         self.policy = json.loads((ROOT / ".github/main-ruleset.json").read_text())
@@ -86,7 +120,7 @@ class GatePolicyTests(unittest.TestCase):
             recovered = base.with_name("pr-dragonfly-recovery.py")
             for path in (base, repair):
                 path.parent.mkdir(parents=True)
-            repaired_source = (ROOT / "scripts/pr-dragonfly-performance.py").read_bytes()
+            repaired_source = historical_dragonfly_repair()
             # Reconstruct the old blob without needing history in shallow CI.
             broken_source, count = re.subn(rb"\ndef gate_passed\(rows\):\n.*?\n\ndef summary", b"\ndef summary",
                                            repaired_source, count=1, flags=re.S)
@@ -116,6 +150,76 @@ class GatePolicyTests(unittest.TestCase):
             self.assertEqual(output.read_text(), "path=base/scripts/pr-dragonfly-recovery.py\n")
             self.assertEqual(recovered.read_bytes(), repaired_source)
             self.assertEqual(base.read_bytes(), broken_source)
+
+    def test_broken_valkey_9_2_2_base_harness_repair_is_exact_and_pinned(self):
+        workflow = (ROOT / ".github/workflows/pr-multicpu-quality.yml").read_text()
+        broken = "8128f2feacc9fdc89c462ea058b81c01c8991bfa"
+        select_step = workflow.split("      - name: Select the protected harness from the base branch\n", 1)[1]
+        select_run = textwrap.dedent(select_step.split("        run: |\n", 1)[1].split("      - uses:", 1)[0])
+        multi = (ROOT / "scripts/pr-multicpu-performance.py").read_bytes()
+        dragonfly = (ROOT / "scripts/pr-dragonfly-performance.py").read_bytes()
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            for rel, data in (
+                ("base/scripts/pr-multicpu-performance.py", multi),
+                ("base/scripts/pr-dragonfly-performance.py", dragonfly),
+                ("candidate/scripts/pr-multicpu-performance.py", multi),
+                ("candidate/scripts/pr-dragonfly-performance.py", dragonfly),
+            ):
+                path = root / rel
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(data)
+            output = root / "output"
+
+            def select(server, sha, candidate_multi=multi, candidate_dragonfly=dragonfly):
+                (root / "candidate/scripts/pr-multicpu-performance.py").write_bytes(candidate_multi)
+                (root / "candidate/scripts/pr-dragonfly-performance.py").write_bytes(candidate_dragonfly)
+                output.write_text("")
+                return subprocess.run(["bash", "-e", "-c", select_run.replace("${{ matrix.server }}", server)],
+                                      cwd=root, capture_output=True,
+                                      env={**os.environ, "BASE_SOURCE": sha, "GITHUB_WORKSPACE": str(root),
+                                           "GITHUB_OUTPUT": str(output)})
+
+            normal = select("valkey", "0" * 40)
+            self.assertEqual(normal.returncode, 0, normal.stderr)
+            self.assertEqual(output.read_text(), f"path={root}/base/scripts/pr-multicpu-performance.py\n")
+            self.assertFalse((root / "base/scripts/pr-multicpu-recovery.py").exists())
+            for server, dest, pinned, tampered in (
+                ("valkey", "base/scripts/pr-multicpu-recovery.py", multi, multi + b"x"),
+                ("dragonfly", "base/scripts/pr-dragonfly-recovery.py", dragonfly, dragonfly + b"x"),
+            ):
+                (root / dest).unlink(missing_ok=True)
+                bad = select(server, broken,
+                             candidate_multi=tampered if server == "valkey" else multi,
+                             candidate_dragonfly=tampered if server == "dragonfly" else dragonfly)
+                self.assertGreater(bad.returncode, 0)
+                self.assertFalse((root / dest).exists())
+                good = select(server, broken)
+                self.assertEqual(good.returncode, 0, good.stderr)
+                self.assertEqual(output.read_text(), f"path={root}/{dest}\n")
+                self.assertEqual((root / dest).read_bytes(), pinned)
+
+        gate_step = workflow.split("      - name: Install the hash-pinned harness repair for the exact broken base\n", 1)[1]
+        gate_run = textwrap.dedent(gate_step.split("        run: |\n", 1)[1].split("      - name:", 1)[0])
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            for rel, data in (
+                ("base/scripts/pr-multicpu-performance.py", multi),
+                ("base/scripts/pr-dragonfly-performance.py", dragonfly),
+                ("broken-base-repair/scripts/pr-multicpu-performance.py", multi),
+                ("broken-base-repair/scripts/pr-dragonfly-performance.py", dragonfly),
+            ):
+                path = root / rel
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(data)
+            env = {**os.environ, "BASE_SOURCE": broken}
+            result = subprocess.run(["bash", "-e", "-c", gate_run], cwd=root, capture_output=True, env=env)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual((root / "base/scripts/pr-multicpu-recovery.py").read_bytes(), multi)
+            self.assertEqual((root / "base/scripts/pr-dragonfly-recovery.py").read_bytes(), dragonfly)
+            (root / "broken-base-repair/scripts/pr-dragonfly-performance.py").write_bytes(dragonfly + b"x")
+            tampered = subprocess.run(["bash", "-e", "-c", gate_run], cwd=root, capture_output=True, env=env)
+            self.assertGreater(tampered.returncode, 0)
 
     def test_live_rules_effective_branch_and_workflow_activation_all_must_match(self):
         api = FakeAPI()

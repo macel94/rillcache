@@ -201,15 +201,29 @@ jobs:
         env:
           BASE_SOURCE: ${{ needs.context.outputs.base }}
         run: |
+          # Exact broken base 8128f2fe pinned Valkey 9.2.2 whose generator adds
+          # p999_latency_ms; only that base may install the hash-pinned repaired
+          # harness beside the protected base helpers. Same thresholds/rows.
+          broken_base=8128f2feacc9fdc89c462ea058b81c01c8991bfa
           if [[ "${{ matrix.server }}" == valkey ]]; then
             harness="$GITHUB_WORKSPACE/base/scripts/pr-multicpu-performance.py"
-            if [[ ! -f "$harness" ]]; then
+            if [[ "$BASE_SOURCE" == "$broken_base" ]]; then
+              repair="$GITHUB_WORKSPACE/candidate/scripts/pr-multicpu-performance.py"
+              printf '%s  %s\n' 4f6fb98182c450ee56cd0f2dc4f23d00b1df2a85907871627e3ec1e32cac4b0d "$repair" | sha256sum --check
+              harness="$GITHUB_WORKSPACE/base/scripts/pr-multicpu-recovery.py"
+              install -m 0644 "$repair" "$harness"
+            elif [[ ! -f "$harness" ]]; then
               [[ "$BASE_SOURCE" == d94bd4e97906e517c30d056ddd2be24c0714f315 ]]
               harness="$GITHUB_WORKSPACE/candidate/scripts/pr-multicpu-performance.py"
             fi
           else
             harness="$GITHUB_WORKSPACE/base/scripts/pr-dragonfly-performance.py"
-            if [[ ! -f "$harness" ]]; then
+            if [[ "$BASE_SOURCE" == "$broken_base" ]]; then
+              repair="$GITHUB_WORKSPACE/candidate/scripts/pr-dragonfly-performance.py"
+              printf '%s  %s\n' 26fa53d3be71cf17858879fb7827cf255f78cb054ad3382d7025558caa6670b2 "$repair" | sha256sum --check
+              harness="$GITHUB_WORKSPACE/base/scripts/pr-dragonfly-recovery.py"
+              install -m 0644 "$repair" "$harness"
+            elif [[ ! -f "$harness" ]]; then
               [[ "$BASE_SOURCE" == acc875c57a5c09f82c28ef086a87c3ac9223faad ]]
               harness="$GITHUB_WORKSPACE/candidate/scripts/pr-dragonfly-performance.py"
             fi
@@ -323,6 +337,29 @@ jobs:
         with:
           pattern: multicpu-partial-*-${{ needs.context.outputs.pr }}-${{ github.sha }}-${{ github.run_attempt }}
           path: partials
+      - name: Fetch the row harness repair for the exact broken Valkey 9.2.2 base
+        if: needs.context.outputs.base == '8128f2feacc9fdc89c462ea058b81c01c8991bfa'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: broken-base-repair
+          sparse-checkout: |
+            scripts/pr-multicpu-performance.py
+            scripts/pr-dragonfly-performance.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Install the hash-pinned harness repair for the exact broken base
+        env:
+          BASE_SOURCE: ${{ needs.context.outputs.base }}
+        run: |
+          if [[ "$BASE_SOURCE" == 8128f2feacc9fdc89c462ea058b81c01c8991bfa ]]; then
+            vag=broken-base-repair/scripts/pr-multicpu-performance.py
+            drag=broken-base-repair/scripts/pr-dragonfly-performance.py
+            printf '%s  %s\n' 4f6fb98182c450ee56cd0f2dc4f23d00b1df2a85907871627e3ec1e32cac4b0d "$vag" | sha256sum --check
+            printf '%s  %s\n' 26fa53d3be71cf17858879fb7827cf255f78cb054ad3382d7025558caa6670b2 "$drag" | sha256sum --check
+            install -m 0644 "$vag" base/scripts/pr-multicpu-recovery.py
+            install -m 0644 "$drag" base/scripts/pr-dragonfly-recovery.py
+          fi
       - name: Merge and revalidate the Valkey cohort
         env:
           BASE_SOURCE: ${{ needs.context.outputs.base }}
@@ -330,11 +367,15 @@ jobs:
           mapfile -t dirs < <(find partials -maxdepth 1 -mindepth 1 -type d -name 'multicpu-partial-valkey-*' | sort)
           [[ "${#dirs[@]}" -eq 5 ]] || { echo "expected 5 Valkey partials, found ${#dirs[@]}"; exit 1; }
           args=(); for dir in "${dirs[@]}"; do args+=(--partial "$dir"); done
+          harness=base/scripts/pr-multicpu-performance.py
+          if [[ -f base/scripts/pr-multicpu-recovery.py ]]; then
+            harness=base/scripts/pr-multicpu-recovery.py
+          fi
           python3 base/scripts/merge-multicpu-gates.py \
-            --harness base/scripts/pr-multicpu-performance.py "${args[@]}" \
+            --harness "$harness" "${args[@]}" \
             --out evidence/valkey
           python3 base/scripts/merge-multicpu-gates.py \
-            --harness base/scripts/pr-multicpu-performance.py "${args[@]}" \
+            --harness "$harness" "${args[@]}" \
             --check evidence/valkey
       # Only the broken base from #735 needs the repair before it can test
       # itself. Valkey, both row producers, and the merger remain base-owned.
@@ -360,6 +401,8 @@ jobs:
             # Keep the selected harness beside the protected-base imports and pins.
             harness=base/scripts/pr-dragonfly-recovery.py
             install -m 0644 "$repair" "$harness"
+          elif [[ -f base/scripts/pr-dragonfly-recovery.py ]]; then
+            harness=base/scripts/pr-dragonfly-recovery.py
           fi
           test -f "$harness"
           printf 'path=%s\n' "$harness" >> "$GITHUB_OUTPUT"
