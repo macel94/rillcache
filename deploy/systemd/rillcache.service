@@ -1,8 +1,9 @@
 # Single-node Rillcache service unit for the declared production profile.
 #
-# This unit is intentionally a *single process*: the profile excludes
-# replication, failover and cluster topologies, so there is no standby, no
-# promotion and no shared journal. Recovery is a verified restore into an
+# This unit is intentionally a *single process*: it configures no replication,
+# failover or cluster topology, so there is no standby, no promotion and no
+# shared journal. Optional replication is a manual Rillcache-to-Rillcache link
+# outside this unit. Recovery is a verified restore into an
 # isolated directory followed by a validated start (see docs/persistence.md and
 # docs/containers.md). Do not add a second instance for the same --dir; the
 # journal's ownership lock would reject it and split-brain protection comes

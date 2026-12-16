@@ -29,6 +29,31 @@ fn compiled_binaries_provide_help_and_server_version() {
 }
 
 #[test]
+fn help_describes_bounded_replication_scope_without_the_old_disclaimer() {
+    let output = Command::new(env!("CARGO_BIN_EXE_rillcache"))
+        .arg("--help")
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "--help must exit successfully");
+    let help = String::from_utf8(output.stdout).unwrap();
+    for required in [
+        "one-level read-only full-sync",
+        "between Rillcache processes",
+        "not Redis/Valkey",
+        "automatic failover or RDB startup loading",
+    ] {
+        assert!(
+            help.contains(required),
+            "help is missing {required:?}:\n{help}"
+        );
+    }
+    assert!(
+        !help.contains("no RDB import, replication or HTTP protocol"),
+        "help must not deny the implemented replication scope:\n{help}"
+    );
+}
+
+#[test]
 fn invalid_cli_arguments_fail_with_usage_status() {
     for binary in [
         env!("CARGO_BIN_EXE_rillcache"),
