@@ -1,3 +1,5 @@
+mod xdelex;
+
 use super::data::{Consumer, ConsumerGroup, Pending, Stream, StreamEntry, StreamId};
 use super::notify::Category as NotifyCategory;
 use super::{ShardExecutor, arity, integer, internal_error};
@@ -291,6 +293,8 @@ impl ShardExecutor {
             self.xadd(a, out);
         } else if cmd.eq_ignore_ascii_case(b"XDEL") {
             self.xdel(a, out);
+        } else if cmd.eq_ignore_ascii_case(b"XDELEX") {
+            self.xdelex(a, out);
         } else if cmd.eq_ignore_ascii_case(b"XACK") {
             self.xack(a, out);
         } else if cmd.eq_ignore_ascii_case(b"XCLAIM") {
@@ -692,10 +696,7 @@ impl ShardExecutor {
         };
         let mut acknowledged = 0;
         for id in ids {
-            if let Some(pending) = group.pending.remove(&id) {
-                if let Some(consumer) = group.consumers.get_mut(&pending.consumer) {
-                    consumer.pending.remove(&id);
-                }
+            if xdelex::remove_pending(group, id) {
                 acknowledged += 1;
             }
         }
@@ -2354,6 +2355,62 @@ mod tests {
         let info = run(&store, &[b"XINFO", b"STREAM", b"s", b"FULL"]);
         assert!(!info.windows(5).any(|w| w == b"1-0"));
     }
+    #[test]
+    fn xdelex_validates_before_mutation_and_accounts_for_each_message_once() {
+        let store = ShardExecutor::new(1000);
+        assert_eq!(
+            run(&store, &[b"XDELEX", b"s", b"IDS", b"2", b"1", b"2"]),
+            b"*2\r\n:-1\r\n:-1\r\n"
+        );
+        for id in [b"1-0", b"2-0"] {
+            assert!(run(&store, &[b"XADD", b"s", id, b"f", b"abc"]).starts_with(b"$3"));
+        }
+        let before = store.data.borrow().payload_bytes;
+        for invalid in [
+            &[
+                b"XDELEX".as_slice(),
+                b"s",
+                b"DELREF",
+                b"IDS",
+                b"2",
+                b"1",
+                b"bad",
+            ][..],
+            &[b"XDELEX", b"s", b"IDS", b"2", b"1"],
+            &[b"XDELEX", b"s", b"IDS", b"0", b"1"],
+            &[b"XDELEX", b"s", b"IDS", b"9223372036854775807", b"1"],
+            &[b"XDELEX", b"s", b"ACKED", b"KEEPREF", b"IDS", b"1", b"1"],
+            &[b"XDELEX", b"s", b"IDS", b"1", b"1", b"2"],
+        ] {
+            assert!(run(&store, invalid).starts_with(b"-ERR"));
+            assert_eq!(run(&store, &[b"XLEN", b"s"]), b":2\r\n");
+            assert_eq!(store.data.borrow().payload_bytes, before);
+        }
+        assert_eq!(
+            run(
+                &store,
+                &[b"xdelex", b"s", b"keepref", b"ids", b"3", b"2", b"2", b"8"]
+            ),
+            b"*3\r\n:1\r\n:-1\r\n:-1\r\n"
+        );
+        assert_eq!(
+            run(&store, &[b"XDELEX", b"s", b"IDS", b"1", b"1", b"DELREF"]),
+            b"*1\r\n:1\r\n"
+        );
+        let data = store.data.borrow();
+        assert_eq!(data.payload_bytes, before - 8);
+        let stream = data
+            .entries
+            .get(b"s".as_slice())
+            .unwrap()
+            .stream
+            .as_ref()
+            .unwrap();
+        assert_eq!(stream.max_deleted, stream.last_generated);
+        assert_eq!(stream.max_deleted.ms, 2);
+        assert_eq!(stream.entries_added, 2);
+    }
+
     #[test]
     fn xdel_preserves_pending_references_in_groups_and_consumers() {
         let store = ShardExecutor::new(1000);

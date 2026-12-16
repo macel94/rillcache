@@ -20,6 +20,21 @@ owned value/tree after checking NX rejection and final payload admission.
   failure leaves the previous stream intact. XADD trim publishes the `xadd`
   event only; use XTRIM when an `xtrim` event is required.
 - `XDEL key id [id ...]`, `XLEN key`.
+- `XDELEX key [KEEPREF|DELREF|ACKED] IDS count id [id ...]` returns one
+  integer per ID in request order. `1` means deleted and `-1` means absent
+  (including a repeated successful deletion). The default `KEEPREF` leaves
+  pending references as `XDEL` does. `DELREF` also removes each ID from every
+  group and consumer pending list, even if its payload was already deleted.
+  `ACKED` returns `2` instead of deleting when any group cursor is behind the
+  ID or any group still has it pending. This check precedes the payload lookup;
+  without groups there is no restriction. A missing key returns all `-1`.
+  Only one `IDS` block is accepted. Its positive count must match the supplied
+  IDs; a policy may also follow that block. Existing streams validate every ID
+  before deletion. Replies are bounded by the request argument limit. `ACKED`
+  and `DELREF` inspect up to all groups per ID. Pending-only cleanup is
+  journaled via the existing stream snapshot path but emits no `xdel` event;
+  removing one or more live messages emits one `xdel` event. This does not
+  add `XACKDEL` or change the journal or trimming formats.
 - `XGROUP CREATE key group id|$ [MKSTREAM]`, `SETID`, `DESTROY`, `CREATECONSUMER`
   and `DELCONSUMER`. `CREATECONSUMER` returns 1 for a new consumer, or 0 without
   changing an existing consumer's activity timestamp, pending deliveries,
@@ -57,7 +72,7 @@ owned value/tree after checking NX rejection and final payload admission.
   cursor and retention counters, for example after restore. The key must exist
   and the last ID cannot be below the greatest retained entry or the effective
   max-deleted ID. `ENTRIESADDED` cannot be below the retained length. `XADD`
-  increments entries-added even when the new entry is trimmed; `XDEL`, `XTRIM`
+  increments entries-added even when the new entry is trimmed; `XDEL`, `XDELEX`, `XTRIM`
   and XADD trimming advance max-deleted-entry-id.
 - `XINFO GROUPS key` and `XINFO CONSUMERS key group` expose group name, consumer
   count, pending count, last-delivered ID, `entries-read` when known and

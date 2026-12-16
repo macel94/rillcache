@@ -4,8 +4,8 @@
     "matrix": "docs/production-readiness/command-matrix.md",
     "corpus": "tests/reference_baseline.rs"
   },
-  "advertised": 248,
-  "covered": 201,
+  "advertised": 249,
+  "covered": 202,
   "uncovered": 47,
   "corpus_commands_outside_matrix": [],
   "covered_commands": {
@@ -168,10 +168,11 @@
     "waitaof": 2,
     "watch": 4,
     "xack": 4,
-    "xadd": 12,
+    "xadd": 14,
     "xautoclaim": 2,
     "xclaim": 2,
     "xdel": 2,
+    "xdelex": 1,
     "xgroup": 4,
     "xlen": 10,
     "xrange": 6,

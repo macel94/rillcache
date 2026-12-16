@@ -2761,6 +2761,11 @@ fn notification_events(
     let Some(command) = arguments.first() else {
         return Vec::new();
     };
+    // DELREF can change only pending references. Redis publishes xdel only
+    // when at least one per-ID result reports a removed message.
+    if command.eq_ignore_ascii_case(b"XDELEX") && !reply.windows(4).any(|w| w == b":1\r\n") {
+        return Vec::new();
+    }
     if command.eq_ignore_ascii_case(b"MSETEX") {
         return msetex_notification_events(data, arguments, keys, flags, reply);
     }
@@ -3118,7 +3123,7 @@ fn event_for(
         "zremrangebyscore" => ("zremrangebyscore", NotifyCategory::Zset),
         "zremrangebylex" => ("zremrangebylex", NotifyCategory::Zset),
         "xadd" => ("xadd", NotifyCategory::Stream),
-        "xdel" => ("xdel", NotifyCategory::Stream),
+        "xdel" | "xdelex" => ("xdel", NotifyCategory::Stream),
         "xgroup" => ("xgroup", NotifyCategory::Stream),
         "xreadgroup" => ("xreadgroup", NotifyCategory::Stream),
         "xack" => ("xack", NotifyCategory::Stream),

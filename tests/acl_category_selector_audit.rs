@@ -304,7 +304,7 @@ fn acl_categories_cat_dryrun_dispatch_and_selector_precedence_match_in_every_mod
         );
         let fast = bulk_array(command(&mut admin, &[b"ACL", b"CAT", b"fast"]));
         let slow = bulk_array(command(&mut admin, &[b"ACL", b"CAT", b"slow"]));
-        for name in ["bitfield_ro", "xadd", "xdel", "time"] {
+        for name in ["bitfield_ro", "xadd", "xdel", "xdelex", "time"] {
             assert!(
                 fast.iter().any(|entry| entry == name),
                 "@fast omitted {name}"

@@ -51,10 +51,10 @@ python3 scripts/command_matrix.py --spawn target/debug/rillcache --write
 | Row set | Count |
 | --- | --- |
 | Pinned upstream names | 500 |
-| Advertised by the tested head | 248 |
+| Advertised by the tested head | 249 |
 | Advertised and absent from both references | 1 |
-| Upstream top-level commands not advertised | 84 |
-| ... returning the standard unknown-command error | 81 |
+| Upstream top-level commands not advertised | 83 |
+| ... returning the standard unknown-command error | 80 |
 | ... returning a named capability error | 3 |
 | ... returning another argument error | 0 |
 | Subcommands of advertised containers | 145 |
@@ -66,7 +66,7 @@ python3 scripts/command_matrix.py --spawn target/debug/rillcache --write
 
 ## Advertised commands
 
-All 248 names returned by `COMMAND`, with the advertised
+All 249 names returned by `COMMAND`, with the advertised
 metadata and whether each pinned reference also reports the name.
 
 | Command | Arity | Flags | Redis | Valkey |
@@ -277,6 +277,7 @@ metadata and whether each pinned reference also reports the name.
 | `xautoclaim` | -6 | write, fast | -6 | -6 |
 | `xclaim` | -6 | write, fast | -6 | -6 |
 | `xdel` | -3 | write, fast | -3 | -3 |
+| `xdelex` | -5 | write, fast | -5 | -5 |
 | `xgroup` | -2 | write | -2 | -2 |
 | `xinfo` | -2 | readonly | -2 | -2 |
 | `xlen` | 2 | readonly, fast | 2 | 2 |
@@ -407,7 +408,6 @@ absent command fails explicitly instead of silently succeeding or hanging.
 | `trimslots` | -5 | absent | `ERR unknown command` |
 | `xackdel` | -6 | -6 | `ERR unknown command` |
 | `xcfgset` | -2 | absent | `ERR unknown command` |
-| `xdelex` | -5 | -5 | `ERR unknown command` |
 | `xidmprecord` | 5 | absent | `ERR unknown command` |
 | `xnack` | -7 | absent | `ERR unknown command` |
 | `zmove` | -4 | absent | `ERR unknown command` |
