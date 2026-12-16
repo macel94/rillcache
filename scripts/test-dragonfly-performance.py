@@ -21,11 +21,15 @@ SPEC.loader.exec_module(gate)
 HEADER = ("test", "rps", "avg_latency_ms", "min_latency_ms", "p50_latency_ms", "p95_latency_ms", "p99_latency_ms", "max_latency_ms")
 
 
-def csv_record(workload, rate=101):
+def csv_record(workload, rate=101, p999=None):
     text = io.StringIO()
     writer = csv.writer(text)
-    writer.writerow(HEADER)
-    writer.writerow([" ".join(gate.workload_command(workload)), rate, .2, .1, .2, .3, .4, .5])
+    if p999 is None:
+        writer.writerow(HEADER)
+        writer.writerow([" ".join(gate.workload_command(workload)), rate, .2, .1, .2, .3, .4, .5])
+    else:
+        writer.writerow(HEADER[:7] + ("p999_latency_ms", "max_latency_ms"))
+        writer.writerow([" ".join(gate.workload_command(workload)), rate, .2, .1, .2, .3, .4, p999, .5])
     return text.getvalue()
 
 
@@ -198,6 +202,37 @@ class GateTests(unittest.TestCase):
                 result = gate.read_json(root / "command.json")
                 result.update(changes)
                 gate.save(root / "command.json", result)
+                with self.assertRaises(ValueError): gate.read_generator(root, "set-nx-existing", args)
+
+    def test_pinned_valkey_9_2_p999_csv_column_and_header_edges(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            args = self.generator_fixture(root)
+            (root / "stdout.log").write_text(csv_record("set-nx-existing", p999=.45))
+            self.assertEqual(101, gate.read_generator(root, "set-nx-existing", args)["rps"])
+            (root / "stdout.log").write_text(csv_record("set-nx-existing", p999=.41))
+            gate.read_generator(root, "set-nx-existing", args)
+            for bad in (.39, .51, "nan", -1):
+                (root / "stdout.log").write_text(csv_record("set-nx-existing", p999=bad))
+                with self.assertRaises(ValueError): gate.read_generator(root, "set-nx-existing", args)
+            # Unknown, duplicate, reordered or truncated headers stay rejected.
+            header = ["test", "rps", "avg_latency_ms", "min_latency_ms", "p50_latency_ms",
+                      "p95_latency_ms", "p99_latency_ms", "p999_latency_ms", "max_latency_ms"]
+            def text_for(fields):
+                out = io.StringIO()
+                writer = csv.writer(out)
+                writer.writerow(fields)
+                values = [" ".join(gate.workload_command("set-nx-existing")), 101, .2, .1, .2, .3, .4, .45, .5]
+                writer.writerow(values[:len(fields)])
+                return out.getvalue()
+            for bad_fields in (
+                [f if f != "p999_latency_ms" else "p99_latency_ms" for f in header],
+                [f if f != "p999_latency_ms" else "p100_latency_ms" for f in header],
+                header[:7] + ["max_latency_ms", "p999_latency_ms"],
+                header[:8],
+                header + ["extra"],
+            ):
+                (root / "stdout.log").write_text(text_for(bad_fields))
                 with self.assertRaises(ValueError): gate.read_generator(root, "set-nx-existing", args)
 
     def test_short_old_quantized_samples_and_invalid_durations_cannot_pass(self):
