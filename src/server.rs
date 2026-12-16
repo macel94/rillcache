@@ -332,6 +332,10 @@ pub struct Config {
     /// Declared maximum encoded snapshot transfer. Zero derives four times the
     /// payload budget plus 16 MiB of protocol overhead.
     pub replica_snapshot_max_bytes: usize,
+    /// Opt-in outbound replica TLS 1.3 trust roots (bounded PEM CA bundle).
+    pub replica_tls_ca_file: Option<PathBuf>,
+    /// Optional expected replica TLS identity; defaults to the `REPLICAOF` host.
+    pub replica_tls_server_name: Option<String>,
     /// Optional plaintext Unix-domain-socket listener path. Unix only; binds in
     /// addition to the TCP listener and never replaces it. Existing paths are
     /// refused rather than unlinked.
@@ -435,6 +439,8 @@ impl std::fmt::Debug for Config {
                 "replica_snapshot_max_bytes",
                 &self.replica_snapshot_max_bytes,
             )
+            .field("replica_tls_ca_file", &self.replica_tls_ca_file)
+            .field("replica_tls_server_name", &self.replica_tls_server_name)
             .field("unixsocket", &self.unixsocket)
             .field("unixsocketperm", &format!("{:04o}", self.unixsocketperm))
             .finish()
@@ -505,6 +511,8 @@ impl Default for Config {
             masterauth: None,
             masteruser: None,
             replica_snapshot_max_bytes: 0,
+            replica_tls_ca_file: None,
+            replica_tls_server_name: None,
             unixsocket: None,
             unixsocketperm: 0o700,
         }
@@ -717,6 +725,15 @@ impl Config {
             || (self.replica_snapshot_max_bytes != 0
                 && self.replica_snapshot_max_bytes < 1024 * 1024)
             || self
+                .replica_tls_ca_file
+                .as_ref()
+                .is_some_and(|path| path.as_os_str().is_empty())
+            || (self.replica_tls_server_name.is_some() && self.replica_tls_ca_file.is_none())
+            || self
+                .replica_tls_server_name
+                .as_deref()
+                .is_some_and(|name| !crate::engine::valid_replica_tls_server_name(name))
+            || self
                 .unixsocket
                 .as_ref()
                 .is_some_and(|path| path.as_os_str().is_empty())
@@ -730,8 +747,16 @@ impl Config {
         {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,
-                "idle timeout must be positive and frame assembly timeout absent or 1 ms..=600 s; frame limit must be at most 512 MiB, bulk limit must fit within frame limit, requirepass must be 1..=1024 bytes, requirepass and aclfile are mutually exclusive, the audit log needs a nonempty path and a 1 KiB..=1 GiB bound, AOF authentication needs a nonempty key path, --appendonly yes and no migration flag without a key, and a rollback anchor needs both authentication and the journal, TLS needs a distinct bind address plus certificate and key, client-certificate ACL mappings require an mTLS CA and valid enabled ACL users, a mapping file requires the mTLS CA and reload trigger and cannot be combined with inline mappings, SNI names must be unique valid DNS names with at most 128 identities, OCSP fetching needs a TLS listener, an OCSP staple file and a reload trigger, an http:// identifier, a 100..=10000 ms timeout, 1..=5 attempts and a refresh margin of at most one day, the journal needs a basename without path separators in a nonempty directory, --unixsocket needs a nonempty path with a mode in 000..=777 on Unix and cannot be combined with --storage-owners above 1",
+                "idle timeout must be positive and frame assembly timeout absent or 1 ms..=600 s; frame limit must be at most 512 MiB, bulk limit must fit within frame limit, requirepass must be 1..=1024 bytes, requirepass and aclfile are mutually exclusive, the audit log needs a nonempty path and a 1 KiB..=1 GiB bound, AOF authentication needs a nonempty key path, --appendonly yes and no migration flag without a key, and a rollback anchor needs both authentication and the journal, TLS needs a distinct bind address plus certificate and key, client-certificate ACL mappings require an mTLS CA and valid enabled ACL users, a mapping file requires the mTLS CA and reload trigger and cannot be combined with inline mappings, SNI names must be unique valid DNS names with at most 128 identities, OCSP fetching needs a TLS listener, an OCSP staple file and a reload trigger, an http:// identifier, a 100..=10000 ms timeout, 1..=5 attempts and a refresh margin of at most one day, the journal needs a basename without path separators in a nonempty directory, replica TLS needs a nonempty CA file and a valid DNS or IP server name (server name requires the CA file), --unixsocket needs a nonempty path with a mode in 000..=777 on Unix and cannot be combined with --storage-owners above 1",
             ));
+        }
+        if let Some(path) = &self.replica_tls_ca_file {
+            crate::engine::validate_replica_tls_ca(path).map_err(|_| {
+                io::Error::new(
+                    io::ErrorKind::InvalidInput,
+                    "replica TLS CA file must be a readable PEM bundle of 1..=128 certificates (max 1 MiB)",
+                )
+            })?;
         }
         if self.secure_secret_files {
             if self
@@ -1015,6 +1040,9 @@ impl Server {
         store.set_eviction_policy(config.maxmemory_policy);
         store.set_notify_flags(config.notify_keyspace_events);
         store.set_command_budget(config.global_command_budget, config.user_command_budget);
+        if let Some(path) = &config.replica_tls_ca_file {
+            store.set_replication_tls(path, config.replica_tls_server_name.clone())?;
+        }
         let listener = TcpListener::bind(config.bind_addr)?;
         listener.set_nonblocking(true)?;
         // The optional Unix-domain listener is bound beside TCP and owns the
@@ -1904,6 +1932,15 @@ fn serve_client(
             stream.set_frame_assembly_deadline(
                 frame_deadline.deadline(context.frame_assembly_timeout),
             );
+            if session.is_replicating() && !polling {
+                // The handshake flips this flag during dispatch; loop back so the
+                // polling read timeout is installed before pumping snapshot slices.
+                if !output.is_empty() {
+                    stream.write_all_bounded(&output)?;
+                    output.clear();
+                }
+                continue;
+            }
             if !output.is_empty() {
                 stream.write_all_bounded(&output)?;
                 output.clear();
@@ -1940,6 +1977,7 @@ fn serve_client(
             let room = (limits.max_frame_bytes - input.len()).min(chunk.len());
             let polling = session.is_subscribed()
                 || session.is_monitoring()
+                || session.is_replicating()
                 || session.is_blocked()
                 || session.is_paused();
             if polling != subscriber_timeout {
@@ -1986,6 +2024,7 @@ fn serve_client(
                         io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut
                     ) && (session.is_subscribed()
                         || session.is_monitoring()
+                        || session.is_replicating()
                         || session.is_blocked()
                         || session.is_paused()) =>
                 {

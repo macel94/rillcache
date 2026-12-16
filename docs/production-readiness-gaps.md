@@ -748,14 +748,17 @@ This is checklist state, not a production claim.
   point; a replica is a warm read-only copy). Explicitly not implemented and
   still failing closed: `PSYNC`/`SYNC` RDB transfer, partial resynchronisation and
   backlog, `REPLCONF` acknowledgements, `WAIT` blocking on acknowledgements,
-  mixed-version peers, outbound TLS, chained replicas, Sentinel, automatic
-  failover and cluster routing. Evidence: `tests/replication.rs` (two instances in
+  mixed-version peers, chained replicas, Sentinel, automatic failover and
+  cluster routing. Opt-in outbound TLS 1.3 with explicit trust roots and
+  verified server identity is implemented separately (issue #984). Evidence: `tests/replication.rs` (two instances in
   all three execution modes: every supported type, live ordering, `READONLY`
   including `MULTI`/`EXEC`, detach/re-attach, primary restart and reconnect,
   append-only primary replay, oversized-snapshot failure that keeps the previous
   dataset, a non-reading replica disconnected within the declared bound,
-  authenticated handshake and joined shutdown), `tests/replication_boundary.rs`
-  and `tests/security_gate.rs`. The pinned-native `Replication exclusion vs
+  authenticated handshake and joined shutdown; TLS full sync/reconnect,
+  wrong-name/untrusted-CA refusal, stalled handshake bound and no credential or
+  plaintext fallback), `tests/replication_boundary.rs` and
+  `tests/security_gate.rs`. The pinned-native `Replication exclusion vs
   pinned replicas` job still starts Redis 8.12.2 and Valkey 9.2.2 with
   `--replicaof` against the candidate and requires `master_link_status:down`,
   replica `DBSIZE 0`, no `+FULLRESYNC`/`+CONTINUE` and an unchanged candidate: the

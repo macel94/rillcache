@@ -68,6 +68,16 @@ mod unsupported;
 mod xxh3;
 pub use acl_log::AclLogEntry;
 
+/// Validate an outbound replication TLS trust-root bundle.
+pub(crate) fn validate_replica_tls_ca(path: &std::path::Path) -> std::io::Result<()> {
+    replication::validate_tls_ca_file(path)
+}
+
+/// Whether a configured outbound replication TLS identity parses.
+pub(crate) fn valid_replica_tls_server_name(name: &str) -> bool {
+    replication::valid_tls_server_name(name)
+}
+
 /// SHA-256 fingerprint for a verified TLS client certificate's leaf DER.
 pub(crate) fn tls_certificate_fingerprint(certificate_der: &[u8]) -> [u8; 32] {
     sha256::digest(certificate_der)

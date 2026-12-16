@@ -20,17 +20,22 @@
 //!
 //! Non-goals of this increment: `PSYNC`/`SYNC`/RDB transfer, partial
 //! resynchronisation and a backlog, promotion/failover (`REPLICAOF NO ONE`
-//! only detaches), Sentinel, cluster, chained replicas, outbound TLS and
-//! mixed Redis/Valkey peers. A replica that falls behind its bounded sink is
-//! disconnected and must full-resynchronise again.
+//! only detaches), Sentinel, cluster, chained replicas and mixed Redis/Valkey
+//! peers. A replica that falls behind its bounded sink is disconnected and must
+//! full-resynchronise again. Outbound TLS 1.3 is an opt-in transport with
+//! explicit trust roots and verified identity; plaintext remains the default.
 
 use std::collections::BTreeMap;
 use std::io::{ErrorKind, Read, Write};
-use std::net::{TcpStream, ToSocketAddrs};
+use std::net::{IpAddr, TcpStream, ToSocketAddrs};
+use std::path::Path;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::mpsc::SyncSender;
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::{Duration, Instant};
+
+use rustls::pki_types::pem::PemObject;
+use rustls::pki_types::{CertificateDer, ServerName};
 
 use super::data::Data;
 use super::{ServerServices, ShardExecutor, Store, journal};
@@ -58,6 +63,8 @@ pub(crate) const SNAPSHOT_PUMP_BYTES: usize = 1024 * 1024;
 const SNAPSHOT_KEYS_PER_CHUNK: usize = 64;
 /// Outbound connection and I/O deadlines.
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(2);
+const TLS_HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(2);
+const TLS_POLL_SLICE: Duration = Duration::from_millis(20);
 const IO_TIMEOUT: Duration = Duration::from_millis(20);
 /// Bound on one owner round trip made by the replica applier.
 const APPLY_TIMEOUT: Duration = Duration::from_secs(5);
@@ -123,6 +130,12 @@ struct MasterAuth {
     password: Vec<u8>,
 }
 
+#[derive(Clone)]
+struct ReplicaTls {
+    config: Arc<rustls::ClientConfig>,
+    server_name: Option<String>,
+}
+
 struct Link {
     sender: SyncSender<Vec<u8>>,
     port: u16,
@@ -152,6 +165,7 @@ pub(crate) struct Replication {
     next_id: AtomicU64,
     status: Mutex<UpstreamStatus>,
     master_auth: RwLock<Option<MasterAuth>>,
+    tls: RwLock<Option<ReplicaTls>>,
     needs_auth: AtomicBool,
     snapshot_max_bytes: AtomicUsize,
     worker_attached: AtomicBool,
@@ -188,6 +202,7 @@ impl Replication {
             next_id: AtomicU64::new(1),
             status: Mutex::new(UpstreamStatus::default()),
             master_auth: RwLock::new(None),
+            tls: RwLock::new(None),
             needs_auth: AtomicBool::new(false),
             snapshot_max_bytes: AtomicUsize::new(snapshot_max_bytes),
             worker_attached: AtomicBool::new(false),
@@ -247,6 +262,19 @@ impl Replication {
 
     fn master_auth(&self) -> Option<MasterAuth> {
         self.master_auth.read().ok().and_then(|auth| auth.clone())
+    }
+
+    fn set_tls(&self, config: Arc<rustls::ClientConfig>, server_name: Option<String>) {
+        if let Ok(mut tls) = self.tls.write() {
+            *tls = Some(ReplicaTls {
+                config,
+                server_name,
+            });
+        }
+    }
+
+    fn tls_config(&self) -> Option<ReplicaTls> {
+        self.tls.read().ok().and_then(|tls| tls.clone())
     }
 
     pub(crate) fn needs_auth(&self) -> bool {
@@ -516,7 +544,119 @@ pub(crate) fn valid_announced_port(value: &[u8]) -> Option<u16> {
     text.parse::<u16>().ok().filter(|port| *port != 0)
 }
 
-fn read_status(stream: &mut TcpStream, buffer: &mut Vec<u8>) -> Result<String, String> {
+enum UpstreamStream {
+    Plain(TcpStream),
+    Tls(Box<rustls::StreamOwned<rustls::ClientConnection, TcpStream>>),
+}
+
+impl Read for UpstreamStream {
+    fn read(&mut self, bytes: &mut [u8]) -> std::io::Result<usize> {
+        match self {
+            Self::Plain(stream) => stream.read(bytes),
+            Self::Tls(stream) => stream.read(bytes),
+        }
+    }
+}
+
+impl Write for UpstreamStream {
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+        match self {
+            Self::Plain(stream) => stream.write(bytes),
+            Self::Tls(stream) => stream.write(bytes),
+        }
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        match self {
+            Self::Plain(stream) => stream.flush(),
+            Self::Tls(stream) => stream.flush(),
+        }
+    }
+}
+
+/// Read and parse an explicit PEM trust-root bundle for outbound replication.
+/// The file is bounded and must contain at least one CA certificate.
+fn load_tls_client_config(path: &Path) -> std::io::Result<Arc<rustls::ClientConfig>> {
+    let file = std::fs::File::open(path).map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "could not open replica TLS CA file",
+        )
+    })?;
+    let mut bytes = Vec::new();
+    file.take(1024 * 1024 + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| {
+            std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "could not read replica TLS CA file",
+            )
+        })?;
+    if bytes.len() > 1024 * 1024 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "replica TLS CA file exceeds 1 MiB",
+        ));
+    }
+    let mut roots = rustls::RootCertStore::empty();
+    for certificate in CertificateDer::pem_slice_iter(&bytes) {
+        if roots.len() >= 128 {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "replica TLS CA file exceeds 128 certificates",
+            ));
+        }
+        roots
+            .add(certificate.map_err(|_| {
+                std::io::Error::new(
+                    std::io::ErrorKind::InvalidInput,
+                    "invalid replica TLS CA certificate",
+                )
+            })?)
+            .map_err(|_| {
+                std::io::Error::new(
+                    std::io::ErrorKind::InvalidInput,
+                    "invalid replica TLS CA certificate",
+                )
+            })?;
+    }
+    if roots.is_empty() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "replica TLS CA file contains no certificates",
+        ));
+    }
+    let config = rustls::ClientConfig::builder_with_provider(Arc::new(
+        rustls::crypto::ring::default_provider(),
+    ))
+    .with_protocol_versions(&[&rustls::version::TLS13])
+    .map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "could not configure replica TLS",
+        )
+    })?
+    .with_root_certificates(roots)
+    .with_no_client_auth();
+    Ok(Arc::new(config))
+}
+
+fn parse_server_name(name: &str) -> Result<ServerName<'static>, String> {
+    if let Ok(address) = name.parse::<IpAddr>() {
+        return Ok(ServerName::IpAddress(address.into()));
+    }
+    ServerName::try_from(name.to_owned()).map_err(|_| "invalid replica TLS server name".to_string())
+}
+
+pub(crate) fn validate_tls_ca_file(path: &Path) -> std::io::Result<()> {
+    load_tls_client_config(path).map(|_| ())
+}
+
+pub(crate) fn valid_tls_server_name(name: &str) -> bool {
+    parse_server_name(name).is_ok()
+}
+
+fn read_status(stream: &mut impl Read, buffer: &mut Vec<u8>) -> Result<String, String> {
     loop {
         if let Some(position) = buffer.windows(2).position(|window| window == b"\r\n") {
             let line = buffer[..position].to_vec();
@@ -540,7 +680,7 @@ fn read_status(stream: &mut TcpStream, buffer: &mut Vec<u8>) -> Result<String, S
     }
 }
 
-fn write_request(stream: &mut TcpStream, arguments: &[&[u8]]) -> Result<(), String> {
+fn write_request(stream: &mut impl Write, arguments: &[&[u8]]) -> Result<(), String> {
     let mut frame = Vec::new();
     encode_request(arguments, &mut frame);
     stream
@@ -555,7 +695,7 @@ type UpstreamFrame = (Vec<Vec<u8>>, usize);
 /// frame was available before the read timeout; callers re-check shutdown and
 /// the requested upstream before retrying.
 fn next_request(
-    stream: &mut TcpStream,
+    stream: &mut impl Read,
     buffer: &mut Vec<u8>,
     limits: Limits,
 ) -> Result<Option<UpstreamFrame>, String> {
@@ -666,18 +806,78 @@ fn run_link(
 ) -> Result<(), String> {
     let replication = &services.replication;
     replication.note_state(request, UpstreamState::Connecting);
+    let tls = replication.tls_config();
+    let server_name = match &tls {
+        Some(tls) => {
+            let name = tls.server_name.as_deref().unwrap_or(&request.host);
+            Some(parse_server_name(name)?)
+        }
+        None => None,
+    };
     let address = resolve(&request.host, request.port)?;
-    let mut stream = TcpStream::connect_timeout(&address, CONNECT_TIMEOUT)
+    let tcp = TcpStream::connect_timeout(&address, CONNECT_TIMEOUT)
         .map_err(|error| format!("cannot connect to upstream {address}: {error}"))?;
-    stream
-        .set_nodelay(true)
+    tcp.set_nodelay(true)
         .map_err(|error| format!("cannot configure upstream socket: {error}"))?;
-    stream
-        .set_read_timeout(Some(IO_TIMEOUT))
+    tcp.set_read_timeout(Some(IO_TIMEOUT))
         .map_err(|error| format!("cannot configure upstream timeout: {error}"))?;
-    stream
-        .set_write_timeout(Some(APPLY_TIMEOUT))
+    tcp.set_write_timeout(Some(APPLY_TIMEOUT))
         .map_err(|error| format!("cannot configure upstream timeout: {error}"))?;
+
+    let mut stream = match (tls, server_name) {
+        (Some(tls), Some(server_name)) => {
+            let connection = rustls::ClientConnection::new(tls.config, server_name)
+                .map_err(|_| "could not configure upstream TLS".to_string())?;
+            let mut tls_stream = rustls::StreamOwned::new(connection, tcp);
+            let deadline = Instant::now() + TLS_HANDSHAKE_TIMEOUT;
+            while tls_stream.conn.is_handshaking() {
+                if stopping.load(Ordering::Acquire) || services.shutdown_requested() {
+                    return Ok(());
+                }
+                if !replication.request_matches(request.id) {
+                    return Ok(());
+                }
+                let now = Instant::now();
+                let Some(remaining) = deadline.checked_duration_since(now) else {
+                    return Err("upstream TLS handshake timed out".into());
+                };
+                let slice = remaining.min(TLS_POLL_SLICE);
+                tls_stream
+                    .sock
+                    .set_read_timeout(Some(slice))
+                    .map_err(|error| format!("cannot configure upstream timeout: {error}"))?;
+                tls_stream
+                    .sock
+                    .set_write_timeout(Some(slice))
+                    .map_err(|error| format!("cannot configure upstream timeout: {error}"))?;
+                match tls_stream.conn.complete_io(&mut tls_stream.sock) {
+                    Ok(_) => {}
+                    Err(error)
+                        if matches!(
+                            error.kind(),
+                            ErrorKind::WouldBlock | ErrorKind::TimedOut | ErrorKind::Interrupted
+                        ) =>
+                    {
+                        continue;
+                    }
+                    Err(error) => {
+                        return Err(format!("upstream TLS handshake failed: {error}"));
+                    }
+                }
+            }
+            tls_stream
+                .sock
+                .set_read_timeout(Some(IO_TIMEOUT))
+                .map_err(|error| format!("cannot configure upstream timeout: {error}"))?;
+            tls_stream
+                .sock
+                .set_write_timeout(Some(APPLY_TIMEOUT))
+                .map_err(|error| format!("cannot configure upstream timeout: {error}"))?;
+            UpstreamStream::Tls(Box::new(tls_stream))
+        }
+        (None, None) => UpstreamStream::Plain(tcp),
+        _ => return Err("replica TLS configuration is incomplete".into()),
+    };
 
     let mut buffer = Vec::new();
     if replication.auth_required(services) {
@@ -892,6 +1092,16 @@ impl ServerServices {
 
     pub(crate) fn set_master_auth(&self, user: Option<Vec<u8>>, password: Vec<u8>) {
         self.replication.set_master_auth(user, password);
+    }
+
+    pub(crate) fn set_replication_tls(
+        &self,
+        ca_file: &Path,
+        server_name: Option<String>,
+    ) -> std::io::Result<()> {
+        let config = load_tls_client_config(ca_file)?;
+        self.replication.set_tls(config, server_name);
+        Ok(())
     }
 }
 

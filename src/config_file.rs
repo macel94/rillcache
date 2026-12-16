@@ -61,6 +61,8 @@ const SUPPORTED: &[&str] = &[
     "masterauth",
     "masterauth-file",
     "masteruser",
+    "replica-tls-ca-file",
+    "replica-tls-server-name",
     "replica-snapshot-max-bytes",
     "tls-bind",
     "tls-cert-file",
