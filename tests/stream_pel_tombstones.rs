@@ -331,6 +331,77 @@ fn trimmed_stream_pending_ids_survive_replay_without_reintroducing_payloads() {
 }
 
 #[test]
+fn xdelex_respects_each_group_and_replays_reference_only_cleanup() {
+    let dir = temp_dir("xdelex");
+    let server = start(&dir, true, FsyncPolicy::Always);
+    let mut c = connect(&server);
+    for id in [b"1-0", b"2-0", b"3-0"] {
+        assert!(call(&mut c, &[b"XADD", b"s", id, b"f", b"v"]).starts_with(b"$3"));
+    }
+    for g in [b"a", b"b"] {
+        send(&mut c, &[b"XGROUP", b"CREATE", b"s", g, b"0"], b"+OK\r\n");
+        let count = if g == b"a" { b"3" } else { b"2" };
+        assert!(
+            call(
+                &mut c,
+                &[
+                    b"XREADGROUP",
+                    b"GROUP",
+                    g,
+                    b"c",
+                    b"COUNT",
+                    count,
+                    b"STREAMS",
+                    b"s",
+                    b">"
+                ]
+            )
+            .starts_with(b"*1")
+        );
+    }
+    send(&mut c, &[b"XACK", b"s", b"a", b"1", b"3"], b":2\r\n");
+    send(
+        &mut c,
+        &[b"XDELEX", b"s", b"ACKED", b"IDS", b"3", b"1", b"2", b"3"],
+        b"*3\r\n:2\r\n:2\r\n:2\r\n",
+    );
+    send(&mut c, &[b"XACK", b"s", b"b", b"1"], b":1\r\n");
+    send(
+        &mut c,
+        &[b"XDELEX", b"s", b"ACKED", b"IDS", b"2", b"1", b"1"],
+        b"*2\r\n:1\r\n:-1\r\n",
+    );
+    send(
+        &mut c,
+        &[b"XDELEX", b"s", b"IDS", b"1", b"2"],
+        b"*1\r\n:1\r\n",
+    );
+    for g in [b"a", b"b"] {
+        assert!(call(&mut c, &[b"XPENDING", b"s", g]).starts_with(b"*4\r\n:1\r\n"));
+    }
+    send(
+        &mut c,
+        &[b"XDELEX", b"s", b"DELREF", b"IDS", b"1", b"2"],
+        b"*1\r\n:-1\r\n",
+    );
+    drop(c);
+    server.shutdown().unwrap();
+    let server = start(&dir, true, FsyncPolicy::Always);
+    let mut c = connect(&server);
+    send(&mut c, &[b"XLEN", b"s"], b":1\r\n");
+    for g in [b"a", b"b"] {
+        assert!(call(&mut c, &[b"XPENDING", b"s", g]).starts_with(b"*4\r\n:0\r\n"));
+        send(
+            &mut c,
+            &[b"XGROUP", b"DELCONSUMER", b"s", g, b"c"],
+            b":0\r\n",
+        );
+    }
+    server.shutdown().unwrap();
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
 fn an_all_deleted_stream_keeps_its_pel_tombstones_and_empty_length() {
     let dir = temp_dir("all-deleted");
     {

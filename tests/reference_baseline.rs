@@ -315,6 +315,23 @@ fn run_stream_trim_read_corpus(client: &mut Client, suffix: &[u8]) {
     assert_command(client, &[b"XDEL", &stream, b"3-3"], Resp::Integer(1));
     assert_command(client, &[b"XLEN", &stream], Resp::Integer(0));
 
+    assert_command(
+        client,
+        &[b"XADD", &stream, b"4-0", b"k", b"v"],
+        Resp::Bulk(Some(b"4-0".to_vec())),
+    );
+    assert_command(
+        client,
+        &[
+            b"XDELEX", &stream, b"ACKED", b"IDS", b"3", b"4-0", b"4-0", b"1-0",
+        ],
+        Resp::Array(Some(vec![
+            Resp::Integer(1),
+            Resp::Integer(-1),
+            Resp::Integer(-1),
+        ])),
+    );
+
     // Reads are ordered and bounded; a requested id already seen yields no entries.
     assert_command(
         client,

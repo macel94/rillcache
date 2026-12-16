@@ -121,7 +121,7 @@ are the behavior evidence for it, one row per family in the manifest.
 | Sorted sets | basic scores/ranks, score and lex ranges, pop/random/mpop, store and cardinality |
 | Geospatial | geoadd/geopos/geodist/geohash/geosearch, geosearchstore, georadius (_RO) |
 | HyperLogLog | pfadd/pfcount/pfmerge (private representation; payload interchange excluded) |
-| Streams | xadd/xlen/xrange/xrevrange/xdel, xtrim, consumer groups and pending entries, xinfo |
+| Streams | xadd/xlen/xrange/xrevrange/xdel/xdelex, xtrim, consumer groups and pending entries, xinfo |
 | Transactions | MULTI/EXEC, DISCARD, empty-queue EXEC |
 | Keyspace | exists/type/rename/copy/touch/unlink, expiry and expiry options, keys, scan |
 | Sort / errors / connection | SORT and SORT_RO (BY/GET), wrong-type/arity/syntax/integer/unknown-command errors, PING/ECHO/SELECT 0/QUIT |
@@ -705,7 +705,7 @@ references, so an excluded capability cannot silently start succeeding.
   `VINFO`, `VISMEMBER`, `VLINKS`, `VRANDMEMBER`, `VRANGE`, `VREM`, `VSETATTR`,
   `VSIM`), Redis 8 array commands (`ar*`) and the Valkey 9 `BACKUP`,
   `COMMANDLOG`, `HOTKEYS`, `HIMPORT`, `TRIMSLOTS` and stream extension commands
-  (`XACKDEL`, `XCFGSET`, `XDELEX`, `XIDMPRECORD`, `XNACK`) (C5). `DEBUG` and
+  (`XACKDEL`, `XCFGSET`, `XIDMPRECORD`, `XNACK`) (C5). `DEBUG` and
   `LOLWUT` are also absent. All of them return `ERR unknown command`; none of the
   advertised commands depends on them.
 - The async Tokio transport (`--io-mode tokio`) is an opt-in experimental option

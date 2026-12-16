@@ -728,6 +728,20 @@ fn stream_trim_emits_xtrim_events() {
             b"s"
         ])
     );
+    send(
+        &mut writer,
+        &[b"XDELEX", b"s", b"IDS", b"2", b"1-0", b"2-0"],
+        b"*2\r\n:-1\r\n:1\r\n",
+    );
+    assert_eq!(
+        read_frame(&mut subscriber),
+        frame(&[
+            b"pmessage",
+            b"__keyevent@0__:*",
+            b"__keyevent@0__:xdel",
+            b"s"
+        ])
+    );
     server.shutdown().unwrap();
 }
 
