@@ -18,6 +18,7 @@ pub(super) fn pair(input: Vec<u8>) -> (Client, TcpStream) {
     (
         Client {
             stream,
+            services: Store::new(100).services_handle(),
             session: Session::new(),
             input,
             output: Vec::new(),

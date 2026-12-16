@@ -732,11 +732,13 @@ async fn accept_loop(
             if context.store.connected_clients() >= context.store.max_clients() {
                 context.store.record_rejected_connection();
                 if acceptor.is_none() {
-                    let _ = tokio::time::timeout(
-                        POLL_TICK,
-                        stream.write_all(b"-ERR max number of clients reached\r\n"),
-                    )
-                    .await;
+                    let reply = b"-ERR max number of clients reached\r\n";
+                    if matches!(
+                        tokio::time::timeout(POLL_TICK, stream.write_all(reply)).await,
+                        Ok(Ok(()))
+                    ) {
+                        context.store.record_net_output(reply.len() as u64);
+                    }
                 }
                 continue;
             }
@@ -818,6 +820,7 @@ async fn write_reply<S: AsyncWrite + Unpin>(
     stream: &mut S,
     reply: &[u8],
     timeout: Duration,
+    services: &crate::engine::ServerServices,
 ) -> io::Result<()> {
     // The deadline is per write-progress step, not per reply: a slow but
     // continuously draining reader must survive arbitrarily long replies, while
@@ -832,6 +835,7 @@ async fn write_reply<S: AsyncWrite + Unpin>(
         if written == 0 {
             return Err(io::ErrorKind::WriteZero.into());
         }
+        services.record_net_output(written as u64);
         rest = &rest[written..];
         if !rest.is_empty() {
             tokio::task::yield_now().await;
@@ -844,8 +848,9 @@ async fn close_after_reply<S: AsyncRead + AsyncWrite + Unpin>(
     stream: &mut S,
     reply: &[u8],
     timeout: Duration,
+    services: &crate::engine::ServerServices,
 ) -> io::Result<()> {
-    write_reply(stream, reply, timeout).await?;
+    write_reply(stream, reply, timeout, services).await?;
     stream.shutdown().await?;
     // A single total drain deadline, not a fresh deadline per incoming chunk.
     let _ = tokio::time::timeout(POLL_TICK, async {
@@ -853,7 +858,7 @@ async fn close_after_reply<S: AsyncRead + AsyncWrite + Unpin>(
         loop {
             match stream.read(&mut discard).await {
                 Ok(0) => return Ok(()),
-                Ok(_) => {}
+                Ok(size) => services.record_net_input(size as u64),
                 Err(error) if error.kind() == io::ErrorKind::Interrupted => {}
                 Err(error) => return Err(error),
             }
@@ -965,11 +970,23 @@ async fn serve_connection<S: AsyncRead + AsyncWrite + Unpin>(
                 .run(&mut session, &mut output, context, ColdOperation::Paused)
                 .await?
         {
-            write_reply(&mut stream, &output, context.reply_timeout()).await?;
+            write_reply(
+                &mut stream,
+                &output,
+                context.reply_timeout(),
+                context.store.as_ref(),
+            )
+            .await?;
             return Ok(());
         }
         if !output.is_empty() {
-            write_reply(&mut stream, &output, context.reply_timeout()).await?;
+            write_reply(
+                &mut stream,
+                &output,
+                context.reply_timeout(),
+                context.store.as_ref(),
+            )
+            .await?;
             output.clear();
             activity = Instant::now();
             if context.stopped() && input.is_empty() {
@@ -1009,7 +1026,13 @@ async fn serve_connection<S: AsyncRead + AsyncWrite + Unpin>(
                         }
                         consumed += used;
                         if action == Action::Close {
-                            write_reply(&mut stream, &output, context.reply_timeout()).await?;
+                            write_reply(
+                                &mut stream,
+                                &output,
+                                context.reply_timeout(),
+                                context.store.as_ref(),
+                            )
+                            .await?;
                             return Ok(());
                         }
                         if session.is_blocked()
@@ -1025,7 +1048,13 @@ async fn serve_connection<S: AsyncRead + AsyncWrite + Unpin>(
                     }
                     Err(error) => {
                         write!(output, "-ERR Protocol error: {error}\r\n")?;
-                        close_after_reply(&mut stream, &output, context.reply_timeout()).await?;
+                        close_after_reply(
+                            &mut stream,
+                            &output,
+                            context.reply_timeout(),
+                            context.store.as_ref(),
+                        )
+                        .await?;
                         return Ok(());
                     }
                 }
@@ -1046,7 +1075,13 @@ async fn serve_connection<S: AsyncRead + AsyncWrite + Unpin>(
             // 64 KiB batch bound can be exceeded by ONE existing atomic reply;
             // it is not a dishonest hard maximum or a change to wire semantics.
             if !output.is_empty() {
-                write_reply(&mut stream, &output, context.reply_timeout()).await?;
+                write_reply(
+                    &mut stream,
+                    &output,
+                    context.reply_timeout(),
+                    context.store.as_ref(),
+                )
+                .await?;
                 output.clear();
                 activity = Instant::now();
             }
@@ -1069,6 +1104,7 @@ async fn serve_connection<S: AsyncRead + AsyncWrite + Unpin>(
                 &mut stream,
                 b"-ERR Protocol error: request frame limit exceeded\r\n",
                 context.reply_timeout(),
+                context.store.as_ref(),
             )
             .await?;
             return Ok(());
@@ -1104,12 +1140,14 @@ async fn serve_connection<S: AsyncRead + AsyncWrite + Unpin>(
                         &mut stream,
                         b"-ERR Protocol error: unexpected end of stream\r\n",
                         context.reply_timeout(),
+                        context.store.as_ref(),
                     )
                     .await?;
                 }
                 return Ok(());
             }
             Ok(Ok(size)) => {
+                context.store.record_net_input(size as u64);
                 input.extend_from_slice(&chunk[..size]);
                 activity = Instant::now();
             }

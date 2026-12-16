@@ -234,7 +234,10 @@ impl Reactor {
             self.store.record_connection();
             if self.store.connected_clients() >= self.store.max_clients() {
                 self.store.record_rejected_connection();
-                let _ = stream.write(b"-ERR max number of clients reached\r\n");
+                let reply = b"-ERR max number of clients reached\r\n";
+                if let Ok(written) = stream.write(reply) {
+                    self.store.record_net_output(written as u64);
+                }
                 let _ = stream.shutdown(Shutdown::Both);
                 continue;
             }
@@ -258,6 +261,7 @@ impl Reactor {
                 token,
                 client: Client {
                     stream,
+                    services: self.store.services_handle(),
                     session,
                     input: Vec::with_capacity(8192.min(self.config.limits.max_frame_bytes)),
                     output: Vec::with_capacity(8192),

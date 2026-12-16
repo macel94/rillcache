@@ -24,6 +24,8 @@ errors are not command replies and are not counted.
 | --- | --- |
 | `total_connections_received` | TCP sockets accepted by the listener, including a socket rejected because `max_clients` was already full |
 | `total_commands_processed` | Client command dispatches admitted to `Session::execute`; includes session/pub-sub/admin commands and `INFO` itself |
+| `total_net_input_bytes` | RESP connection bytes actually read at the application boundary from accepted TCP/TLS/Unix listeners; plain bytes on TCP/Unix and decrypted plaintext bytes on TLS (not estimated request sizes or encrypted TLS records/handshake bytes). Includes partial reads, non-command/framing traffic, inline commands, protocol-error input and accepted replication-link input; excludes the metrics HTTP listener, outbound replica links and healthcheck-process I/O. |
+| `total_net_output_bytes` | RESP connection bytes actually written at the application boundary to accepted TCP/TLS/Unix listeners; plain bytes successfully written on TCP/Unix and plaintext bytes accepted by the TLS application stream on TLS (not encrypted wire bytes or estimated reply lengths). Successful partial writes are counted once per returned/accepted chunk; includes status/error/protocol replies, empty pipelines and accepted replication streams; excludes the metrics HTTP listener and outbound replica links. |
 | `rejected_connections` | Accepted sockets closed with `ERR max number of clients reached` |
 | `command_budget_rejections` | Commands refused by an enabled global/per-user command budget; the command was not executed or recorded |
 | `expired_keys` | Live keys removed by lazy expiration or the bounded maintenance reaper |
@@ -137,9 +139,11 @@ command.
 (`rillcache_payload_*`, `total.allocated`, `dataset.bytes`) are logical key/value
 accounting; process RSS is reported separately and is not allocator `used_memory`.
 `used_memory` itself is not fabricated. Counters deliberately include no keyspace
-hit/miss, net-byte, CPU, latency, fork or replication fields because those values
-are not measured. Missing fields are honest gaps, not zero claims. This RSS field
-does not enforce a memory bound; `maxmemory` remains a payload budget.
+hit/miss, CPU, latency, fork or replication-offset fields because those values
+are not measured; the connection byte totals above are measured at the RESP
+application boundary as defined in the field table. Missing fields are honest
+gaps, not zero claims. This RSS field does not enforce a memory bound;
+`maxmemory` remains a payload budget.
 
 ## SLOWLOG
 
@@ -297,10 +301,23 @@ counts `MULTI`, each queued command and `EXEC` as separate dispatches. A rejecte
 command still counts as processed; it does not increment data-specific counters.
 Health-check PING probes are ordinary connections and commands.
 
-`CONFIG RESETSTAT` zeroes the connection, command, rejected, expired, evicted,
-pub/sub and per-command counters. It does not delete data, clear subscriptions, reset the keyspace or reset
-payload accounting. Because the reset command itself is counted before dispatch,
-the next `INFO` typically reports `total_commands_processed:1` (the `INFO` command).
+`CONFIG RESETSTAT` zeroes the connection, command, network-byte, rejected,
+expired, evicted, pub/sub and per-command counters. It does not delete data,
+clear subscriptions, reset the keyspace or reset payload accounting. The reset
+request's input bytes were counted before dispatch and are cleared by the reset;
+its `+OK` reply is written after the reset and therefore counts as output. The
+next `INFO` reports `total_commands_processed:1` (the `INFO` command) and its own
+request input bytes in `total_net_input_bytes`; that `INFO` reply is written
+after the snapshot and does not include itself in `total_net_output_bytes`.
+`total_net_input_bytes`/`total_net_output_bytes` are relaxed atomics incremented
+once per successful read/write return (or accepted TLS plaintext chunk), with no
+per-command lock; a write error after a partial successful write keeps the bytes
+already counted. `INFO stats`, `INFO` and `INFO all` include both fields.
+Evidence: `tests/network_bytes.rs` asserts exact known deltas with explicit
+accounting for the measuring `INFO` probes across default, fixed-worker and
+Tokio plain TCP, TLS, Unix sockets, binary pipelines, partial large replies,
+disconnects and `CONFIG RESETSTAT`, and verifies metrics HTTP listener traffic is
+excluded in all worker modes.
 
 Counters are relaxed atomics and may be observed slightly asynchronously across
 worker threads; they are diagnostic, not a transaction ledger or billing source.
@@ -432,12 +449,12 @@ so they are not a high-frequency distributed telemetry pipeline.
 - No per-policy eviction latency or memory-pressure counters beyond `evicted_keys`.
 - Per-client `fd` (server-side descriptor, `-1` where unavailable) and `idle`
   (seconds since the last accepted command, sampled per command) are reported by
-  `CLIENT INFO`/`CLIENT LIST`. Last command name, input/output buffer bytes,
-  allocator/memory, network-byte totals and a cross-process client view remain
-  absent; `INFO clients` reports only the aggregate counters listed above.
+  `CLIENT INFO`/`CLIENT LIST`. Last command name, per-connection input/output
+  buffer bytes, allocator/memory and a cross-process client view remain absent;
+  `INFO clients` reports only the aggregate counters listed above.
 - `INFO latencystats` uses a bounded 32-bucket logarithmic approximation, not an
   HDR histogram or exact percentile contract. There is no CPU accounting,
-  network-byte counter or per-database stats. `LATENCY` exposes only the two
+  per-connection byte counter or per-database stats. `LATENCY` exposes only the two
   measured event series listed above; the commandstats histogram is opt-in and
   its bucket upper bounds are the documented unit. RSS is reported but not enforced.
 - The opt-in OpenMetrics listener is a fixed-cardinality exporter, not a metrics

@@ -151,7 +151,11 @@ pub(super) fn serve(
             store.record_connection();
             if store.connected_clients() >= store.max_clients() {
                 store.record_rejected_connection();
-                let _ = (&stream).write_all(b"-ERR max number of clients reached\r\n");
+                let _ = tls::write_stream_counted(
+                    &mut &stream,
+                    b"-ERR max number of clients reached\r\n",
+                    &store,
+                );
                 let _ = stream.shutdown(Shutdown::Both);
                 continue;
             }

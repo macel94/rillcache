@@ -258,6 +258,7 @@ impl Sharing {
             Some(client) => client,
             None => Client {
                 stream: stream.try_clone()?,
+                services: store.services_handle(),
                 session: Session::new(),
                 input: Vec::new(),
                 output: Vec::new(),
@@ -342,6 +343,7 @@ impl Sharing {
         io.channel.cached = Some(client);
         if !output.is_empty() {
             stream.write_all(output)?;
+            store.record_net_output(output.len() as u64);
             output.clear();
         }
         Ok(closing)
