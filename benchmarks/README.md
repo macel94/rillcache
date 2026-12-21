@@ -1,12 +1,12 @@
 # Current benchmark performance
 
-Generated: 2026-12-08T20:41:56Z · [Benchmark run #39](https://github.com/macel94/rillcache/actions/runs/48153864187) · [Tested source `dd207a2`](https://github.com/macel94/rillcache/commit/dd207a23c2c70a8597f92ff6447f0ce3219d1793)
+Generated: 2026-12-16T04:04:50Z · [Benchmark run #40](https://github.com/macel94/rillcache/actions/runs/49712463773) · [Tested source `8128f2f`](https://github.com/macel94/rillcache/commit/8128f2feacc9fdc89c462ea058b81c01c8991bfa)
 
 **Benchmark job: success. Data: validated. Copilot review: completed.**
 
 Benchmark attempt: 1; review attempt: 1. Preferred model: `gpt-6-luna` via **GitHub Copilot**.
 
-[This report's permanent copy](https://github.com/macel94/rillcache/blob/main/benchmarks/reports/48153864187-1.md) · [Report history](https://github.com/macel94/rillcache/tree/main/benchmarks/reports) · [Methodology](https://github.com/macel94/rillcache/blob/main/docs/benchmarks.md)
+[This report's permanent copy](https://github.com/macel94/rillcache/blob/main/benchmarks/reports/49712463773-1.md) · [Report history](https://github.com/macel94/rillcache/tree/main/benchmarks/reports) · [Methodology](https://github.com/macel94/rillcache/blob/main/docs/benchmarks.md)
 
 ## AI review
 
@@ -14,39 +14,40 @@ Actual model(s): **gpt-6-luna**. Selection: automatic-fallback. Authentication: 
 
 AI interpretation, **not measurements or a performance gate**. Verify claims against the deterministic tables below.
 
-> Bottom line: Across the 180 validated native records, Rillcache leads the tested SET workloads in
-> throughput and whole-batch p99. This is evidence about these workloads and this Redis-compatible
-> subset—not a general Redis/Valkey victory.
+> Bottom line: In this validated cohort, Rillcache led the measured native SET workloads, including
+> under an equal one-logical-CPU budget—but these results establish neither a general Redis/Valkey
+> victory nor performance across broader functionality.
 > 
-> At equal one-logical-CPU budgets, pipeline 1 SET reached 221,691 commands/s versus Redis’s 185,023
-> (+19.8%); whole-batch p99 was 49.5 µs versus 68.4 µs. At pipeline 16, throughput was 1,822,791
-> versus 1,323,545 (+37.7%), with batch p99 85.3 versus 151.6 µs. These are batch percentiles, not
-> per-request latency, and should not be divided by pipeline length. Default-threading results are
-> separate: pipeline 16 SET was 1,830,077 commands/s, not a single-core comparison.
+> Throughput and batch tails: With equal one-CPU budgets, SET throughput was 95,282 commands/s at
+> pipeline 1 (+10.3% vs Redis) and 1,090,428 at pipeline 16 (+23.7%). The corresponding whole-batch
+> p99s were 98.9 µs vs 120.7 µs, and 136.8 µs vs 216.0 µs. These are batch percentiles, not
+> per-request latency; do not divide them by pipeline depth. Default-threading results are separate:
+> 95,536 and 1,107,082 commands/s, respectively. They should not be read as equal-CPU comparisons.
 > 
-> All measured servers used about one logical CPU during the workloads. Rillcache’s SET CPU was 4.5
-> µs/command at pipeline 1 and 0.55 µs at pipeline 16, versus Redis’s 5.4 and 0.75 µs. Single-core
-> endpoint RSS was 6.69 MiB versus Redis’s 8.95 MiB; these are approximate samples, not workload
-> peaks. Voluntary switches per command were lower for Rillcache in those cases (0.000010 vs 0.000290;
-> 0.000001 vs 0.000003), but matched-thread counts do not establish process-wide scheduling behavior
-> or explain performance. CPU uses its own observation window; zero idle ticks are quantized, not
-> proof of zero cost.
+> Resource and scheduling observations: In equal-one-CPU pipeline-16 SET, all servers used about 100%
+> of one logical CPU; reported CPU was 0.92 µs/command for Rillcache and 1.14 for Redis. Endpoint RSS
+> was 7.21 MiB vs 9.45 MiB, an approximate sample, not workload peak or allocator accounting.
+> Rillcache recorded more voluntary and involuntary switches per command in this row; those counters
+> cover matched thread lifetimes, not guaranteed process totals, and do not establish a cause. Idle
+> CPU readings of zero are tick-quantized. In the separate fixed-worker group, the four-worker SET
+> bridge measured about 49,195 commands/s versus 905,614 for the one-worker local owner; this is a
+> bridge-saturation control, not a competitor or scaling comparison.
 > 
-> Uncertainty and next investigations: Three repetitions and whole-batch p99 leave per-request tails
-> and run-to-run uncertainty unresolved. First, measure per-request latency distributions with more
-> repetitions and a workload design that captures tail behavior. Second, isolate the separate
-> fixed-worker anomaly: four workers raised PING to 3.07M commands/s, but SET fell from 1.51M to 99K
-> and GET from 1.75M to 95.6K, with batch p99s near 3 ms. Collect CPU/RSS and lane-level evidence
-> before interpreting it; this group is not a native competitor or equal-core comparison.
+> Uncertainty and next investigations: The report validates all 180 native records, but shared-VM
+> measurements, three repetitions, and a small command subset limit generalization. First, collect
+> per-request latency distributions across pipeline depths and repeat with randomized run order;
+> current p99s describe whole batches. Second, profile matched-thread scheduling and CPU behavior
+> during pinned pipeline-16 SET, where switch counts differ, to test whether scheduling or another
+> factor explains the observed pattern without presuming causation.
 
 ## Measurements
 
 **Data quality: complete.** 180/180 records validated across 4/4 complete profiles.
 
 
-Hardware: Intel(R) Xeon(R) 6975P-C. Rust 1.100.1 (20ddd0171 2026-11-25).
+Hardware: AMD EPYC 9V74 80-Core Processor. Rust 1.100.1 (20ddd0171 2026-11-25).
 
-References: Redis 8.10.2 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=e123408ec4eaccd6; Valkey 9.1.2 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=225bad8089f20187.
+References: Redis 8.12.2 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=d2f246149ea1929e; Valkey 9.2.2 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=f7256f5eca3750ba.
 
 ### SET at a glance
 
@@ -54,10 +55,10 @@ Median commands/s and median of the three runs' **whole-batch p99** values (µs)
 
 | Profile | Rillcache cmd/s | Redis | Valkey | Rillcache vs Redis | Rillcache p99 µs | Redis p99 | Valkey p99 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| pipeline-1 | 220713 | 184586 | 174684 | +19.6% | 49.7 | 68.3 | 72.8 |
-| pipeline-16 | 1830077 | 1325135 | 1151201 | +38.1% | 84.8 | 151.1 | 173.9 |
-| single-core-pipeline-1 | 221691 | 185023 | 175933 | +19.8% | 49.5 | 68.4 | 73.1 |
-| single-core-pipeline-16 | 1822791 | 1323545 | 1148446 | +37.7% | 85.3 | 151.6 | 173.8 |
+| pipeline-1 | 95536 | 85849 | 83582 | +11.3% | 98.7 | 120.6 | 126.1 |
+| pipeline-16 | 1107082 | 875764 | 755489 | +26.4% | 135.7 | 217.3 | 256.3 |
+| single-core-pipeline-1 | 95282 | 86364 | 83862 | +10.3% | 98.9 | 120.7 | 126.3 |
+| single-core-pipeline-16 | 1090428 | 881661 | 760683 | +23.7% | 136.8 | 216.0 | 254.7 |
 
 CPU is relative to **one logical CPU**, so parallel servers can exceed 100%. Do not blend default-threading and single-core results or different pipelines. Shared VMs and unequal feature sets do not establish a general performance win or a cross-run regression.
 
@@ -68,27 +69,27 @@ Requests/workload/run: 100000; clients: 8; pipeline: 1; cyclic keys: 1024; value
 
 | Workload | Server | Median cmd/s | Min–max cmd/s | Batch p99 µs | CPU % | CPU µs/cmd | System % of CPU | RSS MiB | Voluntary switches/cmd | Involuntary/cmd | Thread endpoints |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| ping | rillcache | 240267 | 233705–242880 | 45.5 | 98.5 | 4.10 | 92.7 | 6.59 | 0.000010 | 0.000040 | unchanged |
-| ping | redis | 198289 | 198200–199337 | 62.7 | 99.1 | 5.00 | 86.0 | 9.05 | 0.000250 | 0.000040 | unchanged |
-| ping | valkey | 193281 | 192289–204724 | 64.7 | 100.0 | 5.20 | 84.9 | 8.29 | 0.000840 | 0.000040 | unchanged |
-| set | rillcache | 220713 | 220473–222359 | 49.7 | 99.3 | 4.50 | 86.7 | 6.59 | 0.000010 | 0.000030 | unchanged |
-| set | redis | 184586 | 183998–184607 | 68.3 | 99.6 | 5.40 | 81.5 | 9.05 | 0.000220 | 0.000070 | unchanged |
-| set | valkey | 174684 | 173673–174926 | 72.8 | 99.5 | 5.70 | 80.7 | 8.29 | 0.000340 | 0.000030 | unchanged |
-| get | rillcache | 232905 | 231789–234469 | 46.8 | 99.6 | 4.30 | 88.1 | 6.59 | 0.000010 | 0.000060 | unchanged |
-| get | redis | 191061 | 169060–191189 | 65.6 | 99.3 | 5.20 | 86.2 | 9.05 | 0.000490 | 0.000050 | unchanged |
-| get | valkey | 181710 | 180599–182123 | 69.7 | 99.9 | 5.50 | 81.8 | 8.29 | 0.000380 | 0.000060 | unchanged |
-| set-nx-existing | rillcache | 228990 | 227250–231679 | 47.4 | 100.0 | 4.40 | 88.4 | 6.59 | 0.000010 | 0.000040 | unchanged |
-| set-nx-existing | redis | 185980 | 153139–186477 | 67.7 | 98.8 | 5.40 | 85.2 | 9.05 | 0.000650 | 0.000040 | unchanged |
-| set-nx-existing | valkey | 178476 | 178436–179223 | 70.8 | 100.3 | 5.60 | 80.4 | 8.29 | 0.000570 | 0.000060 | unchanged |
-| set-xx-existing | rillcache | 221727 | 219679–222428 | 49.7 | 99.8 | 4.50 | 86.7 | 6.59 | 0.000010 | 0.000030 | unchanged |
-| set-xx-existing | redis | 182232 | 182110–182580 | 69.1 | 100.4 | 5.50 | 80.0 | 9.05 | 0.000290 | 0.000060 | unchanged |
-| set-xx-existing | valkey | 173626 | 172970–173959 | 73.1 | 99.1 | 5.70 | 78.9 | 8.29 | 0.000560 | 0.000030 | unchanged |
+| ping | rillcache | 99749 | 99469–100697 | 94.8 | 99.4 | 10.00 | 95.0 | 7.42 | 0.001990 | 0.000120 | unchanged |
+| ping | redis | 89454 | 88992–89489 | 114.1 | 100.2 | 11.20 | 92.0 | 9.54 | 0.000160 | 0.000040 | unchanged |
+| ping | valkey | 88160 | 88050–88568 | 116.1 | 100.3 | 11.40 | 90.4 | 8.67 | 0.000050 | 0.000060 | unchanged |
+| set | rillcache | 95536 | 93070–96147 | 98.7 | 100.3 | 10.50 | 90.4 | 7.42 | 0.002080 | 0.000120 | unchanged |
+| set | redis | 85849 | 85767–86162 | 120.6 | 99.6 | 11.60 | 87.9 | 9.56 | 0.000140 | 0.000040 | unchanged |
+| set | valkey | 83582 | 83320–83667 | 126.1 | 100.3 | 12.00 | 86.7 | 8.40 | 0.000220 | 0.000050 | unchanged |
+| get | rillcache | 97583 | 97462–97853 | 96.5 | 99.8 | 10.20 | 94.1 | 7.42 | 0.002030 | 0.000070 | unchanged |
+| get | redis | 87421 | 85119–87631 | 118.3 | 99.6 | 11.40 | 88.9 | 9.54 | 0.000210 | 0.000040 | unchanged |
+| get | valkey | 85099 | 84411–85425 | 122.5 | 99.9 | 11.70 | 88.0 | 8.39 | 0.000090 | 0.000070 | unchanged |
+| set-nx-existing | rillcache | 97630 | 96424–98286 | 96.4 | 100.3 | 10.30 | 93.1 | 7.42 | 0.002030 | 0.000090 | unchanged |
+| set-nx-existing | redis | 86608 | 86428–88166 | 119.8 | 99.6 | 11.50 | 87.0 | 9.54 | 0.000110 | 0.000050 | unchanged |
+| set-nx-existing | valkey | 84920 | 84918–85047 | 122.8 | 100.2 | 11.80 | 88.9 | 8.39 | 0.000040 | 0.000070 | unchanged |
+| set-xx-existing | rillcache | 95557 | 94895–96980 | 97.9 | 99.9 | 10.50 | 90.5 | 7.42 | 0.002090 | 0.000090 | unchanged |
+| set-xx-existing | redis | 85733 | 85483–86221 | 121.1 | 99.4 | 11.60 | 87.9 | 9.54 | 0.000140 | 0.000050 | unchanged |
+| set-xx-existing | valkey | 83402 | 82029–83720 | 126.6 | 100.0 | 12.00 | 87.5 | 8.39 | 0.000070 | 0.000050 | unchanged |
 
 | Idle server | Observation s | CPU % | RSS MiB | Lifetime peak MiB | Voluntary switches/s | Thread endpoints |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| rillcache | 1.000 | 0.000 | 5.37 | 5.37 | 99.0 | unchanged |
-| redis | 1.000 | 0.000 | 8.80 | 8.80 | 10.0 | unchanged |
-| valkey | 1.000 | 0.000 | 8.11 | 8.11 | 10.0 | unchanged |
+| rillcache | 1.000 | 0.000 | 6.15 | 6.15 | 295.9 | unchanged |
+| redis | 1.000 | 0.000 | 9.34 | 9.34 | 10.0 | unchanged |
+| valkey | 1.001 | 0.000 | 8.64 | 8.64 | 10.0 | unchanged |
 
 </details>
 
@@ -99,27 +100,27 @@ Requests/workload/run: 1000000; clients: 8; pipeline: 16; cyclic keys: 1024; val
 
 | Workload | Server | Median cmd/s | Min–max cmd/s | Batch p99 µs | CPU % | CPU µs/cmd | System % of CPU | RSS MiB | Voluntary switches/cmd | Involuntary/cmd | Thread endpoints |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| ping | rillcache | 2907820 | 2860432–2921462 | 58.1 | 99.3 | 0.34 | 70.6 | 6.75 | 0.000001 | 0.000003 | unchanged |
-| ping | redis | 1966518 | 1959067–1973852 | 100.8 | 99.9 | 0.51 | 56.9 | 9.04 | 0.000022 | 0.000003 | unchanged |
-| ping | valkey | 1767775 | 1764661–1783536 | 111.8 | 99.0 | 0.56 | 52.6 | 8.27 | 0.000016 | 0.000005 | unchanged |
-| set | rillcache | 1830077 | 1825981–1856163 | 84.8 | 100.4 | 0.55 | 40.0 | 6.75 | 0.000003 | 0.000002 | unchanged |
-| set | redis | 1325135 | 1323218–1330033 | 151.1 | 99.4 | 0.75 | 45.9 | 9.04 | 0.000017 | 0.000046 | unchanged |
-| set | valkey | 1151201 | 1150734–1153534 | 173.9 | 100.1 | 0.87 | 37.2 | 8.27 | 0.000007 | 0.000004 | unchanged |
-| get | rillcache | 2200387 | 2197593–2200937 | 74.6 | 99.0 | 0.45 | 57.8 | 6.75 | 0.000001 | 0.000004 | unchanged |
-| get | redis | 1504403 | 1502815–1509766 | 134.1 | 99.3 | 0.66 | 49.3 | 9.05 | 0.000005 | 0.000004 | unchanged |
-| get | valkey | 1358090 | 1357537–1363375 | 148.7 | 99.1 | 0.73 | 43.8 | 8.27 | 0.000029 | 0.000004 | unchanged |
-| set-nx-existing | rillcache | 2075799 | 2067739–2082536 | 78.0 | 101.7 | 0.49 | 51.0 | 6.75 | 0.000002 | 0.000004 | unchanged |
-| set-nx-existing | redis | 1367702 | 1367012–1375558 | 145.4 | 99.8 | 0.73 | 41.1 | 9.05 | 0.000012 | 0.000004 | unchanged |
-| set-nx-existing | valkey | 1301242 | 1298085–1303738 | 153.4 | 99.9 | 0.77 | 41.6 | 8.27 | 0.000019 | 0.000004 | unchanged |
-| set-xx-existing | rillcache | 1826826 | 1825192–1842800 | 84.4 | 100.5 | 0.55 | 38.2 | 6.75 | 0.000002 | 0.000003 | unchanged |
-| set-xx-existing | redis | 1273011 | 1265212–1274753 | 157.6 | 100.5 | 0.79 | 40.5 | 9.05 | 0.000010 | 0.000003 | unchanged |
-| set-xx-existing | valkey | 1120353 | 1119921–1121063 | 178.6 | 99.7 | 0.89 | 36.0 | 8.27 | 0.000008 | 0.000004 | unchanged |
+| ping | rillcache | 1449105 | 1447930–1455496 | 102.9 | 100.0 | 0.69 | 82.6 | 7.38 | 0.000137 | 0.000001 | unchanged |
+| ping | redis | 1162561 | 1154339–1165396 | 152.0 | 99.9 | 0.86 | 73.3 | 9.54 | 0.000002 | 0.000003 | unchanged |
+| ping | valkey | 1089092 | 1088387–1095018 | 166.4 | 99.6 | 0.91 | 66.3 | 8.63 | 0.000007 | 0.000004 | unchanged |
+| set | rillcache | 1107082 | 1101767–1141542 | 135.7 | 100.2 | 0.90 | 64.8 | 7.38 | 0.000180 | 0.000009 | unchanged |
+| set | redis | 875764 | 873022–882376 | 217.3 | 99.5 | 1.13 | 55.8 | 9.56 | 0.000006 | 0.000004 | unchanged |
+| set | valkey | 755489 | 752411–757203 | 256.3 | 99.9 | 1.32 | 46.6 | 8.65 | 0.000003 | 0.000005 | unchanged |
+| get | rillcache | 1260373 | 1255677–1285310 | 118.4 | 100.2 | 0.79 | 71.8 | 7.38 | 0.000157 | 0.000004 | unchanged |
+| get | redis | 963783 | 963696–966831 | 193.3 | 99.5 | 1.03 | 58.3 | 9.57 | 0.000007 | 0.000004 | unchanged |
+| get | valkey | 896487 | 850957–899317 | 210.6 | 99.5 | 1.12 | 60.3 | 8.67 | 0.000005 | 0.000005 | unchanged |
+| set-nx-existing | rillcache | 1194183 | 1178761–1212068 | 123.7 | 100.2 | 0.83 | 70.6 | 7.38 | 0.000167 | 0.000004 | unchanged |
+| set-nx-existing | redis | 895242 | 894413–898330 | 210.8 | 99.7 | 1.11 | 59.5 | 9.58 | 0.000013 | 0.000016 | unchanged |
+| set-nx-existing | valkey | 857523 | 854626–858213 | 222.0 | 100.3 | 1.17 | 49.6 | 8.65 | 0.000009 | 0.000003 | unchanged |
+| set-xx-existing | rillcache | 1108971 | 1099091–1132383 | 136.1 | 100.8 | 0.91 | 61.8 | 7.38 | 0.000180 | 0.000004 | unchanged |
+| set-xx-existing | redis | 846042 | 844021–851668 | 225.9 | 99.8 | 1.18 | 57.6 | 9.55 | 0.000005 | 0.000004 | unchanged |
+| set-xx-existing | valkey | 735686 | 734840–737868 | 263.8 | 100.6 | 1.37 | 55.9 | 8.65 | 0.000009 | 0.000006 | unchanged |
 
 | Idle server | Observation s | CPU % | RSS MiB | Lifetime peak MiB | Voluntary switches/s | Thread endpoints |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| rillcache | 1.000 | 0.000 | 5.47 | 5.47 | 99.0 | unchanged |
-| redis | 1.000 | 0.000 | 8.79 | 8.79 | 10.0 | unchanged |
-| valkey | 1.000 | 0.000 | 8.07 | 8.07 | 10.0 | unchanged |
+| rillcache | 1.000 | 0.000 | 6.05 | 6.05 | 295.9 | unchanged |
+| redis | 1.000 | 0.000 | 9.32 | 9.32 | 10.0 | unchanged |
+| valkey | 1.001 | 0.000 | 8.45 | 8.45 | 10.0 | unchanged |
 
 </details>
 
@@ -130,27 +131,27 @@ Requests/workload/run: 100000; clients: 8; pipeline: 1; cyclic keys: 1024; value
 
 | Workload | Server | Median cmd/s | Min–max cmd/s | Batch p99 µs | CPU % | CPU µs/cmd | System % of CPU | RSS MiB | Voluntary switches/cmd | Involuntary/cmd | Thread endpoints |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| ping | rillcache | 241391 | 238672–241676 | 44.7 | 101.5 | 4.20 | 90.7 | 6.69 | 0.000010 | 0.000010 | unchanged |
-| ping | redis | 198368 | 197645–198983 | 63.2 | 99.2 | 5.00 | 88.0 | 8.95 | 0.000200 | 0.000020 | unchanged |
-| ping | valkey | 193575 | 193508–194706 | 64.8 | 100.6 | 5.20 | 84.3 | 8.36 | 0.000280 | 0.000030 | unchanged |
-| set | rillcache | 221691 | 219610–225801 | 49.5 | 98.8 | 4.50 | 88.4 | 6.69 | 0.000010 | 0.000010 | unchanged |
-| set | redis | 185023 | 184729–186922 | 68.4 | 99.9 | 5.40 | 81.8 | 8.95 | 0.000290 | 0.000020 | unchanged |
-| set | valkey | 175933 | 175624–175995 | 73.1 | 98.5 | 5.60 | 76.8 | 8.36 | 0.000230 | 0.000010 | unchanged |
-| get | rillcache | 230767 | 229096–231923 | 47.7 | 101.5 | 4.40 | 88.6 | 6.69 | 0.000010 | 0.000010 | unchanged |
-| get | redis | 192674 | 192559–193346 | 64.6 | 100.2 | 5.20 | 82.7 | 8.95 | 0.000320 | 0.000020 | unchanged |
-| get | valkey | 182494 | 182005–183139 | 69.5 | 100.3 | 5.50 | 80.0 | 8.36 | 0.000180 | 0.000010 | unchanged |
-| set-nx-existing | rillcache | 225476 | 224360–225781 | 49.5 | 99.3 | 4.40 | 88.6 | 6.69 | 0.000010 | 0.000010 | unchanged |
-| set-nx-existing | redis | 187223 | 186636–187393 | 67.0 | 101.2 | 5.40 | 83.6 | 8.95 | 0.000500 | 0.000010 | unchanged |
-| set-nx-existing | valkey | 180050 | 179456–180271 | 70.8 | 100.5 | 5.60 | 78.2 | 8.36 | 0.000410 | 0.000020 | unchanged |
-| set-xx-existing | rillcache | 219627 | 200247–222364 | 49.9 | 100.1 | 4.60 | 86.0 | 6.69 | 0.000010 | 0.000010 | unchanged |
-| set-xx-existing | redis | 183369 | 183300–184130 | 68.7 | 100.8 | 5.50 | 80.0 | 8.95 | 0.000210 | 0.000030 | unchanged |
-| set-xx-existing | valkey | 173502 | 173099–174316 | 73.6 | 100.4 | 5.80 | 77.6 | 8.36 | 0.000330 | 0.000020 | unchanged |
+| ping | rillcache | 98915 | 98519–100215 | 95.1 | 100.2 | 10.10 | 95.1 | 7.03 | 0.002000 | 0.002020 | unchanged |
+| ping | redis | 89323 | 89128–89561 | 114.3 | 100.0 | 11.20 | 92.0 | 9.47 | 0.000190 | 0.000040 | unchanged |
+| ping | valkey | 88109 | 88073–88227 | 116.6 | 100.4 | 11.40 | 90.4 | 8.54 | 0.000090 | 0.000040 | unchanged |
+| set | rillcache | 95282 | 94926–95789 | 98.9 | 100.6 | 10.50 | 91.4 | 7.03 | 0.002080 | 0.002110 | unchanged |
+| set | redis | 86364 | 86038–86483 | 120.7 | 100.1 | 11.60 | 87.9 | 9.49 | 0.000020 | 0.000020 | unchanged |
+| set | valkey | 83862 | 83840–84100 | 126.3 | 100.6 | 12.00 | 85.8 | 8.55 | 0.000060 | 0.000030 | unchanged |
+| get | rillcache | 95955 | 95937–97438 | 97.5 | 100.3 | 10.30 | 93.2 | 7.03 | 0.002070 | 0.002100 | unchanged |
+| get | redis | 87439 | 87168–87658 | 118.4 | 99.9 | 11.40 | 87.8 | 9.47 | 0.000110 | 0.000030 | unchanged |
+| get | valkey | 85306 | 85168–85594 | 121.6 | 100.5 | 11.80 | 89.0 | 8.54 | 0.000240 | 0.000050 | unchanged |
+| set-nx-existing | rillcache | 95570 | 95296–96144 | 97.8 | 100.0 | 10.40 | 93.3 | 7.03 | 0.002080 | 0.002100 | unchanged |
+| set-nx-existing | redis | 86659 | 86603–86716 | 120.1 | 100.4 | 11.60 | 87.1 | 9.47 | 0.000110 | 0.000020 | unchanged |
+| set-nx-existing | valkey | 84900 | 84895–85144 | 122.5 | 99.3 | 11.70 | 89.0 | 8.54 | 0.000100 | 0.000040 | unchanged |
+| set-xx-existing | rillcache | 94046 | 93556–95289 | 99.8 | 99.7 | 10.60 | 91.4 | 7.03 | 0.002110 | 0.002140 | unchanged |
+| set-xx-existing | redis | 85856 | 85696–86111 | 121.4 | 100.2 | 11.70 | 86.3 | 9.47 | 0.000070 | 0.000040 | unchanged |
+| set-xx-existing | valkey | 83761 | 83722–83982 | 126.2 | 99.9 | 11.90 | 86.7 | 8.54 | 0.000060 | 0.000040 | unchanged |
 
 | Idle server | Observation s | CPU % | RSS MiB | Lifetime peak MiB | Voluntary switches/s | Thread endpoints |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| rillcache | 1.000 | 0.000 | 5.46 | 5.46 | 99.0 | unchanged |
-| redis | 1.000 | 0.000 | 8.71 | 8.71 | 10.0 | unchanged |
-| valkey | 1.000 | 0.000 | 8.16 | 8.16 | 10.0 | unchanged |
+| rillcache | 1.000 | 0.000 | 5.77 | 5.77 | 295.9 | unchanged |
+| redis | 1.000 | 0.000 | 9.27 | 9.27 | 10.0 | unchanged |
+| valkey | 1.001 | 0.000 | 8.38 | 8.38 | 10.0 | unchanged |
 
 </details>
 
@@ -161,27 +162,27 @@ Requests/workload/run: 1000000; clients: 8; pipeline: 16; cyclic keys: 1024; val
 
 | Workload | Server | Median cmd/s | Min–max cmd/s | Batch p99 µs | CPU % | CPU µs/cmd | System % of CPU | RSS MiB | Voluntary switches/cmd | Involuntary/cmd | Thread endpoints |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| ping | rillcache | 2881864 | 2879214–2892103 | 59.1 | 100.7 | 0.35 | 73.5 | 6.73 | 0.000001 | 0.000001 | unchanged |
-| ping | redis | 1958914 | 1955342–1963470 | 101.1 | 100.1 | 0.51 | 57.7 | 9.05 | 0.000015 | 0.000002 | unchanged |
-| ping | valkey | 1767612 | 1766787–1769974 | 111.8 | 99.0 | 0.56 | 51.8 | 8.20 | 0.000009 | 0.000000 | unchanged |
-| set | rillcache | 1822791 | 1816588–1830983 | 85.3 | 99.9 | 0.55 | 40.7 | 6.73 | 0.000001 | 0.000002 | unchanged |
-| set | redis | 1323545 | 1323050–1324381 | 151.6 | 99.2 | 0.75 | 41.9 | 9.05 | 0.000003 | 0.000001 | unchanged |
-| set | valkey | 1148446 | 1148122–1149126 | 173.8 | 99.9 | 0.87 | 37.9 | 8.20 | 0.000011 | 0.000004 | unchanged |
-| get | rillcache | 2182189 | 2169105–2192154 | 75.0 | 100.8 | 0.46 | 58.7 | 6.73 | 0.000002 | 0.000001 | unchanged |
-| get | redis | 1507532 | 1501514–1510098 | 133.6 | 100.6 | 0.67 | 48.5 | 9.06 | 0.000008 | 0.000002 | unchanged |
-| get | valkey | 1354598 | 1346489–1360629 | 149.1 | 101.0 | 0.75 | 44.0 | 8.20 | 0.000008 | 0.000001 | unchanged |
-| set-nx-existing | rillcache | 2053684 | 2049989–2059528 | 77.5 | 100.6 | 0.49 | 51.0 | 6.73 | 0.000001 | 0.000000 | unchanged |
-| set-nx-existing | redis | 1363535 | 1362860–1365676 | 146.5 | 99.7 | 0.73 | 43.2 | 9.06 | 0.000013 | 0.000002 | unchanged |
-| set-nx-existing | valkey | 1289340 | 1288956–1293837 | 154.4 | 99.6 | 0.77 | 40.3 | 8.20 | 0.000007 | 0.000001 | unchanged |
-| set-xx-existing | rillcache | 1795267 | 1790909–1800394 | 85.9 | 100.5 | 0.56 | 41.1 | 6.73 | 0.000001 | 0.000001 | unchanged |
-| set-xx-existing | redis | 1265448 | 1265174–1267064 | 158.2 | 99.9 | 0.79 | 36.7 | 9.05 | 0.000021 | 0.000002 | unchanged |
-| set-xx-existing | valkey | 1116962 | 1113466–1118895 | 178.2 | 99.4 | 0.89 | 34.8 | 8.20 | 0.000009 | 0.000002 | unchanged |
+| ping | rillcache | 1444078 | 1417403–1454114 | 103.6 | 100.3 | 0.69 | 84.1 | 7.21 | 0.000138 | 0.000138 | unchanged |
+| ping | redis | 1161377 | 1161039–1162439 | 152.6 | 99.8 | 0.86 | 75.6 | 9.43 | 0.000010 | 0.000003 | unchanged |
+| ping | valkey | 1089106 | 1088803–1092844 | 166.2 | 100.5 | 0.92 | 67.7 | 8.64 | 0.000008 | 0.000003 | unchanged |
+| set | rillcache | 1090428 | 1080729–1119303 | 136.8 | 100.5 | 0.92 | 64.5 | 7.21 | 0.000182 | 0.000185 | unchanged |
+| set | redis | 881661 | 879555–882250 | 216.0 | 100.2 | 1.14 | 56.6 | 9.45 | 0.000006 | 0.000003 | unchanged |
+| set | valkey | 760683 | 760398–760738 | 254.7 | 100.4 | 1.32 | 46.2 | 8.67 | 0.000011 | 0.000005 | unchanged |
+| get | rillcache | 1267565 | 1259301–1277065 | 118.1 | 100.7 | 0.79 | 72.5 | 7.21 | 0.000157 | 0.000158 | unchanged |
+| get | redis | 967753 | 966439–970109 | 192.3 | 99.6 | 1.03 | 58.3 | 9.46 | 0.000008 | 0.000003 | unchanged |
+| get | valkey | 899347 | 897876–900205 | 209.7 | 99.8 | 1.11 | 59.5 | 8.69 | 0.000005 | 0.000002 | unchanged |
+| set-nx-existing | rillcache | 1179608 | 1175907–1180032 | 125.8 | 100.3 | 0.85 | 69.4 | 7.21 | 0.000169 | 0.000171 | unchanged |
+| set-nx-existing | redis | 902639 | 898787–904662 | 209.8 | 100.6 | 1.12 | 61.6 | 9.46 | 0.000005 | 0.000003 | unchanged |
+| set-nx-existing | valkey | 857948 | 855588–858244 | 222.0 | 100.1 | 1.17 | 52.1 | 8.65 | 0.000004 | 0.000004 | unchanged |
+| set-xx-existing | rillcache | 1084351 | 1035716–1092902 | 143.1 | 99.7 | 0.92 | 63.7 | 7.21 | 0.000184 | 0.000196 | unchanged |
+| set-xx-existing | redis | 850954 | 849798–853022 | 223.8 | 99.8 | 1.17 | 60.7 | 9.43 | 0.000002 | 0.000003 | unchanged |
+| set-xx-existing | valkey | 736553 | 736225–736692 | 263.7 | 99.4 | 1.35 | 55.9 | 8.65 | 0.000004 | 0.000002 | unchanged |
 
 | Idle server | Observation s | CPU % | RSS MiB | Lifetime peak MiB | Voluntary switches/s | Thread endpoints |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| rillcache | 1.000 | 0.000 | 5.45 | 5.45 | 99.0 | unchanged |
-| redis | 1.000 | 0.000 | 8.80 | 8.80 | 10.0 | unchanged |
-| valkey | 1.000 | 0.000 | 8.01 | 8.01 | 10.0 | unchanged |
+| rillcache | 1.000 | 0.000 | 5.92 | 5.92 | 295.9 | unchanged |
+| redis | 1.000 | 0.000 | 9.21 | 9.21 | 10.0 | unchanged |
+| valkey | 1.001 | 0.000 | 8.48 | 8.48 | 10.0 | unchanged |
 
 </details>
 
@@ -193,11 +194,11 @@ Requests/workload/run: 1000000; clients: 8; pipeline: 16; cyclic keys: 1024; val
 
 | Workload | 1-worker local median cmd/s | 1-worker local min–max | 4-worker bridge median cmd/s | 4-worker bridge min–max | 1-worker local batch p99 µs | 4-worker bridge batch p99 µs |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| ping | 2176953 | 1740050–2186672 | 3069501 | 2896407–3261750 | 1015.2 | 992.8 |
-| set | 1511435 | 1393404–1514969 | 98951 | 95490–107582 | 1018.1 | 3019.4 |
-| get | 1749313 | 1747157–1749746 | 95586 | 95545–101292 | 1014.9 | 3086.0 |
-| set-nx-existing | 1653499 | 1630741–1668011 | 104874 | 103449–111912 | 1015.9 | 2841.1 |
-| set-xx-existing | 1479615 | 1476932–1499737 | 100690 | 100588–104084 | 1026.0 | 3161.8 |
+| ping | 1252462 | 1235055–1278646 | 1950827 | 1802178–2053135 | 879.6 | 979.9 |
+| set | 905614 | 898527–948807 | 49195 | 47301–49424 | 951.1 | 3851.9 |
+| get | 1100320 | 1075146–1103684 | 49146 | 47886–49543 | 935.9 | 3744.4 |
+| set-nx-existing | 1014938 | 997342–1041684 | 49404 | 49057–49446 | 931.6 | 3651.6 |
+| set-xx-existing | 936566 | 907248–940404 | 48689 | 47884–48917 | 933.0 | 3994.0 |
 
 ### Interpretation limits
 
