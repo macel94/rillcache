@@ -9,14 +9,104 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
-use rustls::pki_types::CertificateDer;
 use rustls::pki_types::pem::PemObject;
+use rustls::pki_types::{CertificateDer, PrivateKeyDer};
 
 static NEXT_AOF_PROBE_ID: AtomicU64 = AtomicU64::new(0);
+
+const MAX_CLIENT_CERTIFICATE_FILE_BYTES: usize = 1024 * 1024;
+const MAX_CLIENT_CERTIFICATES: usize = 16;
+const MAX_CLIENT_KEY_FILE_BYTES: usize = 64 * 1024;
 
 pub struct TlsSettings {
     config: Arc<rustls::ClientConfig>,
     server_name: rustls::pki_types::ServerName<'static>,
+}
+
+/// Paths of a PEM client certificate chain and its private key, presented only
+/// when a TLS listener requests a client certificate (mTLS).
+pub struct ClientIdentityFiles<'a> {
+    pub certificate_file: &'a str,
+    pub key_file: &'a str,
+}
+
+/// Read at most `limit` bytes from `path`; errors are fixed strings that never
+/// include the path, OS error text or file contents.
+fn read_bounded_file(
+    path: &str,
+    limit: usize,
+    open_error: &'static str,
+    read_error: &'static str,
+    size_error: &'static str,
+) -> Result<Vec<u8>, String> {
+    let file = std::fs::File::open(path).map_err(|_| open_error)?;
+    let mut bytes = Vec::new();
+    if file.take(limit as u64 + 1).read_to_end(&mut bytes).is_err() {
+        bytes.fill(0);
+        return Err(read_error.into());
+    }
+    if bytes.len() > limit {
+        bytes.fill(0);
+        return Err(size_error.into());
+    }
+    Ok(bytes)
+}
+
+fn read_client_certificates(path: &str) -> Result<Vec<CertificateDer<'static>>, String> {
+    let mut bytes = read_bounded_file(
+        path,
+        MAX_CLIENT_CERTIFICATE_FILE_BYTES,
+        "could not open healthcheck client certificate file",
+        "could not read healthcheck client certificate file",
+        "healthcheck client certificate file exceeds 1 MiB",
+    )?;
+    let mut chain = Vec::new();
+    let mut error = None;
+    for certificate in CertificateDer::pem_slice_iter(&bytes) {
+        if chain.len() >= MAX_CLIENT_CERTIFICATES {
+            error = Some("healthcheck client certificate file exceeds 16 certificates");
+            break;
+        }
+        match certificate {
+            Ok(certificate) => chain.push(certificate),
+            Err(_) => {
+                error = Some("invalid healthcheck client certificate");
+                break;
+            }
+        }
+    }
+    // Best effort: a combined PEM file may contain a private key alongside the chain.
+    bytes.fill(0);
+    if let Some(message) = error {
+        return Err(message.into());
+    }
+    if chain.is_empty() {
+        return Err("healthcheck client certificate file contains no certificates".into());
+    }
+    Ok(chain)
+}
+
+fn read_client_key(path: &str) -> Result<PrivateKeyDer<'static>, String> {
+    let mut bytes = read_bounded_file(
+        path,
+        MAX_CLIENT_KEY_FILE_BYTES,
+        "could not open healthcheck client key file",
+        "could not read healthcheck client key file",
+        "healthcheck client key file exceeds 64 KiB",
+    )?;
+    let mut keys = PrivateKeyDer::pem_slice_iter(&bytes);
+    let result = match (keys.next(), keys.next()) {
+        (Some(Ok(key)), None) => Ok(key),
+        (None, _) => Err("healthcheck client key file contains no private key"),
+        (Some(Ok(_)), Some(_)) => {
+            Err("healthcheck client key file contains more than one private key")
+        }
+        (Some(Err(_)), _) => Err("invalid healthcheck client private key"),
+    };
+    drop(keys);
+    // Best effort: do not leave the PEM copy of the key in the freed buffer.
+    bytes.fill(0);
+    result.map_err(Into::into)
 }
 
 impl TlsSettings {
@@ -24,6 +114,7 @@ impl TlsSettings {
         path: &str,
         name: Option<String>,
         address: SocketAddr,
+        client_identity: Option<ClientIdentityFiles<'_>>,
     ) -> Result<Self, String> {
         let server_name = match name {
             Some(name) => rustls::pki_types::ServerName::try_from(name)
@@ -50,13 +141,27 @@ impl TlsSettings {
         if roots.is_empty() {
             return Err("healthcheck CA file contains no certificates".into());
         }
-        let config = rustls::ClientConfig::builder_with_provider(Arc::new(
+        let builder = rustls::ClientConfig::builder_with_provider(Arc::new(
             rustls::crypto::ring::default_provider(),
         ))
         .with_protocol_versions(&[&rustls::version::TLS13])
         .map_err(|_| "could not configure healthcheck TLS")?
-        .with_root_certificates(roots)
-        .with_no_client_auth();
+        .with_root_certificates(roots);
+        let config = match client_identity {
+            None => builder.with_no_client_auth(),
+            Some(identity) => {
+                let chain = read_client_certificates(identity.certificate_file)?;
+                let key = read_client_key(identity.key_file)?;
+                builder
+                    .with_client_auth_cert(chain, key)
+                    .map_err(|error| match error {
+                        rustls::Error::InconsistentKeys(_) => {
+                            "healthcheck client certificate and key do not match"
+                        }
+                        _ => "unsupported healthcheck client certificate or key",
+                    })?
+            }
+        };
         Ok(Self {
             config: Arc::new(config),
             server_name,
@@ -994,12 +1099,160 @@ mod tests {
         });
     }
 
+    fn tls_fixture(name: &str) -> String {
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures/tls")
+            .join(name)
+            .to_str()
+            .unwrap()
+            .to_owned()
+    }
+
+    fn identity_error(certificate_file: &str, key_file: &str) -> Option<String> {
+        let address = "127.0.0.1:6380".parse().unwrap();
+        TlsSettings::from_ca_file(
+            &tls_fixture("ca.crt"),
+            None,
+            address,
+            Some(ClientIdentityFiles {
+                certificate_file,
+                key_file,
+            }),
+        )
+        .err()
+    }
+
+    #[test]
+    fn client_identity_requires_a_bounded_matching_certificate_and_single_key() {
+        let certificate = tls_fixture("client.crt");
+        let key = tls_fixture("client.key");
+        assert_eq!(identity_error(&certificate, &key), None);
+        // A combined PEM file may be named for both options.
+        let directory = std::env::temp_dir().join(format!(
+            "rillcache-healthcheck-identity-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = std::fs::remove_dir_all(&directory);
+        std::fs::create_dir_all(&directory).unwrap();
+        let combined = directory.join("combined.pem");
+        let mut both = std::fs::read(&certificate).unwrap();
+        both.extend_from_slice(&std::fs::read(&key).unwrap());
+        std::fs::write(&combined, &both).unwrap();
+        let combined = combined.to_str().unwrap().to_owned();
+        assert_eq!(identity_error(&combined, &combined), None);
+
+        let secret = "-----BEGIN PRIVATE KEY-----\nc2VjcmV0LWtleS1tYXRlcmlhbA==\n-----END PRIVATE KEY-----\n";
+        let write = |name: &str, content: &[u8]| {
+            let path = directory.join(name);
+            std::fs::write(&path, content).unwrap();
+            path.to_str().unwrap().to_owned()
+        };
+        let empty = write("empty", b"");
+        let garbage = write("garbage", b"not pem material");
+        let oversized_certificate = write("big.crt", &vec![b'x'; 1024 * 1024 + 1]);
+        let oversized_key = write("big.key", &vec![b'x'; 64 * 1024 + 1]);
+        let many = write("many.crt", &std::fs::read(&certificate).unwrap().repeat(17));
+        let bad_cert_pem = write(
+            "bad.crt",
+            b"-----BEGIN CERTIFICATE-----\n!!!not-base64!!!\n-----END CERTIFICATE-----\n",
+        );
+        let bad_key_pem = write(
+            "bad.key",
+            b"-----BEGIN PRIVATE KEY-----\n!!!not-base64!!!\n-----END PRIVATE KEY-----\n",
+        );
+        let corrupt_key = write("corrupt.key", secret.as_bytes());
+        let mut pair = std::fs::read(&key).unwrap();
+        pair.extend_from_slice(&std::fs::read(tls_fixture("alternate.key")).unwrap());
+        let two_keys = write("two.key", &pair);
+        let missing = directory.join("missing").to_str().unwrap().to_owned();
+        for (certificate_file, key_file, expected) in [
+            (
+                missing.as_str(),
+                key.as_str(),
+                "could not open healthcheck client certificate file",
+            ),
+            (
+                certificate.as_str(),
+                missing.as_str(),
+                "could not open healthcheck client key file",
+            ),
+            (
+                empty.as_str(),
+                key.as_str(),
+                "healthcheck client certificate file contains no certificates",
+            ),
+            (
+                garbage.as_str(),
+                key.as_str(),
+                "healthcheck client certificate file contains no certificates",
+            ),
+            (
+                bad_cert_pem.as_str(),
+                key.as_str(),
+                "invalid healthcheck client certificate",
+            ),
+            (
+                oversized_certificate.as_str(),
+                key.as_str(),
+                "healthcheck client certificate file exceeds 1 MiB",
+            ),
+            (
+                many.as_str(),
+                key.as_str(),
+                "healthcheck client certificate file exceeds 16 certificates",
+            ),
+            (
+                certificate.as_str(),
+                empty.as_str(),
+                "healthcheck client key file contains no private key",
+            ),
+            (
+                certificate.as_str(),
+                certificate.as_str(),
+                "healthcheck client key file contains no private key",
+            ),
+            (
+                certificate.as_str(),
+                bad_key_pem.as_str(),
+                "invalid healthcheck client private key",
+            ),
+            (
+                certificate.as_str(),
+                oversized_key.as_str(),
+                "healthcheck client key file exceeds 64 KiB",
+            ),
+            (
+                certificate.as_str(),
+                two_keys.as_str(),
+                "healthcheck client key file contains more than one private key",
+            ),
+            (
+                certificate.as_str(),
+                corrupt_key.as_str(),
+                "unsupported healthcheck client certificate or key",
+            ),
+            (
+                certificate.as_str(),
+                &tls_fixture("alternate.key"),
+                "healthcheck client certificate and key do not match",
+            ),
+        ] {
+            let error = identity_error(certificate_file, key_file)
+                .unwrap_or_else(|| panic!("{certificate_file} / {key_file} must be rejected"));
+            assert_eq!(error, expected, "{certificate_file} / {key_file}");
+            assert!(!error.contains(&directory.to_str().unwrap()[1..]));
+            assert!(!error.contains("c2VjcmV0") && !error.contains("BEGIN"));
+        }
+        let _ = std::fs::remove_dir_all(directory);
+    }
+
     #[test]
     fn a_silent_tls_peer_cannot_extend_the_handshake_deadline() {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let address = listener.local_addr().unwrap();
         let ca = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/tls/ca.crt");
-        let tls = TlsSettings::from_ca_file(ca.to_str().unwrap(), None, address).unwrap();
+        let tls = TlsSettings::from_ca_file(ca.to_str().unwrap(), None, address, None).unwrap();
         let (release, wait) = std::sync::mpsc::channel();
         std::thread::scope(|scope| {
             scope.spawn(move || {

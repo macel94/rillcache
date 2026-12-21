@@ -153,8 +153,8 @@ Part of the [requirements and incremental delivery index](../requirements.md). R
   `--healthcheck-server-name NAME` selects a valid DNS/IP identity; this option
   shall require TLS and shall not change the numeric connection address. The
   same socket deadline shall cover handshake and every underlying read/write,
-  and AUTH shall follow successful TLS verification. Client-certificate probe
-  authentication remains unsupported. No external runtime probe tool shall be
+  and AUTH shall follow successful TLS verification. Optional mTLS client
+  identities are specified by R571. No external runtime probe tool shall be
   required.
 - **R490 (event-driven):** With `--healthcheck-min-payload-headroom BYTES`,
   query `INFO memory` under the existing socket deadline and INFO reply size
@@ -170,6 +170,18 @@ Part of the [requirements and incremental delivery index](../requirements.md). R
   closed with a fixed diagnostic that does not echo peer values or credentials,
   leaving the default PING-only probe unchanged; a replica link reported `up`
   shall not be documented as zero lag, read-your-writes or promotion readiness.
+- **R571 (event-driven):** Optional `--healthcheck-tls-cert-file PATH` and
+  `--healthcheck-tls-key-file PATH` shall present a paired PEM client
+  certificate chain (bounded to 1 MiB and 16 certificates) and single private
+  key (bounded to 64 KiB) for TLS probes only (`--healthcheck-tls-ca-file` over
+  TCP). Partial pairs, key/certificate mismatches, Unix-socket or plaintext
+  probes, and missing, oversized or invalid material shall fail closed before
+  connecting with fixed, redacted diagnostics that never echo paths, OS errors
+  or key material; PEM read buffers shall be zeroed after parsing or error.
+  Server CA and hostname/IP verification, the shared one-second deadline,
+  certificate-mapped ACL identities, explicit AUTH options, and existing
+  one-way TLS and plaintext probes shall remain unchanged, with no plaintext
+  fallback.
 - **R496 (event-driven):** With named ACL authentication, grant only the INFO
   sections used by the selected readiness checks. Each section must be
   authorized independently when both checks are enabled. If denied, fail

@@ -36,7 +36,7 @@ const HELP: &str = "rillcache — safe Rust Redis-compatible server\n\nUsage: ri
   --replica-snapshot-max-bytes N  Declared maximum encoded snapshot transfer (default: 4x payload + 16 MiB)
   --aof-hmac-key-file PATH  HMAC-SHA256 authenticate journal transactions (default off)\n  --aof-hmac-migrate      One-time seal of an existing journal; requires the key
   --aof-anchor-file PATH  Read-only rollback/truncation anchor required for authenticated startup\n  --dir PATH               Directory for the journal and RDB snapshot (default .)\n  --maxmemory-policy NAME  noeviction, allkeys-lru/random/lfu or volatile-lru/random/ttl/lfu\n  --notify-keyspace-events FLAGS  K/E/g/$/l/s/h/z/t/m/n/A notification classes\n  --error-dialect NAME     redis or valkey error wording (default valkey; selected MSETEX/HGETDEL errors)\n  --tls-bind ADDRESS       Optional native TLS 1.3 listener (distinct from --bind)\n  --tls-cert-file PATH     PEM server certificate chain (required with --tls-bind)\n  --tls-key-file PATH      PEM server private key (required with --tls-bind)\n  --tls-ocsp-file PATH     Optional DER OCSP response stapled with the default identity\n  --tls-ocsp-fetch URL     Opt-in periodic OCSP refresh for the default identity (http:// only;\n                           requires --tls-ocsp-file and --tls-reload-trigger)\n  --tls-ocsp-fetch-timeout-ms N  Per-attempt fetch deadline (default 2000; 100..=10000)\n  --tls-ocsp-fetch-attempts N  Attempts per fetch pass (default 3; 1..=5)\n  --tls-ocsp-refresh-margin-seconds N  Refresh within this margin of expiry (default 300; max 86400)\n  --tls-require-ocsp[=yes|no]  Require a staple for the default and each SNI TLS identity\n  --tls-client-ca-file PATH  Optional PEM client CA; requires client certificates\n  --tls-client-crl-file PATH  DER client CRL; unknown or expired status fails closed (requires CA)\n  --tls-client-cert-user SHA256=USER  Map a verified leaf fingerprint to an ACL user (repeatable)\n  --tls-client-cert-users-file PATH  Bounded SHA256=ACL-user mapping file, atomically reloaded with TLS generation\n  --tls-reload-trigger PATH  Reload TLS files when this file's token changes\n  --tls-sni-cert-file NAME=PATH  Additional exact SNI certificate chain (repeatable)\n  --tls-sni-key-file NAME=PATH   Private key for the matching SNI name (repeatable)\n  --tls-sni-ocsp-file NAME=PATH  Optional DER OCSP response for that SNI identity (repeatable)\n  --tls-handshake-timeout-ms N  TLS handshake deadline (default 5000)\n  --metrics-bind ADDRESS   Optional loopback-only OpenMetrics HTTP listener (default off)\n  --healthcheck IP:PORT    Read-only PING probe, one-second deadline; exit 0/1
-  --healthcheck-unixsocket PATH  Read-only PING probe over a Unix socket (Unix only)\n  --healthcheck-password-file PATH  After --healthcheck: AUTH with password from this file\n  --healthcheck-user NAME  After --healthcheck: ACL user (requires password file)\n  --healthcheck-require-aof  After --healthcheck: require healthy reported journal status\n  --healthcheck-require-replica  After --healthcheck: require role:slave, link up, sync 0\n  --healthcheck-min-payload-headroom BYTES  After --healthcheck: require logical payload headroom\n  --healthcheck-aof-write-probe DIR  With require-aof: test one-byte write/sync/remove in this directory\n  --healthcheck-tls-ca-file PATH  After --healthcheck: TLS 1.3 with explicit PEM trust roots\n  --healthcheck-server-name NAME  TLS certificate identity (default: probe IP)\n  --config PATH            Read startup directives from a bounded file; later CLI options override\n  --check-config           First argument only: validate startup options without binding\n  --help                   Show this help\n  --version                Show version\n\nExperimental: password/ACL-file AUTH, native TLS 1.3 via rustls, eviction, an\nappend-only journal, standard RDB export and one-level read-only full-sync\nreplication between Rillcache processes (private protocol; not Redis/Valkey\nreplication, automatic failover or RDB startup loading); no RDB import or HTTP\nprotocol. The standalone binary binds to loopback by default.";
+  --healthcheck-unixsocket PATH  Read-only PING probe over a Unix socket (Unix only)\n  --healthcheck-password-file PATH  After --healthcheck: AUTH with password from this file\n  --healthcheck-user NAME  After --healthcheck: ACL user (requires password file)\n  --healthcheck-require-aof  After --healthcheck: require healthy reported journal status\n  --healthcheck-require-replica  After --healthcheck: require role:slave, link up, sync 0\n  --healthcheck-min-payload-headroom BYTES  After --healthcheck: require logical payload headroom\n  --healthcheck-aof-write-probe DIR  With require-aof: test one-byte write/sync/remove in this directory\n  --healthcheck-tls-ca-file PATH  After --healthcheck: TLS 1.3 with explicit PEM trust roots\n  --healthcheck-server-name NAME  TLS certificate identity (default: probe IP)\n  --healthcheck-tls-cert-file PATH  With TLS: PEM client certificate chain for mTLS listeners\n  --healthcheck-tls-key-file PATH  With TLS: PEM private key for --healthcheck-tls-cert-file\n  --config PATH            Read startup directives from a bounded file; later CLI options override\n  --check-config           First argument only: validate startup options without binding\n  --help                   Show this help\n  --version                Show version\n\nExperimental: password/ACL-file AUTH, native TLS 1.3 via rustls, eviction, an\nappend-only journal, standard RDB export and one-level read-only full-sync\nreplication between Rillcache processes (private protocol; not Redis/Valkey\nreplication, automatic failover or RDB startup loading); no RDB import or HTTP\nprotocol. The standalone binary binds to loopback by default.";
 
 #[allow(clippy::large_enum_variant)]
 enum Options {
@@ -137,8 +137,24 @@ fn options(arguments: impl IntoIterator<Item = String>) -> Result<Options, Strin
                 let mut min_payload_headroom = None;
                 let mut ca_file = None;
                 let mut server_name = None;
+                let mut client_cert_file = None;
+                let mut client_key_file = None;
                 while let Some(flag) = arguments.pop_front() {
                     match flag.as_str() {
+                        "--healthcheck-tls-cert-file" if client_cert_file.is_none() => {
+                            client_cert_file = Some(
+                                arguments
+                                    .pop_front()
+                                    .ok_or("missing value for --healthcheck-tls-cert-file")?,
+                            );
+                        }
+                        "--healthcheck-tls-key-file" if client_key_file.is_none() => {
+                            client_key_file = Some(
+                                arguments
+                                    .pop_front()
+                                    .ok_or("missing value for --healthcheck-tls-key-file")?,
+                            );
+                        }
                         "--healthcheck-tls-ca-file" if ca_file.is_none() => {
                             ca_file = Some(
                                 arguments
@@ -216,15 +232,38 @@ fn options(arguments: impl IntoIterator<Item = String>) -> Result<Options, Strin
                         "--healthcheck-server-name requires --healthcheck-tls-ca-file".into(),
                     );
                 }
+                if client_cert_file.is_some() != client_key_file.is_some() {
+                    return Err(
+                        "--healthcheck-tls-cert-file and --healthcheck-tls-key-file must be given together"
+                            .into(),
+                    );
+                }
                 if matches!(target, HealthcheckTarget::Unix(_))
-                    && (ca_file.is_some() || server_name.is_some())
+                    && (ca_file.is_some() || server_name.is_some() || client_cert_file.is_some())
                 {
                     return Err("TLS health checks are not supported over a Unix socket".into());
+                }
+                if client_cert_file.is_some() && ca_file.is_none() {
+                    return Err(
+                        "--healthcheck-tls-cert-file requires --healthcheck-tls-ca-file".into(),
+                    );
                 }
                 let tls = match &target {
                     HealthcheckTarget::Tcp(address) => ca_file
                         .map(|path| {
-                            healthcheck::TlsSettings::from_ca_file(&path, server_name, *address)
+                            let identity =
+                                client_cert_file.as_deref().zip(client_key_file.as_deref());
+                            healthcheck::TlsSettings::from_ca_file(
+                                &path,
+                                server_name,
+                                *address,
+                                identity.map(|(certificate_file, key_file)| {
+                                    healthcheck::ClientIdentityFiles {
+                                        certificate_file,
+                                        key_file,
+                                    }
+                                }),
+                            )
                         })
                         .transpose()?,
                     HealthcheckTarget::Unix(_) => None,
@@ -1771,6 +1810,124 @@ mod tests {
                 "{duplicate:?} must be rejected"
             );
         }
+    }
+
+    #[test]
+    fn healthcheck_client_identity_requires_a_tls_pair() {
+        let fixture = |name: &str| {
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("tests/fixtures/tls")
+                .join(name)
+                .to_str()
+                .unwrap()
+                .to_owned()
+        };
+        let (ca, certificate, key) = (
+            fixture("ca.crt"),
+            fixture("client.crt"),
+            fixture("client.key"),
+        );
+        let base = ["--healthcheck", "127.0.0.1:6380"];
+        let parse = |extra: &[&str]| {
+            options(
+                base.iter()
+                    .chain(extra.iter())
+                    .map(|value| (*value).to_owned()),
+            )
+        };
+        let Options::Healthcheck { tls, .. } = parse(&[
+            "--healthcheck-tls-key-file",
+            &key,
+            "--healthcheck-tls-ca-file",
+            &ca,
+            "--healthcheck-tls-cert-file",
+            &certificate,
+        ])
+        .unwrap() else {
+            panic!("expected health check");
+        };
+        assert!(tls.is_some());
+        for (extra, expected) in [
+            (
+                vec![
+                    "--healthcheck-tls-ca-file",
+                    &ca,
+                    "--healthcheck-tls-cert-file",
+                    &certificate,
+                ],
+                "--healthcheck-tls-cert-file and --healthcheck-tls-key-file must be given together",
+            ),
+            (
+                vec![
+                    "--healthcheck-tls-ca-file",
+                    &ca,
+                    "--healthcheck-tls-key-file",
+                    &key,
+                ],
+                "--healthcheck-tls-cert-file and --healthcheck-tls-key-file must be given together",
+            ),
+            (
+                vec![
+                    "--healthcheck-tls-cert-file",
+                    &certificate,
+                    "--healthcheck-tls-key-file",
+                    &key,
+                ],
+                "--healthcheck-tls-cert-file requires --healthcheck-tls-ca-file",
+            ),
+            (
+                vec![
+                    "--healthcheck-tls-ca-file",
+                    &ca,
+                    "--healthcheck-tls-cert-file",
+                    &certificate,
+                    "--healthcheck-tls-key-file",
+                    &key,
+                    "--healthcheck-tls-key-file",
+                    &key,
+                ],
+                "unexpected or duplicate arguments after --healthcheck",
+            ),
+            (
+                vec![
+                    "--healthcheck-tls-ca-file",
+                    &ca,
+                    "--healthcheck-tls-cert-file",
+                ],
+                "missing value for --healthcheck-tls-cert-file",
+            ),
+            (
+                vec![
+                    "--healthcheck-tls-ca-file",
+                    &ca,
+                    "--healthcheck-tls-cert-file",
+                    &certificate,
+                    "--healthcheck-tls-key-file",
+                    &fixture("alternate.key"),
+                ],
+                "healthcheck client certificate and key do not match",
+            ),
+        ] {
+            assert_eq!(parse(&extra).err().as_deref(), Some(expected), "{extra:?}");
+        }
+        #[cfg(unix)]
+        assert_eq!(
+            options(
+                [
+                    "--healthcheck-unixsocket",
+                    "/tmp/rillcache.sock",
+                    "--healthcheck-tls-cert-file",
+                    &certificate,
+                    "--healthcheck-tls-key-file",
+                    &key,
+                ]
+                .map(str::to_owned),
+            )
+            .err()
+            .as_deref(),
+            Some("TLS health checks are not supported over a Unix socket")
+        );
+        assert!(options(["--healthcheck-tls-cert-file", "client.crt"].map(str::to_owned)).is_err());
     }
 
     #[test]
