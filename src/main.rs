@@ -36,7 +36,7 @@ const HELP: &str = "rillcache — safe Rust Redis-compatible server\n\nUsage: ri
   --replica-snapshot-max-bytes N  Declared maximum encoded snapshot transfer (default: 4x payload + 16 MiB)
   --aof-hmac-key-file PATH  HMAC-SHA256 authenticate journal transactions (default off)\n  --aof-hmac-migrate      One-time seal of an existing journal; requires the key
   --aof-anchor-file PATH  Read-only rollback/truncation anchor required for authenticated startup\n  --dir PATH               Directory for the journal and RDB snapshot (default .)\n  --maxmemory-policy NAME  noeviction, allkeys-lru/random/lfu or volatile-lru/random/ttl/lfu\n  --notify-keyspace-events FLAGS  K/E/g/$/l/s/h/z/t/m/n/A notification classes\n  --error-dialect NAME     redis or valkey error wording (default valkey; selected MSETEX/HGETDEL errors)\n  --tls-bind ADDRESS       Optional native TLS 1.3 listener (distinct from --bind)\n  --tls-cert-file PATH     PEM server certificate chain (required with --tls-bind)\n  --tls-key-file PATH      PEM server private key (required with --tls-bind)\n  --tls-ocsp-file PATH     Optional DER OCSP response stapled with the default identity\n  --tls-ocsp-fetch URL     Opt-in periodic OCSP refresh for the default identity (http:// only;\n                           requires --tls-ocsp-file and --tls-reload-trigger)\n  --tls-ocsp-fetch-timeout-ms N  Per-attempt fetch deadline (default 2000; 100..=10000)\n  --tls-ocsp-fetch-attempts N  Attempts per fetch pass (default 3; 1..=5)\n  --tls-ocsp-refresh-margin-seconds N  Refresh within this margin of expiry (default 300; max 86400)\n  --tls-require-ocsp[=yes|no]  Require a staple for the default and each SNI TLS identity\n  --tls-client-ca-file PATH  Optional PEM client CA; requires client certificates\n  --tls-client-crl-file PATH  DER client CRL; unknown or expired status fails closed (requires CA)\n  --tls-client-cert-user SHA256=USER  Map a verified leaf fingerprint to an ACL user (repeatable)\n  --tls-client-cert-users-file PATH  Bounded SHA256=ACL-user mapping file, atomically reloaded with TLS generation\n  --tls-reload-trigger PATH  Reload TLS files when this file's token changes\n  --tls-sni-cert-file NAME=PATH  Additional exact SNI certificate chain (repeatable)\n  --tls-sni-key-file NAME=PATH   Private key for the matching SNI name (repeatable)\n  --tls-sni-ocsp-file NAME=PATH  Optional DER OCSP response for that SNI identity (repeatable)\n  --tls-handshake-timeout-ms N  TLS handshake deadline (default 5000)\n  --metrics-bind ADDRESS   Optional loopback-only OpenMetrics HTTP listener (default off)\n  --healthcheck IP:PORT    Read-only PING probe, one-second deadline; exit 0/1
-  --healthcheck-unixsocket PATH  Read-only PING probe over a Unix socket (Unix only)\n  --healthcheck-password-file PATH  After --healthcheck: AUTH with password from this file\n  --healthcheck-user NAME  After --healthcheck: ACL user (requires password file)\n  --healthcheck-require-aof  After --healthcheck: require healthy reported journal status\n  --healthcheck-require-replica  After --healthcheck: require role:slave, link up, sync 0\n  --healthcheck-min-payload-headroom BYTES  After --healthcheck: require logical payload headroom\n  --healthcheck-aof-write-probe DIR  With require-aof: test one-byte write/sync/remove in this directory\n  --healthcheck-tls-ca-file PATH  After --healthcheck: TLS 1.3 with explicit PEM trust roots\n  --healthcheck-server-name NAME  TLS certificate identity (default: probe IP)\n  --healthcheck-tls-cert-file PATH  With TLS: PEM client certificate chain for mTLS listeners\n  --healthcheck-tls-key-file PATH  With TLS: PEM private key for --healthcheck-tls-cert-file\n  --config PATH            Read startup directives from a bounded file; later CLI options override\n  --check-config           First argument only: validate startup options without binding\n  --help                   Show this help\n  --version                Show version\n\nExperimental: password/ACL-file AUTH, native TLS 1.3 via rustls, eviction, an\nappend-only journal and standard RDB export; no RDB import, replication or HTTP\nprotocol. The standalone binary binds to loopback by default.";
+  --healthcheck-unixsocket PATH  Read-only PING probe over a Unix socket (Unix only)\n  --healthcheck-password-file PATH  After --healthcheck: AUTH with password from this file\n  --healthcheck-user NAME  After --healthcheck: ACL user (requires password file)\n  --healthcheck-require-aof  After --healthcheck: require healthy reported journal status\n  --healthcheck-require-replica  After --healthcheck: require role:slave, link up, sync 0\n  --healthcheck-min-payload-headroom BYTES  After --healthcheck: require logical payload headroom\n  --healthcheck-aof-write-probe DIR  With require-aof: test one-byte write/sync/remove in this directory\n  --healthcheck-tls-ca-file PATH  After --healthcheck: TLS 1.3 with explicit PEM trust roots\n  --healthcheck-server-name NAME  TLS certificate identity (default: probe IP)\n  --healthcheck-tls-cert-file PATH  With TLS: PEM client certificate chain for mTLS listeners\n  --healthcheck-tls-key-file PATH  With TLS: PEM private key for --healthcheck-tls-cert-file\n  --config PATH            Read startup directives from a bounded file; later CLI options override\n  --check-config           First argument only: validate startup options without binding\n  --help                   Show this help\n  --version                Show version\n\nExperimental: password/ACL-file AUTH, native TLS 1.3 via rustls, eviction, an\nappend-only journal, standard RDB export and one-level read-only full-sync\nreplication between Rillcache processes (private protocol; not Redis/Valkey\nreplication, automatic failover or RDB startup loading); no RDB import or HTTP\nprotocol. The standalone binary binds to loopback by default.";
 
 #[allow(clippy::large_enum_variant)]
 enum Options {
@@ -323,6 +323,8 @@ fn options(arguments: impl IntoIterator<Item = String>) -> Result<Options, Strin
             | "--masterauth"
             | "--masterauth-file"
             | "--masteruser"
+            | "--replica-tls-ca-file"
+            | "--replica-tls-server-name"
             | "--replica-snapshot-max-bytes"
             | "--aof-hmac-key-file"
             | "--aof-anchor-file"
@@ -595,6 +597,21 @@ fn options(arguments: impl IntoIterator<Item = String>) -> Result<Options, Strin
                             return Err("--masteruser requires 1..=128 bytes".into());
                         }
                         config.masteruser = Some(value.into_bytes());
+                    }
+                    "--replica-tls-ca-file" => {
+                        if value.is_empty() {
+                            return Err("--replica-tls-ca-file requires a nonempty path".into());
+                        }
+                        config.replica_tls_ca_file = Some(std::path::PathBuf::from(value));
+                    }
+                    "--replica-tls-server-name" => {
+                        if value.is_empty() || value.len() > 253 || !value.is_ascii() {
+                            return Err(
+                                "--replica-tls-server-name requires a 1..=253-byte DNS name or IP address"
+                                    .into(),
+                            );
+                        }
+                        config.replica_tls_server_name = Some(value);
                     }
                     "--replica-snapshot-max-bytes" => {
                         let bytes = positive("--replica-snapshot-max-bytes", &value)?;

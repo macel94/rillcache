@@ -59,6 +59,8 @@ fn documented_defaults_match_the_binary_defaults() {
         "| `storage-owners` | one owner |",
         "| `masterauth` | unset |",
         "| `masteruser` | unset |",
+        "| `replica-tls-ca-file` | unset | startup-only; outbound replica TLS 1.3 trust roots |",
+        "| `replica-tls-server-name` | unset | startup-only; defaults to the `REPLICAOF` host |",
         "| `replica-snapshot-max-bytes` | `0` (derive 4× payload + 16 MiB) |",
         "| `unixsocket` | unset |",
         "| `unixsocketperm` | `0700` |",

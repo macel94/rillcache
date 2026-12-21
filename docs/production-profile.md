@@ -28,8 +28,8 @@ per-row evidence for that head; it is never release acceptance.
 | Topology | One owner-local data path per process with an optional single-primary/one-level read-only replica link ([A1 record](replication.md#a1-profile-decision-bounded-replication-no-failover)); failover, Sentinel and cluster are excluded, with the [single-node availability statement](replication.md#single-node-availability-and-data-loss-statement) |
 | Logical databases | Database `0` only |
 | Clients requiring several databases | Excluded; startup with `db` other than `0`, `SELECT` other than `0`, `MOVE`, `SWAPDB` and `COPY ... DB n` are rejected |
-| Persistence mode | Optional private append-only journal; standard RDB export via `SAVE`/`BGSAVE`; no RDB import |
-| Transport | Plain TCP, optional native TLS 1.3, and an optional plaintext Unix-domain socket listener on Unix (`--unixsocket`; no TLS over Unix sockets, no abstract sockets or systemd activation) |
+| Persistence mode | Optional private append-only journal; standard RDB export via `SAVE`/`BGSAVE`; explicit offline `rillcache-migrate import-rdb` for the writer's v9 subset; no automatic RDB startup loading or general Redis RDB import |
+| Transport | Plain TCP, optional native TLS 1.3 (including opt-in verified outbound TLS 1.3 for replica links), and an optional plaintext Unix-domain socket listener on Unix (`--unixsocket`; no TLS over Unix sockets, no abstract sockets or systemd activation) |
 | Deployment-wide rate limiting | Not implemented in the server; process-local budgets only. Multi-process or replicated deployments require an authoritative external control plane |
 | Reliable delivery | Not available in Pub/Sub; stream consumer groups provide acknowledged redelivery across client disconnects, and an external durable transport is required beyond the process |
 | Platforms | Linux `x86_64` glibc only, tested in CI; everything else excluded — see the [platform matrix](platforms.md) |
@@ -614,16 +614,19 @@ share lockout state.
 
 ## Migration and interchange
 
-There is **no RDB import and no native multipart-AOF interchange**.
-`SAVE`/`BGSAVE` export database 0 as a standard RDB file for the declared
-fidelity table, but Rillcache never loads an RDB, `LASTSAVE` reports only its own
-completed save, and `DUMP`/`RESTORE`/`MIGRATE` return one explicit capability
-error that names the supported alternatives. Do not point a Redis/Valkey `DUMP`
-payload or an RDB file at this profile; the RDB export is for backup/loading by
-the pinned reference servers, not for importing this server's data back in.
+There is **no automatic RDB startup loading, no general Redis RDB import and no
+native multipart-AOF interchange**. `SAVE`/`BGSAVE` export database 0 as a
+standard RDB file for the declared fidelity table, `LASTSAVE` reports only its
+own completed save, and `DUMP`/`RESTORE`/`MIGRATE` return one explicit capability
+error that names the supported alternatives. Rillcache itself can recover from
+its RDB export only through the explicit **offline**
+`rillcache-migrate import-rdb` conversion of the writer's v9 DB 0 subset
+(strings, lists, sets, hashes, sorted sets and absolute expiries) into a fresh
+private journal; see [offline migration](migration.md).
 
-The supported migration path is the bounded **offline** import of a standard
-single-file RESP AOF, followed by verification before first start:
+The supported migration paths are the bounded **offline** import of a standard
+single-file RESP AOF, or `import-rdb` for the native writer export, followed by
+verification before first start:
 
 1. stop the source server and retain its append-only file;
 2. run `rillcache-migrate import --input appendonly.aof --dir /isolated` on a
@@ -643,9 +646,11 @@ counts; it also covers checkpoint resume and fail-closed rejection. The legacy
 `scripts/import_string_journal.py` remains available for a deliberately
 exported DB 0 string snapshot, but it is not required for a standard AOF.
 
-Not claimed: RDB import/conversion, multipart AOF with an RDB preamble, modules,
-functions, multiple logical databases, live cutover, byte-identical
-Redis-internal encodings, or a cryptographic source signature.
+Not claimed: automatic RDB startup loading or general Redis RDB conversion
+(only the native writer's v9 DB 0 subset via explicit offline `import-rdb`),
+multipart AOF with an RDB preamble, modules, functions, multiple logical
+databases, live cutover, byte-identical Redis-internal encodings, or a
+cryptographic source signature.
 
 ## Explicit exclusions
 
@@ -684,11 +689,14 @@ references, so an excluded capability cannot silently start succeeding.
   [database-zero evidence](production-readiness-gaps.md#1-compatibility-and-command-surface).
 - Deployment-wide or cross-process rate limiting (S4). The server's budgets are
   per process; use the external control plane described above.
-- RDB import/loading, `DUMP`/`RESTORE`/`MIGRATE`, online backup and PITR
-  (C5, D1, D5). `SAVE`/`BGSAVE` export is available with the fidelity limits in
-  [persistence](persistence.md#standard-rdb-snapshot-export). Migration means the bounded offline import in
-  [migration and interchange](#migration-and-interchange), not interchange
-  formats.
+- Automatic RDB import/loading, general Redis RDB conversion,
+  `DUMP`/`RESTORE`/`MIGRATE`, online backup and PITR (C5, D1, D5).
+  `SAVE`/`BGSAVE` export is available with the fidelity limits in
+  [persistence](persistence.md#standard-rdb-snapshot-export); the explicit
+  offline `rillcache-migrate import-rdb` converts only the writer's own v9 subset.
+  Migration means that or the bounded offline AOF import in
+  [migration and interchange](#migration-and-interchange), not general
+  interchange formats.
 - Replication, Sentinel, cluster routing, failover and multi-node topologies
   (A1–A5). **Cluster clients are explicitly excluded:** every `CLUSTER`
   subcommand except `HELP` returns `-ERR This instance has cluster support
@@ -765,7 +773,8 @@ The private journal is **best-effort**, not an interoperable AOF. With
 with `everysec`, crash recovery yields a contiguous prefix and a bounded loss
 window; with `no`, the operating system decides. A torn final transaction is
 discarded to the last verified boundary. Standard RDB export is available with
-the fidelity limits above; RDB import, online backup, point-in-time recovery and
+the fidelity limits above; automatic/general RDB import, online backup,
+point-in-time recovery and
 multi-process journal ownership are excluded. Operators must use
 local storage and the documented backup/restore tool; shared or network
 filesystems are unsupported. The operator duties, per-policy recovery point,

@@ -6,9 +6,11 @@ profile; not a service-level objective and not a production-readiness claim.**
 This document is the honest availability statement for one Rillcache process and
 its owner-local data path. It says what an operator must provide, what the server
 guarantees, which bounds were measured on the tested candidate, and what remains
-outside the profile. Replication, failover, cluster routing and fencing are
-excluded by the [production profile](production-profile.md); recovery is the
-documented restart or verified archive restore, never an election.
+outside this single-process contract. Automatic failover, cluster routing and
+fencing are excluded by the [production profile](production-profile.md); an
+optional manual single-primary/read-only replica link is supported but is not a
+standby or failover mechanism. Recovery is the documented restart or verified
+archive restore, never an election.
 
 Related material: the [recovery runbook](runbooks/single-node-recovery.md) is the
 procedure this contract promises, the [incident runbook](incident-runbook.md)

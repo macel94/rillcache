@@ -46,6 +46,7 @@ impl PollWindow {
 
 pub(super) struct Client {
     pub(super) stream: TcpStream,
+    pub(super) services: Arc<crate::engine::ServerServices>,
     pub(super) session: Session,
     pub(super) input: Vec<u8>,
     pub(super) output: Vec<u8>,
@@ -87,6 +88,7 @@ impl Client {
         match self.stream.write(&self.output[self.sent..end]) {
             Ok(0) => Err(io::ErrorKind::WriteZero.into()),
             Ok(size) => {
+                self.services.record_net_output(size as u64);
                 self.sent += size;
                 self.activity = Instant::now();
                 self.stall_since = None;
@@ -142,6 +144,7 @@ impl Client {
                 Ok(true)
             }
             Ok(size) => {
+                self.services.record_net_input(size as u64);
                 self.input.extend_from_slice(&chunk[..size]);
                 self.activity = Instant::now();
                 Ok(true)
@@ -611,7 +614,11 @@ pub(super) fn serve(
             if admitted.load(Ordering::Acquire) >= store.max_clients() {
                 store.record_rejected_connection();
                 stream.set_write_timeout(Some(config.idle_timeout))?;
-                let _ = stream.write_all(b"-ERR max number of clients reached\r\n");
+                let _ = tls::write_stream_counted(
+                    &mut stream,
+                    b"-ERR max number of clients reached\r\n",
+                    &store,
+                );
                 let _ = stream.shutdown(Shutdown::Both);
                 continue;
             }
@@ -624,6 +631,7 @@ pub(super) fn serve(
             store.register_client(session.id(), peer, stream.local_addr()?, control);
             let client = Client {
                 stream,
+                services: store.services_handle(),
                 session,
                 input: Vec::with_capacity(8192.min(config.limits.max_frame_bytes)),
                 output: Vec::with_capacity(8192),
@@ -843,6 +851,7 @@ mod tests {
         (
             Client {
                 stream,
+                services: Store::new(100).services_handle(),
                 session: Session::new(),
                 input,
                 output: Vec::new(),
@@ -1089,6 +1098,7 @@ mod tests {
         stream.set_nonblocking(true).unwrap();
         let mut client = Client {
             stream,
+            services: Store::new(100).services_handle(),
             session: Session::new(),
             input: b"*1\r\n$4\r\nPING\r\n".to_vec(),
             output: Vec::new(),

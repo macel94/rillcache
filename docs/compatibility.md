@@ -87,15 +87,17 @@ show what has actually been checked, including exclusions and failures.
   state does not survive a server restart. Recovery beyond the process or host
   needs an external durable transport. Neither path is replicated.
   See [Pub/Sub](pubsub.md) and [streams](streams.md#reliable-delivery-across-client-disconnects).
-- **No RDB import or DUMP interchange; migrate offline.** `SAVE`/`BGSAVE` export
-  a standard database-0 RDB snapshot for the declared types and pinned reference
-  versions, but Rillcache never loads RDB, `DUMP`/`RESTORE`/`MIGRATE` return one
-  capability error, and `LASTSAVE` reports only this server's completed save.
-  Use the bounded offline DB 0 string import, backup create/verify and a
-  controlled first start described in
+- **No RDB startup loading or DUMP interchange; migrate offline.** `SAVE`/`BGSAVE`
+  export a standard database-0 RDB snapshot for the declared types and pinned
+  reference versions, but Rillcache never loads RDB automatically, and
+  `DUMP`/`RESTORE`/`MIGRATE` return one capability error. `LASTSAVE` reports only
+  this server's completed save. The explicit offline
+  `rillcache-migrate import-rdb` converts Rillcache's own RDB v9 writer subset
+  into a fresh private journal; it is not general Redis RDB compatibility. Use
+  the offline import, backup create/verify and controlled first start described
+  in
   [migration and interchange](production-profile.md#migration-and-interchange)
-  before allowing traffic. Live cutover and native format conversion are not
-  supported.
+  before allowing traffic. Live cutover is not supported.
 - **Rebuildable data, not a system of record.** The journal supports replay and
   compaction. `SAVE`/`BGSAVE` write a Redis/Valkey-loadable RDB export for the
   declared types and pinned versions, but Rillcache does not import RDB, does not
@@ -151,7 +153,9 @@ show what has actually been checked, including exclusions and failures.
 - **HyperLogLog uses a private payload.** `PFADD`/`PFCOUNT`/`PFMERGE` work with an
   exact set up to 4,096 members and then a 2^14-register sketch (~0.81 % standard
   error). Redis/Valkey payloads are not interchangeable: `DUMP`/`RESTORE`/
-  `MIGRATE` and RDB import are unsupported, `SAVE` exports the private bytes as an
+  `MIGRATE`, automatic RDB startup loading and general Redis RDB import are
+  unsupported (the explicit offline `import-rdb` writer subset is separate),
+  `SAVE` exports the private bytes as an
   ordinary string, and the offline import accepts only `SET` records. `PFDEBUG`/`PFSELFTEST` are private diagnostics. See
   [HyperLogLog](production-profile.md#hyperloglog-representation-and-interchange).
 - **RESP3 is a bounded, tested subset.** `HELLO 3` returns a map and Pub/Sub
