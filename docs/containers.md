@@ -184,8 +184,27 @@ the same one-second deadline with AUTH, PING and optional INFO. Authentication i
 sent only after a successful handshake. Success is silent, while trust/name,
 handshake and authentication failures exit nonzero. CA-file/argument errors exit
 2. Local certificate parsing/file I/O and OS scheduling have no hard real-time
-guarantee. Client-certificate (mTLS) probe credentials are not supported: a
-listener requiring them fails this probe rather than weakening authentication.
+guarantee. For an mTLS listener (`--tls-client-ca-file`), pass a paired PEM
+client certificate chain and private key alongside `--healthcheck-tls-ca-file`:
+
+```sh
+/rillcache --healthcheck 127.0.0.1:6380 \
+  --healthcheck-tls-ca-file /run/secrets/probe-ca.crt \
+  --healthcheck-server-name localhost \
+  --healthcheck-tls-cert-file /run/secrets/probe-client.crt \
+  --healthcheck-tls-key-file /run/secrets/probe-client.key
+```
+
+`--healthcheck-tls-cert-file` (at most 1 MiB and 16 PEM certificates) and
+`--healthcheck-tls-key-file` (at most 64 KiB and exactly one PEM private key)
+must be given together, require `--healthcheck-tls-ca-file`, and are rejected on
+plaintext TCP and Unix-socket probes. Partial pairs, mismatched keys and
+missing/invalid/oversized files fail before connecting with fixed, redacted
+errors (exit 2). Server CA and name verification, the shared one-second
+deadline and optional `--healthcheck-user`/`--healthcheck-password-file` AUTH
+remain active; when the listener maps the client certificate fingerprint to an
+enabled ACL user with `+ping`, separate AUTH is optional. See
+[probing an mTLS listener](tls.md#probing-an-mtls-listener).
 TLS adds transport verification, not evidence of journal durability or recovery.
 
 ### Require logical payload headroom

@@ -1153,6 +1153,14 @@ mod tests {
         let oversized_certificate = write("big.crt", &vec![b'x'; 1024 * 1024 + 1]);
         let oversized_key = write("big.key", &vec![b'x'; 64 * 1024 + 1]);
         let many = write("many.crt", &std::fs::read(&certificate).unwrap().repeat(17));
+        let bad_cert_pem = write(
+            "bad.crt",
+            b"-----BEGIN CERTIFICATE-----\n!!!not-base64!!!\n-----END CERTIFICATE-----\n",
+        );
+        let bad_key_pem = write(
+            "bad.key",
+            b"-----BEGIN PRIVATE KEY-----\n!!!not-base64!!!\n-----END PRIVATE KEY-----\n",
+        );
         let corrupt_key = write("corrupt.key", secret.as_bytes());
         let mut pair = std::fs::read(&key).unwrap();
         pair.extend_from_slice(&std::fs::read(tls_fixture("alternate.key")).unwrap());
@@ -1180,6 +1188,11 @@ mod tests {
                 "healthcheck client certificate file contains no certificates",
             ),
             (
+                bad_cert_pem.as_str(),
+                key.as_str(),
+                "invalid healthcheck client certificate",
+            ),
+            (
                 oversized_certificate.as_str(),
                 key.as_str(),
                 "healthcheck client certificate file exceeds 1 MiB",
@@ -1198,6 +1211,11 @@ mod tests {
                 certificate.as_str(),
                 certificate.as_str(),
                 "healthcheck client key file contains no private key",
+            ),
+            (
+                certificate.as_str(),
+                bad_key_pem.as_str(),
+                "invalid healthcheck client private key",
             ),
             (
                 certificate.as_str(),

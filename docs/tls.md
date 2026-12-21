@@ -168,6 +168,56 @@ including after RESET; new handshakes use the new mapping. A failed candidate
 retains the previous TLS and mapping generation. Inline mappings remain
 supported for deployments that do not need mapping reload.
 
+### Probing an mTLS listener
+
+`--healthcheck` can present a paired PEM client certificate chain and private
+key to an mTLS listener without opening a weaker second port:
+
+```sh
+rillcache --healthcheck 127.0.0.1:6380 \
+  --healthcheck-tls-ca-file /run/secrets/ca.crt \
+  --healthcheck-server-name localhost \
+  --healthcheck-tls-cert-file /run/secrets/probe-client.crt \
+  --healthcheck-tls-key-file /run/secrets/probe-client.key
+```
+
+`--healthcheck-tls-cert-file` and `--healthcheck-tls-key-file` must be given
+together and require `--healthcheck-tls-ca-file`; they are rejected for
+plaintext TCP and Unix-socket probes. Server CA and hostname/IP verification,
+the shared one-second deadline and optional `--healthcheck-user` /
+`--healthcheck-password-file` AUTH remain unchanged, and TLS probes never fall
+back to plaintext. If the listener maps the probe certificate's SHA-256
+fingerprint to an enabled ACL user with `+ping` (and `+info|persistence`,
+`+info|memory` or `+info|replication` for opt-in status checks), no separate
+password file is required; passing `--healthcheck-user` and
+`--healthcheck-password-file` explicitly authenticates as that user after the
+mTLS handshake.
+
+Runnable local example with the test-only fixtures in `tests/fixtures/tls/` (do
+not reuse test keys outside local tests):
+
+```sh
+printf 'user default on nopass -@all\nuser cert-probe on nopass -@all +ping\n' > /tmp/mtls-probe.acl
+rillcache \
+  --bind 127.0.0.1:6379 \
+  --tls-bind 127.0.0.1:6380 \
+  --tls-cert-file tests/fixtures/tls/server.crt \
+  --tls-key-file tests/fixtures/tls/server.key \
+  --tls-client-ca-file tests/fixtures/tls/ca.crt \
+  --aclfile /tmp/mtls-probe.acl \
+  --tls-client-cert-user c25150ac1267bf09e754f1c1ccbd783c6a49aaaab4c66fe1f0b2e2178bdd8e0c=cert-probe
+```
+
+In a second shell:
+
+```sh
+rillcache --healthcheck 127.0.0.1:6380 \
+  --healthcheck-tls-ca-file tests/fixtures/tls/ca.crt \
+  --healthcheck-server-name localhost \
+  --healthcheck-tls-cert-file tests/fixtures/tls/client.crt \
+  --healthcheck-tls-key-file tests/fixtures/tls/client.key
+```
+
 ## Development certificate
 
 The tests use committed, test-only certificates under
@@ -360,6 +410,7 @@ again, and verify recovery. The automated `tls_reload_trigger_rotates_new_handsh
 ```sh
 cargo test --locked --offline --lib handshake_deadline_shrinks_read_and_write_budgets
 cargo test --locked --offline --test native_tls
+cargo test --locked --offline --test healthcheck_mtls
 cargo test --locked --offline --test ocsp_fetch
 python3 scripts/ocsp_interop.py target/debug/rillcache
 ```

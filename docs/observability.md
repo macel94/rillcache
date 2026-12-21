@@ -269,7 +269,8 @@ messages are bounded and avoid echoing secrets.
 ### Health probe
 
 `--healthcheck ADDR [--healthcheck-user U --healthcheck-password-file P]
-[--healthcheck-tls-ca-file CA --healthcheck-server-name NAME]
+[--healthcheck-tls-ca-file CA [--healthcheck-server-name NAME]
+[--healthcheck-tls-cert-file CERT --healthcheck-tls-key-file KEY]]
 [--healthcheck-require-aof] [--healthcheck-require-replica]
 [--healthcheck-min-payload-headroom BYTES]
 [--healthcheck-aof-write-probe DIR]` returns exit 0 on success and nonzero on
@@ -289,9 +290,11 @@ Evidence: `tests/observability_contract.rs` proves the probe fails under
 admission saturation and recovers after capacity is released, fails when a
 journal is required but disabled, and rejects an impossible headroom
 requirement; `tests/cli.rs` covers authenticated/ACL-denied probes and redacted
-password-file handling; `tests/healthcheck_replica.rs` covers standalone,
-syncing, connected, disconnected and reconnected replicas plus the minimum ACL;
-the signal suites cover shutdown logging.
+password-file handling; `tests/healthcheck_mtls.rs` covers mTLS client
+identities, rejection of missing/untrusted/mismatched identities and wrong
+server names/CAs, and mapped ACL users; `tests/healthcheck_replica.rs` covers
+standalone, syncing, connected, disconnected and reconnected replicas plus the
+minimum ACL; the signal suites cover shutdown logging.
 
 ## Scope and reset
 

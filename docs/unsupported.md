@@ -78,7 +78,8 @@ filesystem path), systemd socket activation, TLS over a Unix socket, multiple
 socket paths, and Windows. `--unixsocket` with `--storage-owners` greater than 1
 fails startup with a clear error because multi-owner storage keeps its data in
 the router owners rather than the compatibility bridge a Unix peer would reach.
-`--healthcheck-tls-ca-file`/`--healthcheck-server-name` are rejected with
+`--healthcheck-tls-ca-file`, `--healthcheck-server-name`,
+`--healthcheck-tls-cert-file` and `--healthcheck-tls-key-file` are rejected with
 `--healthcheck-unixsocket`.
 
 ## Serialization, migration and admin exclusions

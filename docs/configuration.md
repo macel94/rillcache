@@ -72,6 +72,13 @@ allowed.
   journal-status probe as `--healthcheck IP:PORT` over a Unix socket with the
   one-second deadline, and exits 0/1. It accepts the same `--healthcheck-*`
   trailing options except the TLS options, which are rejected for a Unix socket.
+- `--healthcheck-tls-cert-file PATH` and `--healthcheck-tls-key-file PATH`
+  present a paired PEM client certificate chain (max 1 MiB, 16 certificates) and
+  private key (max 64 KiB, one key) on `--healthcheck IP:PORT` probes using
+  `--healthcheck-tls-ca-file`. Partial pairs, mismatched keys, invalid material,
+  plaintext probes and Unix-socket probes fail closed with redacted errors.
+  Server CA/name verification, the one-second deadline and optional AUTH remain
+  active. See [probing an mTLS listener](tls.md#probing-an-mtls-listener).
 - `--healthcheck-require-replica` makes either probe query `INFO replication`
   after PING and require exactly one `role:slave`, `master_sync_in_progress:0`
   and `master_link_status:up`; missing, duplicate, malformed or denied status

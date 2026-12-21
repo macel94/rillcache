@@ -68,6 +68,7 @@ fn tls_server(client_ca: Option<PathBuf>, directory: &Path, acl: Option<PathBuf>
 
 #[derive(Default)]
 struct Probe<'a> {
+    ca_file: Option<&'a str>,
     identity: Option<(&'a str, &'a str)>,
     server_name: Option<&'a str>,
     password_file: Option<&'a Path>,
@@ -81,7 +82,7 @@ fn run(address: &str, probe: Probe<'_>) -> Output {
     if probe.tls {
         command
             .arg("--healthcheck-tls-ca-file")
-            .arg(fixture("ca.crt"));
+            .arg(fixture(probe.ca_file.unwrap_or("ca.crt")));
     }
     if let Some((certificate, key)) = probe.identity {
         command
@@ -148,6 +149,7 @@ fn mtls_probe_presents_a_trusted_identity_and_fails_closed_otherwise() {
     let plain = server.local_addr().to_string();
 
     let trusted = |server_name, password_file, require_aof| Probe {
+        ca_file: None,
         identity: CLIENT,
         server_name,
         password_file,
@@ -177,11 +179,24 @@ fn mtls_probe_presents_a_trusted_identity_and_fails_closed_otherwise() {
         0,
         "mTLS plus AUTH and journal check",
     );
-    // Server identity verification is preserved with a client certificate.
+    // Server identity and CA verification are preserved with a client certificate.
     assert_failure(
         &run(&address, trusted(Some("wrong.example"), None, false)),
         "not valid for name",
         "wrong server name",
+    );
+    assert_failure(
+        &run(
+            &address,
+            Probe {
+                ca_file: Some("untrusted-ca.crt"),
+                identity: CLIENT,
+                tls: true,
+                ..Probe::default()
+            },
+        ),
+        "UnknownIssuer",
+        "wrong server CA",
     );
     // Missing identity: the listener rejects the handshake even with AUTH.
     assert_failure(
