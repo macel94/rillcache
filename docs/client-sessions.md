@@ -17,7 +17,8 @@ bytes per library field; values must be printable non-space ASCII. Empty names
 clear the name. `CLIENT INFO` exposes the retained ID, database zero, set
 metadata, `age` (seconds since the connection was accepted), `idle` (seconds
 since this client's last accepted command), the server-side socket descriptor
-`fd` (`-1` where the platform cannot report one), the `b`/`P`/`N` flags,
+`fd` (`-1` where the platform cannot report one), the `b`/`P`/`N`/`T` flags
+(`T` while `CLIENT NO-TOUCH ON`),
 separate `sub` (channel), `psub` (pattern), and `ssub` (shard-channel) counts,
 and the WATCH count. `idle` is sampled once per accepted command, so it has
 one-second granularity and does not advance while a client is blocked inside a
@@ -28,7 +29,7 @@ command name and cross-process fields are not fabricated.
 Supported connection commands are `CLIENT ID`, `CLIENT SETNAME`, `CLIENT
 GETNAME`, `CLIENT SETINFO LIB-NAME|LIB-VER`, `CLIENT INFO`, `CLIENT LIST`,
 `CLIENT KILL`, `CLIENT PAUSE`, `CLIENT UNPAUSE`, `CLIENT UNBLOCK`,
-`SELECT 0` and `RESET`.
+`CLIENT NO-TOUCH`, `SELECT 0` and `RESET`.
 Other database indices are rejected and never alias database zero. `AUTH` and
 `HELLO ... AUTH ...` authenticate either the `default` user or an ACL user when
 credentials are configured. `ACL WHOAMI`, `ACL GETUSER` and the other supported
@@ -37,7 +38,7 @@ ACL subcommands expose and enforce the current policy. See
 
 `CLIENT LIST [TYPE normal|pubsub|master|replica|slave] [ID id ...]` returns one newline-delimited
 key=value record per registered connection with `id`, peer `addr`, local
-`laddr`, `name`, `age`, `idle`, `fd`, `flags` (N/P plus `b` while blocked), `db=0`, live
+`laddr`, `name`, `age`, `idle`, `fd`, `flags` (N/P plus `b` while blocked and `T` while no-touch), `db=0`, live
 `sub` (channel), `psub` (pattern) and `ssub` (shard-channel) counts, negotiated
 `resp`, `user`, `lib-name` and `lib-ver`. Shard-only subscribers have the
 `pubsub` type and `P` flag. It
@@ -106,12 +107,13 @@ not survive restart.
 
 `RESET` implements a disconnect-equivalent server-side reset: it discards an
 active `MULTI`, clears `WATCH`, unsubscribes channel/pattern subscriptions, returns
-the protocol to RESP2, selects database zero (the only database), and clears the
-authenticated user so a password-protected deployment requires `AUTH` again. The
-client name and library metadata are retained; there is no `MONITOR`, tracking,
-`NO-TOUCH` state or multiple-database state to clear. `RESET` is allowed
-without authentication and from RESP2 subscriber mode, replies `+RESET`, and
-restores `CLIENT REPLY` to `ON`.
+the protocol to RESP2, selects database zero (the only database), clears the
+authenticated user so a password-protected deployment requires `AUTH` again,
+restores `CLIENT REPLY` to `ON`, and clears `CLIENT NO-TOUCH` back to `OFF`.
+The client name and library metadata are retained (pinned Redis clears the name,
+so that is an explicit Rillcache dialect difference); there is no `MONITOR` or
+tracking state to clear. `RESET` is allowed without authentication and from
+RESP2 subscriber mode and replies `+RESET`.
 
 `CLIENT REPLY ON|OFF|SKIP` controls reply suppression. `OFF` suppresses every
 subsequent command reply until `ON` (whose `+OK` is delivered); `SKIP`
@@ -120,6 +122,30 @@ suppresses exactly the next reply. The arming command itself never replies for
 replies, and disabling replies also disables multi-owner deferral for that
 session so a suppressed reply cannot be written from the owner path. Pub/Sub
 push frames and `MONITOR` feeds are separate from command replies.
+
+`CLIENT NO-TOUCH ON|OFF` controls per-connection implicit read-side eviction
+metadata updates and replies `+OK`. With `ON`, ordinary data reads (including
+`GET`, `MGET`, collection reads, pipelined and optimized commands, transactional
+reads in `MULTI`/`EXEC` and multi-owner deferred commands) do not refresh LFU
+access-frequency counters for this connection; explicit `TOUCH` still refreshes
+them, matching Redis/Valkey's `TOUCH` exception. Writes still reset counters as
+documented, and expiry, hit/miss statistics and all other connections are
+unchanged. `OFF` restores normal access updates. An invalid mode returns
+`-ERR syntax error`; the wrong arity returns the `client|no-touch` arity error.
+The `T` flag appears in `CLIENT INFO`/`CLIENT LIST`, and `CLIENT NO-TOUCH` is
+listed by `CLIENT HELP` and the `COMMAND`/ACL discovery surface. `RESET` clears
+the flag, and a new connection (including reconnect) starts `OFF`. Under
+non-LFU policies Rillcache accepts the flag the same way, but `allkeys-lru` is
+mutation-order, not read-recency, so this server does not claim Redis's exact
+read-LRU behavior; the observable contract here is LFU read suppression plus the
+same reply/flag/reset semantics. Reference behavior was verified from the pinned Redis 8.12.2 and Valkey 9.2.2
+source trees (command metadata plus the key-lookup/reset paths): both accept
+`CLIENT NO-TOUCH ON|OFF`, return `OK`, return `syntax error` for an invalid mode,
+clear the flag on `RESET`, exempt `TOUCH` from the suppression and include `T`
+in `CLIENT INFO`/`LIST` flags. Rillcache keeps its documented RESET dialect
+difference that the connection name/library metadata are retained, and its
+`allkeys-lru` is mutation-order rather than read-recency; this change does not
+claim Redis's exact read-LRU behavior.
 
 `CLIENT NO-EVICT ON|OFF` is accepted and replies `+OK`. Established clients are
 never evicted—`max_clients` rejects new connections—so both modes have the same

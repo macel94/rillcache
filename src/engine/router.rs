@@ -147,9 +147,11 @@ impl DeferredBatch {
 
 /// Result of one nonblocking batch admission. A full lane returns the original
 /// commands so the socket loop can retry without copying them again.
+pub(crate) type DeferredBatchCommand = (std::sync::Arc<Vec<Vec<u8>>>, bool);
+
 pub(crate) enum DeferredSubmission {
     Submitted(DeferredBatch),
-    Full(Vec<std::sync::Arc<Vec<Vec<u8>>>>),
+    Full(Vec<DeferredBatchCommand>),
 }
 
 #[derive(Clone, Debug)]
@@ -508,6 +510,7 @@ impl MultiOwner {
         Some(DeferredCommand {
             owner: owner.index(),
             arguments: Arc::new(args.iter().map(|arg| arg.to_vec()).collect()),
+            no_touch: false,
         })
     }
 
@@ -517,7 +520,7 @@ impl MultiOwner {
         &self,
         owner: OwnerId,
         positions: Vec<usize>,
-        commands: Vec<std::sync::Arc<Vec<Vec<u8>>>>,
+        commands: Vec<DeferredBatchCommand>,
     ) -> Result<DeferredSubmission, RouterError> {
         debug_assert_eq!(positions.len(), commands.len());
         if commands.is_empty() {
@@ -525,7 +528,7 @@ impl MultiOwner {
         }
         let bytes: usize = commands
             .iter()
-            .flat_map(|command| command.iter())
+            .flat_map(|(command, _)| command.iter())
             .map(|argument| argument.len())
             .sum();
         let Some(input) = self
@@ -566,10 +569,10 @@ impl MultiOwner {
             let input = input;
             Box::new(move |executor: &ShardExecutor| {
                 let mut replies = Vec::with_capacity(commands.len());
-                for command in commands {
+                for (command, no_touch) in commands {
                     let borrowed: Vec<&[u8]> = command.iter().map(Vec::as_slice).collect();
                     let mut bytes = Vec::new();
-                    let action = executor.execute(&borrowed, &mut bytes);
+                    let action = executor.execute_with_no_touch(&borrowed, &mut bytes, no_touch);
                     replies.push(CommandReply { action, bytes });
                 }
                 let _ = sender.send(Ok(replies));
@@ -602,7 +605,12 @@ impl MultiOwner {
 
     // -- owner round trips -------------------------------------------------
 
-    fn forward(&self, owner: OwnerId, args: &[&[u8]]) -> Result<CommandReply, RouterError> {
+    fn forward(
+        &self,
+        owner: OwnerId,
+        args: &[&[u8]],
+        no_touch: bool,
+    ) -> Result<CommandReply, RouterError> {
         let bytes: usize = args.iter().map(|arg| arg.len()).sum();
         let input = self.request_credit(bytes)?;
         let reply = self.reply_credit()?;
@@ -621,7 +629,7 @@ impl MultiOwner {
                 Box::new(move |executor: &ShardExecutor| {
                     let borrowed: Vec<&[u8]> = owned.iter().map(Vec::as_slice).collect();
                     let mut bytes = Vec::new();
-                    let action = executor.execute(&borrowed, &mut bytes);
+                    let action = executor.execute_with_no_touch(&borrowed, &mut bytes, no_touch);
                     let _ = sender.send(Ok(CommandReply { action, bytes }));
                     drop(input);
                 }) as DataWork
@@ -860,21 +868,24 @@ impl MultiOwner {
         now: i64,
         args: &[Vec<u8>],
         output: &mut Vec<u8>,
+        no_touch: bool,
     ) -> Result<Action, RouterError> {
         let borrowed: Vec<&[u8]> = args.iter().map(Vec::as_slice).collect();
         match self.classify(&borrowed) {
             Classification::Shared => {
-                let reply = self.locked_owner_command(id, now, OwnerId::new(0), args)?;
+                let reply = self.locked_owner_command(id, now, OwnerId::new(0), args, no_touch)?;
                 output.extend_from_slice(&reply.bytes);
                 Ok(reply.action)
             }
             Classification::Owners(owners) if owners.len() == 1 => {
-                let reply = self.locked_owner_command(id, now, owners[0], args)?;
+                let reply = self.locked_owner_command(id, now, owners[0], args, no_touch)?;
                 output.extend_from_slice(&reply.bytes);
                 Ok(reply.action)
             }
-            Classification::Owners(owners) => self.locked_scratch(id, now, &owners, args, output),
-            Classification::Global => self.locked_global(id, now, args, output),
+            Classification::Owners(owners) => {
+                self.locked_scratch(id, now, &owners, args, output, no_touch)
+            }
+            Classification::Global => self.locked_global(id, now, args, output, no_touch),
         }
     }
 
@@ -884,12 +895,13 @@ impl MultiOwner {
         now: i64,
         owner: OwnerId,
         args: &[Vec<u8>],
+        no_touch: bool,
     ) -> Result<CommandReply, RouterError> {
         let args = args.to_vec();
         self.scoped_op(id, owner, now, move |executor, _| {
             let borrowed: Vec<&[u8]> = args.iter().map(Vec::as_slice).collect();
             let mut bytes = Vec::new();
-            let action = executor.execute(&borrowed, &mut bytes);
+            let action = executor.execute_with_no_touch(&borrowed, &mut bytes, no_touch);
             CommandReply { action, bytes }
         })
     }
@@ -901,6 +913,7 @@ impl MultiOwner {
         owners: &[OwnerId],
         args: &[Vec<u8>],
         output: &mut Vec<u8>,
+        no_touch: bool,
     ) -> Result<Action, RouterError> {
         let borrowed: Vec<&[u8]> = args.iter().map(Vec::as_slice).collect();
         let keys = super::discovery::key_arguments(borrowed[0], &borrowed);
@@ -942,7 +955,7 @@ impl MultiOwner {
         }
         let data = Data::from_entries(entries, self.services.eviction_policy());
         let scratch = ShardExecutor::with_data(Arc::clone(&self.services), data);
-        let action = scratch.execute(&borrowed, output);
+        let action = scratch.execute_with_no_touch(&borrowed, output, no_touch);
         self.scatter_scratch(id, now, owners, &scratch)?;
         Ok(action)
     }
@@ -986,13 +999,14 @@ impl MultiOwner {
         now: i64,
         args: &[Vec<u8>],
         output: &mut Vec<u8>,
+        no_touch: bool,
     ) -> Result<Action, RouterError> {
         let owners = self.all_owners();
         let name = args[0].as_slice();
         if name.eq_ignore_ascii_case(b"KEYS") {
             let mut keys = Vec::new();
             for owner in &owners {
-                let reply = self.locked_owner_command(id, now, *owner, args)?;
+                let reply = self.locked_owner_command(id, now, *owner, args, no_touch)?;
                 if let Some(mut part) = parse_bulk_array(&reply.bytes) {
                     keys.append(&mut part);
                 }
@@ -1003,7 +1017,7 @@ impl MultiOwner {
         if name.eq_ignore_ascii_case(b"DBSIZE") {
             let mut total = 0usize;
             for owner in &owners {
-                let reply = self.locked_owner_command(id, now, *owner, args)?;
+                let reply = self.locked_owner_command(id, now, *owner, args, no_touch)?;
                 total = total.saturating_add(parse_integer_reply(&reply.bytes).unwrap_or(0));
             }
             output.extend_from_slice(format!(":{total}\r\n").as_bytes());
@@ -1013,7 +1027,7 @@ impl MultiOwner {
             let start = self.random_owner.fetch_add(1, Ordering::Relaxed) as usize;
             for offset in 0..owners.len() {
                 let owner = owners[(start + offset) % owners.len()];
-                let reply = self.locked_owner_command(id, now, owner, args)?;
+                let reply = self.locked_owner_command(id, now, owner, args, no_touch)?;
                 if reply.bytes != b"$-1\r\n" {
                     output.extend_from_slice(&reply.bytes);
                     return Ok(Action::Continue);
@@ -1023,11 +1037,11 @@ impl MultiOwner {
             return Ok(Action::Continue);
         }
         if name.eq_ignore_ascii_case(b"SCAN") {
-            return self.locked_scan(id, now, args, output);
+            return self.locked_scan(id, now, args, output, no_touch);
         }
         if name.eq_ignore_ascii_case(b"FLUSHALL") || name.eq_ignore_ascii_case(b"FLUSHDB") {
             for (index, owner) in owners.iter().enumerate() {
-                let reply = self.locked_owner_command(id, now, *owner, args)?;
+                let reply = self.locked_owner_command(id, now, *owner, args, no_touch)?;
                 if index == 0 {
                     output.extend_from_slice(&reply.bytes);
                 }
@@ -1037,7 +1051,7 @@ impl MultiOwner {
         if name.eq_ignore_ascii_case(b"SAVE") || name.eq_ignore_ascii_case(b"BGSAVE") {
             return self.locked_rdb_command(id, now, args, output);
         }
-        let reply = self.locked_owner_command(id, now, OwnerId::new(0), args)?;
+        let reply = self.locked_owner_command(id, now, OwnerId::new(0), args, no_touch)?;
         output.extend_from_slice(&reply.bytes);
         Ok(reply.action)
     }
@@ -1130,6 +1144,7 @@ impl MultiOwner {
         now: i64,
         args: &[Vec<u8>],
         output: &mut Vec<u8>,
+        no_touch: bool,
     ) -> Result<Action, RouterError> {
         let Some(raw) = args.get(1) else {
             output.extend_from_slice(b"-ERR wrong number of arguments for 'scan' command\r\n");
@@ -1149,7 +1164,7 @@ impl MultiOwner {
         let owner = owners[owner_index];
         let mut forwarded = args.to_vec();
         forwarded[1] = local.to_string().into_bytes();
-        let reply = self.locked_owner_command(id, now, owner, &forwarded)?;
+        let reply = self.locked_owner_command(id, now, owner, &forwarded, no_touch)?;
         let Some((next, keys)) = parse_scan_reply(&reply.bytes) else {
             output.extend_from_slice(&reply.bytes);
             return Ok(Action::Continue);
@@ -1171,8 +1186,17 @@ impl MultiOwner {
     // -- public execution boundary ----------------------------------------
 
     pub(crate) fn execute_blocking(&self, args: &[&[u8]], output: &mut Vec<u8>) -> Action {
+        self.execute_blocking_with_no_touch(args, output, false)
+    }
+
+    pub(crate) fn execute_blocking_with_no_touch(
+        &self,
+        args: &[&[u8]],
+        output: &mut Vec<u8>,
+        no_touch: bool,
+    ) -> Action {
         match self.classify(args) {
-            Classification::Shared => match self.forward(OwnerId::new(0), args) {
+            Classification::Shared => match self.forward(OwnerId::new(0), args, no_touch) {
                 Ok(reply) => {
                     output.extend_from_slice(&reply.bytes);
                     reply.action
@@ -1180,7 +1204,7 @@ impl MultiOwner {
                 Err(error) => self.failed_output(error, output),
             },
             Classification::Owners(owners) if owners.len() == 1 => {
-                match self.forward(owners[0], args) {
+                match self.forward(owners[0], args, no_touch) {
                     Ok(reply) => {
                         output.extend_from_slice(&reply.bytes);
                         reply.action
@@ -1194,13 +1218,21 @@ impl MultiOwner {
                 } else {
                     owners
                 };
-                self.atomic_blocking(&owners, args, output)
+                self.atomic_blocking(&owners, args, output, no_touch)
             }
-            Classification::Global => self.atomic_blocking(&self.all_owners(), args, output),
+            Classification::Global => {
+                self.atomic_blocking(&self.all_owners(), args, output, no_touch)
+            }
         }
     }
 
-    fn atomic_blocking(&self, owners: &[OwnerId], args: &[&[u8]], output: &mut Vec<u8>) -> Action {
+    fn atomic_blocking(
+        &self,
+        owners: &[OwnerId],
+        args: &[&[u8]],
+        output: &mut Vec<u8>,
+        no_touch: bool,
+    ) -> Action {
         let id = match self.next_reservation() {
             Ok(id) => id,
             Err(error) => return self.failed_output(error, output),
@@ -1211,7 +1243,7 @@ impl MultiOwner {
         };
         let now = self.services.clock.now_ms().max(0);
         let owned: Vec<Vec<u8>> = args.iter().map(|arg| arg.to_vec()).collect();
-        let result = self.locked_execute(id, now, &owned, output);
+        let result = self.locked_execute(id, now, &owned, output, no_touch);
         let finish = self.unlock_finish(id, &granted);
         match (result, finish) {
             (Ok(action), Ok(())) => action,
@@ -1327,6 +1359,16 @@ impl MultiOwner {
         watches: &WatchState,
         output: &mut Vec<u8>,
     ) -> TransactionOutcome {
+        self.execute_transaction_blocking_with_no_touch(commands, watches, output, false)
+    }
+
+    pub(crate) fn execute_transaction_blocking_with_no_touch(
+        &self,
+        commands: &[Vec<Vec<u8>>],
+        watches: &WatchState,
+        output: &mut Vec<u8>,
+        no_touch: bool,
+    ) -> TransactionOutcome {
         let owners = self.participants_for_transaction(commands, watches);
         let id = match self.next_reservation() {
             Ok(id) => id,
@@ -1351,7 +1393,7 @@ impl MultiOwner {
         let _ = std::io::Write::write_fmt(output, format_args!("*{}\r\n", commands.len()));
         let mut action = Action::Continue;
         for command in commands {
-            match self.locked_execute(id, now, command, output) {
+            match self.locked_execute(id, now, command, output, no_touch) {
                 Ok(Action::Close) => {
                     action = Action::Close;
                     break;
@@ -1636,6 +1678,14 @@ impl Execution for MultiOwner {
     }
 
     fn execute(&self, arguments: &[&[u8]], output: &mut Vec<u8>) -> Action {
+        self.execute_with_no_touch(arguments, output, false)
+    }
+    fn execute_with_no_touch(
+        &self,
+        arguments: &[&[u8]],
+        output: &mut Vec<u8>,
+        no_touch: bool,
+    ) -> Action {
         // Informational commands see one coherent cross-owner aggregate; the
         // override is cleared immediately so no stale total can be observed.
         let informational = arguments.first().is_some_and(|command| {
@@ -1652,7 +1702,7 @@ impl Execution for MultiOwner {
             }
             self.services.publish_dataset(Some(total));
         }
-        let action = self.execute_blocking(arguments, output);
+        let action = self.execute_blocking_with_no_touch(arguments, output, no_touch);
         if informational {
             self.services.publish_dataset(None);
         }
@@ -1668,6 +1718,15 @@ impl Execution for MultiOwner {
         output: &mut Vec<u8>,
     ) -> TransactionOutcome {
         self.execute_transaction_blocking(commands, watches, output)
+    }
+    fn execute_transaction_with_no_touch(
+        &self,
+        commands: &[Vec<Vec<u8>>],
+        watches: &WatchState,
+        output: &mut Vec<u8>,
+        no_touch: bool,
+    ) -> TransactionOutcome {
+        self.execute_transaction_blocking_with_no_touch(commands, watches, output, no_touch)
     }
     fn blocking_pop(&self, keys: &[&[u8]], left: bool) -> super::PopOutcome {
         match self.scratch_outcome(keys, |scratch| scratch.blocking_pop(keys, left)) {
@@ -1740,7 +1799,7 @@ impl Execution for MultiOwner {
         }
     }
     fn shutdown_command(&self, args: &[&[u8]], output: &mut Vec<u8>) {
-        if let Ok(reply) = self.forward(OwnerId::new(0), args) {
+        if let Ok(reply) = self.forward(OwnerId::new(0), args, false) {
             output.extend_from_slice(&reply.bytes);
         }
     }

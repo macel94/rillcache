@@ -110,6 +110,14 @@ defaults as **fixed constants** for this increment (there is no `CONFIG SET` for
   read applies the logarithmic increment from that decayed value. A counter never
   wraps: it saturates at 255. A deterministic splitmix64 sequence drives the
   increment decision, so the same access sequence produces the same counters.
+- **Per-connection suppression (`CLIENT NO-TOUCH ON`):** implicit read-side
+  refreshes described above are skipped for that connection only, including
+  optimized, pipelined, transactional and multi-owner deferred reads. Explicit
+  `TOUCH` still refreshes the counter (matching Redis/Valkey's exception),
+  writes still reset it, and other clients keep updating it. `OFF`, `RESET` or
+  reconnect clears the suppression. Non-LFU policies accept the command too, but
+  mutation-order LRU does not claim Redis's exact read-LRU behavior. See
+  [client sessions](client-sessions.md) for reply, flag and reset details.
 - **Writes:** any command with write (or read-write) access to a key resets that
   key's counter to `LFU_INIT_VAL` at the current minute: creating, overwriting,
   appending, incrementing, `COPY` destination and `RENAME` destination. `DEL`,
@@ -175,4 +183,5 @@ frequency eviction with its deterministic tie-break, `volatile-lfu` eligibility,
 runtime policy switching and the bounded hit-rate comparison above. All-mode wire
 tests cover policy configuration, eviction counting, `INFO memory`/`INFO stats`,
 `CONFIG RESETSTAT`, runtime switching to noeviction, LFU configuration with
-`OBJECT FREQ` and persistent-key protection.
+`OBJECT FREQ`, persistent-key protection, and `CLIENT NO-TOUCH` with two clients,
+explicit `TOUCH`, reset/reconnect and non-LFU policies (`tests/eviction.rs`).

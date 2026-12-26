@@ -1411,12 +1411,13 @@ fn client_help_lists_supported_subcommands() {
     let store = Store::new(1024);
     let mut session = Session::new();
     let help = call(&mut session, &store, &[b"CLIENT", b"HELP"]);
-    assert!(help.starts_with(b"*31\r\n$"));
+    assert!(help.starts_with(b"*33\r\n$"));
     for expected in [
         b"GETNAME".as_slice(),
         b"KILL <ip:port> | <id> | USER <username> ...",
         b"REPLY ON|OFF|SKIP",
         b"NO-EVICT ON|OFF",
+        b"NO-TOUCH ON|OFF",
         b"TRACKINGINFO",
     ] {
         assert!(

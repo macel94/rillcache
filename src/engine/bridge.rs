@@ -452,11 +452,20 @@ impl Store {
     }
 
     pub fn execute(&self, arguments: &[&[u8]], output: &mut Vec<u8>) -> Action {
+        self.execute_with_no_touch(arguments, output, false)
+    }
+    pub fn execute_with_no_touch(
+        &self,
+        arguments: &[&[u8]],
+        output: &mut Vec<u8>,
+        no_touch: bool,
+    ) -> Action {
         let (action, reply) = self.call_prepared(|| {
             let arguments = OwnedArguments::copy(arguments);
             move |executor: &ShardExecutor| {
                 let mut reply = Vec::new();
-                let action = executor.execute(&arguments.borrowed(), &mut reply);
+                let action =
+                    executor.execute_with_no_touch(&arguments.borrowed(), &mut reply, no_touch);
                 (action, reply)
             }
         });
@@ -469,12 +478,22 @@ impl Store {
         watches: &WatchState,
         output: &mut Vec<u8>,
     ) -> TransactionOutcome {
+        self.execute_transaction_with_no_touch(commands, watches, output, false)
+    }
+    pub fn execute_transaction_with_no_touch(
+        &self,
+        commands: &[Vec<Vec<u8>>],
+        watches: &WatchState,
+        output: &mut Vec<u8>,
+        no_touch: bool,
+    ) -> TransactionOutcome {
         let (result, reply) = self.call_prepared(|| {
             let commands = commands.to_vec();
             let watches = watches.clone();
             move |executor: &ShardExecutor| {
                 let mut reply = Vec::new();
-                let result = executor.execute_transaction(&commands, &watches, &mut reply);
+                let result = executor
+                    .execute_transaction_with_no_touch(&commands, &watches, &mut reply, no_touch);
                 (result, reply)
             }
         });
@@ -560,6 +579,8 @@ pub(crate) struct DeferredCommand {
     /// Shared with the owner request so slowlog can keep the original arguments
     /// for a late completion without copying the payload.
     pub(crate) arguments: Arc<Vec<Vec<u8>>>,
+    /// Per-connection CLIENT NO-TOUCH state at dispatch time.
+    pub(crate) no_touch: bool,
 }
 
 /// The session's complete data boundary. All other session operations use the
@@ -580,6 +601,14 @@ pub(crate) trait Execution: std::ops::Deref<Target = ServerServices> {
     }
 
     fn execute(&self, arguments: &[&[u8]], output: &mut Vec<u8>) -> Action;
+    fn execute_with_no_touch(
+        &self,
+        arguments: &[&[u8]],
+        output: &mut Vec<u8>,
+        _no_touch: bool,
+    ) -> Action {
+        self.execute(arguments, output)
+    }
     fn watch_snapshot(&self, keys: &[&[u8]]) -> Option<WatchState>;
     fn execute_transaction(
         &self,
@@ -587,6 +616,15 @@ pub(crate) trait Execution: std::ops::Deref<Target = ServerServices> {
         watches: &WatchState,
         output: &mut Vec<u8>,
     ) -> TransactionOutcome;
+    fn execute_transaction_with_no_touch(
+        &self,
+        commands: &[Vec<Vec<u8>>],
+        watches: &WatchState,
+        output: &mut Vec<u8>,
+        _no_touch: bool,
+    ) -> TransactionOutcome {
+        self.execute_transaction(commands, watches, output)
+    }
     fn blocking_pop(&self, keys: &[&[u8]], left: bool) -> PopOutcome;
     fn blocking_lmpop(&self, keys: &[&[u8]], left: bool, count: usize) -> ListPopOutcome;
     fn blocking_list_move(
@@ -654,6 +692,9 @@ impl Execution for ShardExecutor {
     fn execute(&self, a: &[&[u8]], out: &mut Vec<u8>) -> Action {
         ShardExecutor::execute(self, a, out)
     }
+    fn execute_with_no_touch(&self, a: &[&[u8]], out: &mut Vec<u8>, no_touch: bool) -> Action {
+        ShardExecutor::execute_with_no_touch(self, a, out, no_touch)
+    }
     fn watch_snapshot(&self, keys: &[&[u8]]) -> Option<WatchState> {
         ShardExecutor::watch_snapshot(self, keys)
     }
@@ -664,6 +705,15 @@ impl Execution for ShardExecutor {
         out: &mut Vec<u8>,
     ) -> TransactionOutcome {
         ShardExecutor::execute_transaction(self, commands, watches, out)
+    }
+    fn execute_transaction_with_no_touch(
+        &self,
+        commands: &[Vec<Vec<u8>>],
+        watches: &WatchState,
+        out: &mut Vec<u8>,
+        no_touch: bool,
+    ) -> TransactionOutcome {
+        ShardExecutor::execute_transaction_with_no_touch(self, commands, watches, out, no_touch)
     }
     fn blocking_pop(&self, keys: &[&[u8]], left: bool) -> PopOutcome {
         ShardExecutor::blocking_pop(self, keys, left)
@@ -747,6 +797,9 @@ impl Execution for Store {
     fn execute(&self, a: &[&[u8]], out: &mut Vec<u8>) -> Action {
         Store::execute(self, a, out)
     }
+    fn execute_with_no_touch(&self, a: &[&[u8]], out: &mut Vec<u8>, no_touch: bool) -> Action {
+        Store::execute_with_no_touch(self, a, out, no_touch)
+    }
     fn watch_snapshot(&self, keys: &[&[u8]]) -> Option<WatchState> {
         Store::watch_snapshot(self, keys)
     }
@@ -757,6 +810,15 @@ impl Execution for Store {
         out: &mut Vec<u8>,
     ) -> TransactionOutcome {
         Store::execute_transaction(self, commands, watches, out)
+    }
+    fn execute_transaction_with_no_touch(
+        &self,
+        commands: &[Vec<Vec<u8>>],
+        watches: &WatchState,
+        out: &mut Vec<u8>,
+        no_touch: bool,
+    ) -> TransactionOutcome {
+        Store::execute_transaction_with_no_touch(self, commands, watches, out, no_touch)
     }
     fn blocking_pop(&self, keys: &[&[u8]], left: bool) -> PopOutcome {
         Store::blocking_pop(self, keys, left)
@@ -916,6 +978,14 @@ impl Execution for StoreHandle {
     fn execute(&self, arguments: &[&[u8]], output: &mut Vec<u8>) -> Action {
         self.0.execute(arguments, output)
     }
+    fn execute_with_no_touch(
+        &self,
+        arguments: &[&[u8]],
+        output: &mut Vec<u8>,
+        no_touch: bool,
+    ) -> Action {
+        self.0.execute_with_no_touch(arguments, output, no_touch)
+    }
     fn watch_snapshot(&self, keys: &[&[u8]]) -> Option<WatchState> {
         self.0.watch_snapshot(keys)
     }
@@ -926,6 +996,16 @@ impl Execution for StoreHandle {
         output: &mut Vec<u8>,
     ) -> TransactionOutcome {
         self.0.execute_transaction(commands, watches, output)
+    }
+    fn execute_transaction_with_no_touch(
+        &self,
+        commands: &[Vec<Vec<u8>>],
+        watches: &WatchState,
+        output: &mut Vec<u8>,
+        no_touch: bool,
+    ) -> TransactionOutcome {
+        self.0
+            .execute_transaction_with_no_touch(commands, watches, output, no_touch)
     }
     fn blocking_pop(&self, keys: &[&[u8]], left: bool) -> PopOutcome {
         self.0.blocking_pop(keys, left)
@@ -1233,6 +1313,7 @@ impl Store {
     pub fn take_unblock(&self, id: u64) -> Option<UnblockMode> {
         self.services.take_unblock(id)
     }
+    #[allow(clippy::too_many_arguments)]
     pub fn update_client_metadata(
         &self,
         id: u64,
@@ -1240,10 +1321,18 @@ impl Store {
         library_name: Option<&[u8]>,
         library_version: Option<&[u8]>,
         resp3: bool,
+        no_touch: bool,
         user: Option<&[u8]>,
     ) {
-        self.services
-            .update_client_metadata(id, name, library_name, library_version, resp3, user)
+        self.services.update_client_metadata(
+            id,
+            name,
+            library_name,
+            library_version,
+            resp3,
+            no_touch,
+            user,
+        )
     }
     pub fn connected_clients(&self) -> usize {
         self.services.connected_clients()

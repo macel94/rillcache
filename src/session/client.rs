@@ -159,6 +159,7 @@ impl Session {
             self.library_name.as_deref(),
             self.library_version.as_deref(),
             self.protocol == Protocol::Resp3,
+            self.no_touch,
             user.as_deref(),
         );
     }
@@ -193,6 +194,8 @@ impl Session {
                 b"    Return information about connected clients.",
                 b"NO-EVICT ON|OFF",
                 b"    Request client eviction protection (clients are never evicted).",
+                b"NO-TOUCH ON|OFF",
+                b"    Suppress implicit read-side LFU access updates for this connection.",
                 b"PAUSE <timeout> [WRITE|ALL]",
                 b"    Suspend command processing for the given milliseconds.",
                 b"REPLY ON|OFF|SKIP",
@@ -300,6 +303,20 @@ impl Session {
             };
             let requested = store.request_unblock(id, mode);
             let _ = write!(output, ":{}\r\n", u8::from(requested));
+        } else if subcommand.eq_ignore_ascii_case(b"NO-TOUCH") {
+            if rest.len() != 1 {
+                arity("client|no-touch", output);
+                return;
+            }
+            if rest[0].eq_ignore_ascii_case(b"ON") {
+                self.no_touch = true;
+                output.extend_from_slice(b"+OK\r\n");
+            } else if rest[0].eq_ignore_ascii_case(b"OFF") {
+                self.no_touch = false;
+                output.extend_from_slice(b"+OK\r\n");
+            } else {
+                output.extend_from_slice(b"-ERR syntax error\r\n");
+            }
         } else if subcommand.eq_ignore_ascii_case(b"NO-EVICT") {
             if rest.len() != 1 {
                 arity("client|no-evict", output);
@@ -390,6 +407,9 @@ impl Session {
                 flags.push('b');
             }
             flags.push(if sub + psub + ssub > 0 { 'P' } else { 'N' });
+            if self.no_touch {
+                flags.push('T');
+            }
             let _ = write!(info, " flags={flags} sub={sub} psub={psub} ssub={ssub}");
             let watch = self.watched.tokens().len();
             let _ = write!(info, " watch={watch}");
@@ -486,6 +506,9 @@ impl Session {
             } else {
                 'N'
             });
+            if snapshot.no_touch {
+                flags.push('T');
+            }
             use std::fmt::Write as _;
             let _ = writeln!(
                 text,

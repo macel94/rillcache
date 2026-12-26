@@ -60,8 +60,8 @@ python3 scripts/command_matrix.py --spawn target/debug/rillcache --write
 | Subcommands of advertised containers | 145 |
 | ... answered by the container | 53 |
 | ... rejected with a named capability error | 42 |
-| ... rejected as an unknown/unsupported subcommand | 29 |
-| ... rejected by argument validation | 21 |
+| ... rejected as an unknown/unsupported subcommand | 28 |
+| ... rejected by argument validation | 22 |
 | Subcommands of excluded containers | 24 |
 
 ## Advertised commands
@@ -457,7 +457,7 @@ document; every other row returns the recorded error.
 | `client\|kill` | -3 | -3 | `ERR No such client` |
 | `client\|list` | -2 | -2 | answered: `bulk` |
 | `client\|no-evict` | 3 | 3 | `ERR syntax error` |
-| `client\|no-touch` | 3 | 3 | `ERR unsupported CLIENT subcommand or invalid arguments` |
+| `client\|no-touch` | 3 | 3 | `ERR syntax error` |
 | `client\|pause` | -3 | -3 | `ERR timeout is not an integer or out of range` |
 | `client\|reply` | 3 | 3 | `ERR syntax error` |
 | `client\|setinfo` | 4 | 4 | `ERR syntax error` |
