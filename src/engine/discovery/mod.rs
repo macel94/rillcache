@@ -627,6 +627,7 @@ fn subcommands(name: &str) -> Option<&'static [&'static str]> {
             "kill",
             "list",
             "no-evict",
+            "no-touch",
             "pause",
             "reply",
             "setinfo",
@@ -685,6 +686,7 @@ fn subcommand_category(name: &str, subcommand: &[u8], category: &[u8]) -> Option
                 b"kill",
                 b"list",
                 b"no-evict",
+                b"no-touch",
                 b"pause",
                 b"unpause",
             ]);
@@ -702,6 +704,8 @@ fn subcommand_category(name: &str, subcommand: &[u8], category: &[u8]) -> Option
                     b"unblock",
                     b"unpause",
                 ]))
+            } else if category.eq_ignore_ascii_case(b"slow") {
+                Some(is(&[b"no-touch"]))
             } else {
                 None
             }

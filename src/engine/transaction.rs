@@ -116,6 +116,16 @@ impl ShardExecutor {
         watches: &WatchState,
         output: &mut Vec<u8>,
     ) -> TransactionOutcome {
+        self.execute_transaction_with_no_touch(commands, watches, output, false)
+    }
+
+    pub fn execute_transaction_with_no_touch(
+        &self,
+        commands: &[Vec<Vec<u8>>],
+        watches: &WatchState,
+        output: &mut Vec<u8>,
+        no_touch: bool,
+    ) -> TransactionOutcome {
         let start = output.len();
         let Ok(data) = self.data.try_borrow() else {
             super::internal_error(output);
@@ -134,7 +144,7 @@ impl ShardExecutor {
             let arguments: Vec<&[u8]> = command.iter().map(Vec::as_slice).collect();
             let marks = self.journal_marks(&arguments);
             let command_start = output.len();
-            action = self.execute_command(&arguments, output);
+            action = self.execute_command_with_no_touch(&arguments, output, no_touch);
             self.commit_journal(marks, &arguments, output, command_start);
             if action == super::Action::Close {
                 break;

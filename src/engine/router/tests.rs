@@ -272,11 +272,14 @@ fn deferred_replies_cannot_starve_synchronous_maintenance() {
     let owner = router.layout().owner_for(b"budget");
     let commands: Vec<_> = (0..64)
         .map(|index| {
-            std::sync::Arc::new(vec![
-                b"SET".to_vec(),
-                b"budget".to_vec(),
-                format!("value:{index}").into_bytes(),
-            ])
+            (
+                std::sync::Arc::new(vec![
+                    b"SET".to_vec(),
+                    b"budget".to_vec(),
+                    format!("value:{index}").into_bytes(),
+                ]),
+                false,
+            )
         })
         .collect();
     let mut batch = match router

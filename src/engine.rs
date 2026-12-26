@@ -1748,6 +1748,17 @@ impl ShardExecutor {
     /// survives socket I/O. The compatibility owner preserves global journal
     /// ordering through mutation, capture and append before its next turn.
     pub fn execute(&self, arguments: &[&[u8]], output: &mut Vec<u8>) -> Action {
+        self.execute_with_no_touch(arguments, output, false)
+    }
+
+    /// Execute one command, optionally suppressing implicit read-side LFU touch
+    /// for a connection that enabled `CLIENT NO-TOUCH ON`.
+    pub fn execute_with_no_touch(
+        &self,
+        arguments: &[&[u8]],
+        output: &mut Vec<u8>,
+        no_touch: bool,
+    ) -> Action {
         let epoch = self.services.config_epoch.load(Ordering::Acquire);
         if self.config_epoch.replace(epoch) != epoch {
             self.refresh_data_config();
@@ -1755,13 +1766,13 @@ impl ShardExecutor {
         if self.effects_enabled.get() {
             let marks = self.journal_marks(arguments);
             let start = output.len();
-            let action = self.execute_command(arguments, output);
+            let action = self.execute_command_with_no_touch(arguments, output, no_touch);
             self.commit_journal(marks, arguments, output, start);
             self.publish_lifecycle_events();
             return action;
         }
 
-        let action = self.execute_command(arguments, output);
+        let action = self.execute_command_with_no_touch(arguments, output, no_touch);
         self.publish_lifecycle_events();
         action
     }
@@ -1794,6 +1805,15 @@ impl ShardExecutor {
     /// Dispatch inside an admitted owner turn. EXEC and journal replay use
     /// the same synchronous implementation without routing constituent commands.
     pub(super) fn execute_command(&self, arguments: &[&[u8]], output: &mut Vec<u8>) -> Action {
+        self.execute_command_with_no_touch(arguments, output, false)
+    }
+
+    pub(super) fn execute_command_with_no_touch(
+        &self,
+        arguments: &[&[u8]],
+        output: &mut Vec<u8>,
+        no_touch: bool,
+    ) -> Action {
         // A read-only replica rejects client mutations before dispatch. The
         // upstream applier sets `replica_apply` so its own stream is accepted.
         if !self.replica_apply.get()
@@ -1829,7 +1849,7 @@ impl ShardExecutor {
             // LFU counters are only touched while an LFU policy is active; the
             // inactive path pays one Cell read and a predictable branch.
             if lfu_active {
-                self.lfu_touch(command, arguments, &output[reply_start..]);
+                self.lfu_touch(command, arguments, &output[reply_start..], no_touch);
             }
             return action;
         }
@@ -1841,7 +1861,7 @@ impl ShardExecutor {
     /// access resets it to the documented initial value, except TTL-only
     /// commands, which leave the counter untouched. Each key is touched at most
     /// once per command because the key spec yields each argument position once.
-    fn lfu_touch(&self, command: &[u8], arguments: &[&[u8]], reply: &[u8]) {
+    fn lfu_touch(&self, command: &[u8], arguments: &[&[u8]], reply: &[u8], no_touch: bool) {
         // A failed command did not complete a successful read or write.
         if reply.first() == Some(&b'-') {
             return;
@@ -1877,6 +1897,9 @@ impl ShardExecutor {
         ]
         .iter()
         .any(|name| command.eq_ignore_ascii_case(name));
+        // CLIENT NO-TOUCH suppresses implicit read-side refreshes for this
+        // connection, but explicit TOUCH remains an access (Redis exception).
+        let suppress_reads = no_touch && !command.eq_ignore_ascii_case(b"TOUCH");
         let now = self.clock.now_ms().max(0);
         let Ok(mut data) = self.data.try_borrow_mut() else {
             return;
@@ -1890,7 +1913,11 @@ impl ShardExecutor {
             }
             seen.push(key);
             match access {
-                crate::engine::discovery::KeyAccess::Read => data.lfu_reinforce(key, now),
+                crate::engine::discovery::KeyAccess::Read => {
+                    if !suppress_reads {
+                        data.lfu_reinforce(key, now);
+                    }
+                }
                 crate::engine::discovery::KeyAccess::Write
                 | crate::engine::discovery::KeyAccess::ReadWrite => {
                     if !ttl_only {

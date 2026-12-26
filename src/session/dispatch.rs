@@ -437,13 +437,14 @@ impl Session {
             && !self.is_paused()
             && !store.latency_enabled()
             && !store.commandstats_enabled()
-            && let Some(command) = store.defer(arguments)
+            && let Some(mut command) = store.defer(arguments)
         {
+            command.no_touch = self.no_touch;
             self.deferred = Some(command);
             return Action::Continue;
         }
         let start = output.len();
-        let action = store.execute(arguments, output);
+        let action = store.execute_with_no_touch(arguments, output, self.no_touch);
         self.convert_command_reply(start, output, Some(arguments));
         action
     }

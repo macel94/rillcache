@@ -52,6 +52,7 @@ pub struct ClientRecord {
     pub(super) library_name: Option<Vec<u8>>,
     pub(super) library_version: Option<Vec<u8>>,
     pub(super) resp3: bool,
+    pub(super) no_touch: bool,
     pub(super) user: Option<Vec<u8>>,
     pub(super) created: Instant,
     /// Monotonic milliseconds since `created` at the client's last command.
@@ -77,6 +78,7 @@ pub struct ClientSnapshot {
     pub library_name: Option<Vec<u8>>,
     pub library_version: Option<Vec<u8>>,
     pub resp3: bool,
+    pub no_touch: bool,
     pub user: Vec<u8>,
     pub age_seconds: u64,
     pub age_ms: u64,
@@ -193,6 +195,7 @@ impl super::ServerServices {
                     library_name: None,
                     library_version: None,
                     resp3: false,
+                    no_touch: false,
                     user: None,
                     created: Instant::now(),
                     last_command_ms: std::sync::atomic::AtomicU64::new(0),
@@ -241,6 +244,7 @@ impl super::ServerServices {
             .and_then(|mut requests| requests.remove(&id))
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub fn update_client_metadata(
         &self,
         id: u64,
@@ -248,6 +252,7 @@ impl super::ServerServices {
         library_name: Option<&[u8]>,
         library_version: Option<&[u8]>,
         resp3: bool,
+        no_touch: bool,
         user: Option<&[u8]>,
     ) {
         if let Ok(mut clients) = self.clients.write()
@@ -257,6 +262,7 @@ impl super::ServerServices {
             record.library_name = library_name.map(<[u8]>::to_vec);
             record.library_version = library_version.map(<[u8]>::to_vec);
             record.resp3 = resp3;
+            record.no_touch = no_touch;
             record.user = user.map(<[u8]>::to_vec);
         }
     }
@@ -284,6 +290,7 @@ impl super::ServerServices {
                 library_name: record.library_name.clone(),
                 library_version: record.library_version.clone(),
                 resp3: record.resp3,
+                no_touch: record.no_touch,
                 user: record.user.clone().unwrap_or_else(|| b"default".to_vec()),
                 age_seconds: record.created.elapsed().as_secs(),
                 age_ms: u64::try_from(record.created.elapsed().as_millis()).unwrap_or(u64::MAX),

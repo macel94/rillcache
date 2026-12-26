@@ -98,7 +98,8 @@ impl Session {
             }
         }
         let start = output.len();
-        match store.execute_transaction(&multi.queue, &watched, output) {
+        match store.execute_transaction_with_no_touch(&multi.queue, &watched, output, self.no_touch)
+        {
             TransactionOutcome::Completed(action) => {
                 if self.protocol == Protocol::Resp3 {
                     let converted = convert_exec_reply(&output[start..], &multi.queue);
