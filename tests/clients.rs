@@ -84,6 +84,38 @@ fn bulk(stream: &mut TcpStream) -> Vec<u8> {
     body
 }
 
+fn array_text(stream: &mut TcpStream) -> String {
+    let header = line(stream);
+    assert_eq!(header.first(), Some(&b'*'), "{header:?}");
+    let count: usize = std::str::from_utf8(&header[1..header.len() - 2])
+        .unwrap()
+        .parse()
+        .unwrap();
+    let mut text = String::new();
+    for _ in 0..count {
+        let header = line(stream);
+        match header.first() {
+            Some(b'$') => {
+                let size: usize = std::str::from_utf8(&header[1..header.len() - 2])
+                    .unwrap()
+                    .parse()
+                    .unwrap();
+                let mut body = vec![0; size + 2];
+                stream.read_exact(&mut body).unwrap();
+                body.truncate(size);
+                text.push_str(&String::from_utf8_lossy(&body));
+                text.push('\n');
+            }
+            Some(b'+') | Some(b':') | Some(b'-') => {
+                text.push_str(&String::from_utf8_lossy(&header[1..header.len() - 2]));
+                text.push('\n');
+            }
+            other => panic!("unexpected array element prefix {other:?}"),
+        }
+    }
+    text
+}
+
 fn client_list(stream: &mut TcpStream, filter: &[&[u8]]) -> String {
     let mut command = vec![b"CLIENT".as_slice(), b"LIST"];
     command.extend_from_slice(filter);
@@ -495,5 +527,67 @@ fn client_info_and_list_report_fd_and_idle_with_documented_units() {
     // idle greater than its age.
     let age: u64 = fields.get("age").expect("age field").parse().unwrap();
     assert!(idle <= age, "idle ({idle}) cannot exceed age ({age})");
+    server.shutdown().unwrap();
+}
+
+#[test]
+fn client_no_touch_replies_help_flags_reset_and_discovery() {
+    let server = start();
+    let mut admin = connect(&server);
+    let mut worker = connect(&server);
+    send(
+        &mut worker,
+        &[b"CLIENT", b"NO-TOUCH"],
+        b"-ERR wrong number of arguments for 'client|no-touch' command\r\n",
+    );
+    send(
+        &mut worker,
+        &[b"CLIENT", b"NO-TOUCH", b"maybe"],
+        b"-ERR syntax error\r\n",
+    );
+    send(
+        &mut worker,
+        &[b"CLIENT", b"NO-TOUCH", b"ON", b"extra"],
+        b"-ERR wrong number of arguments for 'client|no-touch' command\r\n",
+    );
+    send(&mut worker, &[b"CLIENT", b"NO-TOUCH", b"ON"], b"+OK\r\n");
+    send(&mut worker, &[b"CLIENT", b"INFO"], b"");
+    let own = String::from_utf8(bulk(&mut worker)).unwrap();
+    assert!(own.contains("flags=NT sub=0"), "{own}");
+    let worker_id = client_id(&mut worker);
+    let listed = client_list(&mut admin, &[b"ID", worker_id.to_string().as_bytes()]);
+    assert!(listed.contains("flags=NT db=0"), "{listed}");
+    send(&mut worker, &[b"CLIENT", b"NO-TOUCH", b"OFF"], b"+OK\r\n");
+    send(&mut worker, &[b"CLIENT", b"INFO"], b"");
+    let own = String::from_utf8(bulk(&mut worker)).unwrap();
+    assert!(own.contains("flags=N sub=0"), "{own}");
+    let listed = client_list(&mut admin, &[b"ID", worker_id.to_string().as_bytes()]);
+    assert!(listed.contains("flags=N db=0"), "{listed}");
+    send(&mut worker, &[b"CLIENT", b"NO-TOUCH", b"ON"], b"+OK\r\n");
+    send(&mut worker, &[b"RESET"], b"+RESET\r\n");
+    send(&mut worker, &[b"CLIENT", b"INFO"], b"");
+    let own = String::from_utf8(bulk(&mut worker)).unwrap();
+    assert!(own.contains("flags=N sub=0"), "{own}");
+    let listed = client_list(&mut admin, &[b"ID", worker_id.to_string().as_bytes()]);
+    assert!(listed.contains("flags=N db=0"), "{listed}");
+
+    send(&mut worker, &[b"CLIENT", b"HELP"], b"");
+    let help = array_text(&mut worker);
+    assert!(help.contains("NO-TOUCH ON|OFF"), "{help}");
+    assert!(
+        help.contains("Suppress implicit read-side LFU access updates"),
+        "{help}"
+    );
+    // COMMAND/ACL discovery includes the subcommand under its connection/slow categories.
+    send(&mut admin, &[b"ACL", b"CAT", b"connection"], b"");
+    let connection = array_text(&mut admin);
+    assert!(
+        connection.lines().any(|line| line == "client|no-touch"),
+        "{connection}"
+    );
+    send(&mut admin, &[b"ACL", b"CAT", b"slow"], b"");
+    let slow = array_text(&mut admin);
+    assert!(slow.lines().any(|line| line == "client|no-touch"), "{slow}");
+    let _ = admin;
     server.shutdown().unwrap();
 }

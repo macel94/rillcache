@@ -302,3 +302,152 @@ fn volatile_lfu_evicts_only_the_lowest_frequency_volatile_key() {
     assert!(stats.contains("evicted_keys:1\r\n"), "{stats}");
     server.shutdown().unwrap();
 }
+
+#[test]
+fn client_no_touch_suppresses_lfu_reads_per_connection_and_resets_on_reset_or_reconnect() {
+    let server = start_with(EvictionPolicy::AllKeysLfu, 1024);
+    let mut first = connect(&server);
+    let mut second = connect(&server);
+
+    // Writes still reset to LFU_INIT_VAL even while NO-TOUCH is ON.
+    send(&mut first, &[b"CLIENT", b"NO-TOUCH", b"ON"], b"+OK\r\n");
+    send(&mut first, &[b"SET", b"k", b"v"], b"+OK\r\n");
+    send(&mut first, &[b"OBJECT", b"FREQ", b"k"], b":5\r\n");
+    send(&mut first, &[b"GET", b"k"], b"$1\r\nv\r\n");
+    send(&mut first, &[b"OBJECT", b"FREQ", b"k"], b":5\r\n");
+    send(&mut first, &[b"SET", b"k", b"v2"], b"+OK\r\n");
+    send(&mut first, &[b"OBJECT", b"FREQ", b"k"], b":5\r\n");
+    send(&mut first, &[b"GET", b"k"], b"$2\r\nv2\r\n");
+    send(&mut first, &[b"OBJECT", b"FREQ", b"k"], b":5\r\n");
+
+    // Another connection sees and updates the same counter normally.
+    send(&mut second, &[b"GET", b"k"], b"$2\r\nv2\r\n");
+    send(&mut second, &[b"OBJECT", b"FREQ", b"k"], b":6\r\n");
+    send(&mut first, &[b"GET", b"k"], b"$2\r\nv2\r\n");
+    send(&mut first, &[b"OBJECT", b"FREQ", b"k"], b":6\r\n");
+
+    // Explicit TOUCH remains an access despite NO-TOUCH ON.
+    send(&mut first, &[b"SET", b"touched", b"v"], b"+OK\r\n");
+    send(&mut first, &[b"GET", b"touched"], b"$1\r\nv\r\n");
+    send(&mut first, &[b"OBJECT", b"FREQ", b"touched"], b":5\r\n");
+    send(&mut first, &[b"TOUCH", b"touched"], b":1\r\n");
+    send(&mut first, &[b"OBJECT", b"FREQ", b"touched"], b":6\r\n");
+
+    // Pipelined and transactional reads are suppressed too.
+    send(&mut first, &[b"SET", b"pipeline", b"v"], b"+OK\r\n");
+    let mut pipeline = Vec::new();
+    encode_request(&[b"GET", b"pipeline"], &mut pipeline);
+    encode_request(&[b"MGET", b"pipeline", b"pipeline"], &mut pipeline);
+    first.write_all(&pipeline).unwrap();
+    let expected = b"$1\r\nv\r\n*2\r\n$1\r\nv\r\n$1\r\nv\r\n";
+    let mut actual = vec![0u8; expected.len()];
+    first.read_exact(&mut actual).unwrap();
+    assert_eq!(&actual, expected);
+    send(&mut first, &[b"OBJECT", b"FREQ", b"pipeline"], b":5\r\n");
+
+    send(&mut first, &[b"SET", b"tx", b"v"], b"+OK\r\n");
+    send(&mut first, &[b"MULTI"], b"+OK\r\n");
+    send(&mut first, &[b"GET", b"tx"], b"+QUEUED\r\n");
+    send(&mut first, &[b"EXEC"], b"*1\r\n$1\r\nv\r\n");
+    send(&mut first, &[b"OBJECT", b"FREQ", b"tx"], b":5\r\n");
+
+    // OFF restores normal reads.
+    send(&mut first, &[b"CLIENT", b"NO-TOUCH", b"OFF"], b"+OK\r\n");
+    send(&mut first, &[b"SET", b"enabled", b"v"], b"+OK\r\n");
+    send(&mut first, &[b"GET", b"enabled"], b"$1\r\nv\r\n");
+    send(&mut first, &[b"OBJECT", b"FREQ", b"enabled"], b":6\r\n");
+
+    // RESET clears the flag, so the next read updates the counter.
+    send(&mut first, &[b"CLIENT", b"NO-TOUCH", b"ON"], b"+OK\r\n");
+    send(&mut first, &[b"SET", b"reset-key", b"v"], b"+OK\r\n");
+    send(&mut first, &[b"GET", b"reset-key"], b"$1\r\nv\r\n");
+    send(&mut first, &[b"OBJECT", b"FREQ", b"reset-key"], b":5\r\n");
+    send(&mut first, &[b"RESET"], b"+RESET\r\n");
+    send(&mut first, &[b"GET", b"reset-key"], b"$1\r\nv\r\n");
+    send(&mut first, &[b"OBJECT", b"FREQ", b"reset-key"], b":6\r\n");
+
+    // A reconnecting client starts with NO-TOUCH OFF.
+    send(&mut first, &[b"CLIENT", b"NO-TOUCH", b"ON"], b"+OK\r\n");
+    send(&mut first, &[b"SET", b"reconnect", b"v"], b"+OK\r\n");
+    send(&mut first, &[b"GET", b"reconnect"], b"$1\r\nv\r\n");
+    send(&mut first, &[b"OBJECT", b"FREQ", b"reconnect"], b":5\r\n");
+    drop(first);
+    let mut reconnected = connect(&server);
+    send(&mut reconnected, &[b"GET", b"reconnect"], b"$1\r\nv\r\n");
+    send(
+        &mut reconnected,
+        &[b"OBJECT", b"FREQ", b"reconnect"],
+        b":6\r\n",
+    );
+
+    // Expiry still works while NO-TOUCH is active.
+    send(
+        &mut reconnected,
+        &[b"CLIENT", b"NO-TOUCH", b"ON"],
+        b"+OK\r\n",
+    );
+    send(
+        &mut reconnected,
+        &[b"SET", b"expiring", b"v", b"PX", b"20"],
+        b"+OK\r\n",
+    );
+    std::thread::sleep(Duration::from_millis(60));
+    send(&mut reconnected, &[b"GET", b"expiring"], b"$-1\r\n");
+
+    server.shutdown().unwrap();
+}
+
+#[test]
+fn client_no_touch_is_accepted_under_non_lfu_policies_without_claiming_lru_reads() {
+    for policy in [
+        EvictionPolicy::NoEviction,
+        EvictionPolicy::AllKeysLru,
+        EvictionPolicy::VolatileLru,
+    ] {
+        let server = start_with(policy, 1024);
+        let mut stream = connect(&server);
+        send(&mut stream, &[b"SET", b"k", b"v"], b"+OK\r\n");
+        send(&mut stream, &[b"CLIENT", b"NO-TOUCH", b"ON"], b"+OK\r\n");
+        send(&mut stream, &[b"GET", b"k"], b"$1\r\nv\r\n");
+        send(&mut stream, &[b"OBJECT", b"FREQ", b"k"], FREQ_NOT_SELECTED);
+        send(&mut stream, &[b"CLIENT", b"INFO"], b"");
+        let own = String::from_utf8(bulk(&mut stream)).unwrap();
+        assert!(own.contains("flags=NT"), "{own}");
+        send(&mut stream, &[b"RESET"], b"+RESET\r\n");
+        send(&mut stream, &[b"CLIENT", b"INFO"], b"");
+        let own = String::from_utf8(bulk(&mut stream)).unwrap();
+        assert!(own.contains("flags=N"), "{own}");
+        server.shutdown().unwrap();
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn client_no_touch_suppresses_lfu_reads_in_multi_owner_deferred_and_transaction_paths() {
+    let server = Server::bind(Config {
+        bind_addr: "127.0.0.1:0".parse().unwrap(),
+        storage_owners: Some(2),
+        max_data_bytes: 1024,
+        maxmemory_policy: EvictionPolicy::AllKeysLfu,
+        ..Config::default()
+    })
+    .unwrap()
+    .spawn()
+    .unwrap();
+    let mut first = connect(&server);
+    let mut second = connect(&server);
+    send(&mut first, &[b"CLIENT", b"NO-TOUCH", b"ON"], b"+OK\r\n");
+    send(&mut first, &[b"SET", b"k", b"v"], b"+OK\r\n");
+    // Deferred single-owner read in the multi-owner reactor.
+    send(&mut first, &[b"GET", b"k"], b"$1\r\nv\r\n");
+    send(&mut first, &[b"OBJECT", b"FREQ", b"k"], b":5\r\n");
+    // Transactional read.
+    send(&mut first, &[b"MULTI"], b"+OK\r\n");
+    send(&mut first, &[b"GET", b"k"], b"+QUEUED\r\n");
+    send(&mut first, &[b"EXEC"], b"*1\r\n$1\r\nv\r\n");
+    send(&mut first, &[b"OBJECT", b"FREQ", b"k"], b":5\r\n");
+    // Another client still updates under the same multi-owner split.
+    send(&mut second, &[b"GET", b"k"], b"$1\r\nv\r\n");
+    send(&mut second, &[b"OBJECT", b"FREQ", b"k"], b":6\r\n");
+    server.shutdown().unwrap();
+}

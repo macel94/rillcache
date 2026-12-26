@@ -40,7 +40,7 @@ type CommandArguments = Arc<Vec<Vec<u8>>>;
 struct Batch {
     owner: OwnerId,
     positions: Vec<usize>,
-    commands: Option<Vec<CommandArguments>>,
+    commands: Option<Vec<(CommandArguments, bool)>>,
     pending: Option<DeferredBatch>,
     bytes: usize,
 }
@@ -101,6 +101,7 @@ impl BatchRun {
         let position = self.slots.len();
         self.slots.push(None);
         let arguments = command.arguments;
+        let no_touch = command.no_touch;
         let bytes: usize = arguments.iter().map(Vec::len).sum();
         let index = match self.last_for_owner.get(&command.owner).copied() {
             Some(index) if self.batches[index].bytes.saturating_add(bytes) <= max_bytes => index,
@@ -116,7 +117,7 @@ impl BatchRun {
             .commands
             .as_mut()
             .expect("a run is assembled before submission")
-            .push(Arc::clone(&arguments));
+            .push((Arc::clone(&arguments), no_touch));
         batch.positions.push(position);
         batch.bytes = batch.bytes.saturating_add(bytes);
         self.slow.push(Some((started, arguments)));

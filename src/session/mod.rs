@@ -64,6 +64,10 @@ pub struct Session {
     close_requested: bool,
     pubsub_sender: Option<SyncSender<Vec<u8>>>,
     monitoring: bool,
+    /// Per-connection `CLIENT NO-TOUCH ON`: suppress implicit read-side LFU
+    /// refreshes only; writes, expiry, hit/miss statistics and other clients
+    /// are unchanged.
+    no_touch: bool,
     /// This connection streams the replication snapshot and live stream.
     replication_link: bool,
     /// Open primary-side snapshot job, cleared once `RREPLEND` is written.
@@ -116,6 +120,7 @@ impl Session {
             close_requested: false,
             pubsub_sender: None,
             monitoring: false,
+            no_touch: false,
             replication_link: false,
             snapshot_job: None,
             pubsub_channels: BTreeSet::new(),
@@ -414,6 +419,7 @@ impl Session {
         }
         self.protocol = Protocol::Resp2;
         self.reply_mode = ReplyMode::On;
+        self.no_touch = false;
         self.authenticated_user = self.tls_client_user.clone();
         self.failed_auth = 0;
         self.close_requested = false;
