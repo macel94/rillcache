@@ -195,11 +195,35 @@ be queued inside `MULTI`.
 `LATENCY LATEST` returns `[event, latest_timestamp_seconds, latest_ms, max_ms]`
 for each event series, sorted by event name. `LATENCY HISTORY event` returns the
 oldest-to-newest `[timestamp_seconds, latency_ms]` samples, up to 160 per event.
-`LATENCY RESET [event ...]` clears one or more series (or all without names) and
-returns the number removed. `LATENCY DOCTOR` returns a plain-text report derived
-only from measured series, and `LATENCY HELP` lists the supported subcommands.
-Unknown history events return an empty array and resetting unknown events returns
-zero.
+`LATENCY GRAPH event` returns a plain-text ASCII graph derived from the same
+retained samples. `LATENCY RESET [event ...]` clears one or more series (or all
+without names) and returns the number removed. `LATENCY DOCTOR` returns a
+plain-text report derived only from measured series, and `LATENCY HELP` lists
+the supported subcommands. Unknown history events return an empty array and
+resetting unknown events returns zero.
+
+`LATENCY GRAPH event` first takes one bounded snapshot of at most 160 samples
+under the latency read lock and renders afterwards. Output is a bulk string in
+RESP2 and RESP3 (pinned Redis/Valkey send RESP3 verbatim `txt:` frames; Rillcache
+deliberately does not emit verbatim frames, a documented RESP3 dialect
+difference). Event names are matched case-insensitively like Rillcache
+`LATENCY HISTORY`; pinned Redis/Valkey dictionary lookups are case-sensitive, so
+the portable spelling is lowercase `command` or `expire-cycle`. Unknown/empty
+events return `-ERR No samples available for event '<event>'`, and wrong arity
+returns `-ERR unknown subcommand or wrong number of arguments for '<subcommand>'.
+Try LATENCY HELP.` matching the pinned wording.
+
+The graph layout matches the pinned reference: a header line
+`<event> - high <observed high> ms, low <observed low> ms (all time high <series max> ms)`,
+80 `-` characters, then four sparkline rows using the `_o#` fill scale (with `|`
+for the top overflow row), a blank margin row and vertical age labels
+(`Ns`/`Nm`/`Nh`/`Nd`, oldest-to-newest, one column per sample). Every 80 samples
+forms one chunk separated by a blank line; values are integer milliseconds and
+the step calculation uses checked integer math so flat, single, sparse and
+`u64::MAX` samples cannot divide by zero, overflow or invent samples. Output is
+bounded by the 160-sample cap, 80-column chunks, fixed header and bounded labels.
+The help/discovery surface lists `GRAPH <event>`, and no new sampling source or
+chart dependency is added.
 
 `LATENCY HISTOGRAM [command ...]` returns the bounded per-command latency
 histogram collected by `commandstats-enabled`, as an array of
@@ -227,10 +251,15 @@ two event classes:
 - `expire-cycle`: bounded expiry reclamation in the maintenance loop.
 
 Fork, AOF write/fsync, eviction-cycle, active-defrag and replication latency are
-not measured and are never fabricated. `LATENCY GRAPH` returns an explicit
-unsupported error rather than partial data. Event samples and command
-histograms are process-local, in-memory and reset on restart or
-benchmark/manual reset.
+not measured and are never fabricated. `LATENCY GRAPH` only renders retained
+samples for the two measured classes and reports the reference no-samples error
+for any other event rather than fabricating data. Event samples and command
+histograms are process-local, in-memory and reset on restart or benchmark/manual
+reset; `LATENCY RESET` therefore makes a later `LATENCY GRAPH command` return
+the no-samples error again. Evidence: `tests/latency.rs` covers graph errors,
+help and wire output before sampling, after sampling and after reset in all
+worker modes; unit fixtures in `src/engine/latency.rs` cover single, flat,
+sparse, extreme (`u64::MAX`) and >80-sample chunked shapes.
 
 ## Metrics, logs and health contract
 

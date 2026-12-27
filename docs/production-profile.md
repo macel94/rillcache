@@ -706,8 +706,9 @@ references, so an excluded capability cannot silently start succeeding.
   single process. Clients that need slot discovery, redirects, topology refresh
   or cross-node routing cannot operate against this profile.
 - `CLIENT TRACKING`/client-side caching, `OBJECT IDLETIME`/`FREQ`, full RESP3
-  attributes/push tracking and `LATENCY GRAPH` (C5, C6, O2, O3). `LATENCY
-  HISTOGRAM` exists only as the documented bounded 32-bucket approximation.
+  attributes/push tracking (C5, C6, O2, O3). `LATENCY HISTOGRAM` exists only as
+  the documented bounded 32-bucket approximation; `LATENCY GRAPH` renders the
+  bounded retained history as ASCII text (RESP3 bulk rather than verbatim).
 - Redis-compatible HyperLogLog payload interchange and diagnostics (C10).
 - Redis 8 vector-set commands (`VADD`, `VCARD`, `VDIM`, `VEMB`, `VGETATTR`,
   `VINFO`, `VISMEMBER`, `VLINKS`, `VRANDMEMBER`, `VRANGE`, `VREM`, `VSETATTR`,

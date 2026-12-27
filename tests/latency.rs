@@ -158,8 +158,34 @@ fn latency_configuration_shapes_and_errors_work_in_all_modes() {
         ));
         assert_eq!(
             call(&mut stream, &[b"LATENCY", b"GRAPH", b"command"]),
-            Value::Error(b"ERR LATENCY GRAPH is unsupported; use LATENCY HISTORY".to_vec())
+            Value::Error(b"ERR No samples available for event 'command'".to_vec())
         );
+        assert_eq!(
+            call(&mut stream, &[b"LATENCY", b"GRAPH", b"unknown"]),
+            Value::Error(b"ERR No samples available for event 'unknown'".to_vec())
+        );
+        assert_eq!(
+            call(&mut stream, &[b"LATENCY", b"GRAPH"]),
+            Value::Error(
+                b"ERR unknown subcommand or wrong number of arguments for 'GRAPH'. Try LATENCY HELP."
+                    .to_vec()
+            )
+        );
+        assert_eq!(
+            call(&mut stream, &[b"LATENCY", b"GRAPH", b"command", b"extra"]),
+            Value::Error(
+                b"ERR unknown subcommand or wrong number of arguments for 'GRAPH'. Try LATENCY HELP."
+                    .to_vec()
+            )
+        );
+        match call(&mut stream, &[b"LATENCY", b"HELP"]) {
+            Value::Array(Some(lines)) => {
+                assert!(lines.iter().any(
+                    |line| matches!(line, Value::Bulk(Some(text)) if text == b"GRAPH <event>")
+                ));
+            }
+            other => panic!("expected help array, got {other:?}"),
+        }
         // The per-command histogram is fed by commandstats-enabled, which is
         // off here, so the documented empty array is returned.
         assert_eq!(
@@ -278,6 +304,29 @@ fn latency_records_orders_and_resets_measured_commands_in_all_modes() {
             }
         }
 
+        match call(&mut stream, &[b"LATENCY", b"GRAPH", b"command"]) {
+            Value::Bulk(Some(graph)) => {
+                let graph = String::from_utf8(graph).unwrap();
+                assert!(
+                    graph.starts_with("command - high "),
+                    "missing graph header: {graph:?}"
+                );
+                assert!(graph.contains(" ms, low "), "{graph:?}");
+                assert!(graph.contains(" ms (all time high "), "{graph:?}");
+                assert!(graph.contains(" ms)\n"), "{graph:?}");
+                assert!(
+                    graph.contains(&format!("{}\n", "-".repeat(80))),
+                    "{graph:?}"
+                );
+                assert!(graph.len() < 4_000, "unbounded graph: {}", graph.len());
+            }
+            other => panic!("expected graph bulk, got {other:?}"),
+        }
+        assert_eq!(
+            call(&mut stream, &[b"LATENCY", b"GRAPH", b"unknown"]),
+            Value::Error(b"ERR No samples available for event 'unknown'".to_vec())
+        );
+
         match call(&mut stream, &[b"LATENCY", b"DOCTOR"]) {
             Value::Bulk(Some(report)) => {
                 assert!(report.windows(7).any(|part| part == b"command"));
@@ -303,6 +352,10 @@ fn latency_records_orders_and_resets_measured_commands_in_all_modes() {
         assert_eq!(
             call(&mut stream, &[b"LATENCY", b"LATEST"]),
             Value::Array(Some(Vec::new()))
+        );
+        assert_eq!(
+            call(&mut stream, &[b"LATENCY", b"GRAPH", b"command"]),
+            Value::Error(b"ERR No samples available for event 'command'".to_vec())
         );
 
         // Raising the threshold above the measured durations stops new samples.

@@ -255,8 +255,8 @@ The profile matrix also compares the complete `COMMAND LIST` surface by presence
 and arity on both pinned references, so a supported command cannot be silently
 absent from the corpus. Its declared exclusions are the reviewed out-of-profile
 surfaces (scripting, modules, multiple databases, RDB import/serialization,
-replication, client tracking, idle/frequency stats, latency graph and config
-rewrite). Together the mandatory Tcl files, those rows and those exclusions are
+replication, client tracking, idle/frequency stats and config rewrite).
+Together the mandatory Tcl files, those rows and those exclusions are
 the coverage evidence for V1; they are not a claim that every upstream assertion
 or every command edge passes.
 
