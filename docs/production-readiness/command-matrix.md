@@ -59,9 +59,9 @@ python3 scripts/command_matrix.py --spawn target/debug/rillcache --write
 | ... returning another argument error | 0 |
 | Subcommands of advertised containers | 145 |
 | ... answered by the container | 53 |
-| ... rejected with a named capability error | 42 |
+| ... rejected with a named capability error | 41 |
 | ... rejected as an unknown/unsupported subcommand | 28 |
-| ... rejected by argument validation | 22 |
+| ... rejected by argument validation | 23 |
 | Subcommands of excluded containers | 24 |
 
 ## Advertised commands
@@ -549,7 +549,7 @@ document; every other row returns the recorded error.
 | Subcommand | Redis | Valkey | Reply |
 | --- | --- | --- | --- |
 | `latency\|doctor` | 2 | 2 | answered: `bulk` |
-| `latency\|graph` | 3 | 3 | `ERR LATENCY GRAPH is unsupported; use LATENCY HISTORY` |
+| `latency\|graph` | 3 | 3 | `ERR No samples available for event 'x'` |
 | `latency\|help` | 2 | 2 | answered: `array` |
 | `latency\|histogram` | -2 | -2 | answered: `array` |
 | `latency\|history` | 3 | 3 | answered: `array` |

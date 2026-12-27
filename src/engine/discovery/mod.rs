@@ -639,7 +639,15 @@ fn subcommands(name: &str) -> Option<&'static [&'static str]> {
         ],
         "command" => &["count", "getkeys", "getkeysandflags", "info", "list"],
         "config" => &["get", "resetstat", "set"],
-        "latency" => &["doctor", "help", "histogram", "history", "latest", "reset"],
+        "latency" => &[
+            "doctor",
+            "graph",
+            "help",
+            "histogram",
+            "history",
+            "latest",
+            "reset",
+        ],
         "memory" => &["doctor", "help", "malloc-stats", "purge", "stats", "usage"],
         "object" => &["encoding", "freq", "help", "idletime", "refcount"],
         "pubsub" => &[
@@ -812,8 +820,15 @@ fn subcommand_category(name: &str, subcommand: &[u8], category: &[u8]) -> Option
         }
         "latency" => {
             let help = subcommand.eq_ignore_ascii_case(b"help");
-            let recognized =
-                help || is(&[b"doctor", b"histogram", b"history", b"latest", b"reset"]);
+            let recognized = help
+                || is(&[
+                    b"doctor",
+                    b"graph",
+                    b"histogram",
+                    b"history",
+                    b"latest",
+                    b"reset",
+                ]);
             if !recognized {
                 return None;
             }

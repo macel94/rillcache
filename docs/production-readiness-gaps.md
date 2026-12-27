@@ -1221,9 +1221,10 @@ This is checklist state, not a production claim.
 - [x] **O3. Latency distribution and per-client observability are missing.** [P1]
   `INFO` has aggregate command stats but no exact histograms, complete
   per-client resource fields or a cross-process latency view. `LATENCY` exposes
-  only command and expire-cycle series; `LATENCY GRAPH` is unsupported and
-  `LATENCY HISTOGRAM` reports the same bounded 32-bucket approximation as
-  `INFO latencystats`, not exact HDR percentiles.
+  only command and expire-cycle series; `LATENCY GRAPH` renders the bounded
+  retained history as a reference-shaped ASCII sparkline (RESP2/RESP3 bulk text,
+  no verbatim RESP3 frame) and `LATENCY HISTOGRAM` reports the same bounded
+  32-bucket approximation as `INFO latencystats`, not exact HDR percentiles.
   **Partial (2026-11-20): bounded client subscription state.** `CLIENT INFO`
   and `CLIENT LIST` report distinct live `sub` (channel), `psub` (pattern) and
   `ssub` (shard-channel) counts; shard-only subscribers retain the `pubsub`
@@ -1867,8 +1868,7 @@ This is checklist state, not a production claim.
   lists, sorted sets, streams, HyperLogLog and transactions, and compares the
   complete `COMMAND LIST` presence/arity surface on both pins. Its reviewed
   exclusions (scripting, modules, multiple databases, RDB import, serialization,
-  replication, client tracking, idle/frequency stats, latency graph and config
-  rewrite) are each tied to a canonical gap. The family-to-Tcl/differential map
+  replication, client tracking, idle/frequency stats and config rewrite) are each tied to a canonical gap. The family-to-Tcl/differential map
   is published in [upstream CI](upstream-ci.md#supported-family-coverage-map);
   retained red Tcl diagnostics are never counted as passes.
   This closes profile coverage, not every per-command/per-edge case (**V2**

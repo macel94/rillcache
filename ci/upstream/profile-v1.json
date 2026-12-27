@@ -2806,22 +2806,6 @@
       ]
     },
     {
-      "id": "latency-graph",
-      "gap": "C5",
-      "reason": "LATENCY GRAPH is excluded; LATENCY HISTORY is the supported diagnostic.",
-      "commands": [
-        {
-          "argv": [
-            "LATENCY",
-            "GRAPH",
-            "get"
-          ],
-          "candidate": "error",
-          "reference": "error"
-        }
-      ]
-    },
-    {
       "id": "config-rewrite",
       "gap": "C13",
       "reason": "Startup configuration is read-only; there is no writable redis.conf language.",

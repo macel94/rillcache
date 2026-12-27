@@ -173,6 +173,8 @@ impl super::ServerServices {
             const HELP: &[&[u8]] = &[
                 b"DOCTOR",
                 b"    Return a human readable latency analysis report.",
+                b"GRAPH <event>",
+                b"    Return an ASCII latency graph for the <event> class.",
                 b"HISTORY <event>",
                 b"    Return time-latency samples for the <event> class.",
                 b"HISTOGRAM [<command> ...]",
@@ -190,7 +192,35 @@ impl super::ServerServices {
                 encode_bulk(Some(line), output);
             }
         } else if subcommand.eq_ignore_ascii_case(b"GRAPH") {
-            output.extend_from_slice(b"-ERR LATENCY GRAPH is unsupported; use LATENCY HISTORY\r\n");
+            if arguments.len() != 3 {
+                latency_syntax_error(subcommand, output);
+                return true;
+            }
+            // Take one bounded snapshot under the lock, then render outside it.
+            let snapshot = {
+                let Ok(state) = self.latency.read() else {
+                    super::internal_error(output);
+                    return true;
+                };
+                state
+                    .series
+                    .iter()
+                    .find(|(event, _)| event.as_bytes().eq_ignore_ascii_case(arguments[2]))
+                    .map(|(event, series)| {
+                        (
+                            *event,
+                            series.max,
+                            series.samples.iter().copied().collect::<Vec<_>>(),
+                        )
+                    })
+            };
+            let Some((event, all_time_max, samples)) = snapshot else {
+                write_graph_missing_event(arguments[2], output);
+                return true;
+            };
+            let now_seconds = self.clock.now_ms().div_euclid(1000);
+            let graph = render_latency_graph(event, all_time_max, &samples, now_seconds);
+            encode_bulk(Some(graph.as_bytes()), output);
         } else if subcommand.eq_ignore_ascii_case(b"HISTOGRAM") {
             // Optional command filters; unknown names simply match nothing.
             let histograms = self.latency_histograms(&arguments[2..]);
@@ -262,9 +292,121 @@ fn write_array_len(length: usize, output: &mut Vec<u8>) {
 }
 
 fn latency_syntax_error(subcommand: &[u8], output: &mut Vec<u8>) {
-    output.extend_from_slice(b"-ERR unknown subcommand or wrong number of arguments for 'latency|");
-    output.extend_from_slice(subcommand);
+    output.extend_from_slice(b"-ERR unknown subcommand or wrong number of arguments for '");
+    for byte in subcommand.iter().take(128) {
+        output.push(if matches!(*byte, b'\r' | b'\n') {
+            b' '
+        } else {
+            *byte
+        });
+    }
     output.extend_from_slice(b"'. Try LATENCY HELP.\r\n");
+}
+
+fn write_graph_missing_event(event: &[u8], output: &mut Vec<u8>) {
+    output.extend_from_slice(b"-ERR No samples available for event '");
+    for byte in event.iter().take(128) {
+        output.push(if matches!(*byte, b'\r' | b'\n') {
+            b' '
+        } else {
+            *byte
+        });
+    }
+    output.extend_from_slice(b"'\r\n");
+}
+
+const GRAPH_COLUMNS: usize = 80;
+const GRAPH_ROWS: usize = 4;
+const GRAPH_CHARS_PER_ROW: usize = 3;
+const GRAPH_FILL: &[u8; 3] = b"_o#";
+const GRAPH_LABEL_MARGIN_TOP: usize = 1;
+
+fn latency_graph_label(timestamp: i64, now_seconds: i64) -> String {
+    let elapsed = now_seconds.saturating_sub(timestamp);
+    if elapsed < 60 {
+        format!("{elapsed}s")
+    } else if elapsed < 3_600 {
+        format!("{}m", elapsed / 60)
+    } else if elapsed < 86_400 {
+        format!("{}h", elapsed / 3_600)
+    } else {
+        format!("{}d", elapsed / 86_400)
+    }
+}
+
+/// Render the pinned Redis/Valkey `LATENCY GRAPH` sparkline layout from one
+/// bounded sample snapshot. Values are integer milliseconds; the header reports
+/// the observed high/low for this window and the caller's all-time high.
+fn render_latency_graph(
+    event: &str,
+    all_time_max: u64,
+    samples: &[(i64, u64)],
+    now_seconds: i64,
+) -> String {
+    let low = samples.iter().map(|&(_, value)| value).min().unwrap_or(0);
+    let high = samples.iter().map(|&(_, value)| value).max().unwrap_or(0);
+    let mut graph =
+        format!("{event} - high {high} ms, low {low} ms (all time high {all_time_max} ms)\n");
+    graph.push_str(&"-".repeat(GRAPH_COLUMNS));
+    graph.push('\n');
+    if samples.is_empty() {
+        return graph;
+    }
+    let labels: Vec<String> = samples
+        .iter()
+        .map(|&(timestamp, _)| latency_graph_label(timestamp, now_seconds))
+        .collect();
+    let steps = GRAPH_CHARS_PER_ROW * GRAPH_ROWS;
+    let relmax = u128::from(high.saturating_sub(low)).max(1);
+    let mut chunk = 0;
+    while chunk < samples.len() {
+        let len = (samples.len() - chunk).min(GRAPH_COLUMNS);
+        if chunk != 0 {
+            graph.push('\n');
+        }
+        let mut row = 0usize;
+        loop {
+            let mut line = vec![b' '; len];
+            let mut any = false;
+            for (offset, slot) in line.iter_mut().enumerate().take(len) {
+                let index = chunk + offset;
+                let relval = u128::from(samples[index].1.saturating_sub(low));
+                let step = usize::try_from(relval.saturating_mul(steps as u128) / relmax)
+                    .unwrap_or(steps - 1)
+                    .min(steps - 1);
+                if row < GRAPH_ROWS {
+                    any = true;
+                    let base = (GRAPH_ROWS - row - 1) * GRAPH_CHARS_PER_ROW;
+                    if step >= base {
+                        let char_index = step - base;
+                        if char_index < GRAPH_CHARS_PER_ROW {
+                            *slot = GRAPH_FILL[char_index];
+                        } else {
+                            *slot = b'|';
+                        }
+                    }
+                } else if row - GRAPH_ROWS < GRAPH_LABEL_MARGIN_TOP {
+                    any = true;
+                    break;
+                } else {
+                    let label_char = row - GRAPH_ROWS - GRAPH_LABEL_MARGIN_TOP;
+                    let label = labels[index].as_bytes();
+                    if label_char < label.len() {
+                        any = true;
+                        *slot = label[label_char];
+                    }
+                }
+            }
+            if !any {
+                break;
+            }
+            graph.push_str(&String::from_utf8_lossy(&line));
+            graph.push('\n');
+            row += 1;
+        }
+        chunk += len;
+    }
+    graph
 }
 
 #[cfg(test)]
@@ -380,8 +522,85 @@ mod tests {
         let mut output = Vec::new();
         assert!(store.execute_latency(&[b"LATENCY", b"HISTORY", b"unknown"], &mut output));
         assert_eq!(output, b"*0\r\n");
+    }
+
+    #[test]
+    fn graph_fixtures_cover_single_flat_sparse_extreme_and_chunked_samples() {
+        let single = render_latency_graph("command", 10, &[(1_000, 10)], 1_000);
+        let expected = format!(
+            "command - high 10 ms, low 10 ms (all time high 10 ms)\n{}\n \n \n \n_\n \n0\ns\n",
+            "-".repeat(80)
+        );
+        assert_eq!(single, expected);
+
+        let flat = render_latency_graph("expire-cycle", 5, &[(1_000, 5), (1_000, 5)], 1_000);
+        assert!(flat.starts_with("expire-cycle - high 5 ms, low 5 ms (all time high 5 ms)\n"));
+        assert!(flat.contains(&format!("{}\n  \n  \n  \n__\n  \n00\nss\n", "-".repeat(80))));
+
+        // Sparse timestamps produce hour/day labels and shorter labels are
+        // padded with spaces, never invented samples.
+        let sparse =
+            render_latency_graph("command", 4_000, &[(1_000, 10), (90_000, 4_000)], 100_000);
+        let sparse_lines: Vec<&str> = sparse.lines().collect();
+        assert!(sparse_lines.contains(&"12"), "{sparse:?}");
+        assert!(sparse_lines.contains(&"dh"), "{sparse:?}");
+        let long_ago = render_latency_graph("command", 7, &[(0, 7)], 86_400);
+        assert!(long_ago.ends_with("1\nd\n"), "{long_ago:?}");
+
+        // u64::MAX duration must not overflow the step calculation.
+        let extreme = render_latency_graph("command", u64::MAX, &[(0, 0), (1, u64::MAX)], 10);
+        assert!(extreme.starts_with(
+            "command - high 18446744073709551615 ms, low 0 ms (all time high 18446744073709551615 ms)\n"
+        ));
+        assert!(extreme.contains('|'));
+        assert!(extreme.len() < 2_000);
+
+        // More than 80 samples split into bounded chunks with a blank separator.
+        let samples: Vec<(i64, u64)> = (0..81).map(|index| (1_000, index)).collect();
+        let chunked = render_latency_graph("command", 80, &samples, 1_000);
+        assert!(chunked.contains("\n\n"));
+        let lines: Vec<&str> = chunked.lines().collect();
+        assert!(lines.iter().skip(2).any(|line| line.len() >= 2));
+        assert!(chunked.len() < 4_000);
+    }
+
+    #[test]
+    fn graph_subcommand_errors_and_help_reflect_measured_series() {
+        let store = ShardExecutor::new(1024);
+        let mut output = Vec::new();
+        assert!(store.execute_latency(&[b"LATENCY", b"GRAPH"], &mut output));
+        assert_eq!(
+            output,
+            b"-ERR unknown subcommand or wrong number of arguments for 'GRAPH'. Try LATENCY HELP.\r\n"
+        );
         let mut output = Vec::new();
         assert!(store.execute_latency(&[b"LATENCY", b"GRAPH", b"command"], &mut output));
-        assert!(output.starts_with(b"-ERR LATENCY GRAPH is unsupported"));
+        assert_eq!(output, b"-ERR No samples available for event 'command'\r\n");
+        store.set_latency_threshold_ms(1);
+        store.record_latency(COMMAND_EVENT, Duration::from_millis(3));
+        let mut output = Vec::new();
+        assert!(store.execute_latency(&[b"LATENCY", b"GRAPH", b"COMMAND"], &mut output));
+        assert!(output.starts_with(b"$"));
+        assert!(
+            output
+                .windows(b"command - high 3 ms, low 3 ms".len())
+                .any(|window| window == b"command - high 3 ms, low 3 ms")
+        );
+        let mut output = Vec::new();
+        assert!(store.execute_latency(&[b"LATENCY", b"GRAPH", b"unknown"], &mut output));
+        assert_eq!(output, b"-ERR No samples available for event 'unknown'\r\n");
+        let mut output = Vec::new();
+        assert!(store.execute_latency(&[b"LATENCY", b"GRAPH", b"command", b"extra"], &mut output));
+        assert_eq!(
+            output,
+            b"-ERR unknown subcommand or wrong number of arguments for 'GRAPH'. Try LATENCY HELP.\r\n"
+        );
+        let mut output = Vec::new();
+        assert!(store.execute_latency(&[b"LATENCY", b"HELP"], &mut output));
+        assert!(
+            output
+                .windows(b"GRAPH <event>".len())
+                .any(|window| window == b"GRAPH <event>")
+        );
     }
 }
