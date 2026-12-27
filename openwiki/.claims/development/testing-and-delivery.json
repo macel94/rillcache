@@ -549,7 +549,7 @@
       "statement": "`tests/reference_baseline.rs` provides a deterministic RESP2 corpus across per-client, one-worker, and four-worker modes, but its native Redis/Valkey comparison is an ignored test requiring disposable reference address and kind environment variables; a passing local corpus is therefore not differential compatibility proof.",
       "evidence": [
         {
-          "resource": "repo://tests/reference_baseline.rs#L2058-L2106",
+          "resource": "repo://tests/reference_baseline.rs#L2075-L2123",
           "version": "repo-lines-v1:sha256:4d92fc5ed6e10114d8a2bbe2818b8c89e2ad63c6368cf40c605ad328e2d92b48:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyY2Q0ZGI0OGEzNTBlOGYwYjQ3OTQ0YzQ2ZTNmZmRiYmExMzJkMjI5MGE5MWQ3MDEyYjU2ZWI0NmM4YWI0ZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjYWMxOGI1MDAwMzEzYmExNTg1MmY5NGMwNjliMDJmMTAyYWVlM2FhNWJhYTI3NDc0MTI0ODhiMjJlNTUyMDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxYzRjODQyMWUxODQwOTRlZTQ1YTdhZDEyMGNiYzcyY2FmZTI2ODEzM2QyZGI1Y2FhMWFlMWFmYzA4OGY2MTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMyNjEwOGI4OGJiYTU4Njg3NDBmZDU4MmFiZTkzZmYxMDVlYjdkZjBiMThiMzJiNTZjOTdkODU0MWI0NWI4MWQifQ"
         }
       ]
